@@ -14,8 +14,8 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
-| Neuester Claude-Commit | `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
-| Teststand | `pnpm check` am 02.12.2026 auf `456ffbc`: TypeScript, ESLint, Build, **979/979 Tests bestanden** (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
+| Neuester Claude-Commit | `4c114d8` (Login-Oberfläche, inaktiv), davor `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
+| Teststand | `pnpm check` am 02.12.2026 auf `4c114d8`: TypeScript, ESLint, Build, **985/985 Tests bestanden** (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
