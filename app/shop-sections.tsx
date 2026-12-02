@@ -12,7 +12,7 @@ export function ShopHero({ productCount }: { productCount: number }) {
         <p className="ab-lead">Wähle ein Objekt aus dem Shop oder gestalte dein eigenes mit KI. Jedes Modell wird technisch geprüft und erst auf Bestellung in der Schweiz gefertigt.</p>
         <div className="ab-actions"><Link className="button primary" href="/studio">Objekt gestalten</Link><a className="button ghost" href="#kollektion">Shop entdecken</a></div>
         <dl className="ab-specs">
-          <div><dt>Grösse</dt><dd>millimetergenau</dd></div>
+          <div><dt>Grösse</dt><dd>mm-genau</dd></div>
           <div><dt>Material</dt><dd>PLA · PETG</dd></div>
           <div><dt>{productCount > 0 ? "Kollektion" : "Prüfung"}</dt><dd>{productCount > 0 ? `${productCount} Objekte` : "jedes Modell"}</dd></div>
         </dl>

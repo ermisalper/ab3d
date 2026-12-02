@@ -276,3 +276,11 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .progress-area { color: var(--brand-graphite); }
 .brand-ab3d .progress-area > div:first-child, .brand-ab3d .progress-area > div:first-child * { color: var(--brand-graphite); }
 .brand-ab3d .progress-track { background: #d1d4d8; }
+@media (max-width: 360px) { .ab-specs dd { font-size: 12px; } }
+.ab-material-grid { grid-template-columns: minmax(0, 1fr); }
+.ab-material-grid article { min-width: 0; }
+@media (max-width: 360px) {
+  .ab-material-grid article { padding: 20px 16px; }
+  .ab-material-grid meter { width: 72px; }
+}
+@media (min-width: 640px) { .ab-material-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

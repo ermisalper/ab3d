@@ -76,7 +76,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
             <button
               className="header-menu-button"
               type="button"
-              aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
+              aria-label={menuOpen ? "Menü schliessen" : "Menü öffnen"}
               aria-expanded={menuOpen}
               aria-controls="mobile-site-navigation"
               onClick={() => setMenuOpen((open) => !open)}
