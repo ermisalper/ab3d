@@ -104,11 +104,11 @@ P2 (nach Launch): Trend-Katalog-Automatisierung (nur modulare Vorbereitung/Schni
 
 ## 9. Benötigte Entscheidungen und Freigaben
 
-1. **Domains:** Welche Domains besitzt ihr bereits (für AB3D und CAPPATEX)? Ich erfinde keine.
+1. **Domains:** ~~Welche Domains besitzt ihr?~~ → Antwort 02.12.: **noch keine**; zuerst alles fertigstellen. Entwicklung läuft daher über die bisherige Adresse (AB3D `/`, CAPPATEX `/cappatex` mit eigenem Layout); Domains werden später nur eingetragen.
 2. **Hosting:** Bei OpenAI Sites bleiben, eine Codebasis mit zwei Domains (Empfehlung)? → Bitte in den Site-Einstellungen nachsehen, ob „Add domain“ mehrfach möglich ist.
 3. **Kundenlogin:** Ist „Anmeldung nur mit ChatGPT-Konto“ für den Verkaufsstart akzeptabel? Alternative (eigenes E-Mail-Login) ist ein grösserer Umbau und ggf. neuer Dienst.
 4. **Rechtlicher Anbieter:** Name und veröffentlichbare Adresse für das Impressum (Privatperson oder Firma); getrennte Kontakt-E-Mails je Marke?
-5. **Shopify-Tarif:** Wechsel von „Pause and Build“ auf einen Verkaufstarif (kostenpflichtig, deine Entscheidung).
+5. **Shopify-Tarif:** Antwort 02.12.: wird gewechselt, **sobald alles läuft**.
 6. **D1-Backup:** Den vorbereiteten Text aus `docs/NEXT-MANUAL-STEPS.md` (Abschnitt 2) an den Sites-Support senden.
 7. **Migration 0016 entschärfen** (Abschnitt 4, K2) – Freigabe ja/nein.
 8. **AB3D-Zahlung für individuelle Angebote:** z. B. Shopify-Rechnung/Entwurfsbestellung pro Angebot (Empfehlung, kein neuer Dienst) oder Banküberweisung/TWINT manuell.
