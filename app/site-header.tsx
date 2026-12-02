@@ -15,12 +15,12 @@ type SiteHeaderProps = {
 };
 
 const objectLinks = [
-  ["Kollektion", "/#kollektion"],
-  ["3D gestalten", "/#studio"],
+  ["Shop", "/#kollektion"],
+  ["3D-Studio", "/studio"],
+  ["Materialien", "/#materialien"],
   ["Modellgalerie", "/modelle"],
-  ["Meine 3D-Modelle", "/sammlung"],
-  ["Creator Plans", "/#preise"],
-  ["FAQ", "/#faq"],
+  ["Meine Modelle", "/sammlung"],
+  ["Tokens & Abos", "/#preise"],
 ] as const;
 
 const cappatexLinks = [

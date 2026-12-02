@@ -452,7 +452,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     if (pendingRunRef.current !== null) return;
     if(!galleryChoiceValid(galleryChoice,"ab3d")){setError("Bitte entscheide vor der Erstellung, ob dein Ergebnis privat bleiben oder in der Galerie erscheinen soll.");return;}
     if (!signedIn) {
-      window.location.href = "/signin-with-chatgpt?return_to=%2F%23studio";
+      window.location.href = "/signin-with-chatgpt?return_to=%2Fstudio";
       return;
     }
     if (mode === "image" && !imageData) {

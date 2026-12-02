@@ -242,7 +242,7 @@ function OwnedAccountDashboard({ user }: { user: User }) {
           <small>Status: {!account ? "Ungeprüft" : account.subscriptionStatus === "active" ? "Aktiv" : account.subscriptionStatus === "trialing" ? "Testphase" : account.subscriptionStatus === "pending" ? "Angefragt" : "Kostenlos"}</small>
           {account?.requestedPlan && <small>Separat angefragt: {planName(account.requestedPlan)} · Prüfung ausstehend</small>}
         </div>
-        <Link className="button primary" href="/#studio">Neues 3D-Design</Link>
+        <Link className="button primary" href="/studio">Neues 3D-Design</Link>
       </section>
       {accountError && <p className="account-message" role="alert">{accountError}</p>}
       <button type="button" disabled={loading || Boolean(busyPlan) || Boolean(busyOrder)} onClick={() => void loadAccount()}>Kontostatus neu laden</button>
@@ -295,7 +295,7 @@ function OwnedAccountDashboard({ user }: { user: User }) {
               </article>
             ))}
           </div>
-        ) : productionLoading ? <p role="status">Deine 3D-Anfragen werden geladen …</p> : !productionError && <div className="no-orders">Noch keine individuelle 3D-Anfrage. <Link href="/#studio">3D-Design erstellen →</Link></div>}
+        ) : productionLoading ? <p role="status">Deine 3D-Anfragen werden geladen …</p> : !productionError && <div className="no-orders">Noch keine individuelle 3D-Anfrage. <Link href="/studio">3D-Design erstellen →</Link></div>}
       </section>
 
       <section className="order-history">

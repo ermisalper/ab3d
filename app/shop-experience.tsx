@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import AIDesignStudio from "./ai-design-studio";
 import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
-import { FaqSection, PlansSection, ShopFooter, ShopHero } from "./shop-sections";
+import { FaqSection, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -34,6 +33,11 @@ export default function ShopExperience({ user, products }: { user: { displayName
   );
   const shipping = subtotal >= 80 || subtotal === 0 ? 0 : 9;
   const total = subtotal + shipping;
+
+  useEffect(() => {
+    // Ältere Links auf das frühere Studio der Startseite führen zur eigenen Studio-Seite.
+    if (window.location.hash === "#studio") window.location.replace("/studio");
+  }, []);
 
   useEffect(() => {
     void import("@google/model-viewer");
@@ -156,8 +160,10 @@ export default function ShopExperience({ user, products }: { user: { displayName
       <div className="scroll-progress" ref={progressRef} />
       <SiteHeader area="objects" userName={user?.displayName} cartCount={cartCount} onCartOpen={() => { setCartStep("cart"); setCartOpen(true); }} />
       <ShopHero productCount={products.length} />
+      <TrustBar />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
-      <AIDesignStudio signedIn={Boolean(user)} />
+      <StudioTeaser />
+      <MaterialsSection />
       <PlansSection signedIn={Boolean(user)} />
       <FaqSection />
       <ShopFooter />
