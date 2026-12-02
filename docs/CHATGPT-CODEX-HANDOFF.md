@@ -1,0 +1,275 @@
+# Übergabe Claude ↔ ChatGPT/Codex – AB3D Swiss & CAPPATEX
+
+Zentrale Arbeitsteilung bis zum Zieltermin **23.12.2026**. Diese Datei wird nach jeder
+wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdaten hier eintragen.**
+
+## A. Aktueller Projektstand
+
+| Feld | Wert |
+| --- | --- |
+| Übergabe erstellt | 02.12.2026, 21:45 UTC (22:45 Zürich) |
+| Repository | `https://github.com/ermisalper/ab3d` |
+| Claude-Branch | `claude/bestandsaufnahme-2026-12` |
+| Ausgangscommit dieser Übergabe | `f504f03` (danach folgen nur noch Doku- und Frontend-Commits von Claude, siehe Git-Log) |
+| Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
+| Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
+| Teststand | `pnpm check` am 02.12.2026 auf `f504f03`: TypeScript, ESLint, Build, **978/978 Tests bestanden** (lokal, Node 22 im Container). Laut Betreiber war der CI-Lauf ebenfalls erfolgreich. |
+| Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
+
+### Fertiggestellt (Frontend, offline getestet, nicht live)
+
+- Markentrennung: Logos, Schriften (selbst gehostet, OFL), Farben, Favicons, OG-Bilder, getrennte
+  Navigation und Fusszeilen (`app/brand.ts`, `app/brand-logo.tsx`, `app/brand-system.css`).
+- 5-Sekunden-Startanimation entfernt.
+- AB3D: neue Startseite, eigene Studio-Seite `/studio`, Produktkarten, Schnellansicht als
+  Bottom-Sheet, Warenkorb-Oberfläche, Warenkorb bleibt im Browser erhalten (`app/shop-cart-storage.ts`).
+- CAPPATEX: Startseite im Modeshop-Stil, Eingabefeld übergibt den Text an den Designer (ohne Generierung).
+- Domain-Vorbereitung (inaktiv): `app/brand-routing.ts`, `proxy.ts`, zentrale `metadataBase`,
+  Sitemap und robots (`docs/DOMAIN-TRENNUNG.md`).
+- Konzepte: `docs/MIGRATION-0016-RISIKOARM.md`, `docs/KUNDENLOGIN-EMPFEHLUNG.md`.
+
+### Offen (Überblick, Details in B und C)
+
+- Frontend: CAPPATEX-Designstudio (Canva/Printify-Stil), AB3D-Unterseiten, Konto-, Galerie-
+  und Rechtsseiten je Marke, Login-Oberfläche, Checkout-Oberflächen, Barrierefreiheit/SEO-Feinschliff.
+- Backend: D1/R2-Sicherung, Migration 0016, Printify-Nachweise (laufen **21./22.12.2026** ab),
+  Live-Abnahme Shopify/Printify, AB3D-Angebots- und Zahlungsablauf, Kundenlogin, Hosting/Domains.
+
+### Bekannte Fehler und Blockaden
+
+- Zwei DOM-Tests waren unter CPU-Last instabil; die Behebung läuft (C-02, Claude).
+- Shopify-Storefront ist aus dem Claude-Container nicht erreichbar (DNS). Lokale UI-Prüfungen der
+  AB3D-Kollektion nutzen deshalb nur temporäre Beispieldaten, die nie committet werden.
+- Login-geschützte Seiten sind lokal ohne ChatGPT-Header nicht sichtbar und daher nicht visuell geprüft.
+- **Blockade:** Ohne nachgewiesene D1-Sicherung keine Produktionsmigration 0014–0016 und keine Bereitstellung.
+- **Blockade:** Ohne erneuerte Printify-Nachweise ab 22.12. keine Verkaufsfreigabe der betroffenen Varianten.
+
+## Regeln der Zusammenarbeit
+
+- Claude und Codex bearbeiten **nie gleichzeitig dieselben Dateien**. Zuständigkeit nach Bereichen:
+
+| Bereich | Verantwortlich | Pfade |
+| --- | --- | --- |
+| Oberflächen, Styles, Markenauftritt, clientseitige Komponenten | **Claude** | `app/**/*.tsx` (ausser `route.ts`), `app/**/*.css`, `app/brand*.ts`, `app/shop-cart-storage.ts`, `proxy.ts`, `public/` (Grafiken, Schriften), UI-/Komponententests |
+| Server, Daten, Anbieter, Geschäftslogik | **Codex** | `app/api/**`, `db/**`, `drizzle/**`, `worker/**`, `scripts/**`, `app/*-profiles.ts`, `app/shopify-catalog.ts`, `app/printify-catalog.ts`, `app/production-*.ts`, `app/cappatex-{checkout-cart,snapshot,shipping*,printify-draft,preparation*,readiness,verified-catalog,operations}.ts`, `app/token-pack*.ts`, `app/creator-plans.ts`, `app/chatgpt-auth.ts`, `wrangler*`, Backend-Tests |
+| Gemischt | nach Absprache, Teilaufgaben getrennt | `app/cappatex/cappatex-designer.tsx` (UI: Claude; Aufrufe/Verträge unverändert), `app/ai-design-studio.tsx` (UI: Claude), `app/konto/*.tsx` (UI: Claude) |
+
+- Bestehende Schnittstellen werden **nicht ohne Abstimmung** geändert. Neue Felder nur additiv.
+- Jede Aufgabe nennt ihren Ausgangscommit. Vor einer Zusammenführung: `pnpm check` und gemeinsame
+  Integrationstests. **Keine erfundenen Testergebnisse**, Live- und Offline-Prüfungen getrennt berichten.
+- Keine Veröffentlichung, Migration, echte Zahlung, Produktion oder kostenpflichtige KI ohne Freigabe.
+
+## B. Aufgaben für Claude
+
+| ID | Prio | Status | Aufgabe | Dateien | Abhängigkeiten | Abnahmekriterien |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-01 | P0 | erledigt | Diese Übergabe, 0016-Konzept, Login-Empfehlung | `docs/CHATGPT-CODEX-HANDOFF.md`, `docs/MIGRATION-0016-RISIKOARM.md`, `docs/KUNDENLOGIN-EMPFEHLUNG.md` | – | Betreiber kann Auftrag an Codex weitergeben |
+| C-02 | P0 | in Arbeit | Instabile DOM-Tests deterministisch machen | `tests/helpers/component-dom.mjs`, betroffene Tests | – | Kein Test entfernt/abgeschwächt; 5× volle Suite unter Last grün |
+| C-03 | P0 | in Arbeit | CAPPATEX-Designstudio modernisieren: grosse Vorschau, Werkzeugleiste, mobile Bottom-Sheets, Upload, KI-Text, Platzierung, Vorder-/Rückseite, Farbe/Grösse, Qualitätsanzeige, Rückgängig, klarer Weg zum Warenkorb | `app/cappatex/cappatex-designer.tsx` (nur UI), `app/cappatex/studio.css`, neue `app/cappatex/*.css`/Komponenten | X-09 für fehlende Backend-Teile | Vorhandene Komponententests grün; Bedienung 320/390/Desktop ohne Abschneiden; keine neuen Endpunkte ohne Vertrag |
+| C-04 | P1 | offen | AB3D-Studio und Unterseiten: 3D-Vorschau, Material/Farbe/Masse, transparente Preisdarstellung (Daten vom Server), gespeicherte Modelle, Fertigungsanfrage, Produktdetailseite | `app/ai-design-studio.tsx` (UI), `app/sammlung/**`, `app/modelle/**`, `app/werke/**`, `app/studio/**`, CSS | X-06 | Keine eigene Preislogik im Client; Anzeige nur aus API-Antworten |
+| C-05 | P1 | offen | Betreiberbereich `/betrieb` und `/cappatex/betrieb` benutzerfreundlicher (nur Oberfläche) | `app/betrieb/*.tsx`, `app/cappatex/betrieb/*.tsx` | X-06 | Keine Änderung an Rechten/Freigabelogik |
+| C-06 | P1 | offen | Konto, Sammlung, Gestaltungen, Galerien, Kontakt, Recht je Marke modernisieren | `app/konto/*.tsx`, `app/sammlung/**`, `app/cappatex/{sammlung,gestaltungen,designs,kontakt}/**`, `app/recht/**` (Layout, nicht Rechtstexte) | B-07 für Rechtstexte | Visuelle Prüfung mit echtem Login durch Betreiber |
+| C-07 | P1 | offen | Login-Oberfläche je Marke (E-Mail-Code + ChatGPT) | neue `app/anmelden/**`, Header-Komponenten | X-07, Entscheidung B-10 | Erst nach bestätigtem API-Vertrag D.4 |
+| C-08 | P1 | offen | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, CAPPATEX-Checkout-UI | X-04, X-05 | Nutzt bestehende Fehlercodes (D.2) |
+| C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
+| C-10 | P1 | offen | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | UI-Dateien | – | Lighthouse lokal dokumentiert, keine Regressionen |
+
+## C. Aufgaben für ChatGPT/Codex
+
+Empfohlener Ausgangsbranch: `codex/cappatex-production` auf `ad095d0`, oder für Integration mit dem
+Frontend der Claude-Branch auf `f504f03` (bzw. neuester Stand). Codex arbeitet auf einem eigenen Branch,
+z. B. `codex/backend-2026-12`. Claude verändert währenddessen **keine** Dateien aus der Codex-Spalte oben.
+
+### X-01 · D1- und R2-Sicherung mit Wiederherstellung (P0)
+1. **Problem:** Keine vollständige, nachgewiesene Sicherung der D1-Datenbank (Binding `DB`) und der
+   R2-Dateien; Rückspielweg ungeprüft. Blockiert Migrationen 0014–0016 und jede Bereitstellung.
+2. **Ziel:** Datierte Vollsicherung (alle Tabellen inkl. langer JSON-Felder) und R2-Bestandssicherung;
+   dokumentierter, getesteter Rückspielweg (mindestens in eine Testdatenbank).
+3. **Dateien:** Hosting-/Sites-Verwaltung, ggf. `scripts/` für Prüfsummen; `docs/NEXT-MANUAL-STEPS.md` (Abschnitt 2).
+4. **Vorhanden:** Beschreibung der Anforderung und Musteranfrage in `docs/NEXT-MANUAL-STEPS.md`.
+5. **Fehlt:** Tatsächliche Sicherung, Prüfsummen, Wiederherstellungstest.
+6. **Frontend-Abhängigkeit:** keine.
+7. **Zugänge:** Hosting-Verwaltung der Site, D1-Export, R2-Lesezugriff.
+8. **Betreiber:** Zugang bereitstellen oder Sicherung über die Plattform anstossen (B-01).
+9. **Risiken:** Unvollständige Exporte (gekürzte JSON-Felder), Datenschutz der Sicherungsdatei.
+10. **Tests:** Zeilenanzahl und Prüfsummen je Tabelle vor/nach Wiederherstellung.
+11. **Abnahme:** Sicherungskennung, Zeitpunkt, Prüfsummen und erfolgreicher Restore-Test dokumentiert (ohne Inhalte).
+12. **Claude ändert nicht:** `db/**`, `drizzle/**`, `worker/**`.
+
+### X-02 · Migration 0016 ohne Spaltentausch (P0)
+1. **Problem:** 0016 enthält UPDATE/DROP/RENAME auf `accounts.token_balance`. Das ist für „neue Konten = 0 Tokens“
+   nicht nötig, weil `ensureAccount()` 0 explizit schreibt (einziger Erstellungsweg).
+2. **Ziel:** Umsetzung gemäss `docs/MIGRATION-0016-RISIKOARM.md`: zuerst lesender Nachweis, dass 0016 nie
+   produktiv lief; dann 0016 auf `ai_usage_admissions` reduzieren; Schema/Snapshot/Journal konsistent.
+3. **Dateien:** `drizzle/0016_powerful_tenebrous.sql`, `drizzle/meta/0016_snapshot.json`, `drizzle/meta/_journal.json`, `db/schema.ts`, `db/account.ts`, `tests/account-enrollment.test.mjs`.
+4. **Vorhanden:** Legacy-DB-Tests mit Erhalt aller Zeilen und Rollback.
+5. **Fehlt:** Produktionsnachweis, reduzierte Migration, Quellcode-Wächter für `INSERT INTO accounts`.
+6. **Frontend:** keine.
+7. **Zugänge:** lesender Zugriff auf Produktions-Migrationshistorie und `PRAGMA table_info(accounts)`.
+8. **Betreiber:** Freigabe der Variante; Ausführung erst nach X-01 und B-01.
+9. **Risiken:** Guthabenverlust bei falscher Ausführung; Drizzle schlägt erneut Spaltentausch vor.
+10. **Tests:** siehe Konzept (Erhalt, 0 für neue Konten, kein Überschreiben, Wächter, keine neue Drizzle-Diff).
+11. **Abnahme:** `pnpm check` grün; dokumentierter Produktionsnachweis; keine Änderung bestehender Guthaben.
+12. **Claude ändert nicht:** alle genannten Dateien.
+
+### X-03 · Printify-Nachweise vor Ablauf erneuern (P0, Frist 21.12.2026 23:26 UTC)
+1. **Problem:** Vorschau-/Produktnachweise laufen am 21.12. (drei Profile) bzw. 22.12. (ein Profil) ab
+   (`validUntil` in `app/cappatex-design-profiles.ts`, `docs/evidence/cappatex-preview-revalidation-2026-11-22.json`).
+2. **Ziel:** Rechtzeitig (empfohlen bis 15.12.) mit datierten, vollständigen Nachweisen neu verifizieren; abgelaufene
+   Profile **nicht** einfach verlängern.
+3. **Dateien/Routen:** `app/cappatex-design-profiles.ts`, `app/cappatex-mockup-assets.ts`, `docs/evidence/*`, `/api/cappatex/audit`, `/api/cappatex/catalog`.
+4. **Vorhanden:** Revalidierungsablauf vom 22.11.; Mockup-Register mit Prüfsummen.
+5. **Fehlt:** Neue Nachweise, Rückseiten-/Hoodie-Fotos, Pflichtlayer (siehe `docs/NEXT-MANUAL-STEPS.md` §5).
+6. **Frontend:** Studio zeigt nur freigegebene Varianten; C-03 nutzt `/api/cappatex/catalog` unverändert.
+7. **Zugänge:** Printify-Shop (lesend), Shopify Admin (lesend).
+8. **Betreiber:** Zugang bestätigen (B-03).
+9. **Risiken:** Abweichende Druckflächen/Varianten → falsche Druckdateien.
+10. **Tests:** vorhandene Profil-/Audit-Tests; neue Nachweise mit Datum.
+11. **Abnahme:** Jede angebotene Variante hat einen gültigen Nachweis über den Verkaufsstart hinaus.
+12. **Claude ändert nicht:** Profil-, Mockup- und Evidenzdateien.
+
+### X-04 · Shopify live abnehmen: Katalog, Varianten, Preise, Checkout, Versand CH/LI, Webhooks (P0)
+1. **Problem:** Katalog/Checkout nur offline getestet; Versandtarife und signierte Webhook-Zustellung nicht abgenommen.
+2. **Ziel:** AB3D-Kollektion und CAPPATEX-Blankoprodukte über die Storefront bestätigt; Checkout-Betrag und Versandtarif
+   stimmen exakt; `orders/paid`-Webhooks (`/api/cappatex/webhooks/shopify`, `/api/token-purchases/webhooks/shopify`) signiert zugestellt.
+3. **Routen:** `/api/shopify/catalog`, `/api/shopify/checkout`, `/api/cappatex/catalog`, `/api/cappatex/checkout`, Webhook-Routen.
+4. **Vorhanden:** Variantenprüfung, Rechtszustimmung (`terms_required`), HMAC-Prüfung, Idempotenz.
+5. **Fehlt:** Live-Nachweise, freigegebene Preise (B-08), Versandprofile (B-09), Testbestellung (B-11).
+6. **Frontend:** C-08 nutzt die Fehlercodes aus D.2; Warenkorb-UI bleibt clientseitig ohne Preisberechnung.
+7. **Zugänge:** Shopify Admin (Märkte, Versand, Webhooks).
+8. **Betreiber:** Preise, Versand, Testbestellung freigeben.
+9. **Risiken:** Preisabweichung Anzeige ↔ Checkout; doppelte Verarbeitung von Webhooks.
+10. **Tests:** Integrationstest mit aufgezeichneten Shopify-Antworten; Live-Test nur nach Freigabe.
+11. **Abnahme:** Dokumentierte Live-Prüfung (Datum, Produkte, Beträge) ohne echte Zahlung bis zur Freigabe.
+12. **Claude ändert nicht:** `app/api/shopify/**`, `app/api/cappatex/**`, `app/shopify-catalog.ts`.
+
+### X-05 · CAPPATEX-Bestellstrecke bis Printify-Entwurf und Produktionsfreigabe (P0)
+1. **Problem:** Ablauf Webhook → Snapshot → Printify-Auftragsentwurf → manuelle Produktionsfreigabe nicht extern belegt;
+   native Shopify→Printify-Importtrennung offen.
+2. **Ziel:** Ein einziger Fulfillment-Weg, Schutz vor Doppelbestellungen, Freigabe nur durch Betreiber.
+3. **Dateien:** `app/api/cappatex/webhooks/shopify/route.ts`, `app/cappatex-printify-draft.ts`, `app/cappatex-snapshot.ts`, `app/cappatex-operations.ts`, `/api/cappatex/operations`.
+4. **Vorhanden:** Snapshot-Bindung, Hash-Prüfungen, Sperren `CAPPATEX_FULFILLMENT_ENABLED`, `CAPPATEX_AUTO_PRODUCTION_ENABLED`.
+5. **Fehlt:** Externe Belege, Mehrseiten-Checkout (`multiside_checkout_pending`).
+6. **Frontend:** C-03 zeigt Rückseite in der Gestaltung; Kauf mehrseitiger Designs erst nach X-05/X-09.
+7. **Zugänge:** Printify (Schreibrechte nur nach Freigabe), Shopify Webhooks.
+8. **Betreiber:** Schreibrechte und erste Testbestellung freigeben (B-03, B-11).
+9. **Risiken:** Doppelte Produktion, falsche Druckdatei.
+10. **Tests:** Idempotenz, Hash-Bindung, Sperren aktiv.
+11. **Abnahme:** Testbestellung ergibt genau einen Entwurf; Produktion erst nach manueller Freigabe.
+12. **Claude ändert nicht:** genannte Dateien.
+
+### X-06 · AB3D-Fertigung: Angebot, Annahme, Zahlung, Freigabe, QS, Versand (P1)
+1. **Problem:** Anfrage und interne Kalkulation vorhanden; kontrollierte Angebotsannahme, Adresse, Zahlungsnachweis,
+   Fertigungsfreigabe und dauerhafte Dateibindung fehlen als durchgehender Ablauf.
+2. **Ziel:** Statusfolge `inquiry → offered → accepted → paid → production → shipped` (Vorschlag, siehe D.3) mit
+   eindeutiger Bindung von Preis, Datei, Adresse und Zahlung.
+3. **Routen:** `/api/production-orders`, `/api/ab3d/operations/**`, `/api/meshy`, `app/production-quote.ts`, `app/production-offer.ts`.
+4. **Vorhanden:** Kalkulation, Betreiberangebot (`/api/ab3d/operations/[id]/offer`), Status `paid/production/shipped/cancelled`.
+5. **Fehlt:** Kundenseitige Angebotsansicht/-annahme (API), Zahlungsweg, Druckbarkeitsprüfung (Wandstärke, Masse), Archiv.
+6. **Frontend:** C-04/C-05 bauen die Oberflächen, sobald der Vertrag in D.3 bestätigt ist.
+7. **Zugänge:** Meshy (bestehend), Shopify (Zahlung).
+8. **Betreiber:** Kalkulationswerte, Margen, Geschäftsregeln (B-08, B-12).
+9. **Risiken:** Angebot ≠ Zahlung; Preisänderung nach Annahme.
+10. **Tests:** Statusübergänge, Rechteprüfung (nur Eigentümer bzw. Betreiber).
+11. **Abnahme:** Eine Testanfrage durchläuft alle Stufen offline; Live nur nach Freigabe.
+12. **Claude ändert nicht:** genannte Dateien.
+
+### X-07 · Kundenlogin ohne ChatGPT (P1, nach Entscheidung B-10)
+1. **Problem:** Nur ChatGPT-Login. Ziel des Betreibers: Einkauf ohne ChatGPT-Konto.
+2. **Ziel:** Gemäss `docs/KUNDENLOGIN-EMPFEHLUNG.md`: Shopify-Kundenkonten (E-Mail-Code, OAuth + PKCE),
+   ChatGPT-Login bleibt, zentrale Funktion `getCurrentUser()`.
+3. **Dateien:** `app/chatgpt-auth.ts`, alle `app/api/**` mit `getChatGPTUser`, neue `app/api/auth/**`, `db/` (Sitzungen).
+4. **Vorhanden:** E-Mail-basierte Konten; `ensureAccount()`.
+5. **Fehlt:** Sitzungsverwaltung, Callback, Kontoverknüpfung über verifizierte E-Mail.
+6. **Frontend:** C-07 nach Vertrag D.4.
+7. **Zugänge:** Shopify Headless-Kanal / Customer Account API.
+8. **Betreiber:** Entscheidung und Shopify-Einstellung (B-10).
+9. **Risiken:** Kontoübernahme bei nicht verifizierten Adressen; Betreiberrechte.
+10. **Tests:** PKCE/State, Ablauf, Abmeldung, gleiche E-Mail → gleiches Konto, Betreiberrechte nur verifiziert.
+11. **Abnahme:** Bestehende Konten unverändert; neue Konten 0 Tokens.
+12. **Claude ändert nicht:** Auth- und API-Dateien.
+
+### X-08 · Hosting und Domains (P1)
+1. **Problem:** Unklar, ob die Hosting-Plattform eigene Domains unterstützt und ob der ChatGPT-Header dort funktioniert.
+2. **Ziel:** Schriftliche Klärung; Plan für Domain-Anbindung, Shopify-Domain-Zuordnung, Callback-URLs.
+3. **Dateien:** `docs/DOMAIN-TRENNUNG.md` (ergänzen), Hosting-Konfiguration. `app/brand.ts`-Hosts trägt Claude erst nach Freigabe ein.
+4.–12. Siehe `docs/DOMAIN-TRENNUNG.md`. Betreiber: Domainkauf (B-05). Claude ändert nicht: Hosting-Konfiguration.
+
+### X-09 · Backend-Ergänzungen für das neue CAPPATEX-Studio (P1)
+1. **Problem:** Das Studio speichert Entwürfe heute in `sessionStorage` (pro Tab) und dauerhaft erst als „Vorbereitung“.
+   Mehrseitiger Checkout ist gesperrt (`multiside_checkout_pending`).
+2. **Ziel:** (a) optional serverseitiges Autosave eines Entwurfs pro Konto (siehe Vertrag D.5),
+   (b) Mehrseiten-Checkout, (c) Qualitätskennzahlen (effektive dpi je Platzierung) aus der Serverlogik bestätigen.
+3.–12. Claude baut die Oberfläche mit vorhandenen Endpunkten; neue Endpunkte nur nach Abstimmung. Claude ändert nicht:
+   `app/api/cappatex/**`, `app/cappatex-preparation*.ts`, `app/cappatex-session-draft.ts`.
+
+### X-10 · Token-System, Creator-Abos, API-Kostenkontrolle (P1)
+- Prüfen, dass Tokenkäufe (`TOKEN_PURCHASES_ENABLED`) und Abos getrennt von physischen Bestellungen bleiben;
+  Abo-Kaufweg klären (heute Anfrage über `/api/account`); KI-Limits (12/10 min, 30/Tag, 100 gesamt/Tag) unverändert.
+- Abnahme: Offline-Tests grün; keine Guthabenänderung ohne Ledger-Eintrag.
+
+## D. Technische Schnittstellen (heutiger Stand, Quelle: jeweilige `route.ts`)
+
+Alle schreibenden Routen prüfen `sameOrigin` (Fehler `invalid_origin`, 403). Antworten tragen `Cache-Control: no-store`.
+Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401 bzw. `sign_in_required`.
+
+### D.1 Konto
+- `GET /api/account` → Konto, Guthaben, Plan, Fähigkeiten (401 ohne Login, 500 bei DB-Fehler).
+- `POST /api/account` → Abo-Anfrage (nur angemeldet).
+
+### D.2 Warenkorb und Checkout
+- `POST /api/shopify/checkout` (AB3D, **Gast erlaubt**)
+  - Request: `{ items: [{ productHandle, variantId, quantity }], termsAccepted: true }`
+  - 200: `{ checkoutUrl, sessionId }` · Fehler: `{ error, code }` mit `invalid_request`, `invalid_cart`, `invalid_item`,
+    `variant_unavailable`, `terms_required`, `request_too_large`, `checkout_failed`, `invalid_checkout_url`, `invalid_origin`.
+- `POST /api/cappatex/checkout` (Login nötig)
+  - 200: `{ checkoutUrl, snapshotId }` · Fehler u. a.: `sign_in_required`, `checkout_disabled`, `terms_required`,
+    `design_not_ready`, `preparation_not_ready`, `prepared_checkout_required`, `multiside_checkout_pending`,
+    `catalog_mismatch`, `cart_changed`, `artwork_changed`, `shipping_unapproved`, `invalid_placement`.
+- `GET /api/cappatex/catalog` → `{ products, checkoutEnabled, … }`; 503 mit leerer Liste, wenn Verfügbarkeit unbestätigt.
+
+### D.3 Bestell- und Zahlungszustände
+- AB3D-Fertigung (`production_orders.status`): heute `inquiry` (Kunde) und durch Betreiber `paid`, `production`, `shipped`,
+  `cancelled` (`PATCH /api/production-orders`, nur Betreiber). **Vorschlag X-06:** zusätzlich `offered`, `accepted`
+  zwischen `inquiry` und `paid`; Kunde liest über `GET /api/production-orders`, nimmt an über
+  `PATCH /api/production-orders { id, action: "accept_offer", offerVersion }` (neu, abzustimmen).
+- CAPPATEX: Snapshot `prepared` → Shopify `orders/paid` (signiert) → Fulfillment-Schritte bis Printify-Entwurf; Freigaben manuell.
+
+### D.4 Login (Vorschlag für X-07/C-07, noch nicht vorhanden)
+- `GET /api/auth/session` → `{ signedIn, email?, displayName?, provider? }`
+- `POST /api/auth/start { provider: "shopify" | "chatgpt", returnTo }` → `{ redirectUrl }`
+- `GET /api/auth/callback/shopify` (Redirect-Ziel), `POST /api/auth/logout` → 204
+- Fehlercodes: `auth_state_invalid`, `auth_expired`, `email_unverified`, `provider_unavailable`.
+
+### D.5 Studio-Autosave (Vorschlag für X-09, optional)
+- `PUT /api/cappatex/drafts/current { productId, variantId, side, designId, placement, updatedAt }` → `{ saved: true, updatedAt }`
+- `GET /api/cappatex/drafts/current` → letzter Entwurf oder 204. Nur eigene Entwürfe; Grössenlimit; keine Bilddaten (nur `designId`).
+
+### D.6 KI und Uploads (bestehend)
+- `POST /api/cappatex` (Motiv erzeugen, kostet Tokens/API): Fehler u. a. `insufficient_tokens`, `generation_disabled`,
+  `moderation_blocked`, `confirmation_required`, `gallery_choice_required`. **Keine Testaufrufe ohne Freigabe.**
+- `POST /api/cappatex/upload`: `{ image, designId, width, height }`; Fehler `rights_required`, `png_required`, `upload_too_large`, `upload_disabled`.
+- `POST /api/cappatex/preparations` → 201 Vorbereitung; `GET` listet eigene.
+
+## E. Aufgaben für dich als Betreiber (verständlich erklärt)
+
+| ID | Was | Warum | Wann |
+| --- | --- | --- | --- |
+| B-01 | **Datenbanksicherung anstossen** (D1 + Dateien) und Zugang für Codex klären | Ohne Sicherung darf nichts an der Live-Datenbank geändert werden | sofort |
+| B-02 | **Migration 0016:** Variante „ohne Spaltentausch“ freigeben | Geringeres Risiko für Guthaben | nach Prüfung durch Codex |
+| B-03 | **Printify:** Lesezugang bestätigen; Schreibrechte erst später freigeben | Nachweise laufen am 21./22.12. ab | bis 10.12. |
+| B-04 | **Shopify:** Zugriff für Codex auf Admin-Einstellungen (Märkte, Versand, Webhooks) | Live-Abnahme Katalog/Checkout | bis 10.12. |
+| B-05 | **Domains** auswählen und kaufen (wenn Seiten fertig) | Zwei eigenständige Websites | nach Abnahme |
+| B-06 | **Shopify-Tarif** wechseln (wenn Seiten fertig) | Verkaufsbetrieb | nach Abnahme |
+| B-07 | **Rechtliche Angaben:** verantwortliche Person/Firma, Adresse, Kontakt je Marke | Impressum, Datenschutz, AGB | bis 12.12. |
+| B-08 | **Verkaufspreise und Margen** festlegen (CAPPATEX-Varianten, AB3D-Kalkulation) | Nichts darf erfunden werden | bis 12.12. |
+| B-09 | **Versandbedingungen CH/LI** bestätigen (Tarife, Gratisversand ab CHF 80?) | Anzeige und Checkout müssen übereinstimmen | bis 12.12. |
+| B-10 | **Login-Entscheidung:** Shopify-Kundenkonten zusätzlich zu ChatGPT? | Kaufen ohne ChatGPT-Konto | bis 05.12. |
+| B-11 | **Testbestellungen** freigeben (Betrag, Produkt, Zahlungsart) | Echte Zahlung/Produktion nur mit deiner Zustimmung | nach X-04/X-05 |
+| B-12 | **Produktionsfreigaben** (AB3D-Fertigung, CAPPATEX-Druck) | Manuelle Freigabe bleibt Pflicht | laufend |
+| B-13 | **Veröffentlichung** freigeben | Erst nach allen Prüfungen | vor 23.12. |
+| B-14 | Login-Seiten mit echtem Konto im Browser ansehen (Konto, Sammlung, Gestaltungen) | Claude kann sie ohne Login nicht sehen | nach C-06 |
+
+## Änderungsprotokoll
+
+- 02.12.2026 21:45 UTC – erste Fassung (Claude), Ausgangscommit `f504f03`.
