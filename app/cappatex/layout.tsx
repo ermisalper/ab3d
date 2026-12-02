@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { BRANDS } from "../brand";
+import { brandOrigin } from "../brand-routing";
 
 const brand = BRANDS.cappatex;
 
 // Eigener Markenauftritt: Titel, Favicon und Vorschaubilder ohne AB3D-Bezug.
 export const metadata: Metadata = {
+  metadataBase: new URL(brandOrigin("cappatex")),
   title: `${brand.name} – Gestalte dein eigenes Motiv`,
   description: brand.description,
   applicationName: brand.name,

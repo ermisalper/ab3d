@@ -10,9 +10,10 @@ import "./brand-system.css";
 import "./ab3d-home.css";
 import "./cappatex/cappatex-home.css";
 import { BRANDS } from "./brand";
+import { brandOrigin } from "./brand-routing";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ab3d-swiss-design.berk-ermis.chatgpt.site"),
+  metadataBase: new URL(brandOrigin("ab3d")),
   title: "AB3D Swiss | Individuelle 3D-Objekte – gestaltet mit KI, gefertigt in der Schweiz",
   description: BRANDS.ab3d.description,
   applicationName: BRANDS.ab3d.name,
