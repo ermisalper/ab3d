@@ -37,7 +37,7 @@ export default function ContactPage({ area, userName }: { area: ContactArea; use
       <a className="contact-back" href={home}><span aria-hidden="true">←</span> Zurück zu {division}</a>
       <div className="contact-layout">
         <section className="contact-intro" aria-labelledby="contact-heading">
-          <p className="contact-eyebrow">{cappatex ? "CAPPATEX by AB3D" : "AB3D Swiss Design"} · Kontakt</p>
+          <p className="contact-eyebrow">{cappatex ? "CAPPATEX" : "AB3D Swiss Design"} · Kontakt</p>
           <h1 className="contact-title" id="contact-heading">Schreib mir<br /><em>deine Idee.</em></h1>
           <p className="contact-lead">Ich bin Berk. {cappatex
             ? "Du brauchst Hilfe mit deinem Motiv, möchtest dein Design besprechen oder hast einen Sonderwunsch? Schreib mir, was du dir vorstellst."

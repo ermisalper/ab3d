@@ -172,9 +172,10 @@ test("storefront separates both studios and serves Shopify product imagery", asy
 
   assert.match(shop, /<SiteHeader/);
   assert.match(cappatex, /<SiteHeader area="cappatex"/);
-  assert.match(siteHeader, /className="division-nav division-nav-desktop"/);
-  assert.match(siteHeader, /3D Objekte/);
-  assert.match(siteHeader, /CAPPATEX/);
+  // Zwei eigenständige Marken: kein Umschalter zwischen AB3D und CAPPATEX im Header.
+  assert.doesNotMatch(siteHeader, /division-nav/);
+  assert.doesNotMatch(siteHeader, /CAPPATEX by AB3D/);
+  assert.match(siteHeader, /<BrandLogo brand=\{isObjects \? "ab3d" : "cappatex"\} \/>/);
   assert.match(siteHeader, /mobile-site-navigation/);
   assert.doesNotMatch(shop, /className="marquee"/);
   assert.doesNotMatch(shop, /className="craft-section/);

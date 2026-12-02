@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Markensystem AB3D Swiss & CAPPATEX (Stand 12/2026)
+   Wird als letzte Stylesheet-Datei geladen. Setzt Schriften und Design-Tokens
+   je Marke; bestehende Komponenten lesen weiterhin --ink, --accent usw.
+   Schriften: selbst gehostet, SIL OFL (siehe public/fonts/LICENSES.md).
+   ========================================================================== */
+
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("/fonts/anton-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* ---------- AB3D Swiss: Papier, Graphit, Signalrot ---------- */
+:root,
+.brand-ab3d {
+  --brand-paper: #f5f5f2;
+  --brand-graphite: #141619;
+  --brand-aluminium: #c9cdd2;
+  --brand-steel: #6b717a;
+  --brand-signal: #e1251b;
+
+  --font-body: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Abbildung auf bestehende Komponenten-Variablen */
+  --ink: var(--brand-graphite);
+  --canvas: var(--brand-paper);
+  --cream: #ececea;
+  --sand: #dfe1e3;
+  --sage: var(--brand-steel);
+  --muted: #5d636b;
+  --line: #d9dcdf;
+  --terracotta: var(--brand-signal);
+  --accent: var(--brand-graphite);
+  --accent-soft: #e9eaec;
+  --lime: #e9eaec;
+  --danger: #b3261e;
+}
+
+/* ---------- CAPPATEX: Ink, Bone, Cobalt ---------- */
+.brand-cappatex,
+.brand-cappatex .cappatex-page,
+.brand-cappatex .gallery-page-cappatex,
+.brand-cappatex .contact-page,
+.brand-cappatex .cappatex-guided {
+  --brand-ink: #0b0b0c;
+  --brand-bone: #f1eee8;
+  --brand-grey: #8c8a86;
+  --brand-cobalt: #2f4bff;
+
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-accent: "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  --ink: var(--brand-ink);
+  --canvas: var(--brand-bone);
+  --cream: #e8e4dc;
+  --sand: #dcd7cd;
+  --sage: #5f5d59;
+  --muted: #5f5d59;
+  --line: #d6d1c7;
+  --terracotta: var(--brand-cobalt);
+  --accent: var(--brand-cobalt);
+  --accent-soft: #e3e7ff;
+  --lime: #e3e7ff;
+
+  --studio-paper: #ffffff;
+  --studio-surface: var(--brand-bone);
+  --studio-ink: var(--brand-ink);
+  --studio-copper: var(--brand-cobalt);
+  --studio-line: #d6d1c7;
+  --studio-soft: #e3e7ff;
+}
+.brand-cappatex { min-height: 100vh; background: var(--canvas); color: var(--ink); font-family: var(--font-body); }
+
+/* ---------- Grundtypografie ---------- */
+body { font-family: var(--font-body); background: var(--canvas); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.035em; }
+h1 em, h2 em { font-style: normal; }
+.brand-cappatex h1, .brand-cappatex h2 { font-weight: 400; text-transform: uppercase; letter-spacing: .005em; line-height: .96; }
+.brand-cappatex h1 em, .brand-cappatex h2 em { color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline-color: var(--terracotta); }
+
+/* Technische Werte (Masse, Preise) in Mono – nur AB3D */
+.brand-ab3d .mono, .brand-ab3d .price-mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; letter-spacing: -.01em; }
+
+/* ---------- Logos ---------- */
+.brand-logo { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; line-height: 1; color: var(--ink); letter-spacing: normal; }
+.brand .brand-logo span, .brand .brand-logo b { color: inherit; }
+.brand-logo-ab3d .brand-signet { width: 30px; height: 30px; flex: none; color: var(--brand-graphite); }
+.brand .brand-logo-ab3d .brand-word, .brand-logo-ab3d .brand-word { font: 700 24px/1 var(--font-display); letter-spacing: -.04em; }
+.brand .brand-logo-ab3d .brand-word b { font-family: var(--font-mono); font-weight: 600; font-size: .86em; margin-left: 2px; padding: 3px 5px 2px; border-radius: 5px; background: var(--brand-graphite); color: var(--brand-paper); letter-spacing: -.03em; }
+.brand-logo-ab3d small { align-self: flex-end; margin-bottom: 2px; font: 600 9px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--brand-signal); }
+.brand .brand-logo-cappatex .brand-word, .brand-logo-cappatex .brand-word { font: 400 27px/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.brand-logo-cappatex { gap: 3px; }
+.brand .brand-logo-cappatex .brand-frame, .brand-logo-cappatex .brand-frame { font: 800 15px/1 var(--font-body); color: var(--accent); align-self: flex-start; }
+.brand .brand-logo-cappatex .brand-frame-end, .brand-logo-cappatex .brand-frame-end { align-self: flex-end; }
+
+/* ---------- Header beider Marken ---------- */
+.announcement { background: var(--ink); }
+.announcement span { color: color-mix(in srgb, white 66%, transparent); }
+.cappatex-announcement { background: var(--brand-ink, #0b0b0c); }
+.cappatex-announcement span { color: color-mix(in srgb, white 66%, transparent); }
+.site-header .nav-shell { grid-template-columns: auto 1fr auto; background: color-mix(in srgb, var(--canvas) 94%, transparent); }
+.site-header .brand { font-size: inherit; }
+.section-nav { background: var(--canvas); border-bottom-color: var(--line); }
+.section-nav nav { font-weight: 500; }
+.section-nav nav a[aria-current="page"] { background: var(--accent-soft); }
+.header-contact-link { border-radius: 999px; }
+.brand-cappatex .site-header, .brand-cappatex .section-nav { background: var(--canvas); }
+.brand-cappatex .section-nav nav { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 600; }
+
+/* ---------- Buttons ---------- */
+.button { border-radius: 999px; letter-spacing: .04em; font-weight: 600; }
+.button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.brand-ab3d .button.primary:hover { background: var(--brand-signal); border-color: var(--brand-signal); }
+.brand-cappatex .button.primary, .brand-cappatex .button.primary:hover { background: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 720px) {
+  .brand-logo-ab3d .brand-signet { width: 26px; height: 26px; }
+  .brand .brand-logo-ab3d .brand-word { font-size: 21px; }
+  .brand-logo-ab3d small { display: none; }
+  .brand .brand-logo-cappatex .brand-word { font-size: 23px; }
+}
+
+/* ---------- Footer (dunkel) ---------- */
+footer { background: var(--ink); }
+.footer-brand .brand-logo { color: #fff; }
+.footer-brand .brand-logo-ab3d .brand-signet { color: #fff; }
+.footer-brand .brand-logo-ab3d .brand-signet path { stroke: var(--brand-graphite); }
+.footer-brand .brand .brand-logo-ab3d .brand-word b { background: #fff; color: var(--brand-graphite); }
+.footer-brand .brand .brand-logo-ab3d .brand-word { font-size: 30px; }
+.footer-brand .brand .brand-logo-cappatex .brand-word { font-size: 34px; }
+.footer-brand .brand { display: inline-flex; }

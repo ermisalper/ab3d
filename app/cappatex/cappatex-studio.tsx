@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import BrandLogo from "../brand-logo";
 import Link from "next/link";
 import SiteHeader from "../site-header";
 import CappatexDesigner from "./cappatex-designer";
@@ -101,10 +102,10 @@ export default function CappatexStudio({ userName, finishedProducts, storeDomain
       </section>
 
       <footer className="cappatex-footer">
-        <div className="footer-brand"><Link className="brand" href="/#top"><span>AB</span><b>3D</b></Link><p>CAPPATEX verbindet deine Idee mit hochwertigem Print on Demand.</p><ReplayBrandIntro studio="cappatex"/></div>
-        <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex#kollektion">Fertige Artikel</Link><Link href="/#studio">3D-Modell gestalten</Link></div>
-        <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/recht">Rechtscenter</Link><Link href="/recht/datenschutz">Datenschutz</Link><Link href="/recht/agb">AGB</Link><Link href="/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
-        <small>© 2026 AB3D · CAPPATEX · Designed in Switzerland</small>
+        <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung und Poster gedruckt.</p><ReplayBrandIntro studio="cappatex"/></div>
+        <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex#kollektion">Fertige Artikel</Link></div>
+        <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/recht">Rechtscenter</Link><Link href="/recht/impressum">Impressum</Link><Link href="/recht/datenschutz">Datenschutz</Link><Link href="/recht/agb">AGB</Link><Link href="/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
+        <small>© 2026 CAPPATEX · Designed in Switzerland</small>
       </footer>
     </main>
   );

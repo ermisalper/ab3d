@@ -129,10 +129,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .intro-growing-form { animation: formLayerReveal 3.7s .1s steps(24,end) both; }
 .intro-print-carriage { fill: #627f71; animation: printerHeadPass 3.7s .1s linear both; }
 .intro-nozzle { fill: var(--intro-clay); }
-.brand-intro .printed-brand { position: static; display: block; margin: 0; overflow: visible; color: inherit; font: 700 clamp(46px,8vw,90px)/1.05 Arial,Helvetica,sans-serif; letter-spacing: -.075em; text-shadow: none; clip-path: none; animation: printedBrandReveal 1s 2.7s both; }
+.brand-intro .printed-brand { position: static; display: block; margin: 0; overflow: visible; color: inherit; font: 700 clamp(46px,8vw,90px)/1.05 var(--font-body); letter-spacing: -.075em; text-shadow: none; clip-path: none; animation: printedBrandReveal 1s 2.7s both; }
 .brand-intro .printed-brand span { font-weight: 300; }
 .brand-intro .printed-brand b { color: var(--intro-clay); }
-.brand-intro-cappatex .printed-brand { font-family: Georgia,'Times New Roman',serif; font-size: clamp(36px,7vw,76px); letter-spacing: .035em; font-weight: 400; }
+.brand-intro-cappatex .printed-brand { font-family: var(--font-accent); font-size: clamp(36px,7vw,76px); letter-spacing: .035em; font-weight: 400; }
 .brand-print-stage #intro-caption { margin: 18px 0 0; color: inherit; opacity: .85; font-size: 13px; letter-spacing: .05em; text-transform: none; animation: none; }
 .intro-shirt { fill: var(--intro-light); stroke: #a48a78; stroke-width: 2; }
 .intro-shirt-seams { fill: none; stroke: #c2ab98; stroke-width: 1.5; }

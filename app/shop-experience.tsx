@@ -5,7 +5,7 @@ import AIDesignStudio from "./ai-design-studio";
 import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
-import { CappatexTeaser, FaqSection, PlansSection, ShopFooter, ShopHero } from "./shop-sections";
+import { FaqSection, PlansSection, ShopFooter, ShopHero } from "./shop-sections";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -158,7 +158,6 @@ export default function ShopExperience({ user, products }: { user: { displayName
       <ShopHero productCount={products.length} />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
       <AIDesignStudio signedIn={Boolean(user)} />
-      <CappatexTeaser />
       <PlansSection signedIn={Boolean(user)} />
       <FaqSection />
       <ShopFooter />

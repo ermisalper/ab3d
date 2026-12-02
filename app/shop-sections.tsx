@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
 import { ReplayBrandIntro } from "./brand-intro";
@@ -23,15 +24,6 @@ export function ShopHero({ productCount }: { productCount: number }) {
         </div>
         <div className="drag-hint"><i aria-hidden="true">360°</i> Drehen &amp; zoomen</div>
       </div>
-    </section>
-  );
-}
-
-export function CappatexTeaser() {
-  return (
-    <section className="cappatex-home section" data-reveal>
-      <div className="cappatex-home-copy"><p className="eyebrow">Neu · CAPPATEX by AB3D</p><h2>Deine Idee.<br /><em>Jetzt tragbar.</em></h2><p>Erstelle mit wenigen Worten ein eigenes Motiv, platziere es direkt auf Kleidung oder Accessoires und bestelle dein Einzelstück on demand.</p><Link className="button light" href="/cappatex">CAPPATEX Studio öffnen →</Link></div>
-      <div className="cappatex-home-art" aria-hidden="true"><span /><div><b>AB</b><i>DEINE<br />IDEE</i></div><small>Prompt → Motiv → Produkt</small></div>
     </section>
   );
 }
@@ -71,17 +63,16 @@ export function FaqSection() {
 }
 
 const footerGroups = [
-  { title: "3D Objekte", links: [["Kollektion", "/#kollektion"], ["3D gestalten", "/#studio"], ["Modellgalerie", "/modelle"], ["Meine 3D-Modelle", "/sammlung"], ["Creator Plans", "/#preise"]] },
-  { title: "CAPPATEX", links: [["Motiv gestalten", "/cappatex#studio"], ["Designgalerie", "/cappatex/designs"], ["Meine Motive", "/cappatex/sammlung"]] },
+  { title: "Shop & Studio", links: [["Kollektion", "/#kollektion"], ["3D gestalten", "/#studio"], ["Modellgalerie", "/modelle"], ["Meine 3D-Modelle", "/sammlung"], ["Creator Plans", "/#preise"]] },
   { title: "Service & Recht", links: [["Kontakt", "/kontakt"], ["Rechtscenter", "/recht"], ["Impressum", "/recht/impressum"], ["Datenschutz", "/recht/datenschutz"], ["AGB", "/recht/agb"], ["Versand & Rückgabe", "/recht/versand-rueckgabe"]] },
 ] as const;
 
 export function ShopFooter() {
   return (
     <footer>
-      <div className="footer-brand"><a className="brand" href="#top"><span>AB</span><b>3D</b></a><p>Schweizer 3D-Design für Räume mit Persönlichkeit.</p><ReplayBrandIntro studio="ab3d"/></div>
+      <div className="footer-brand"><a className="brand" href="#top" aria-label="AB3D Swiss Startseite"><BrandLogo brand="ab3d" /></a><p>Individuelle 3D-Objekte – gestaltet mit KI, geprüft und gefertigt in der Schweiz.</p><ReplayBrandIntro studio="ab3d"/></div>
       {footerGroups.map((group) => <div key={group.title}><b>{group.title}</b>{group.links.map(([label, href]) => href.startsWith("mailto:") || href === "/kontakt" ? <a href={href} key={href} target={href === "/kontakt" ? "_blank" : undefined} rel={href === "/kontakt" ? "noopener noreferrer" : undefined} aria-label={href === "/kontakt" ? "Kontakt (neuer Tab)" : undefined}>{label}{href === "/kontakt" && " ↗"}</a> : <Link href={href} key={href}>{label}</Link>)}</div>)}
-      <small>© 2026 AB3D · Designed & made in Switzerland</small>
+      <small>© 2026 AB3D Swiss · Designed & made in Switzerland</small>
     </footer>
   );
 }
