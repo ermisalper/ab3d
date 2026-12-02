@@ -13,7 +13,8 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Ausgangscommit dieser Übergabe | `f504f03` (danach folgen nur noch Doku- und Frontend-Commits von Claude, siehe Git-Log) |
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
-| Teststand | `pnpm check` am 02.12.2026 auf `f504f03`: TypeScript, ESLint, Build, **978/978 Tests bestanden** (lokal, Node 22 im Container). Laut Betreiber war der CI-Lauf ebenfalls erfolgreich. |
+| Neuester Claude-Commit | `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
+| Teststand | `pnpm check` am 02.12.2026 auf `456ffbc`: TypeScript, ESLint, Build, **979/979 Tests bestanden** (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -37,7 +38,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ### Bekannte Fehler und Blockaden
 
-- Zwei DOM-Tests waren unter CPU-Last instabil; die Behebung läuft (C-02, Claude).
+- Zwei DOM-Tests waren unter CPU-Last instabil. **Behoben** in `d3854f8` (C-02): Wartefunktion zeitbasiert statt fester Anzahl Event-Loop-Runden; volle Suite 3× unter künstlicher CPU-Last grün.
 - Shopify-Storefront ist aus dem Claude-Container nicht erreichbar (DNS). Lokale UI-Prüfungen der
   AB3D-Kollektion nutzen deshalb nur temporäre Beispieldaten, die nie committet werden.
 - Login-geschützte Seiten sind lokal ohne ChatGPT-Header nicht sichtbar und daher nicht visuell geprüft.
@@ -64,8 +65,8 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | ID | Prio | Status | Aufgabe | Dateien | Abhängigkeiten | Abnahmekriterien |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-01 | P0 | erledigt | Diese Übergabe, 0016-Konzept, Login-Empfehlung | `docs/CHATGPT-CODEX-HANDOFF.md`, `docs/MIGRATION-0016-RISIKOARM.md`, `docs/KUNDENLOGIN-EMPFEHLUNG.md` | – | Betreiber kann Auftrag an Codex weitergeben |
-| C-02 | P0 | in Arbeit | Instabile DOM-Tests deterministisch machen | `tests/helpers/component-dom.mjs`, betroffene Tests | – | Kein Test entfernt/abgeschwächt; 5× volle Suite unter Last grün |
-| C-03 | P0 | in Arbeit | CAPPATEX-Designstudio modernisieren: grosse Vorschau, Werkzeugleiste, mobile Bottom-Sheets, Upload, KI-Text, Platzierung, Vorder-/Rückseite, Farbe/Grösse, Qualitätsanzeige, Rückgängig, klarer Weg zum Warenkorb | `app/cappatex/cappatex-designer.tsx` (nur UI), `app/cappatex/studio.css`, neue `app/cappatex/*.css`/Komponenten | X-09 für fehlende Backend-Teile | Vorhandene Komponententests grün; Bedienung 320/390/Desktop ohne Abschneiden; keine neuen Endpunkte ohne Vertrag |
+| C-02 | P0 | erledigt (`d3854f8`) | Instabile DOM-Tests deterministisch machen | `tests/helpers/component-dom.mjs` | – | Kein Test entfernt/abgeschwächt. Ursache: WebCrypto im Threadpool vs. feste Zahl `setImmediate`-Runden. Vorher 12 Fehler in 6 Läufen unter Last, danach 0; volle Suite 3× unter Last grün |
+| C-03 | P0 | in Arbeit (Teil 1 `456ffbc`: Editor in Schritt 2 – grosse feststehende Vorschau, Werkzeugbereich rechts bzw. Bottom-Sheet auf dem Handy, Motiv ziehen/Pfeiltasten, −/+ Grösse, Rückgängig/Wiederholen, Druckqualitätsanzeige; offen: Schritt 1 und 3) | CAPPATEX-Designstudio modernisieren: grosse Vorschau, Werkzeugleiste, mobile Bottom-Sheets, Upload, KI-Text, Platzierung, Vorder-/Rückseite, Farbe/Grösse, Qualitätsanzeige, Rückgängig, klarer Weg zum Warenkorb | `app/cappatex/cappatex-designer.tsx` (nur UI), `app/cappatex/studio.css`, neue `app/cappatex/*.css`/Komponenten | X-09 für fehlende Backend-Teile | Vorhandene Komponententests grün; Bedienung 320/390/Desktop ohne Abschneiden; keine neuen Endpunkte ohne Vertrag |
 | C-04 | P1 | offen | AB3D-Studio und Unterseiten: 3D-Vorschau, Material/Farbe/Masse, transparente Preisdarstellung (Daten vom Server), gespeicherte Modelle, Fertigungsanfrage, Produktdetailseite | `app/ai-design-studio.tsx` (UI), `app/sammlung/**`, `app/modelle/**`, `app/werke/**`, `app/studio/**`, CSS | X-06 | Keine eigene Preislogik im Client; Anzeige nur aus API-Antworten |
 | C-05 | P1 | offen | Betreiberbereich `/betrieb` und `/cappatex/betrieb` benutzerfreundlicher (nur Oberfläche) | `app/betrieb/*.tsx`, `app/cappatex/betrieb/*.tsx` | X-06 | Keine Änderung an Rechten/Freigabelogik |
 | C-06 | P1 | offen | Konto, Sammlung, Gestaltungen, Galerien, Kontakt, Recht je Marke modernisieren | `app/konto/*.tsx`, `app/sammlung/**`, `app/cappatex/{sammlung,gestaltungen,designs,kontakt}/**`, `app/recht/**` (Layout, nicht Rechtstexte) | B-07 für Rechtstexte | Visuelle Prüfung mit echtem Login durch Betreiber |
@@ -200,6 +201,11 @@ z. B. `codex/backend-2026-12`. Claude verändert währenddessen **keine** Dateie
    Mehrseitiger Checkout ist gesperrt (`multiside_checkout_pending`).
 2. **Ziel:** (a) optional serverseitiges Autosave eines Entwurfs pro Konto (siehe Vertrag D.5),
    (b) Mehrseiten-Checkout, (c) Qualitätskennzahlen (effektive dpi je Platzierung) aus der Serverlogik bestätigen.
+   Stand Frontend (`456ffbc`): Die Qualitätsanzeige („sehr gut“ ab 1,5 × Mindest-dpi, „gut“ ab Mindest-dpi, sonst „zu niedrig“)
+   rechnet nur im Browser mit `placementGeometry` aus `app/cappatex-print-profile.ts`. Die Platzierung wird im Browser auf
+   die geprüfte Druckfläche begrenzt; Rückgängig/Wiederholen ist reiner Oberflächenzustand ohne Serveraufruf.
+   Für Codex: Die serverseitige Prüfung beim Speichern/Checkout bleibt massgeblich – bitte bestätigen, dass
+   `/api/cappatex/preparations` dieselben Grenzen (Druckfläche, `minDpi`, `minScale`/`maxScale`) erzwingt.
 3.–12. Claude baut die Oberfläche mit vorhandenen Endpunkten; neue Endpunkte nur nach Abstimmung. Claude ändert nicht:
    `app/api/cappatex/**`, `app/cappatex-preparation*.ts`, `app/cappatex-session-draft.ts`.
 
@@ -273,3 +279,4 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 ## Änderungsprotokoll
 
 - 02.12.2026 21:45 UTC – erste Fassung (Claude), Ausgangscommit `f504f03`.
+- 02.12.2026 – C-02 erledigt (`d3854f8`); C-03 Teil 1 (`456ffbc`): Studio-Editor; Teststand 979/979; X-09 um Prüfbitte ergänzt (Claude).
