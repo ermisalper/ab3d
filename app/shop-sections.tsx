@@ -2,6 +2,7 @@ import Link from "next/link";
 import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
+import { signInHref } from "./sign-in-link";
 
 export function ShopHero({ productCount }: { productCount: number }) {
   return (
@@ -108,7 +109,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
       </div>
       <TokenPackTeaser signedIn={signedIn} />
       <div className="home-token-guide" data-reveal><strong>Tokens pro Aktion</strong><div>{tokenRules.map(([tokens, use]) => <span key={tokens}><b>{tokens}</b>{use}</span>)}</div></div>
-      <Link className="button primary" href={signedIn ? "/konto" : "/signin-with-chatgpt?return_to=%2Fkonto"}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
+      <Link className="button primary" href={signedIn ? "/konto" : signInHref("/konto")}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
     </section>
   );
 }

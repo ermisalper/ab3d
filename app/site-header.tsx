@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { contactPageHref } from "./contact-details";
 import BrandLogo from "./brand-logo";
 import { BRANDS } from "./brand";
+import { signInHref } from "./sign-in-link";
 
 type SiteHeaderProps = {
   area: "objects" | "cappatex";
@@ -39,7 +40,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
   const current = (href: string) => !href.includes("#") && href === pathname ? "page" as const : undefined;
   const isObjects = area === "objects";
   const links = isObjects ? objectLinks : cappatexLinks;
-  const accountHref = userName ? "/konto" : "/signin-with-chatgpt?return_to=%2Fkonto";
+  const accountHref = userName ? "/konto" : signInHref("/konto", isObjects ? "ab3d" : "cappatex");
 
   return (
     <>
