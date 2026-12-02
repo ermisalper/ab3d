@@ -8,6 +8,7 @@ import "./ab3d-operations.css";
 import "./production-inquiry.css";
 import "./brand-system.css";
 import "./ab3d-home.css";
+import "./cappatex/cappatex-home.css";
 import { BRANDS } from "./brand";
 
 export const metadata: Metadata = {

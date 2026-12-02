@@ -228,6 +228,20 @@ export default function CappatexDesigner() {
     setPlacement(nextPlacement); setPhotoUrl("");
   }, []);
 
+  // Einstieg von der Startseite: übernimmt nur Text bzw. Quelle, startet nichts.
+  const busyRef = useRef(busy);
+  useEffect(() => { busyRef.current = busy; }, [busy]);
+  useEffect(() => {
+    const start = (event: Event) => {
+      if (busyRef.current) return;
+      const detail = (event as CustomEvent<{ prompt?: string; source?: "prompt" | "upload" }>).detail || {};
+      if (detail.source === "upload" || detail.source === "prompt") setSource(detail.source);
+      if (typeof detail.prompt === "string" && detail.prompt.trim()) setPrompt(detail.prompt.trim().slice(0, 500));
+    };
+    window.addEventListener("cappatex:start", start);
+    return () => window.removeEventListener("cappatex:start", start);
+  }, []);
+
   useEffect(() => {
     let active = true;
     async function restore() {

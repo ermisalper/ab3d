@@ -204,10 +204,11 @@ test("hero uses a real interactive local 3D product instead of CSS geometry", as
   assert.ok(model.length > 500_000 && model.length < 1_500_000);
 });
 
-test("CAPPATEX hero behaves like an accessible interactive print press", async () => {
-  const [studio, css] = await Promise.all([
+test("CAPPATEX hero is an accessible fashion hero with prompt entry and click-to-print shirt", async () => {
+  const [studio, designer, css] = await Promise.all([
     read("app/cappatex/cappatex-studio.tsx"),
-    read("app/globals.css"),
+    read("app/cappatex/cappatex-designer.tsx"),
+    read("app/cappatex/cappatex-home.css"),
   ]);
 
   assert.match(studio, /const heroPrints = \[/);
@@ -215,10 +216,17 @@ test("CAPPATEX hero behaves like an accessible interactive print press", async (
   assert.match(studio, /T-Shirt bedrucken\. Aktuelles Motiv:/);
   assert.match(studio, /Klicken & neu bedrucken/);
   assert.match(studio, /onAnimationEnd/);
-  assert.match(css, /@keyframes cappatexPressHead/);
-  assert.match(css, /@keyframes cappatexPrintSet/);
-  assert.match(css, /\.cappatex-hero-shirt-real/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\).*\.cappatex-press-scene\.is-pressing/s);
+  assert.match(studio, /animationName === "cxPressCycle"/);
+  // Prompt entry only pre-fills the designer; it never triggers a generation.
+  assert.match(studio, /<label htmlFor="cx-hero-prompt"/);
+  assert.match(studio, /new CustomEvent\("cappatex:start"/);
+  assert.match(designer, /addEventListener\("cappatex:start"/);
+  assert.match(designer, /if \(busyRef\.current\) return;/);
+  assert.doesNotMatch(designer.slice(designer.indexOf('"cappatex:start"') - 600, designer.indexOf('"cappatex:start"')), /fetch\(/);
+  // Category tiles only use verified local mockups.
+  assert.match(studio, /\/cappatex\/mockups\/\$\{hash\}\.jpg/);
+  assert.match(css, /@keyframes cxPressCycle/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[^}]*\.cx-visual\.is-pressing/s);
 });
 
 test("no blocking intro animation: both sites are visible and usable immediately", async () => {
