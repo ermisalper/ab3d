@@ -21,6 +21,30 @@ export const aiUsageAdmissions = sqliteTable("ai_usage_admissions", {
 }, (table) => [index("ai_usage_admissions_account_time_idx").on(table.accountHash, table.createdAt),
   index("ai_usage_admissions_time_idx").on(table.createdAt)]);
 
+// Opaque, host-bound customer sessions. Provider bearer/refresh tokens are not retained.
+export const customerAuthChallenges = sqliteTable("customer_auth_challenges", {
+  stateHash: text("state_hash").primaryKey(), browserHash: text("browser_hash").notNull(), origin: text("origin").notNull(),
+  encryptedPayload: text("encrypted_payload").notNull(), createdAt: integer("created_at").notNull(),
+  expiresAt: integer("expires_at").notNull(), consumedAt: integer("consumed_at"),
+}, table => [index("customer_auth_browser_time_idx").on(table.browserHash, table.createdAt), index("customer_auth_time_idx").on(table.createdAt)]);
+export const customerAuthIdentities = sqliteTable("customer_auth_identities", {
+  issuer: text("issuer").notNull(), subject: text("subject").notNull(),
+  email: text("email").notNull().references(() => accounts.email), createdAt: integer("created_at").notNull(),
+}, table => [uniqueIndex("customer_auth_subject_idx").on(table.issuer, table.subject), uniqueIndex("customer_auth_email_idx").on(table.issuer, table.email)]);
+export const customerAuthSessions = sqliteTable("customer_auth_sessions", {
+  tokenHash: text("token_hash").primaryKey(), email: text("email").notNull().references(() => accounts.email),
+  issuer: text("issuer").notNull(), subject: text("subject").notNull(), origin: text("origin").notNull(),
+  createdAt: integer("created_at").notNull(), expiresAt: integer("expires_at").notNull(), revokedAt: integer("revoked_at"),
+}, table => [index("customer_auth_session_expiry_idx").on(table.expiresAt)]);
+export const customerEmailCodes = sqliteTable("customer_email_codes", {
+  id: text("id").primaryKey(), emailHash: text("email_hash").notNull(), browserHash: text("browser_hash").notNull(),
+  origin: text("origin").notNull(), brand: text("brand").notNull(), codeHash: text("code_hash").notNull(),
+  encryptedPayload: text("encrypted_payload").notNull(), deliveryState: text("delivery_state").notNull().default("sending"),
+  attempts: integer("attempts").notNull().default(0), createdAt: integer("created_at").notNull(), expiresAt: integer("expires_at").notNull(),
+  usedAt: integer("used_at"), supersededAt: integer("superseded_at"),
+}, table => [index("customer_email_code_admission_idx").on(table.emailHash, table.createdAt),
+  index("customer_email_code_browser_idx").on(table.browserHash, table.createdAt), index("customer_email_code_time_idx").on(table.createdAt)]);
+
 export const tokenLedger = sqliteTable(
   "token_ledger",
   {

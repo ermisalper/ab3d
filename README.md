@@ -26,6 +26,15 @@ automatischen Startbonus; bestehende Guthaben bleiben erhalten.
 
 ## Lokale Entwicklung
 
+Backend-Fortsetzung Dezember2026: `codex/backend-launch-2026-12`, PR10;
+Claudes Frontend bleibt separat in PR9. Der direkte E-Mail-Code-Login nach D.4
+ist serverseitig vorbereitet und standardmässig deaktiviert, nicht live abgenommen.
+Siehe [E-Mail-Code-Vertrag](docs/EMAIL-CODE-LOGIN-CONTRACT.md), die ebenfalls
+inaktive [Shopify-Login-Alternative](docs/CUSTOMER-AUTH-CONTRACT.md) und
+[Backendfortschritt](docs/CODEX-BACKEND-LAUNCH-2026-12.md).
+Der [Offline-Backupprüfer](docs/BACKUP-RESTORE-VERIFICATION.md) ersetzt keine
+vollständige Hosting-Sicherung oder genehmigte Produktionsmigration.
+
 Voraussetzungen: Node.js ab 22.15.0 und pnpm 11.9.0 (in `packageManager` festgelegt).
 Die CI verwendet Node.js 24.
 

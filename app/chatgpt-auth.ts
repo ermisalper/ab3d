@@ -5,6 +5,7 @@ export type ChatGPTUser = {
   displayName: string;
   email: string;
   fullName: string | null;
+  provider?: "chatgpt" | "shopify" | "email-code";
 };
 
 const USER_EMAIL_HEADER = "oai-authenticated-user-email";
@@ -19,6 +20,14 @@ const CALLBACK_PATH = "/callback";
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
   const email = requestHeaders.get(USER_EMAIL_HEADER);
+  // Keep the established platform path unchanged while customer auth is off.
+  // Lazy loading also keeps offline platform-only consumers independent of D1.
+  if (process.env.CUSTOMER_AUTH_ENABLED === "true" && (requestHeaders.get("cookie") || "").includes("__Host-ab3d-customer=")) {
+    const { customerSessionUser } = await import("./customer-auth-runtime");
+    const customer = await customerSessionUser(requestHeaders);
+    if (!customer || (email && email !== customer.email)) return null;
+    return customer;
+  }
   if (!email) return null;
 
   const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);
@@ -33,6 +42,12 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
     email,
     fullName,
   };
+}
+
+/** New provider-neutral entry point; the old export remains compatible for every existing route. */
+export async function getCurrentUser() {
+  const user = await getChatGPTUser();
+  return user ? { ...user, provider: user.provider || "chatgpt" as const } : null;
 }
 
 export async function requireChatGPTUser(
