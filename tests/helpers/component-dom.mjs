@@ -78,11 +78,19 @@ export class MemoryStorage {
 export const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 export const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 export async function flush() { await act(async () => { await new Promise(resolve => setImmediate(resolve)); }); }
-export async function until(assertion) {
+// Waits for the expected UI state instead of a fixed number of event-loop turns.
+// Components hash keys with WebCrypto, which completes on Node's threadpool in real time;
+// under CPU load that can take longer than any fixed count of setImmediate turns.
+// Between checks we flush React and yield to timers/IO so threadpool results are delivered.
+export const UNTIL_TIMEOUT_MS = 10_000;
+export async function until(assertion, { timeout = UNTIL_TIMEOUT_MS } = {}) {
+  const deadline = performance.now() + timeout;
   let last;
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     await flush();
     try { return assertion(); } catch (error) { last = error; }
+    if (performance.now() >= deadline) break;
+    if (attempt >= 50) await act(async () => { await new Promise(resolve => setTimeout(resolve, 2)); });
   }
   throw last;
 }
