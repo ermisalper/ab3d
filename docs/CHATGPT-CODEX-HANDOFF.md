@@ -13,6 +13,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Ausgangscommit dieser Übergabe | `f504f03` (danach folgen nur noch Doku- und Frontend-Commits von Claude, siehe Git-Log) |
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
+| Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
 | Neuester Claude-Commit | `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
 | Teststand | `pnpm check` am 02.12.2026 auf `456ffbc`: TypeScript, ESLint, Build, **979/979 Tests bestanden** (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
@@ -51,7 +52,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 | Bereich | Verantwortlich | Pfade |
 | --- | --- | --- |
-| Oberflächen, Styles, Markenauftritt, clientseitige Komponenten | **Claude** | `app/**/*.tsx` (ausser `route.ts`), `app/**/*.css`, `app/brand*.ts`, `app/shop-cart-storage.ts`, `proxy.ts`, `public/` (Grafiken, Schriften), UI-/Komponententests |
+| Oberflächen, Styles, Markenauftritt, clientseitige Komponenten | **Claude** | `app/**/*.tsx` (ausser `route.ts`), `app/**/*.css`, `app/brand*.ts`, `app/shop-cart-storage.ts`, `app/login/**` (nur Browserseite des Logins), `app/anmelden/`, `app/cappatex/anmelden/`, `app/sign-in-link.ts`, `proxy.ts`, `public/` (Grafiken, Schriften), UI-/Komponententests |
 | Server, Daten, Anbieter, Geschäftslogik | **Codex** | `app/api/**`, `db/**`, `drizzle/**`, `worker/**`, `scripts/**`, `app/*-profiles.ts`, `app/shopify-catalog.ts`, `app/printify-catalog.ts`, `app/production-*.ts`, `app/cappatex-{checkout-cart,snapshot,shipping*,printify-draft,preparation*,readiness,verified-catalog,operations}.ts`, `app/token-pack*.ts`, `app/creator-plans.ts`, `app/chatgpt-auth.ts`, `wrangler*`, Backend-Tests |
 | Gemischt | nach Absprache, Teilaufgaben getrennt | `app/cappatex/cappatex-designer.tsx` (UI: Claude; Aufrufe/Verträge unverändert), `app/ai-design-studio.tsx` (UI: Claude), `app/konto/*.tsx` (UI: Claude) |
 
@@ -70,7 +71,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-04 | P1 | offen | AB3D-Studio und Unterseiten: 3D-Vorschau, Material/Farbe/Masse, transparente Preisdarstellung (Daten vom Server), gespeicherte Modelle, Fertigungsanfrage, Produktdetailseite | `app/ai-design-studio.tsx` (UI), `app/sammlung/**`, `app/modelle/**`, `app/werke/**`, `app/studio/**`, CSS | X-06 | Keine eigene Preislogik im Client; Anzeige nur aus API-Antworten |
 | C-05 | P1 | offen | Betreiberbereich `/betrieb` und `/cappatex/betrieb` benutzerfreundlicher (nur Oberfläche) | `app/betrieb/*.tsx`, `app/cappatex/betrieb/*.tsx` | X-06 | Keine Änderung an Rechten/Freigabelogik |
 | C-06 | P1 | offen | Konto, Sammlung, Gestaltungen, Galerien, Kontakt, Recht je Marke modernisieren | `app/konto/*.tsx`, `app/sammlung/**`, `app/cappatex/{sammlung,gestaltungen,designs,kontakt}/**`, `app/recht/**` (Layout, nicht Rechtstexte) | B-07 für Rechtstexte | Visuelle Prüfung mit echtem Login durch Betreiber |
-| C-07 | P1 | offen | Login-Oberfläche je Marke (E-Mail-Code + ChatGPT) | neue `app/anmelden/**`, Header-Komponenten | X-07, Entscheidung B-10 | Erst nach bestätigtem API-Vertrag D.4 |
+| C-07 | P1 | Oberfläche fertig, **nicht aktiv** | Login-Oberfläche je Marke (E-Mail-Code; ChatGPT als Übergang) | `app/login/email-code-login.tsx`, `app/login/auth-client.ts`, `app/login/login-page.tsx`, `app/login/login.css`, `app/anmelden/page.tsx`, `app/cappatex/anmelden/page.tsx`, `app/sign-in-link.ts`, Header/Teaser-Links | X-07 (Endpunkte D.4) | Seiten `/anmelden` und `/cappatex/anmelden` (noindex, nicht verlinkt). Alle Anmelde-Links laufen über `signInHref()`; Umschalten erst mit `EMAIL_CODE_LOGIN_LIVE = true` nach X-07-Abnahme. Ohne Backend zeigt die Seite ehrlich „noch nicht freigeschaltet“ und den bisherigen Login. 6 Komponententests. |
 | C-08 | P1 | offen | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, CAPPATEX-Checkout-UI | X-04, X-05 | Nutzt bestehende Fehlercodes (D.2) |
 | C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
 | C-10 | P1 | offen | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | UI-Dateien | – | Lighthouse lokal dokumentiert, keine Regressionen |
@@ -112,6 +113,11 @@ z. B. `codex/backend-2026-12`. Claude verändert währenddessen **keine** Dateie
 10. **Tests:** siehe Konzept (Erhalt, 0 für neue Konten, kein Überschreiben, Wächter, keine neue Drizzle-Diff).
 11. **Abnahme:** `pnpm check` grün; dokumentierter Produktionsnachweis; keine Änderung bestehender Guthaben.
 12. **Claude ändert nicht:** alle genannten Dateien.
+
+**Rückmeldung Codex (PR #10, 02.12.):** Die Empfehlung ist ohne Ersatzmechanismus nicht akzeptabel, weil
+`tests/account-enrollment.test.mjs` auch bei weggelassener Spalte 0 fordert. Claude stimmt zu: Entscheidung und Umsetzung
+liegen bei Codex (z. B. Schema-Default 0 durch Wächtertest + Insert-Pfad absichern oder Spaltentausch beibehalten mit
+nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine angewendete Migration umschreiben.
 
 ### X-03 · Printify-Nachweise vor Ablauf erneuern (P0, Frist 21.12.2026 23:26 UTC)
 1. **Problem:** Vorschau-/Produktnachweise laufen am 21.12. (drei Profile) bzw. 22.12. (ein Profil) ab
@@ -175,20 +181,25 @@ z. B. `codex/backend-2026-12`. Claude verändert währenddessen **keine** Dateie
 11. **Abnahme:** Eine Testanfrage durchläuft alle Stufen offline; Live nur nach Freigabe.
 12. **Claude ändert nicht:** genannte Dateien.
 
-### X-07 · Kundenlogin ohne ChatGPT (P1, nach Entscheidung B-10)
-1. **Problem:** Nur ChatGPT-Login. Ziel des Betreibers: Einkauf ohne ChatGPT-Konto.
-2. **Ziel:** Gemäss `docs/KUNDENLOGIN-EMPFEHLUNG.md`: Shopify-Kundenkonten (E-Mail-Code, OAuth + PKCE),
-   ChatGPT-Login bleibt, zentrale Funktion `getCurrentUser()`.
-3. **Dateien:** `app/chatgpt-auth.ts`, alle `app/api/**` mit `getChatGPTUser`, neue `app/api/auth/**`, `db/` (Sitzungen).
-4. **Vorhanden:** E-Mail-basierte Konten; `ensureAccount()`.
-5. **Fehlt:** Sitzungsverwaltung, Callback, Kontoverknüpfung über verifizierte E-Mail.
-6. **Frontend:** C-07 nach Vertrag D.4.
-7. **Zugänge:** Shopify Headless-Kanal / Customer Account API.
-8. **Betreiber:** Entscheidung und Shopify-Einstellung (B-10).
-9. **Risiken:** Kontoübernahme bei nicht verifizierten Adressen; Betreiberrechte.
-10. **Tests:** PKCE/State, Ablauf, Abmeldung, gleiche E-Mail → gleiches Konto, Betreiberrechte nur verifiziert.
-11. **Abnahme:** Bestehende Konten unverändert; neue Konten 0 Tokens.
-12. **Claude ändert nicht:** Auth- und API-Dateien.
+### X-07 · Eigenes Kundenlogin per E-Mail-Code (P0, Entscheidung des Betreibers vom 02.12.2026)
+1. **Problem:** Heute nur ChatGPT-Login (`app/chatgpt-auth.ts`, Kopfzeile von Sites). Der Betreiber hat entschieden:
+   eigenes, einfaches Kundenlogin, **passwortlos per E-Mail-Code**; Google/Apple später. Kein ChatGPT-Zwang.
+2. **Ziel:** Endpunkte gemäss D.4, sichere Sitzung, bestehende Konten und Guthaben bleiben erhalten (Konto = verifizierte E-Mail),
+   zentrale Funktion (z. B. `getCurrentUser()`) für alle geschützten Routen. Betreiberrechte getrennt absichern.
+3. **Dateien (Codex):** `app/chatgpt-auth.ts` bzw. neuer Auth-Adapter, alle `app/api/**` mit `getChatGPTUser`, neue `app/api/auth/**`, `db/**` (Codes, Sitzungen), Migration nur nach Abstimmung und Sicherung.
+4. **Vorhanden:** E-Mail-basierte Konten, `ensureAccount()` (0 Tokens), `sameOrigin`, Rate-Limit-Muster.
+   **Frontend vorhanden (C-07):** fertige Login-Seiten je Marke, die genau D.4 aufrufen (`app/login/auth-client.ts`).
+5. **Fehlt:** Mail-Anbieter (Kosten → Freigabe B-10a), Code-Erzeugung/Ablauf/Versuche, Sitzungscookie, Logout, Prüfung, ob Sites
+   Gäste vor dem App-Code zum ChatGPT-Login zwingt (sonst anderer Hosting-Weg, X-08).
+6. **Frontend:** Umschalten der Links über `EMAIL_CODE_LOGIN_LIVE` in `app/sign-in-link.ts` macht Claude nach Abnahme.
+   `app/ai-design-studio.tsx` (gemischt) enthält noch einen festen Link auf `/signin-with-chatgpt` (Zeile ~455) – wird beim Umschalten mitgezogen.
+7. **Zugänge:** Mail-Anbieter (neu, kostenpflichtig möglich), Hosting-Einstellungen.
+8. **Betreiber:** Mail-Anbieter und Absenderadresse je Marke freigeben (B-10a), Datenschutztext anpassen (B-07).
+9. **Risiken:** Kontoübernahme, Benutzer-Enumeration, Code-Raten, Session-Fixation, CSRF, Betreiberrechte per E-Mail-Code.
+10. **Tests:** Laut Codex-Plan (falscher/abgelaufener/wiederverwendeter Code, Rate Limits, Logout, Fixation, CSRF, fremde Ressourcen,
+    bestehende Guthaben unverändert, neue Konten 0, beide Domains). Integrationstest gegen `tests/login-component.test.mjs`-Verhalten.
+11. **Abnahme:** Live-Test auf privater Vorschau mit echtem Postfach nach Freigabe; bestehende Konten und Guthaben unverändert.
+12. **Claude ändert nicht:** Auth-Logik, API, DB, Migrationen. **Codex ändert nicht:** `app/login/**` (ausser nach Absprache die Endpunktnamen in `auth-client.ts`).
 
 ### X-08 · Hosting und Domains (P1)
 1. **Problem:** Unklar, ob die Hosting-Plattform eigene Domains unterstützt und ob der ChatGPT-Header dort funktioniert.
@@ -241,11 +252,20 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
   `PATCH /api/production-orders { id, action: "accept_offer", offerVersion }` (neu, abzustimmen).
 - CAPPATEX: Snapshot `prepared` → Shopify `orders/paid` (signiert) → Fulfillment-Schritte bis Printify-Entwurf; Freigaben manuell.
 
-### D.4 Login (Vorschlag für X-07/C-07, noch nicht vorhanden)
-- `GET /api/auth/session` → `{ signedIn, email?, displayName?, provider? }`
-- `POST /api/auth/start { provider: "shopify" | "chatgpt", returnTo }` → `{ redirectUrl }`
-- `GET /api/auth/callback/shopify` (Redirect-Ziel), `POST /api/auth/logout` → 204
-- Fehlercodes: `auth_state_invalid`, `auth_expired`, `email_unverified`, `provider_unavailable`.
+### D.4 Login per E-Mail-Code (Vorschlag, abgestimmt auf `docs/CODEX-BACKEND-LAUNCH-2026-12.md`; Frontend ruft genau dies auf)
+Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex darf Namen ändern – dann nur `app/login/auth-client.ts` anpassen.
+
+| Endpunkt | Anfrage | Erfolg | Fehler (Status, `error`) |
+| --- | --- | --- | --- |
+| `/api/auth/start` | `{ email, returnTo, brand: "ab3d" \| "cappatex" }` | `202 { ok: true, challengeId, expiresInSeconds, resendAfterSeconds }` – **immer neutral**, auch wenn kein Konto existiert | `400 invalid_email` · `429 rate_limited { retryAfterSeconds }` · `503 login_unavailable` |
+| `/api/auth/verify` | `{ challengeId, code }` (6 Ziffern) | `200 { ok: true, returnTo }` + neues HttpOnly-Sitzungscookie | `400 invalid_code { attemptsRemaining? }` · `410 code_expired` · `429 too_many_attempts { retryAfterSeconds }` · `503 login_unavailable` |
+| `/api/auth/logout` | `{}` | `204` | – |
+| `GET /api/account` | – | bisherige Struktur unverändert | `401` wie heute |
+
+- `returnTo` prüft der Server erneut (nur relative Pfade). Das Frontend nimmt eine unsichere Server-Antwort nicht an.
+- `brand` steuert Absendername und Gestaltung der E-Mail (AB3D bzw. CAPPATEX).
+- `404/405/501/503` zeigt das Frontend als „noch nicht freigeschaltet“ mit Link zum bisherigen Login.
+- Keine Tokens im Local/Session Storage; das Frontend speichert nichts.
 
 ### D.5 Studio-Autosave (Vorschlag für X-09, optional)
 - `PUT /api/cappatex/drafts/current { productId, variantId, side, designId, placement, updatedAt }` → `{ saved: true, updatedAt }`
@@ -270,7 +290,8 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 | B-07 | **Rechtliche Angaben:** verantwortliche Person/Firma, Adresse, Kontakt je Marke | Impressum, Datenschutz, AGB | bis 12.12. |
 | B-08 | **Verkaufspreise und Margen** festlegen (CAPPATEX-Varianten, AB3D-Kalkulation) | Nichts darf erfunden werden | bis 12.12. |
 | B-09 | **Versandbedingungen CH/LI** bestätigen (Tarife, Gratisversand ab CHF 80?) | Anzeige und Checkout müssen übereinstimmen | bis 12.12. |
-| B-10 | **Login-Entscheidung:** Shopify-Kundenkonten zusätzlich zu ChatGPT? | Kaufen ohne ChatGPT-Konto | bis 05.12. |
+| B-10 | ~~Login-Entscheidung~~ **entschieden 02.12.:** eigenes Login per E-Mail-Code, Google/Apple später | – | erledigt |
+| B-10a | **Mail-Anbieter für die Login-Codes freigeben** (Kosten, Absenderadresse je Marke). Codex schlägt den Anbieter vor. | Ohne E-Mail-Versand kein Login ohne ChatGPT | bis ca. 08.12. |
 | B-11 | **Testbestellungen** freigeben (Betrag, Produkt, Zahlungsart) | Echte Zahlung/Produktion nur mit deiner Zustimmung | nach X-04/X-05 |
 | B-12 | **Produktionsfreigaben** (AB3D-Fertigung, CAPPATEX-Druck) | Manuelle Freigabe bleibt Pflicht | laufend |
 | B-13 | **Veröffentlichung** freigeben | Erst nach allen Prüfungen | vor 23.12. |
@@ -279,4 +300,5 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 ## Änderungsprotokoll
 
 - 02.12.2026 21:45 UTC – erste Fassung (Claude), Ausgangscommit `f504f03`.
+- 02.12.2026 – Codex-Branch/PR #10 eingetragen; Login-Entscheidung (E-Mail-Code) übernommen: X-07 neu, D.4 neu, B-10a neu; C-07 Oberfläche fertig, nicht aktiv; X-02 Rückmeldung Codex vermerkt (Claude).
 - 02.12.2026 – C-02 erledigt (`d3854f8`); C-03 Teil 1 (`456ffbc`): Studio-Editor; Teststand 979/979; X-09 um Prüfbitte ergänzt (Claude).

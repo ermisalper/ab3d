@@ -1,7 +1,9 @@
 # Kundenlogin ohne ChatGPT-Konto – Empfehlung
 
-Stand: 02.12.2026 · Status: **Empfehlung, nichts umgesetzt.** Das bestehende Login bleibt unverändert,
-bis Betreiber und ChatGPT/Codex die Umsetzung abgestimmt haben (Aufgabe X-07).
+Stand: 02.12.2026 · **Entscheidung des Betreibers (02.12.2026): eigenes Kundenlogin, passwortlos per
+E-Mail-Code; Google und Apple später.** Die Shopify-Empfehlung unten ist damit überholt und bleibt nur als
+Vergleich stehen. Umsetzung Backend: ChatGPT/Codex (X-07, `docs/CODEX-BACKEND-LAUNCH-2026-12.md`).
+Oberfläche: Claude (C-07, Vertrag D.4 im Handoff). Das bestehende Login bleibt aktiv, bis X-07 abgenommen ist.
 
 ## Heutiger Stand (im Code geprüft)
 
