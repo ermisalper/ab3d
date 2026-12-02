@@ -21,6 +21,15 @@ import { designStateUrl, readDesignState, retainedPlacement, verifiedDesignSelec
   type ProductConfigurations } from "../cappatex-design-state";
 
 const styles = ["Minimal", "Illustrativ", "Retro", "Streetwear"];
+const canvasOptions = [["portrait", "Hochformat", "2048 × 3072 px"], ["square", "Quadratisch", "2048 × 2048 px"], ["landscape", "Querformat", "3072 × 2048 px"]] as const;
+const ideaStarters = [
+  "Ein Bergpanorama als kräftige Linienzeichnung in Schwarz, mittig, ohne Text",
+  "Eine Retro-Sonne mit Wellen in Orange und Creme, rund angeordnet, ohne Text",
+  "Abstrakte Formen in Kobaltblau und Schwarz im Streetwear-Stil, ohne Text",
+  "Eine kleine Katze mit Sonnenbrille als Illustration, verspielt, ohne Text",
+];
+const UPLOAD_TYPES = ["image/png", "image/jpeg"];
+const fileSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 const money = (amount: number, currency: string) => new Intl.NumberFormat("de-CH", { style: "currency", currency }).format(amount);
 const centimetres = (value: number) => value < .1 ? "<0.1" : new Intl.NumberFormat("de-CH", { maximumFractionDigits: 1 }).format(Math.floor(value * 10 + 1e-9) / 10);
 type DesignVariant = CappatexDesignProduct["variants"][number];
@@ -138,6 +147,11 @@ export default function CappatexDesigner() {
   const [uploadEnabled, setUploadEnabled] = useState(false);
   const [source, setSource] = useState("prompt");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  // Local thumbnail of the chosen file only; nothing is uploaded until "Eigenes Bild übernehmen".
+  const [localFilePreview, setLocalFilePreview] = useState("");
+  const localFilePreviewRef = useRef("");
+  const [dropActive, setDropActive] = useState(false);
+  useEffect(() => () => { if (localFilePreviewRef.current) URL.revokeObjectURL(localFilePreviewRef.current); }, []);
   const [imageRights, setImageRights] = useState(false);
   const [uploadedArtwork, setUploadedArtwork] = useState(false);
   const [previewSize, setPreviewSize] = useState<ArtworkSize>({ width: 512, height: 768 });
@@ -221,6 +235,13 @@ export default function CappatexDesigner() {
   const redoPlacement = () => { const next = history.future[0]; if (!next) return;
     setPlacementHistory({ key: historyKey, past: [...history.past, placement], future: history.future.slice(1) }); setPlacement(next); };
   const canEditPlacement = Boolean(image && variant && !busy);
+  const chooseUploadFile = (file: File | null) => {
+    if (file && !UPLOAD_TYPES.includes(file.type)) { setError("Bitte wähle ein PNG- oder JPG-Bild."); return; }
+    if (localFilePreviewRef.current) URL.revokeObjectURL(localFilePreviewRef.current);
+    const url = file && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "";
+    localFilePreviewRef.current = url; setLocalFilePreview(url);
+    setUploadFile(file); setImageRights(false); setError(""); setCreationError(null);
+  };
   const printQuality = geometry && variant && geometry.dpi !== undefined && Number.isFinite(geometry.dpi)
     ? geometry.dpi >= variant.area.minDpi * 1.5 ? "excellent" : geometry.dpi >= variant.area.minDpi ? "good" : "low" : null;
   const galleryHint = !galleryChoice.visibility ? "Bitte wähle, ob dein Motiv privat bleibt oder für die Galerie vorgeschlagen wird."
@@ -643,20 +664,24 @@ export default function CappatexDesigner() {
         <section className="cappatex-step" id="cappatex-motif" tabIndex={-1} aria-labelledby="cappatex-motif-heading">
           <div className="cappatex-step-heading"><div><h3 id="cappatex-motif-heading">Was ist deine Idee?</h3></div></div>
           <fieldset className="cappatex-styles cappatex-source"><legend>Wie möchtest du starten?</legend>
-            <button type="button" aria-pressed={source === "prompt"} className={source === "prompt" ? "active" : ""} disabled={Boolean(busy)} onClick={() => setSource("prompt")}>Mit KI gestalten</button>
-            <button type="button" aria-pressed={source === "upload"} className={source === "upload" ? "active" : ""} disabled={Boolean(busy)} onClick={() => setSource("upload")}>Eigenes Bild verwenden</button>
+            <button type="button" aria-pressed={source === "prompt"} className={source === "prompt" ? "active" : ""} aria-label="Mit KI gestalten" data-hint="Idee beschreiben, KI erstellt das Motiv" data-icon="✦" disabled={Boolean(busy)} onClick={() => setSource("prompt")}>Mit KI gestalten</button>
+            <button type="button" aria-pressed={source === "upload"} className={source === "upload" ? "active" : ""} aria-label="Eigenes Bild verwenden" data-hint="PNG oder JPG hochladen, ohne KI" data-icon="↑" disabled={Boolean(busy)} onClick={() => setSource("upload")}>Eigenes Bild verwenden</button>
           </fieldset>
           {source === "prompt" ? <>
           <label className="cappatex-prompt"><span>Idee beschreiben</span><textarea aria-describedby="cappatex-prompt-help" value={prompt} maxLength={500} disabled={Boolean(busy)}
             onChange={e => setPrompt(e.target.value)} placeholder="Zum Beispiel: Eine alpine Blume als ruhige Linienzeichnung in Terracotta und Creme, ohne Text" />
             <small>{prompt.length}/500 Zeichen</small></label>
+          {!prompt.trim() && <div className="cappatex-idea-starters" role="group" aria-label="Ideen zum Start">
+            <span>Ideen zum Start:</span>
+            {ideaStarters.map(idea => <button type="button" key={idea} disabled={Boolean(busy)} onClick={() => setPrompt(idea)}>{idea.split(",")[0]}</button>)}
+          </div>}
           <p className="cappatex-prompt-help" id="cappatex-prompt-help">Die KI setzt deine Angaben zu Motiv, Farben, Anordnung und Schriftzug in ein Bild um. <strong>Beispiel:</strong> «Eine alpine Blume in Terracotta und Creme, mittig, kräftige Linien, ohne Text.»</p>
           <CappatexPromptHelper value={prompt} onApply={setPrompt} disabled={Boolean(busy)} />
           <fieldset className="cappatex-styles"><legend>Bildstil</legend>{styles.map(value => <button type="button" key={value} aria-pressed={style === value}
             disabled={Boolean(busy)} className={style === value ? "active" : ""} onClick={() => setStyle(value)}>{value}</button>)}</fieldset>
-          <details className="cappatex-detail"><summary>Format & Auflösung</summary><label className="cappatex-field">Motivformat<select value={canvas} disabled={Boolean(busy)} onChange={e => setCanvas(e.target.value)}>
-            <option value="portrait">Hochformat · 2048 × 3072 px</option><option value="square">Quadratisch · 2048 × 2048 px</option><option value="landscape">Querformat · 3072 × 2048 px</option>
-          </select></label></details>
+          <fieldset className="cappatex-styles cappatex-canvas-options"><legend>Motivformat</legend>{canvasOptions.map(([value, label, size]) => <button type="button" key={value}
+            aria-pressed={canvas === value} className={canvas === value ? "active" : ""} data-canvas={value} disabled={Boolean(busy)} onClick={() => setCanvas(value)}
+            title={size}><i aria-hidden="true" />{label}</button>)}</fieldset>
           <details className="cappatex-create-review"><summary>Weiter zur Erstellung <span aria-hidden="true">→</span></summary>
           <GalleryConsent studio="cappatex" compact value={galleryChoice} onChange={setGalleryChoice} disabled={Boolean(busy)}/>
           <label className="legal-consent cappatex-consent"><input type="checkbox" checked={confirmed} disabled={!generationEnabled || Boolean(busy)} onChange={e => setConfirmed(e.target.checked)} />
@@ -668,7 +693,14 @@ export default function CappatexDesigner() {
             : "Die Erstellung ist für dein Konto noch nicht freigegeben."}</p>
           </details>
           </> : <div className="cappatex-upload">
-            <label className="cappatex-field">Bild auswählen<input type="file" accept="image/png,image/jpeg" disabled={Boolean(busy)} onChange={e => { setUploadFile(e.target.files?.[0] || null); setImageRights(false); setError(""); setCreationError(null); }} /></label>
+            <label className={`cappatex-dropzone${dropActive ? " is-active" : ""}${uploadFile ? " has-file" : ""}`}
+              onDragOver={e => { if (busy) return; e.preventDefault(); setDropActive(true); }} onDragLeave={() => setDropActive(false)}
+              onDrop={e => { e.preventDefault(); setDropActive(false); if (!busy) chooseUploadFile(e.dataTransfer?.files?.[0] || null); }}>
+              <input type="file" accept="image/png,image/jpeg" disabled={Boolean(busy)} onChange={e => chooseUploadFile(e.target.files?.[0] || null)} />
+              {uploadFile && localFilePreview ? <img src={localFilePreview} alt="" /> : <span className="cappatex-dropzone-icon" aria-hidden="true">↑</span>}
+              <span className="cappatex-dropzone-text"><b>{uploadFile ? uploadFile.name : "Bild auswählen"}</b>
+                <small>{uploadFile ? `${fileSize(uploadFile.size)} · Noch nicht übernommen · Tippen zum Ändern` : "Hierher ziehen oder tippen zum Auswählen"}</small></span>
+            </label>
             <p>PNG oder JPG · maximal 12 MB und 6,29 Megapixel. Ohne KI-Bearbeitung.</p>
             <details className="cappatex-detail"><summary>Welche Bildgrösse brauche ich?</summary><p>2048 × 3072 Pixel reichen bei {uploadExampleDpi} dpi für höchstens {centimetres(uploadExample.maxWidthCm)} × {centimetres(uploadExample.maxHeightCm)} cm Motivgrösse.
               Grosse Druckflächen können damit nur teilweise bedeckt werden. Nach der Übernahme siehst du die Druckgrössen-Hilfe für deine Datei.
@@ -691,7 +723,11 @@ export default function CappatexDesigner() {
         <div className="cappatex-preview-head" hidden={stage === 3}><div><small>{stage === 1 ? "Deine Vorschau" : "2 · Produkt gestalten"}</small><h3 id="cappatex-product-heading">{stage === 1 ? "Dein Motiv" : product?.name || "Dein Motiv"}</h3></div>
           {stage === 2 && variant && <b>{variant.price ? money(Number(variant.price.amount), variant.price.currencyCode) : "Gestaltungsvorschau"}</b>}</div>
         <div className="cappatex-motif-preview" hidden={stage !== 1}>
-          {image ? <img src={image} alt="Dein aktuelles Motiv" /> : <div><span aria-hidden="true">✦</span><h4>Hier beginnt dein Design.</h4><p>Deine Idee wird zum Motiv. Danach wählst du dein Produkt.</p></div>}
+          {image ? <img src={image} alt="Dein aktuelles Motiv" /> : <div className="cappatex-motif-frame" data-canvas={source === "upload" ? "upload" : canvas}>
+            <span aria-hidden="true">✦</span><h4>Hier beginnt dein Design.</h4>
+            <p>{source === "prompt" && prompt.trim() ? `«${prompt.trim().length > 140 ? `${prompt.trim().slice(0, 140)} …` : prompt.trim()}»` : "Deine Idee wird zum Motiv. Danach wählst du dein Produkt."}</p>
+            {source === "prompt" && <small>{style} · {canvasOptions.find(([value]) => value === canvas)?.[1]}</small>}
+          </div>}
           {image && <button type="button" className="button primary" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt dazu auswählen →</button>}
         </div>
         <div className="cappatex-product-tools" hidden={stage !== 2}>
