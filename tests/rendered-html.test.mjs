@@ -221,23 +221,13 @@ test("CAPPATEX hero behaves like an accessible interactive print press", async (
   assert.match(css, /@media\(prefers-reduced-motion:reduce\).*\.cappatex-press-scene\.is-pressing/s);
 });
 
-test("route-aware brand intro prints AB3D and CAPPATEX with reduced-motion support", async () => {
-  const [intro, css] = await Promise.all([
-    read("app/brand-intro.tsx"),
-    read("app/ui-refresh.css"),
+test("no blocking intro animation: both sites are visible and usable immediately", async () => {
+  const [layout, sections, studio, css] = await Promise.all([
+    read("app/layout.tsx"), read("app/shop-sections.tsx"), read("app/cappatex/cappatex-studio.tsx"), read("app/ui-refresh.css"),
   ]);
-
-  assert.match(intro, /usePathname/);
-  assert.match(intro, /pathname\.startsWith\("\/cappatex"\)/);
-  assert.match(intro, /CAPPATEX/);
-  assert.match(intro, /Idee wird Schicht für Schicht Form/);
-  assert.match(css, /@keyframes printerHeadPass/);
-  assert.match(css, /@keyframes textileHeadPass/);
-  assert.match(css, /@keyframes printedBrandReveal/);
-  assert.match(intro, /INTRO_DURATION_MS = 5000/);
-  assert.match(intro, /Startanimation überspringen/);
-  assert.match(intro, /sessionStorage/);
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)[\s\S]*?display: none !important/);
+  for (const source of [layout, sections, studio]) assert.doesNotMatch(source, /BrandIntro|brand-intro/);
+  assert.doesNotMatch(css, /\.brand-intro|workshopCurtain|printerHeadPass/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
 });
 
 test("CAPPATEX keeps generation guarded and never generates or submits production after payment", async () => {

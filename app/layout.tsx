@@ -7,7 +7,6 @@ import "./token-shop.css";
 import "./ab3d-operations.css";
 import "./production-inquiry.css";
 import "./brand-system.css";
-import BrandIntro from "./brand-intro";
 import { BRANDS } from "./brand";
 
 export const metadata: Metadata = {
@@ -35,5 +34,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: BRANDS.ab3d.themeColor };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="de-CH"><body className="brand-scope brand-ab3d"><a className="skip-link" href="#main-content">Direkt zum Inhalt</a><BrandIntro />{children}</body></html>;
+  return <html lang="de-CH"><body className="brand-scope brand-ab3d"><a className="skip-link" href="#main-content">Direkt zum Inhalt</a>{children}</body></html>;
 }

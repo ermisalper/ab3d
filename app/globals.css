@@ -471,7 +471,6 @@ section[id],:target{scroll-margin-top:132px}
 }
 
 @media(prefers-reduced-motion:reduce){
-  .brand-intro{display:none}
   .cappatex-hero-shirt,.cappatex-thread{animation:none}
   .button,.add-button,.product-card,.header-menu-button i,.mobile-site-navigation{transition:none}
 }

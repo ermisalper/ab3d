@@ -2,7 +2,6 @@ import Link from "next/link";
 import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
-import { ReplayBrandIntro } from "./brand-intro";
 
 export function ShopHero({ productCount }: { productCount: number }) {
   return (
@@ -70,7 +69,7 @@ const footerGroups = [
 export function ShopFooter() {
   return (
     <footer>
-      <div className="footer-brand"><a className="brand" href="#top" aria-label="AB3D Swiss Startseite"><BrandLogo brand="ab3d" /></a><p>Individuelle 3D-Objekte – gestaltet mit KI, geprüft und gefertigt in der Schweiz.</p><ReplayBrandIntro studio="ab3d"/></div>
+      <div className="footer-brand"><a className="brand" href="#top" aria-label="AB3D Swiss Startseite"><BrandLogo brand="ab3d" /></a><p>Individuelle 3D-Objekte – gestaltet mit KI, geprüft und gefertigt in der Schweiz.</p></div>
       {footerGroups.map((group) => <div key={group.title}><b>{group.title}</b>{group.links.map(([label, href]) => href.startsWith("mailto:") || href === "/kontakt" ? <a href={href} key={href} target={href === "/kontakt" ? "_blank" : undefined} rel={href === "/kontakt" ? "noopener noreferrer" : undefined} aria-label={href === "/kontakt" ? "Kontakt (neuer Tab)" : undefined}>{label}{href === "/kontakt" && " ↗"}</a> : <Link href={href} key={href}>{label}</Link>)}</div>)}
       <small>© 2026 AB3D Swiss · Designed & made in Switzerland</small>
     </footer>

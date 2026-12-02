@@ -6,7 +6,6 @@ import SiteHeader from "../site-header";
 import CappatexDesigner from "./cappatex-designer";
 import type { ShopifyCatalogProduct } from "../shopify-catalog";
 import FinishedCollection from "./finished-collection";
-import { ReplayBrandIntro } from "../brand-intro";
 
 const heroPrints = [
   { id: "alpine", label: "Alpine Bloom", mark: "✦", lineOne: "ALPINE", lineTwo: "BLOOM" },
@@ -102,7 +101,7 @@ export default function CappatexStudio({ userName, finishedProducts, storeDomain
       </section>
 
       <footer className="cappatex-footer">
-        <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung und Poster gedruckt.</p><ReplayBrandIntro studio="cappatex"/></div>
+        <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung und Poster gedruckt.</p></div>
         <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex#kollektion">Fertige Artikel</Link></div>
         <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/recht">Rechtscenter</Link><Link href="/recht/impressum">Impressum</Link><Link href="/recht/datenschutz">Datenschutz</Link><Link href="/recht/agb">AGB</Link><Link href="/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
         <small>© 2026 CAPPATEX · Designed in Switzerland</small>
