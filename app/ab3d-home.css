@@ -226,3 +226,53 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 }
 @keyframes abSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .brand-ab3d .quick-modal { animation: none; } }
+
+/* ---------- KI-3D-Studio (nur AB3D): Graphit statt Grün, kompakte Vorlagen ---------- */
+.brand-ab3d .ai-studio { background: #121417; }
+.brand-ab3d .ai-studio-heading em { color: var(--brand-aluminium); }
+.brand-ab3d .creation-browser { background: #0c0d0f; border-color: rgb(255 255 255 / 10%); border-radius: 18px; }
+.brand-ab3d .creation-card { background: #1b1e22; border-color: rgb(255 255 255 / 8%); }
+.brand-ab3d .creation-card:hover, .brand-ab3d .creation-card.selected { border-color: rgb(255 255 255 / 40%); }
+.brand-ab3d .creation-filters button { background: #1b1e22; }
+.brand-ab3d .design-agent { background: #17191c; }
+.brand-ab3d .agent-manufacturing-plan { background: #101215; }
+.brand-ab3d .agent-question-card { background: #1f2226; }
+.brand-ab3d .agent-options button.selected > i { background: var(--brand-signal); }
+.brand-ab3d .meshy-brief { background: #17191c; }
+.brand-ab3d .generate-button, .brand-ab3d .result-actions, .brand-ab3d .product-guidance > span, .brand-ab3d .selected-creation > span,
+.brand-ab3d .size-config button, .brand-ab3d .viewer-controls button, .brand-ab3d .quality-upgrade button, .brand-ab3d .production-status-buttons button { background-color: var(--brand-graphite); }
+.brand-ab3d .generate-button:not(:disabled):hover { background-color: var(--brand-signal); }
+.brand-ab3d .token-overview { background: var(--brand-graphite); }
+.brand-ab3d .assistant-launcher span, .brand-ab3d .assistant-panel header, .brand-ab3d .assistant-messages p.user { background: var(--brand-graphite); }
+
+/* Studio-Seite: eigene Überschrift genügt, Studio startet direkt mit Schritt 1 */
+.ab-studio-page .ai-studio-heading { display: none; }
+.ab-studio-page .ai-studio { padding-top: 28px; }
+
+@media (max-width: 640px) {
+  .brand-ab3d .ai-studio { padding: 20px 12px 48px; }
+  .brand-ab3d .creation-browser { padding: 18px 12px; }
+  .brand-ab3d .creation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .brand-ab3d .creation-art { aspect-ratio: 1 / 1; height: auto; }
+  .brand-ab3d .creation-card-copy { padding: 10px 10px 12px; }
+  .brand-ab3d .creation-card-copy strong { font-size: 14px; line-height: 1.25; }
+  .brand-ab3d .creation-card-copy small { display: none; }
+  .brand-ab3d .creation-card-copy em { font-size: 10px; }
+}
+.brand-ab3d .creation-filters button.active, .brand-ab3d .creation-filters button:hover { background: var(--brand-paper); color: var(--brand-graphite); border-color: var(--brand-paper); }
+.brand-ab3d .free-idea-start { background: linear-gradient(135deg, #24272c, #17191c); border-color: rgb(255 255 255 / 22%); }
+.brand-ab3d .free-idea-symbol { background: var(--brand-paper); color: var(--brand-graphite); }
+.brand-ab3d .ai-input-panel { background: #fff; }
+.brand-ab3d .ai-output-panel { background: #e4e6e9; }
+.brand-ab3d .model-stage { background: radial-gradient(circle at 50% 46%, #ffffff 0, #eceef0 55%, #dadde1 100%); }
+.brand-ab3d .viewer-topbar { color: var(--brand-graphite); border-bottom-color: var(--line); }
+.brand-ab3d .process-stages span.active { color: var(--brand-graphite); }
+.brand-ab3d .process-stages span.active i { background: var(--brand-signal); border-color: var(--brand-signal); }
+.brand-ab3d .process-stages span.done i { background: var(--brand-graphite); border-color: var(--brand-graphite); }
+.brand-ab3d .product-guidance { background: var(--brand-paper); border-left-color: var(--brand-graphite); color: var(--brand-graphite); }
+.brand-ab3d .ai-mode-tabs button span { background: #e6e7e9; color: var(--brand-graphite); }
+.brand-ab3d .ai-mode-tabs button.active { border-color: var(--brand-graphite); }
+.brand-ab3d .ai-mode-tabs button.active span { background: var(--brand-graphite); color: #fff; }
+.brand-ab3d .progress-area { color: var(--brand-graphite); }
+.brand-ab3d .progress-area > div:first-child, .brand-ab3d .progress-area > div:first-child * { color: var(--brand-graphite); }
+.brand-ab3d .progress-track { background: #d1d4d8; }
