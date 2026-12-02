@@ -188,3 +188,41 @@
 .brand-ab3d .faq-section > div:first-child > p:last-child { margin-top: 16px; }
 .brand-ab3d .scroll-progress { background: var(--brand-signal); }
 @media (min-width: 640px) { .brand-ab3d .home-plan-grid { scroll-padding-inline: 0; } }
+
+/* ---------- Schnellansicht & Warenkorb (nur AB3D) ---------- */
+body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant-widget { display: none; }
+.brand-ab3d .quick-modal { background: #fff; border-radius: 20px; }
+.brand-ab3d .quick-art { background: #e9eaec; }
+.brand-ab3d .quick-art > span { font: 500 10px/1.2 var(--font-mono); letter-spacing: .08em; color: var(--brand-steel); }
+.brand-ab3d .quick-copy .eyebrow { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; color: var(--brand-steel); }
+.brand-ab3d .quick-copy h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1; letter-spacing: -.045em; }
+.brand-ab3d .quick-detail { border-radius: 12px; border-color: var(--line); }
+.brand-ab3d .quick-detail b { font-family: var(--font-mono); }
+.brand-ab3d .color-options button, .brand-ab3d .size-options button { border-radius: 12px; border-color: var(--line); background: #fff; color: var(--ink); }
+.brand-ab3d .color-options button.active, .brand-ab3d .size-options button.active { background: var(--brand-graphite); border-color: var(--brand-graphite); color: #fff; }
+.brand-ab3d .size-options button.active small { color: var(--brand-aluminium); }
+.brand-ab3d .quick-buy { background: #fff; }
+.brand-ab3d .quick-buy strong { font: 600 26px/1 var(--font-mono); letter-spacing: -.04em; }
+.brand-ab3d .quick-buy .button.primary { min-height: 52px; padding: 0 26px; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 14px; }
+.brand-ab3d .quick-close { background: #fff; box-shadow: 0 4px 14px rgb(20 22 25 / 12%); }
+
+.brand-ab3d .cart-drawer { background: #fff; }
+.brand-ab3d .cart-head small, .brand-ab3d .shipping-progress span { font-family: var(--font-mono); letter-spacing: .06em; }
+.brand-ab3d .shipping-progress { background: var(--brand-paper); }
+.brand-ab3d .shipping-progress i { background: #e2e4e7; }
+.brand-ab3d .shipping-progress i b { background: var(--brand-graphite); }
+.brand-ab3d .cart-thumb { border-radius: 10px; overflow: hidden; background: #e9eaec; }
+.brand-ab3d .cart-item small { font-family: var(--font-mono); font-size: 12px; }
+.brand-ab3d .cart-item button { border-radius: 8px; }
+.brand-ab3d .cart-summary b, .brand-ab3d .checkout-total b { font-family: var(--font-mono); letter-spacing: -.03em; }
+.brand-ab3d .cart-drawer .button.primary.full { min-height: 54px; text-transform: none; letter-spacing: 0; font-size: 15px; }
+
+@media (max-width: 760px) {
+  .brand-ab3d .quick-modal { inset: auto 0 0 0; transform: none; width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; animation: abSheetUp .32s var(--ease-out, ease) both; }
+  .brand-ab3d .quick-art { height: 46vh; max-height: 360px; }
+  .brand-ab3d .quick-copy { padding: 22px 20px 0; }
+  .brand-ab3d .quick-buy { margin: 22px -20px 0; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgb(20 22 25 / 6%); }
+  .brand-ab3d .quick-buy .button.primary { flex: 1; }
+}
+@keyframes abSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .brand-ab3d .quick-modal { animation: none; } }

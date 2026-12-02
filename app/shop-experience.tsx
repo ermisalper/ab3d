@@ -5,6 +5,7 @@ import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
 import { FaqSection, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
+import { AB3D_CART_STORAGE_KEY, restoreCart, serializeCart } from "./shop-cart-storage";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -20,6 +21,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  const [cartRestored, setCartRestored] = useState(false);
 
   const categories = useMemo(() => ["Alle", ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const shownProducts = filter === "Alle" ? products : products.filter((product) => product.category === filter);
@@ -33,6 +35,24 @@ export default function ShopExperience({ user, products }: { user: { displayName
   );
   const shipping = subtotal >= 80 || subtotal === 0 ? 0 : 9;
   const total = subtotal + shipping;
+
+  useEffect(() => {
+    // Gespeicherten Warenkorb erst nach dem Laden übernehmen (kein Hydrationsunterschied).
+    const timer = window.setTimeout(() => {
+      let raw: string | null = null;
+      try { raw = window.localStorage.getItem(AB3D_CART_STORAGE_KEY); } catch { raw = null; }
+      const restored = restoreCart(raw, products);
+      setCart((current) => Object.keys(current).length ? current : restored.cart);
+      setSelections((current) => ({ ...restored.selections, ...current }));
+      setCartRestored(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [products]);
+
+  useEffect(() => {
+    if (!cartRestored) return;
+    try { window.localStorage.setItem(AB3D_CART_STORAGE_KEY, serializeCart({ cart, selections })); } catch { /* Speicher nicht verfügbar: Warenkorb bleibt nur in diesem Tab. */ }
+  }, [cart, selections, cartRestored]);
 
   useEffect(() => {
     // Ältere Links auf das frühere Studio der Startseite führen zur eigenen Studio-Seite.
