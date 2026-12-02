@@ -219,10 +219,13 @@ export async function POST(request: Request) {
           body: JSON.stringify(payload), signal: AbortSignal.timeout(60_000),
         });
         const created = await response.json() as { id?: string };
-        if (!response.ok || !created.id) throw new Error("order_creation_uncertain");
+        if (!response.ok || typeof created.id !== "string" || !created.id.trim() || created.id !== created.id.trim()) throw new Error("order_creation_uncertain");
         return created.id;
       },
-      finish: async printifyId => { await env.DB.prepare(FINISH_CREATE).bind(printifyId, Date.now(), id).run(); },
+      finish: async printifyId => {
+         const saved = await env.DB.prepare(FINISH_CREATE).bind(printifyId, Date.now(), id).run();
+         if (saved.success !== true || saved.meta?.changes !== 1) throw new Error("order_persistence_unconfirmed");
+       },
       hold: async () => { await env.DB.prepare("UPDATE cappatex_fulfillments SET state = 'manual_review', error_code = ?, updated_at = ? WHERE id = ? AND state = 'preparing'")
         .bind(preparationErrorCode, Date.now(), id).run(); },
     });

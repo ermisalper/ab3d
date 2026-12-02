@@ -1264,6 +1264,24 @@ describe("offline real CAPPATEX checkout and paid-webhook routes", { concurrency
     assert.equal(fixture.requests.some(request => /send_to_production|publish|openai|meshy|preview-must-not/.test(request.url)), false);
   });
 
+  test("an unconfirmed final D1 write never reports a ready draft or retries remote order creation", async () => {
+    const snapshot = await checkedSnapshot(await seedDesign()), order = paidOrder(snapshot);
+    const prepare = fixture.db.prepare.bind(fixture.db);
+    fixture.db.prepare = sql => {
+      const statement = prepare(sql);
+      if (!sql.startsWith("UPDATE cappatex_fulfillments SET state = 'draft_ready'")) return statement;
+      return { bind: () => ({ run: async () => ({ success: true, meta: { changes: 0 } }) }) };
+    };
+    const response = await callWebhook(order);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, "creation_uncertain");
+    assert.equal(fulfillment().state, "creating");
+    assert.equal(fixture.orders.length, 1);
+    const repeat = await callWebhook(order, "offline-unconfirmed-finish-repeat");
+    assert.equal((await repeat.json()).status, "creating");
+    assert.equal(fixture.orders.length, 1);
+  });
+
   test("two snapshots of the same blank keep different original images, placements and draft IDs", async () => {
     const firstDesign = await seedDesign("A", 31), secondDesign = await seedDesign("B", 211);
     const first = await checkedSnapshot(firstDesign);
