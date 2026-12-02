@@ -173,7 +173,7 @@ export async function POST(request: Request) {
                 contents: encodeBase64(file.bytes) }), signal: AbortSignal.timeout(60_000),
             });
             const image = await upload.json() as { id?: string; width?: number; height?: number };
-            if (!upload.ok || !image.id || image.width !== file.width || image.height !== file.height) throw new Error("upload_failed");
+            if (![200, 201].includes(upload.status) || !image.id || image.width !== file.width || image.height !== file.height) throw new Error("upload_failed");
             images[file.position] = { id: image.id, width: file.width, height: file.height };
             if (snapshot.schemaVersion === 2) await env.DB.prepare("UPDATE cappatex_fulfillment_lines SET printify_image_id = ? WHERE snapshot_id = ? AND fulfillment_id = ?")
               .bind(JSON.stringify({ schemaVersion: 2, images: Object.fromEntries(Object.entries(images).map(([side, value]) => [side, value.id])) }), snapshot.id, id).run();
@@ -185,7 +185,7 @@ export async function POST(request: Request) {
           });
           const template = await templateResponse.json() as { id?: string; blueprint_id?: number; print_provider_id?: number; variants?: Array<{ id: number; price: number }> };
           const price = template.variants?.find(variant => variant.id === snapshot.variant.printifyVariantId)?.price;
-          if (!templateResponse.ok || template.id !== snapshot.profile.printifyProductId || template.blueprint_id !== snapshot.profile.blueprintId
+          if (templateResponse.status !== 200 || template.id !== snapshot.profile.printifyProductId || template.blueprint_id !== snapshot.profile.blueprintId
             || template.print_provider_id !== snapshot.profile.providerId || price === undefined) throw new Error("template_changed");
           // Use the uploaded original's ID, never Printify's preview URL. Each snapshot owns its own unpublished draft.
           const draftResponse = await fetch(`${productRoot}.json`, {
@@ -194,7 +194,7 @@ export async function POST(request: Request) {
               : draftProductPayload(snapshot, image!.id, price)), signal: AbortSignal.timeout(60_000),
           });
           const draft = await draftResponse.json();
-          if (!draftResponse.ok || !(snapshot.schemaVersion === 2 ? preparedDraftMatches(draft, snapshot.preparation, images)
+          if (![200, 201].includes(draftResponse.status) || !(snapshot.schemaVersion === 2 ? preparedDraftMatches(draft, snapshot.preparation, images)
             : draftMatchesSnapshot(draft, snapshot, image!.id))) throw new Error("draft_mismatch");
           await env.DB.prepare("UPDATE cappatex_fulfillment_lines SET printify_product_id = ?, printify_image_id = ? WHERE snapshot_id = ? AND fulfillment_id = ?")
             .bind(draft.id, snapshot.schemaVersion === 2
@@ -219,7 +219,8 @@ export async function POST(request: Request) {
           body: JSON.stringify(payload), signal: AbortSignal.timeout(60_000),
         });
         const created = await response.json() as { id?: string };
-        if (!response.ok || typeof created.id !== "string" || !created.id.trim() || created.id !== created.id.trim()) throw new Error("order_creation_uncertain");
+        // HTTP202 accepts work but does not confirm completion, even with an ID.
+        if (![200, 201].includes(response.status) || typeof created.id !== "string" || !created.id.trim() || created.id !== created.id.trim()) throw new Error("order_creation_uncertain");
         return created.id;
       },
       finish: async printifyId => {

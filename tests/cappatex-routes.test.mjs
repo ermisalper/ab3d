@@ -209,7 +209,7 @@ function offlineFetch(fixture) {
         const uploaded = { id: `local-upload-${fixture.uploads.length + 1}`, width: header.getUint32(16), height: header.getUint32(20),
           preview_url: "https://example.test/low-resolution-preview-must-not-be-used.png" };
         fixture.uploads.push({ ...uploaded, bytes, fileName: body.file_name });
-        return json(uploaded);
+        return Response.json(uploaded, { status: fixture.acceptedStep === "upload" ? 202 : fixture.completedStatus || 200 });
       }
       if (method === "POST" && url.pathname === `${root}/products.json`) {
         const id = `local-draft-${fixture.drafts.length + 1}`;
@@ -219,12 +219,12 @@ function offlineFetch(fixture) {
             placeholders: printArea.placeholders.map(placeholder => ({ ...placeholder, decoration_method: area.decorationMethod })) })) };
         fixture.changeDraft?.(draft);
         fixture.drafts.push(draft);
-        return json(draft);
+        return Response.json(draft, { status: fixture.acceptedStep === "product" ? 202 : fixture.completedStatus || 200 });
       }
       if (method === "POST" && url.pathname === `${root}/orders.json`) {
         fixture.orders.push(structuredClone(body));
         if (fixture.orderTimeout) throw new Error("Synthetic timeout after remote acceptance");
-        return json({ id: `local-order-${fixture.orders.length}` });
+        return Response.json({ id: `local-order-${fixture.orders.length}` }, { status: fixture.acceptedStep === "order" ? 202 : fixture.completedStatus || 200 });
       }
     }
     fixture.unexpected.push(`${method} ${url.href}`);
@@ -1913,6 +1913,7 @@ describe("offline immutable multi-side print preparations", { concurrency: false
 
   for (const mode of ["front", "back", "both"]) test(`approved ${mode} preparation reaches exactly one order with exact full-canvas files and centred placement`, async () => {
     const { candidate, id, saved, front, back } = await readyPrepared(mode);
+    if (mode === "both") fixture.completedStatus = 201; // Exercise Created as well as completed200, never Accepted202.
     approvePrepared(candidate, [saved.sides.map(s => s.position)]);
     const ready = await (await get(id)).json();
     assert.equal(ready.checkout.enabled, true, JSON.stringify(ready.checkout));
@@ -2004,6 +2005,20 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal((await response.json()).status, "manual_review"); assert.equal(fulfillment().state, "manual_review"); assert.equal(fixture.orders.length, 0);
     if (issue !== "changed prepared draft") assert.equal(fixture.uploads.length, 0);
     assert.equal((await callWebhook(order, "local-prepared-hold-repeat")).status, 200); assert.equal(fixture.orders.length, 0);
+  });
+
+  for (const step of ["upload", "product", "order"]) test(`HTTP202 ${step} acceptance never confirms a two-sided Printify draft or repeats provider writes`, async () => {
+    const { candidate, id } = await readyPrepared(); approvePrepared(candidate); const snapshot = await preparedSnapshot(id);
+    fixture.acceptedStep = step;
+    const order = paidOrder(snapshot), response = await callWebhook(order);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, step === "order" ? "creation_uncertain" : "manual_review");
+    assert.notEqual(fulfillment().state, "draft_ready");
+    assert.equal(fixture.orders.length, step === "order" ? 1 : 0);
+    const counts = [fixture.uploads.length, fixture.drafts.length, fixture.orders.length];
+    await callWebhook(order, `offline-accepted-${step}-repeat`);
+    assert.deepEqual([fixture.uploads.length, fixture.drafts.length, fixture.orders.length], counts);
+    assert.equal(fixture.requests.some(r => /send_to_production|publish/.test(r.url)), false);
   });
 
   test("ambiguous prepared order creation is locked and never retries either side upload or order", async () => {
