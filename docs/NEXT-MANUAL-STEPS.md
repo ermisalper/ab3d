@@ -10,6 +10,11 @@ Restoreweg voraus. Die private Bereitstellung ist bereits autorisiert; ein koste
 folgt erst mit den dafür notwendigen eigenen Freigaben. Individuelle
 AB3D-Fertigungsanfragen zusätzlich separat nach Punkt 3 und 4 abnehmen.
 
+Stand02.12.2026: `berkermis-cmd` besitzt bestätigten GitHub-Schreibzugriff.
+Dieser Punkt benötigt keine erneute Repository-Einladung. Die separate
+Claude-Verbindung muss das richtige Repository `ermisalper/ab3d` verwenden.
+Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
+
 ## 1. Browserabnahme und Kontozugang
 
 - **Fehlt:** Aktuelle Sicht- und Bedienungsprüfung auf Desktop sowie 320/390 Pixeln und aktuelle Kontoabnahme.
@@ -19,7 +24,7 @@ AB3D-Fertigungsanfragen zusätzlich separat nach Punkt 3 und 4 abnehmen.
 
 ## 2. Sicherung bereitstellen und private Bereitstellung fortsetzen
 
-- **Fehlt:** Vollständige Hosting-Datenbanksicherung samt nutzbarem Wiederherstellungsweg, anschliessend Produktionsanwendung der vorbereiteten Migrationen `0014_third_expediter.sql`, `0015_brief_onslaught.sql` und `0016_powerful_tenebrous.sql` sowie private Bereitstellung der gespeicherten Version 68 (`0cd2edd`). Version 67 enthält die neue Antwortprüfung der CAPPATEX-Betreiberübersicht noch nicht; Version 66 zusätzlich die vorherigen Betreiberkorrekturen nicht.
+- **Fehlt:** Vollständige Hosting-Datenbanksicherung samt nutzbarem Wiederherstellungsweg, anschliessend unterstützte Produktionsanwendung der vorbereiteten Migrationen `0014_third_expediter.sql`, `0015_brief_onslaught.sql` und `0016_powerful_tenebrous.sql` sowie ein neuer geprüfter privater Bereitstellungskandidat aus dem aktuellen Entwicklungsbranch. Gespeicherte Version68 (`0cd2edd`) ist historisch und enthält die späteren CI-/Katalogkorrekturen nicht; nicht als neuesten Quellstand bereitstellen.
 - **Wo:** Bestehende D1-/Sites-Verwaltung, nach Prüfung des Branches `codex/cappatex-production`.
 - **Benötigt:** Sicherungskennung/-datei, Zeitpunkt und unterstützten Rückspielweg des Hostings bereitstellen. Die private Bereitstellung ist bereits autorisiert; eine erneute allgemeine Freigabe fehlt nicht. Der native Tabellenleser kürzt selbst bei einer einzelnen Gestaltungszeile ein langes Datenfeld und ist kein vollständiger Export. Vorher vorhandene Tabellen und Migrationsstand erneut prüfen; keine SQL-Datei blind erneut ausführen. Atomare, unterstützte Ausführung der Guthabenspaltenkopie in 0016 klären. Die gemeinsame KI-Anfragegrenze vor Bereitstellung prüfen: Standard 12/Konto/10 Minuten, 30/Konto/UTC-Tag und 100/gesamt/UTC-Tag; optionale Serverwerte dürfen nur ganzzahlig 0–100000 sein, 0 sperrt. Diese Werte begrenzen Anfragen, kein CHF-Budget. Keine neuen Schlüssel erforderlich.
 - **Erfolgreich:** Zwei neue interne Angebotstabellen und Versionsindex, zwei optionale Anfrage-ID-/Hashspalten mit Eindeutigkeitsindex sowie `ai_usage_admissions` mit beiden Zeitindizes vorhanden; alte Anfragen, Kontoguthaben und Zuordnungen unverändert. Neue Konten starten auch beim Datenbankdefault mit 0 Tokens. Betreiber können Entwürfe speichern und Kunden erhalten keinen Zugriff. Eine wiederholte Studio-Anfrage mit derselben ID erzeugt genau einen Datensatz. Eine erlaubte simulierte Grenzprüfung bestätigt den zentralen KI-Stopp ohne kostenpflichtigen Anbieteraufruf. Neue Site-Version und zugehöriger Git-Commit sind dokumentiert. Bis dahin sind die neuen Funktionen nur lokal implementiert.
@@ -49,9 +54,9 @@ ein konkreter vollständiger Export-/Rückspielweg ist damit noch nicht nachgewi
 
 ## 5. CAPPATEX-Produkt-, Foto- und Etikettennachweise vervollständigen
 
-- **Fehlt:** Erneuter Abgleich der tatsächlich verkaufbaren Varianten sowie ungeklärte Pflichtlayer und historische T-Shirt-Rückseitenfotos.
+- **Fehlt:** Verkaufsabnahme der tatsächlich angebotenen Varianten sowie ungeklärte Pflichtlayer und offene Rückseiten-/Hoodiefotos. Vier private Vorschauprofile sind anhand der Belege vom22.11. teilweise erneuert; das ersetzt keine Verkaufsabnahme.
 - **Wo:** Richtiger Printify-Shop über vorhandene Shopify-Verbindung; bestehende Profil- und Fotoregister, Freigabeprüfung unter `/cappatex/betrieb`.
-- **Benötigt:** Eindeutige reale SKU-/Shopify-/Printify-IDs, verfügbare Varianten, Provider, exakte Front-/Back-Druckmasse und Dateivorgaben. Die Blankokollektion `cappatex-selbst-gestalten` muss im vorgesehenen Shopify-Storefront-Kanal lesbar sein; der aktuelle Leseweg meldet keine bestätigte Kollektion. Tanktop Schwarz/M (Printify 24640) bleibt als nicht verfügbare Variante ausgeschlossen. Die seit09.11.2026 abgelaufenen Profilnachweise vollständig erneuern; keine Frist ohne Nachweis verlängern. Beim bestehenden Pullover ist zusätzlich zu klären, warum die Varianten für Blueprint457/Provider26 nicht mehr lesbar sind (am15.11. zweimal HTTP404, Produkt selbst HTTP200); ungeprüfte Anbieterzuordnungen bleiben gesperrt. Originalbytes und Kalibrierung der offenen Produktfotos sowie unveränderter Inhalt und Layout aller erforderlichen Etiketten nachweisen. Beim bekannten Nackenlayer fehlt der Inhalts-Hash; Bild-ID und Metadatenhash reichen nicht.
+- **Benötigt:** Eindeutige reale SKU-/Shopify-/Printify-IDs, verfügbare Varianten, Provider, exakte Front-/Back-Druckmasse und Dateivorgaben. Die Blankokollektion `cappatex-selbst-gestalten` war am22.11. im Admin vorhanden, aber ohne veröffentlichte Kanäle; später im vorgesehenen Storefront-Kanal separat abnehmen. Tanktop Schwarz/M (Printify24640) bleibt ausgeschlossen. Hoodie, Pullover und offene T-Shirt-/Langarmrückseiten vollständig erneut belegen; keine Frist ohne Nachweis verlängern. Beim Pullover liefert Blueprint457/Provider26 weiterhin404 (am22.11. Varianten und Providerliste, Produkt selbst200). Originalbytes und Kalibrierung der offenen Produktfotos sowie unveränderten Inhalt und Layout erforderlicher Etiketten nachweisen. Beim bekannten Nackenlayer fehlt der Inhalts-Hash; Bild-ID und Metadatenhash reichen nicht.
 - **Erfolgreich:** Jede angebotene Seite besitzt passende Variante, Druckprofil und bestätigte Fotogeometrie. Ungeklärte Produktseiten und Pflichtlayer bleiben gesperrt; keine allgemeine Etikettenfreiheit aus fehlender Beobachtung ableiten.
 
 ## 6. Verkaufspreise und Versand CH/LI abnehmen

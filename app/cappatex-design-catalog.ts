@@ -20,6 +20,12 @@ export type CappatexDesignProduct = {
   }>;
 };
 
+/** Private diagnostic metadata only. Never a selectable variant or purchase approval. */
+export type CappatexBlockedDesignProduct = {
+  id: string; name: string; kind: PrintProfile["kind"];
+  reasonCode: "profile_expired" | "verification_pending";
+};
+
 type ProviderVariant = { id: number; options?: { color?: string; size?: string; paper?: string; surface?: string };
   placeholders?: Array<{ position: string; decoration_method?: string; width: number; height: number }> };
 type ProviderVariants = { variants?: ProviderVariant[] };

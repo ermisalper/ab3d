@@ -5,7 +5,7 @@ import { CAPPATEX_PRINT_PROFILES } from "../app/cappatex-profiles.ts";
 import { initialPlacement, placementGeometry, profileGeometryIsVerified } from "../app/cappatex-print-profile.ts";
 
 test("actual private profiles have complete geometry and resolution-safe initial placement on every variant", () => {
-  for (const [id, count] of [["gildan-64000-opt-front", 10], ["bc-king-hoodie-opt-front", 26], ["bella-3480-tde-front", 7], ["bc-wui23-tde-front", 15], ["gildan-2400-opt-front", 14], ["poster-eu-opt-front", 4]]) {
+  for (const [id, count] of [["gildan-64000-opt-front", 10], ["bc-king-hoodie-opt-front", 26], ["bella-3480-tde-front", 6], ["bc-wui23-tde-front", 15], ["gildan-2400-opt-front", 14], ["poster-eu-opt-front", 4]]) {
     const profiles = CAPPATEX_DESIGN_PROFILES.filter(profile => profile.id === id);
     assert.equal(profiles.length, 1);
     const profile = profiles[0];
@@ -47,11 +47,13 @@ test("sweatshirt with an unsupported curved photographic projection is not regis
   assert.equal(CAPPATEX_PRINT_PROFILES.some(profile => profile.printifyProductId === "6ac946e23b3a3e64620a6ea2"), false);
 });
 
-test("tanktop uses its own size-specific area and shipping and excludes unavailable Black L", () => {
+test("tanktop uses its own size-specific area and shipping and excludes held Black M and unavailable Black L", () => {
   const profile = CAPPATEX_DESIGN_PROFILES.find(item => item.id === "bella-3480-tde-front");
   assert.equal(profile.printifyProductId, "6ac948494e4b21bea10a38d4");
   assert.equal(profile.shopifyProductId, "gid://shopify/Product/15926045540726");
-  assert.deepEqual(profile.variants.filter(v => v.color === "Black").map(v => v.size), ["S", "M"]);
+  assert.deepEqual(profile.variants.filter(v => v.color === "Black").map(v => v.size), ["S"]);
+  assert.equal(profile.variants.some(v => v.printifyVariantId === 24640), false);
+  assert.equal(profile.backVariants.some(v => v.printifyVariantId === 24640), false);
   const dimensions = { S: [2362, 2908], M: [2717, 3344], L: [3071, 3780], XL: [3071, 3780], "2XL": [3071, 3780] };
   for (const variant of profile.variants) {
     assert.deepEqual([variant.area.widthPx, variant.area.heightPx], dimensions[variant.size]);
@@ -130,5 +132,8 @@ test("back profiles use independent verified geometry, identical SKU mapping and
   }
   const hoodie = CAPPATEX_DESIGN_PROFILES.find(p => p.id === "bc-king-hoodie-opt-front");
   assert.ok(hoodie.backVariants[0].area.heightPx > hoodie.variants[0].area.heightPx);
+  for (const id of ["gildan-64000-opt-front", "gildan-2400-opt-front"])
+    assert.equal(CAPPATEX_DESIGN_PROFILES.find(p => p.id === id).backVariants, undefined,
+      `${id}: absent or changed original reference bytes must not renew a rear preview`);
   assert.equal(CAPPATEX_DESIGN_PROFILES.find(p => p.kind === "accessory").backVariants, undefined);
 });

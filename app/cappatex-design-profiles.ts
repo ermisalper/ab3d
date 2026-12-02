@@ -688,3 +688,40 @@ for (const profile of tshirtProfiles) {
   profile.backVariants = profile.variants.map(variant => ({ ...variant, area: { ...variant.area, position: "back" }, mockup: tshirtBackPhotos[variant.color] }));
   profile.evidence.push("docs/CAPPATEX-BACKS-AND-GALLERY.md");
 }
+
+// Private preview recheck: current provider areas/options, Shopify Admin SKU links
+// and identical calibrated reference bytes. This grants no sales/shipping/label
+// approval. Historical arrays above remain the provenance of the geometry.
+// Only the exact sides and variants listed in the dated evidence are renewed.
+const PREVIEW_REVALIDATIONS: Record<string, { validUntil: string; front: number[]; back: number[] }> = {
+  "gildan-64000-opt-front": {
+    validUntil: "2026-12-22T19:43:51.146Z",
+    front: [38163, 38177, 38191, 38205, 38219, 38164, 38178, 38192, 38206, 38220], back: [],
+  },
+  "bella-3480-tde-front": {
+    validUntil: "2026-12-21T23:56:51.146Z",
+    front: [24830, 24829, 24828, 24831, 24833, 24641], back: [24830, 24829, 24828, 24831, 24833, 24641],
+  },
+  "gildan-2400-opt-front": {
+    validUntil: "2026-12-21T23:29:44.482Z",
+    front: [33791, 33792, 33793, 33794, 33795, 33796, 33797, 33798, 33799, 33800, 64722, 64723, 77147, 77171], back: [],
+  },
+  "poster-eu-opt-front": {
+    validUntil: "2026-12-21T23:26:10.675Z",
+    front: [62338, 62339, 62354, 62355], back: [],
+  },
+};
+for (const profile of CAPPATEX_DESIGN_PROFILES) {
+  const rechecked = PREVIEW_REVALIDATIONS[profile.id];
+  if (!rechecked) continue;
+  profile.variants = profile.variants.filter(variant => rechecked.front.includes(variant.printifyVariantId));
+  const backs = (profile.backVariants || []).filter(variant => rechecked.back.includes(variant.printifyVariantId));
+  if (backs.length) profile.backVariants = backs;
+  else delete profile.backVariants;
+  profile.version = "2026-11-22-preview-2";
+  profile.verifiedAt = "2026-11-22T14:58:51.146Z";
+  // The new window is exactly the previous window, measured from this recheck.
+  profile.validUntil = rechecked.validUntil;
+  profile.evidence = [...profile.evidence, "docs/evidence/cappatex-preview-revalidation-2026-11-22.json",
+    "docs/evidence/cappatex-shopify-admin-2026-11-22.json"];
+}

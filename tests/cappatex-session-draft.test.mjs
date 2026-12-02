@@ -17,7 +17,7 @@ const ID_A = "CPX-AAAAAAAAAAAA", ID_B = "CPX-BBBBBBBBBBBB", CPP = "CPP-" + "c".r
 const REQUEST_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", REQUEST_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 function fixture() {
-  const profile = structuredClone(CAPPATEX_DESIGN_PROFILES[0]), v = profile.variants[0];
+  const profile = structuredClone(CAPPATEX_DESIGN_PROFILES.find(p => p.id === "bella-3480-tde-front")), v = profile.variants[0];
   const back = profile.backVariants.find(b => b.shopifyVariantId === v.shopifyVariantId);
   const variant = { ...v, title: "Offline fixture", available: true, price: null, back: { area: back.area, mockup: back.mockup } };
   const product = { id: profile.id, profileVersion: profile.version, name: profile.name, kind: profile.kind,

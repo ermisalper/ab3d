@@ -1,6 +1,32 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
-Stand 15.11.2026. Ausschliesslich `ermisalper/ab3d`, Branch `codex/cappatex-production`. Die Site bleibt owner-private. Dieser Schritt ist keine Verkaufsfreigabe; ältere Prüfprotokolle behalten ihren damaligen Stand.
+Stand 02.12.2026. Ausschliesslich `ermisalper/ab3d`, Branch `codex/cappatex-production`. Die Site bleibt owner-private. Dieser Schritt ist keine Verkaufsfreigabe; ältere Prüfprotokolle behalten ihren damaligen Stand.
+
+## Quellübergabe und teilweise erneuerte Vorschau · 02.12.2026
+
+Die zuvor nur lokalen Katalogänderungen werden für Claude auf dem bestehenden
+Entwicklungsbranch gesichert. [Aktuelle Übergabe](CLAUDE-HANDOFF.md) mit
+Projektpfad, Repo, Werkzeugen, Tests, Blockern und nächsten technischen Aufgaben.
+Kein Deployment und keine Produktionsmigration durch diese Übergabe.
+
+Der datierte Read-only-Abgleich vom22.11. bestätigt vier private Vorschauprofile:
+T-Shirt10Front, Tanktop6Front/6Back, Langarm14Front und Poster4Front; insgesamt
+34Front-/6Backvarianten. Providerflächen, Admin-ID-/SKU-/Optionszuordnungen und
+identische registrierte Fotobytes sind im neuen Evidenzbeleg dokumentiert.
+Die frühere Gültigkeitsdauer ist je Profil exakt erhalten. Hoodie/Pullover,
+ungeprüfte T-Shirt-/Langarmrückseiten und Tanktop Black/M24640 bleiben gesperrt.
+Die unten beschriebene Situation „alle sechs abgelaufen“ ist der historische
+Stand vom15.11., nicht die aktuelle Quellkonfiguration.
+
+Alle sechs Shopify-Produkte waren am22.11. Entwürfe, die Blankokollektion ohne
+veröffentlichte Kanäle. Eine aktuelle Admin-Zuordnung belegt keinen verkaufbaren
+Storefront-Artikel. Keine Preise, Versandtarife, Pflichtlayer oder Produktionsrechte
+daraus abgeleitet; alle bestehenden Verkaufssperren unverändert.
+
+`pnpm check` am02.12.: **965/965Tests**, TypeScript, ESLint und ein Produktionsbuild
+erfolgreich. Die vorher29Fehler durch veraltete Testannahmen sind behoben;
+zurückgezogene Druckseiten bleiben auch beim Wiederaufnehmen gesperrt.
+Quellstand offline getestet; keine neue Browser-, Zahlungs- oder Druckabnahme.
 
 Neueste Ergänzung: [Private Produktgestaltungen wiederfinden und fortsetzen](CAPPATEX-SAVED-GESTALTUNGEN.md), einschliesslich Vorder-/Rückseiten-Kopien und abgesicherter Tab-Wiederherstellung.
 

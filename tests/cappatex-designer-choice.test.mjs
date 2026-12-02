@@ -30,7 +30,7 @@ const placementA = { x: .43, y: .37, scale: .26 }, placementB = { x: .56, y: .52
 const fallback = { motif: motifB, artwork: { width: motifB.width, height: motifB.height } };
 
 for (const [id, fromColor, size, toColor, expectedSizes] of [
-  ["bella-3480-tde-front", "White", "L", "Black", ["S", "M"]],
+  ["bella-3480-tde-front", "White", "L", "Black", ["S"]],
   ["bc-king-hoodie-opt-front", "Navy", "4XL", "White", ["S", "M", "L", "XL", "2XL"]],
   ["gildan-2400-opt-front", "Black", "5XL", "White", ["S", "M", "L", "XL", "2XL", "3XL"]],
 ]) {

@@ -1,5 +1,5 @@
 import { verifiedCatalog } from "../../../cappatex-verified-catalog";
-import { designCatalog, type CappatexDesignProduct } from "../../../cappatex-design-catalog";
+import { designCatalog, type CappatexBlockedDesignProduct, type CappatexDesignProduct } from "../../../cappatex-design-catalog";
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { generationAccess } from "../../../cappatex-generation-access";
 import { getChatGPTUser } from "../../../chatgpt-auth";
@@ -23,12 +23,19 @@ export async function GET() {
     if (designs.status === "fulfilled") products.push(...designs.value.filter(item => !products.some(product => product.id === item.id)));
     if (!products.length && (sales.status === "rejected" || designs.status === "rejected")) throw new Error("catalog_unavailable");
     const now = Date.now(), shopId = process.env.PRINTIFY_SHOP_ID?.trim() || "";
+    const privateOwner = Boolean(user && generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed);
+    // These registered product names explain missing choices; no variants, photos or prices are exposed as approved.
+    const blockedProducts: CappatexBlockedDesignProduct[] = privateOwner && shopId ? CAPPATEX_DESIGN_PROFILES
+      .filter(profile => profile.shopId === shopId && !products.some(product => product.id === profile.id))
+      .map(profile => ({ id: profile.id, name: profile.name, kind: profile.kind,
+        reasonCode: Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now
+          ? "profile_expired" : "verification_pending" })) : [];
     // Explain the private preview's existing expiry gate; never renew a profile or grant access here.
-    const previewsExpired = !products.length && Boolean(user
-      && generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed)
+    const previewsExpired = !products.length && privateOwner
       && Boolean(shopId) && CAPPATEX_DESIGN_PROFILES.length > 0 && CAPPATEX_DESIGN_PROFILES.every(profile =>
         profile.shopId === shopId && Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now);
     return Response.json({ products, checkoutEnabled: process.env.CAPPATEX_CHECKOUT_ENABLED === "true" && products.some(product => product.purchaseReady),
+      ...(privateOwner ? { blockedProducts } : {}),
       ...(previewsExpired ? { code: "design_profiles_expired" } : {}),
       message: previewsExpired ? "Die Produktprüfung für die Blanko-Vorschau ist abgelaufen. Varianten und Druckflächen müssen erneut geprüft werden, bevor du wieder ein Produkt auswählen kannst. Bestellungen bleiben gesperrt."
         : products.some(product => !product.purchaseReady) ? "Echtes Blanko für deine Gestaltung: Farbe, Grösse und Platzierung sind wählbar. Bestellungen sind noch gesperrt."

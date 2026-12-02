@@ -17,7 +17,10 @@ const { CAPPATEX_SHIPPING_RELEASES } = await import("../app/cappatex-shipping-re
 const { TOKEN_PACK_RELEASES } = await import("../app/token-pack-releases.ts");
 after(() => hook.deregister());
 const now = Date.parse("2026-10-20T18:00:00Z");
-const input = () => ({ designProfiles: structuredClone(CAPPATEX_DESIGN_PROFILES), salesProfiles: [], shippingReleases: [], tokenReleases: [] });
+// The historical clock in these tests must use historical dates rather than a
+// future live recheck. Current renewal dates/boundaries have their own tests.
+const input = () => ({ designProfiles: structuredClone(CAPPATEX_DESIGN_PROFILES).map(profile => ({ ...profile,
+  verifiedAt: "2026-10-10T00:00:00Z", validUntil: "2026-11-09T00:00:00Z" })), salesProfiles: [], shippingReleases: [], tokenReleases: [] });
 const row = (result, id) => result.rows.find(item => item.id === id);
 
 test("read-only evidence preserves historical dates and never invents live approval or register entries", () => {
@@ -53,9 +56,10 @@ test("expiry uses recorded validity boundaries; old, invalid and future evidence
 
 test("missing photo contents, incorrect back binding and changed dimensions remain visible blockers", () => {
   let fixture = input();
-  assert.equal(row(cappatexReadiness(fixture, now), "mockup-geometry").status, "blockiert", "Documented legacy T-shirt rear photos remain unresolved");
+  fixture.designProfiles[0].variants[0].mockup.url = "https://images.printify.com/offline-unregistered-reference.jpg";
+  assert.equal(row(cappatexReadiness(fixture, now), "mockup-geometry").status, "blockiert", "An unregistered reference must remain unresolved");
   assert.equal(row(cappatexReadiness(fixture, now), "print-sides").status, "belegt");
-  fixture.designProfiles[0].backVariants[0].shopifyVariantId = "gid://shopify/ProductVariant/999999";
+  fixture.designProfiles.find(profile => profile.backVariants?.length).backVariants[0].shopifyVariantId = "gid://shopify/ProductVariant/999999";
   assert.equal(row(cappatexReadiness(fixture, now), "print-sides").status, "blockiert");
   fixture = input(); fixture.designProfiles[0].variants[0].mockup.width = 1199;
   assert.equal(row(cappatexReadiness(fixture, now), "mockup-geometry").status, "blockiert");

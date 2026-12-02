@@ -29,8 +29,10 @@ Er wartet jetzt auf den tatsächlichen Refresh-Abschluss; alle ursprünglichen
 UUID-, Zustimmungs-, POST- und Redirect-Prüfungen bleiben erhalten. Zwei zusätzliche
 Regressionen kontrollieren einen verzögerten Digest und eine abgebrochene initiale
 Wiederherstellung. `pnpm check` vollständig erfolgreich: **945/945Tests**, TypeScript,
-ESLint und genau ein Produktionsbuild. Der zugehörige neue GitHub-Lauf wird nach
-dem Push separat bestätigt; der ursprüngliche fehlgeschlagene Lauf bleibt Historie.
+ESLint und genau ein Produktionsbuild. Auch der zugehörige
+[GitHub-Lauf45034692828](https://github.com/ermisalper/ab3d/actions/runs/45034692828)
+für Commit `47765f263574696cc1d4b117e5d204caecf3eeff` ist nativ als vollständig
+erfolgreich bestätigt; der ursprüngliche fehlgeschlagene Lauf bleibt Historie.
 
 1. Änderungen auf dem Arbeitsbranch in überprüfbaren Commits sichern. Lockfile
    erhalten; keine zusätzlichen Paket- oder Framework-Upgrades zur Fehlerumgehung.

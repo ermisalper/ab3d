@@ -105,6 +105,16 @@
 .cappatex-guided .cappatex-card-status,
 .cappatex-guided .cappatex-product-card-variant { font-size: 11px; }
 .cappatex-guided .cappatex-catalog-state { padding-inline: 24px; font-size: 12px; color: var(--muted); }
+.cappatex-guided .cappatex-blocked-products { padding-top: 8px; border-top: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-blocked-products > h3,
+.cappatex-guided .cappatex-blocked-products > p { margin: 12px 20px; }
+.cappatex-guided .cappatex-blocked-products > h3 { font-size: 16px; }
+.cappatex-guided .cappatex-blocked-products > p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.cappatex-guided .cappatex-unavailable-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px 12px; border: 1px dashed var(--studio-line); border-radius: 7px; text-align: left; color: var(--muted); background: var(--studio-surface); opacity: 1; cursor: not-allowed; overflow-wrap: anywhere; }
+.cappatex-guided .cappatex-unavailable-card strong { color: var(--studio-ink); font: 700 13px/1.5 Arial,sans-serif; }
+.cappatex-guided .cappatex-unavailable-card > span,
+.cappatex-guided .cappatex-unavailable-card small { font: 12px/1.6 Arial,sans-serif; }
+.cappatex-guided .cappatex-blocked-kind { text-transform: uppercase; letter-spacing: .04em; }
 .cappatex-guided .cappatex-variant-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px 24px 0; }
 .cappatex-guided .cappatex-field select { min-height: 46px; font-size: 14px; border-radius: 6px; border-color: var(--studio-line); }
 .cappatex-guided .cappatex-print-sides,

@@ -47,7 +47,7 @@ test("actual token shop retries a failed catalogue GET without starting a checko
 // Reuse registered/calibrated photo geometry without loading any image or
 // contacting Printify. Motifs, account responses and all provider reads are fake.
 function designProducts() {
-  return CAPPATEX_DESIGN_PROFILES.filter(profile => ["gildan-64000-opt-front", "bc-king-hoodie-opt-front"].includes(profile.id)).map(profile => ({
+  return ["bella-3480-tde-front", "bc-king-hoodie-opt-front"].map(id => CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id)).map(profile => ({
     id: profile.id, name: profile.name, kind: profile.kind, profileVersion: profile.version, purchaseReady: false, blockedReason: "Offline test; no sales approval",
     variants: profile.variants.map(variant => {
       const back = profile.backVariants?.find(item => item.shopifyVariantId === variant.shopifyVariantId);

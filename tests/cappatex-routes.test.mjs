@@ -432,11 +432,13 @@ describe("offline private design catalog without sales approval", { concurrency:
         assert.equal(body.products.length, 1);
         assert.equal(body.products[0].purchaseReady, false);
         assert.equal(body.code, undefined);
+        assert.deepEqual(body.blockedProducts, []);
         assert.equal(fixture.requests.length, 2);
         assert.ok(fixture.requests.every(request => request.method === "GET" && request.url.startsWith("https://api.printify.com/")));
       } else {
         assert.deepEqual(body.products, []);
         assert.equal(body.code, "design_profiles_expired");
+        assert.deepEqual(body.blockedProducts, [{ id: candidate.id, name: candidate.name, kind: candidate.kind, reasonCode: "profile_expired" }]);
         assert.match(body.message, /Produktprüfung.*abgelaufen/);
         assertNoTokensOrNetwork();
       }
@@ -475,6 +477,7 @@ describe("offline private design catalog without sales approval", { concurrency:
       assert.deepEqual(body.products, []);
       assert.equal(body.checkoutEnabled, false);
       assert.equal(body.code, undefined);
+      assert.equal(body.blockedProducts, undefined, "Private diagnostics must not expand subscriber or anonymous access");
       assert.doesNotMatch(body.message, /abgelaufen/);
       assertNoTokensOrNetwork();
     }
@@ -493,6 +496,19 @@ describe("offline private design catalog without sales approval", { concurrency:
       assert.equal(body.checkoutEnabled, false);
       assertNoTokensOrNetwork();
     }
+  });
+
+  test("private unavailable product diagnostics carry no selectable variant or approval data", async () => {
+    const candidate = previewOnly();
+    fixture.changeProvider = provider => { provider.variants[0].placeholders[0].width++; };
+    const response = await getDesignCatalog(), body = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.products, []);
+    assert.deepEqual(body.blockedProducts, [{ id: candidate.id, name: candidate.name, kind: candidate.kind, reasonCode: "verification_pending" }]);
+    assert.equal(body.checkoutEnabled, false);
+    assert.equal(body.code, undefined, "A provider mismatch is not an expired profile");
+    assert.doesNotMatch(JSON.stringify(body.blockedProducts), /variants|sku|shopify|printify|price|mockup|area|purchaseReady/);
+    assert.equal(fixture.carts.length, 0);
   });
 
   test("back geometry and gallery require the exact provider side, variant and trusted photo", async () => {

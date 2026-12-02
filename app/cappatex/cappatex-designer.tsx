@@ -15,7 +15,7 @@ import { chooseColor, productFrontChoice, type MissingColorChoice } from "../cap
 import { knownLegacyMockup, resolveMockupAsset } from "../cappatex-mockup-assets";
 import { accountDraftKey, assertDiscardTarget, conflictsWithLocalMotif, inspectLocalDraft, recoveryUrl } from "../cappatex-recovery";
 import { parsePreparationResponse } from "../cappatex-preparation-response";
-import type { CappatexDesignProduct } from "../cappatex-design-catalog";
+import type { CappatexBlockedDesignProduct, CappatexDesignProduct } from "../cappatex-design-catalog";
 import { prepareCustomerImage } from "../cappatex-upload-client";
 import { designStateUrl, readDesignState, retainedPlacement, verifiedDesignSelection, rememberConfiguration, rememberedConfiguration, reconcileConfigurations,
   type ProductConfigurations } from "../cappatex-design-state";
@@ -24,6 +24,26 @@ const styles = ["Minimal", "Illustrativ", "Retro", "Streetwear"];
 const money = (amount: number, currency: string) => new Intl.NumberFormat("de-CH", { style: "currency", currency }).format(amount);
 const centimetres = (value: number) => value < .1 ? "<0.1" : new Intl.NumberFormat("de-CH", { maximumFractionDigits: 1 }).format(Math.floor(value * 10 + 1e-9) / 10);
 type DesignVariant = CappatexDesignProduct["variants"][number];
+
+const blockedKinds = { tshirt: "T-Shirt", tanktop: "Tanktop", hoodie: "Hoodie", sweatshirt: "Pullover", accessory: "Accessoire" };
+const blockedReasons = {
+  profile_expired: "Die Produktprüfung ist abgelaufen und muss erneuert werden.",
+  verification_pending: "Verfügbarkeit, Druckfläche oder Produktansicht konnten noch nicht bestätigt werden.",
+};
+function checkedBlockedProducts(value: unknown, products: CappatexDesignProduct[]): CappatexBlockedDesignProduct[] {
+  if (!Array.isArray(value) || value.length > 50) return [];
+  const ids = new Set<string>();
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item) || Object.keys(item).length !== 4
+      || typeof item.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,99}$/i.test(item.id) || ids.has(item.id)
+      || products.some(product => product.id === item.id) || typeof item.name !== "string" || !item.name.trim()
+      || item.name.length > 160 || /[\u0000-\u001f\u007f-\u009f]/.test(item.name)
+      || typeof item.kind !== "string" || !Object.hasOwn(blockedKinds, item.kind)
+      || typeof item.reasonCode !== "string" || !Object.hasOwn(blockedReasons, item.reasonCode)) return [];
+    ids.add(item.id);
+  }
+  return value as CappatexBlockedDesignProduct[];
+}
 
 async function readOwnMotif(id: string) {
   const response = await fetch(`/api/cappatex/designs/${encodeURIComponent(id)}`, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
@@ -102,6 +122,7 @@ export default function CappatexDesigner() {
   const productPicker = useRef<HTMLDetailsElement | null>(null);
   const captureSide = useRef<CaptureSideHandle | null>(null);
   const [products, setProducts] = useState<CappatexDesignProduct[]>([]);
+  const [blockedProducts, setBlockedProducts] = useState<CappatexBlockedDesignProduct[]>([]);
   const [message, setMessage] = useState("Blanko-Produkte werden geprüft …");
   const [generationEnabled, setGenerationEnabled] = useState(false);
   const [pilotOwner, setPilotOwner] = useState(false);
@@ -213,7 +234,7 @@ export default function CappatexDesigner() {
       const query = new URLSearchParams(window.location.search), restored = readDesignState(window.location.search);
       const [catalogResponse, account] = await Promise.all([
         fetch("/api/cappatex/catalog", { cache: "no-store", signal: AbortSignal.timeout(30_000) }).catch(() => null),
-        fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(30_000) }).then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(30_000) }).then(r => r.status === 200 ? r.json() : null).catch(() => null),
       ]);
       if (!active) return;
       setGenerationEnabled(account?.account?.cappatexGeneration?.enabled === true); setPilotOwner(account?.account?.cappatexGeneration?.pilotOwner === true);
@@ -237,6 +258,8 @@ export default function CappatexDesigner() {
       const data = await catalogResponse.json(), catalogProducts: CappatexDesignProduct[] = Array.isArray(data.products) ? data.products : [];
       if (!active) return;
       setProducts(catalogProducts); setMessage(data.message || "Die Blanko-Produkte sind derzeit nicht verfügbar.");
+      setBlockedProducts(catalogResponse.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
+        ? checkedBlockedProducts(data.blockedProducts, catalogProducts) : []);
       if (inspection.kind === "invalid" && !/^CPP-[a-f0-9]{32}$/.test(query.get("preparationId") || "")) {
         setRestoreProblem({ ...recovery, kind: "invalid" });
         throw new Error("Der lokale Tab-Entwurf ist beschädigt oder verwendet ein älteres Format. Er wird nicht automatisch überschrieben.");
@@ -559,6 +582,16 @@ export default function CappatexDesigner() {
           previewSize={cardMotif ? { width: cardMotif.previewWidth, height: cardMotif.previewHeight } : previewSize}
           active={isActive} disabled={Boolean(busy) || localRecoveryBlocked} onSelect={() => { selectProduct(item); if (productPicker.current) productPicker.current.open = false; }} />;
       })}</div>
+      {!!blockedProducts.length && <section className="cappatex-blocked-products" aria-labelledby="cappatex-blocked-heading">
+        <h3 id="cappatex-blocked-heading">Noch nicht auswählbar</h3>
+        <p>Diese Produkte sind registriert. Sie bleiben bis zur erneuten Prüfung gesperrt.</p>
+        <div className="cappatex-products">{blockedProducts.map(item => <button type="button" key={item.id}
+          className="cappatex-unavailable-card" disabled aria-describedby={`cappatex-blocked-${item.id}`}>
+          <span className="cappatex-blocked-kind">{blockedKinds[item.kind]}</span>
+          <strong>{item.name}</strong><span>Auswahl gesperrt</span>
+          <small id={`cappatex-blocked-${item.id}`}>{blockedReasons[item.reasonCode]}</small>
+        </button>)}</div>
+      </section>}
       {!products.length && <a className="text-link" href="#kollektion">Fertige Motive im Katalog ansehen →</a>}
     </details>
     <div className={`cappatex-workspace${image ? " has-artwork" : ""}`}>

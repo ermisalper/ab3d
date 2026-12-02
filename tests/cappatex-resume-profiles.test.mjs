@@ -17,11 +17,11 @@ const { ownedMotif, preparationDesignIds, resumePreparation } = await import("..
 // Real registry geometry, not a claim about live stock, prices or sales approval.
 // Each selected variant is deliberately different from its product's first option.
 const cases = [
-  ["gildan-64000-opt-front", "58948948427126", "Black", "2XL", [4200, 4800], [4200, 4800]],
+  ["gildan-64000-opt-front", "58948948427126", "Black", "2XL", [4200, 4800], null],
   ["bc-king-hoodie-opt-front", "58955526832502", "Red", "4XL", [4200, 3071], [4200, 4800]],
   ["bella-3480-tde-front", "58949386994038", "White", "2XL", [3071, 3780], [2362, 2953]],
   ["bc-wui23-tde-front", "58954577576310", "White", "4XL", [4606, 5787], [4606, 5787]],
-  ["gildan-2400-opt-front", "58954603102582", "Black", "5XL", [4200, 4800], [4200, 4800]],
+  ["gildan-2400-opt-front", "58954603102582", "Black", "5XL", [4200, 4800], null],
   ["poster-eu-opt-front", "58954622173558", "Matte", '8.3" x 11.7"', [2490, 3510], null],
 ];
 const FRONT_ID = "CPX-AAAAAAAAAAAA", BACK_ID = "CPX-BBBBBBBBBBBB";
@@ -151,7 +151,7 @@ test("unsupported poster back and a removed clothing back remain blocked", () =>
   const inventedBack = structuredClone(poster.preparation.sides[0]); inventedBack.position = "back"; inventedBack.area.position = "back";
   poster.preparation.sides = [inventedBack];
   assert.throws(() => resumePreparation(poster.preparation, poster.products, poster.motifs, REQUEST_A));
-  const tee = fixture(cases[0], { backOnly: true }); delete tee.variant.back;
+  const tee = fixture(cases[2], { backOnly: true }); delete tee.variant.back;
   assert.throws(() => resumePreparation(tee.preparation, tee.products, tee.motifs, REQUEST_A));
 });
 
@@ -171,10 +171,24 @@ test("copy refuses changed source, print canvas, photograph or placement instead
     f => { f.preparation.sides[1].position = "front"; },
   ];
   for (const [index, change] of checks.entries()) {
-    const f = fixture(); change(f);
+    const f = fixture(cases[2]); change(f);
     assert.throws(() => resumePreparation(f.preparation, f.products, f.motifs, REQUEST_A), `rejection ${index}`);
   }
 });
+
+for (const spec of [cases[0], cases[4]]) {
+  test(`withdrawn rear approval cannot reopen an old rear-only or two-sided receipt: ${spec[0]}`, () => {
+    const f = fixture(spec), original = structuredClone(f.preparation.sides[0]);
+    const rear = { ...structuredClone(original), position: "back", area: { ...original.area, position: "back" } };
+    assert.equal(f.variant.back, undefined);
+    for (const sides of [[rear], [original, rear]]) {
+      f.preparation.sides = sides;
+      const before = structuredClone(f.preparation);
+      assert.throws(() => resumePreparation(f.preparation, f.products, f.motifs, REQUEST_A));
+      assert.deepEqual(f.preparation, before, "No dropped rear or silently changed saved receipt.");
+    }
+  });
+}
 
 test("owned motif validation checks the authenticated response identity and exact preview dimensions", () => {
   const raw = metadata(FRONT_ID, 2049, 1537);

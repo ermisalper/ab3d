@@ -16,7 +16,7 @@ const { placementGeometry } = await import("../app/cappatex-print-profile.ts");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 
 const CPP = "CPP-" + "a".repeat(32), FRONT = "CPX-AAAAAAAAAAAA", BACK = "CPX-BBBBBBBBBBBB";
-function summary(profileId = "gildan-64000-opt-front", positions = ["front", "back"], canDownload = true) {
+function summary(profileId = "bella-3480-tde-front", positions = ["front", "back"], canDownload = true) {
   const profile = CAPPATEX_DESIGN_PROFILES.find(p => p.id === profileId), variant = profile.variants[0];
   const saved = { schemaVersion: 2, rendererVersion: "rgba-area-v1", id: CPP, createdAt: 1792240000000,
     profileId, profileVersion: profile.version, name: profile.name, shopId: profile.shopId,
@@ -71,7 +71,7 @@ test("real summaries for all six families retain every preview field, including 
     assert.deepEqual(parsed, receipt, profile.id); assert.deepEqual(receipt, before);
     assert.deepEqual(parsePreparationResponse(JSON.parse(JSON.stringify(receipt))), receipt, "POST responses can validate a new server-generated ID.");
   }
-  const rearOnly = summary("gildan-64000-opt-front", ["back"], false);
+  const rearOnly = summary("bella-3480-tde-front", ["back"], false);
   assert.deepEqual(parsePreparationResponse(rearOnly, CPP), rearOnly);
   assert.equal(parsePreparationResponse(rearOnly).sides[0].downloadUrl, null);
 });

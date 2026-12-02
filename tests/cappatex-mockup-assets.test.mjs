@@ -33,9 +33,9 @@ test("every frozen reference has the exact committed JPEG bytes, content address
   }
 });
 
-test("all six actual families keep their existing profile URLs while 26 exact photo references resolve locally", () => {
+test("the current profiles use 24 exact local references while all 26 historical assets remain retained", () => {
   assert.equal(CAPPATEX_DESIGN_PROFILES.length, 6);
-  assert.equal(profileMockups.size, 28);
+  assert.equal(profileMockups.size, 24);
   let pinned = 0, exceptions = 0;
   for (const [sourceUrl, reference] of profileMockups) {
     const before = structuredClone(reference.mockup), result = resolveMockupAsset(reference.mockup);
@@ -55,8 +55,18 @@ test("all six actual families keep their existing profile URLs while 26 exact ph
       assert.equal("src" in result, false, "An unresolved photo must never silently return a remote source.");
     }
   }
-  assert.equal(pinned, 26); assert.equal(exceptions, 2);
-  for (const asset of assets) assert.ok(profileMockups.has(asset.sourceUrl), "No unsupported product/photo gains a registration.");
+  assert.equal(pinned, 24); assert.equal(exceptions, 0);
+  const retainedHistorical = assets.filter(asset => !profileMockups.has(asset.sourceUrl));
+  assert.equal(retainedHistorical.length, 2);
+  for (const asset of retainedHistorical) {
+    const row = evidence.assets.find(item => item.sourceUrl === asset.sourceUrl);
+    assert.equal(row.profileId, "gildan-2400-opt-front");
+    assert.equal(row.position, "back");
+    assert.equal(digest(readFileSync(new URL(`public${asset.src}`, root))), asset.sha256,
+      "Removing a current approval must preserve the historical snapshot bytes.");
+  }
+  for (const id of ["gildan-64000-opt-front", "gildan-2400-opt-front"])
+    assert.equal(CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id).backVariants, undefined);
 });
 
 test("the two legacy rear references are exact compatibility exceptions without invented hashes or local sources", () => {
@@ -128,7 +138,12 @@ test("committed evidence inventories the exact assets and honestly records both 
     const row = matches[0];
     for (const key of ["src", "sha256", "width", "height"]) assert.equal(row[key], asset[key]);
     assert.equal(row.bytes, readFileSync(new URL(`public${asset.src}`, root)).length);
-    assert.equal(row.profileId, profileMockups.get(asset.sourceUrl).profileId);
+    const current = profileMockups.get(asset.sourceUrl);
+    if (current) assert.equal(row.profileId, current.profileId);
+    else {
+      assert.equal(row.profileId, "gildan-2400-opt-front");
+      assert.equal(row.position, "back");
+    }
     assert.ok(row.calibrationEvidence.every(file => file.startsWith("docs/") && readFileSync(new URL(file, root)).length > 0));
   }
   for (const unresolved of evidence.unresolved) {
