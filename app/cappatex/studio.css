@@ -201,3 +201,81 @@
   .cappatex-guided .cappatex-preparation-sides { gap: 12px; }
   .cappatex-guided .cappatex-preparation > .button { width: 100%; font-size: 12px; padding-inline: 12px; }
 }
+
+/* Stage 2 – Canva-style editor: large sticky canvas left, inspector right; bottom sheet on phones. */
+.cappatex-guided .cappatex-product-tools:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, .72fr); align-items: start; }
+.cappatex-guided .cappatex-canvas { position: sticky; top: 136px; display: grid; gap: 12px; min-width: 0; padding: 16px 20px 20px; background: var(--studio-surface); border-right: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-canvas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode { display: inline-flex; margin: 0; gap: 0; padding: 3px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode legend,
+.cappatex-guided .cappatex-history span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode button { min-height: 38px; padding: 8px 16px; border: 0; border-radius: 999px; font-weight: 700; }
+.cappatex-guided .cappatex-history { display: inline-flex; gap: 6px; margin-left: auto; }
+.cappatex-guided .cappatex-history button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--studio-line); border-radius: 50%; background: white; color: var(--studio-ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.cappatex-guided .cappatex-history button:disabled { opacity: .4; cursor: not-allowed; }
+.cappatex-guided .cappatex-canvas .cappatex-photo-strip { padding: 0; }
+.cappatex-guided .cappatex-canvas .cappatex-verified-preview { padding: 0; background: transparent; }
+.cappatex-guided .cappatex-canvas .cappatex-blank-photo { width: min(100%, calc(100svh - 380px)); max-width: 760px; min-width: min(100%, 300px); margin-inline: auto; border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 18px 40px rgb(24 49 47 / 9%); }
+.cappatex-guided .cappatex-canvas .cappatex-provider-photo { margin: 0; }
+.cappatex-guided .cappatex-canvas .cappatex-provider-photo img { display: block; width: min(100%, calc(100svh - 400px)); margin-inline: auto; border-radius: 12px; }
+.cappatex-guided .cappatex-verified-area.is-editable { cursor: grab; touch-action: none; }
+.cappatex-guided .cappatex-verified-area.is-editable:active { cursor: grabbing; }
+.cappatex-guided .cappatex-verified-area.is-editable:hover,
+.cappatex-guided .cappatex-verified-area.is-editable:focus-visible { border: 1.5px solid var(--studio-copper); outline: 3px solid rgb(188 98 69 / 22%); outline-offset: 2px; }
+.cappatex-guided .cappatex-verified-area img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.cappatex-guided .cappatex-canvas-hint { margin: 0; text-align: center; color: var(--muted); font-size: 12px; }
+.cappatex-guided .cappatex-quality { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+.cappatex-guided .cappatex-quality p { display: grid; gap: 2px; margin: 0; }
+.cappatex-guided .cappatex-quality b { font-size: 13px; }
+.cappatex-guided .cappatex-quality-meter { display: inline-flex; align-items: flex-end; gap: 3px; flex: none; height: 18px; }
+.cappatex-guided .cappatex-quality-meter i { width: 5px; border-radius: 2px; background: rgb(24 49 47 / 18%); }
+.cappatex-guided .cappatex-quality-meter i:nth-child(1) { height: 7px; }
+.cappatex-guided .cappatex-quality-meter i:nth-child(2) { height: 12px; }
+.cappatex-guided .cappatex-quality-meter i:nth-child(3) { height: 18px; }
+.cappatex-guided .cappatex-quality-meter.is-low i:nth-child(1) { background: var(--studio-copper); }
+.cappatex-guided .cappatex-quality-meter.is-good i:nth-child(-n+2),
+.cappatex-guided .cappatex-quality-meter.is-excellent i { background: #3f7a5c; }
+.cappatex-guided .cappatex-inspector { display: grid; align-content: start; min-width: 0; background: white; }
+.cappatex-guided .cappatex-inspector > * { min-width: 0; }
+.cappatex-guided .cappatex-tool-group { padding-bottom: 6px; border-bottom: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-inspector .cappatex-variant-fields { grid-template-columns: 1fr 1fr; padding: 20px 20px 0; }
+.cappatex-guided .cappatex-inspector .cappatex-print-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-print-sides legend { grid-column: 1 / -1; }
+.cappatex-guided .cappatex-inspector .cappatex-photo-options:not(.cappatex-view-mode) { margin: 14px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-customize { grid-template-columns: 1fr 1fr !important; padding: 18px 20px; border-bottom: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-scale-buttons { grid-column: 1 / -1; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border: 1px solid var(--studio-line); border-radius: 10px; overflow: hidden; }
+.cappatex-guided .cappatex-scale-buttons button { height: 46px; border: 0; background: var(--studio-surface); color: var(--studio-ink); font-size: 22px; cursor: pointer; }
+.cappatex-guided .cappatex-scale-buttons button:disabled { opacity: .4; cursor: not-allowed; }
+.cappatex-guided .cappatex-scale-buttons output { text-align: center; font-weight: 700; font-size: 14px; }
+.cappatex-guided .cappatex-inspector .cappatex-precise { grid-column: 1 / -1; }
+.cappatex-guided .cappatex-inspector .cappatex-print-details { margin: 0 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-hint { padding: 12px 20px 0; margin: 0; }
+.cappatex-guided .cappatex-inspector .cappatex-capture-status { padding: 12px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; padding: 16px 20px 0; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions .button { width: 100%; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions > .primary { grid-row: 1; }
+.cappatex-guided .cappatex-inspector .cappatex-subtle-link { margin: 8px 20px 18px; }
+@media (max-width: 1000px) {
+  .cappatex-guided .cappatex-product-tools:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .cappatex-guided .cappatex-canvas { position: sticky; top: 76px; z-index: 2; gap: 8px; padding: 10px 12px; border-right: 0; }
+  .cappatex-guided .cappatex-canvas .cappatex-blank-photo { width: min(100%, 34svh); min-width: 0; }
+  .cappatex-guided .cappatex-canvas .cappatex-provider-photo img { width: min(100%, 32svh); }
+  .cappatex-guided .cappatex-canvas .cappatex-provider-photo figcaption,
+  .cappatex-guided .cappatex-canvas-hint { display: none; }
+  .cappatex-guided .cappatex-quality { padding: 8px 12px; }
+  .cappatex-guided .cappatex-quality p > span { display: none; }
+  .cappatex-guided .cappatex-quality.cappatex-error p > span { display: inline; }
+  .cappatex-guided .cappatex-inspector { position: relative; z-index: 3; margin-top: -14px; padding-top: 14px; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgb(24 49 47 / 10%); }
+  .cappatex-guided .cappatex-inspector::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--studio-line); }
+  .cappatex-guided .cappatex-inspector .cappatex-stage-actions { position: sticky; bottom: 0; z-index: 1; padding-block: 12px; background: white; box-shadow: 0 -8px 18px rgb(255 255 255 / 92%); }
+}
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-canvas .cappatex-photo-strip button { flex-basis: 76px; }
+  .cappatex-guided .cappatex-canvas .cappatex-photo-strip img { height: 52px; }
+  .cappatex-guided .cappatex-inspector .cappatex-variant-fields { padding: 16px 16px 0; gap: 10px; }
+  .cappatex-guided .cappatex-inspector .cappatex-print-sides { margin: 14px 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-customize { padding: 14px 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-print-details { margin-inline: 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-capture-status,
+  .cappatex-guided .cappatex-inspector .cappatex-stage-actions { padding-inline: 16px; }
+}

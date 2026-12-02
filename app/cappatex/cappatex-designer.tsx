@@ -67,6 +67,15 @@ function photoPrintArea(variant: DesignVariant): CSSProperties {
     width: `${100 * photo.printWidth / photo.width}%`, height: `${100 * photo.printHeight / photo.height}%` };
 }
 
+/** Keeps a manual move inside the verified print area; scale stays within the profile limits. */
+function clampPlacement(variant: DesignVariant, artwork: ArtworkSize, next: Placement): Placement {
+  const scale = Math.min(variant.area.maxScale, Math.max(variant.area.minScale, next.scale));
+  const halfWidth = scale / 2;
+  const halfHeight = scale * variant.area.widthPx / variant.area.heightPx * artwork.height / artwork.width / 2;
+  const clamp = (value: number, half: number) => half >= .5 ? .5 : Math.min(1 - half, Math.max(half, value));
+  return { x: clamp(next.x, halfWidth), y: clamp(next.y, halfHeight), scale };
+}
+
 function placedArtwork(variant: DesignVariant, artwork: ArtworkSize, placement: Placement): CSSProperties {
   return { position: "absolute", maxWidth: "none", width: `${placement.scale * 100}%`,
     height: `${100 * placement.scale * variant.area.widthPx / variant.area.heightPx * artwork.height / artwork.width}%`,
@@ -193,6 +202,27 @@ export default function CappatexDesigner() {
   const capturedSide = currentDraft.selections.find(selection => selection.position === side);
   const capturedSideChanged = Boolean(capturedSide && (capturedSide.designId !== designId || capturedSide.placement.x !== placement.x
     || capturedSide.placement.y !== placement.y || capturedSide.placement.scale !== placement.scale));
+  // Undo/redo only covers manual placement edits on the current product side; it never touches drafts or server state.
+  const historyKey = `${draftKey}:${side}:${designId}`;
+  const [placementHistory, setPlacementHistory] = useState<{ key: string; past: Placement[]; future: Placement[] }>({ key: "", past: [], future: [] });
+  const history = placementHistory.key === historyKey ? placementHistory : { key: historyKey, past: [], future: [] };
+  const lastPlacementEdit = useRef(0);
+  const dragStart = useRef<{ pointerId: number; x: number; y: number; placement: Placement; width: number; height: number } | null>(null);
+  const editPlacement = (next: Placement, coalesce = false) => {
+    if (!variant) return;
+    const now = Date.now();
+    const merge = coalesce && now - lastPlacementEdit.current < 700 && history.past.length > 0;
+    lastPlacementEdit.current = coalesce ? now : 0;
+    setPlacementHistory({ key: historyKey, past: merge ? history.past : [...history.past.slice(-29), placement], future: [] });
+    setPlacement(clampPlacement(variant, artwork, next));
+  };
+  const undoPlacement = () => { const previous = history.past.at(-1); if (!previous) return;
+    setPlacementHistory({ key: historyKey, past: history.past.slice(0, -1), future: [placement, ...history.future] }); setPlacement(previous); };
+  const redoPlacement = () => { const next = history.future[0]; if (!next) return;
+    setPlacementHistory({ key: historyKey, past: [...history.past, placement], future: history.future.slice(1) }); setPlacement(next); };
+  const canEditPlacement = Boolean(image && variant && !busy);
+  const printQuality = geometry && variant && geometry.dpi !== undefined && Number.isFinite(geometry.dpi)
+    ? geometry.dpi >= variant.area.minDpi * 1.5 ? "excellent" : geometry.dpi >= variant.area.minDpi ? "good" : "low" : null;
   const galleryHint = !galleryChoice.visibility ? "Bitte wähle, ob dein Motiv privat bleibt oder für die Galerie vorgeschlagen wird."
     : galleryChoice.visibility === "public" && !galleryChoice.rightsConfirmed ? "Bitte bestätige die Rechte für die Galerie."
     : !galleryChoiceValid(galleryChoice, "cappatex") ? "Bitte vervollständige die Angaben für deine Sammlung." : "";
@@ -665,34 +695,22 @@ export default function CappatexDesigner() {
           {image && <button type="button" className="button primary" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt dazu auswählen →</button>}
         </div>
         <div className="cappatex-product-tools" hidden={stage !== 2}>
-        {product && variant && <div className="cappatex-variant-fields">
-          <label className="cappatex-field">{product.optionLabel || "Farbe"}<select disabled={Boolean(busy)} value={variant.color} onChange={e => {
-            const choice = chooseColor(product, e.target.value, variant.size);
-            if (!choice.ok) { setMissingColor({ ...choice, profileId: product.id, profileVersion: product.profileVersion }); setError(choice.reason); return; }
-            selectVariant(product, choice.variant.shopifyVariantId);
-          }}>{[...new Set(product.variants.map(v => v.color))].map(color => <option key={color}>{color}</option>)}</select></label>
-          <label className="cappatex-field">Grösse<select disabled={Boolean(busy)} value={variant.shopifyVariantId} onChange={e => selectVariant(product, e.target.value)}>
-            {product.variants.filter(v => v.color === variant.color).map(v => <option key={v.shopifyVariantId} value={v.shopifyVariantId}>{v.size}</option>)}</select></label>
-        </div>}
-        {product && missingColor && missingColor.profileId === product.id && missingColor.profileVersion === product.profileVersion && <fieldset className="cappatex-photo-options">
-          <legend>{missingColor.color}: verfügbare Grössen ausdrücklich wählen</legend>
-          <p className="cappatex-action-hint">{missingColor.reason}</p>
-          {missingColor.options.map(option => <button type="button" disabled={Boolean(busy)} key={option.variantId}
-            onClick={() => selectVariant(product, option.variantId)}>{missingColor.color} · {option.size}</button>)}
-        </fieldset>}
-        {variant && <fieldset className="cappatex-styles cappatex-print-sides"><legend>Druckseite</legend>
-          <button type="button" aria-pressed={side === "front"} className={side === "front" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("front")}>Vorderseite</button>
-          {baseVariant?.back && <button type="button" aria-pressed={side === "back"} className={side === "back" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("back")}>Rückseite</button>}
-        </fieldset>}
-        {baseVariant && <fieldset className="cappatex-photo-options cappatex-view-mode"><legend>Ansicht</legend>
+        <div className="cappatex-canvas">
+          <div className="cappatex-canvas-bar">
+            {baseVariant && <fieldset className="cappatex-photo-options cappatex-view-mode"><legend>Ansicht</legend>
           <button type="button" disabled={Boolean(busy)} aria-pressed={!galleryPhoto} onClick={() => setPhotoUrl("")}>Dein Design</button>
           {!!baseVariant.photos?.length && <button type="button" disabled={Boolean(busy)} aria-pressed={Boolean(galleryPhoto)} onClick={() => setPhotoUrl(baseVariant.photos![0].url)}>Produktfotos</button>}
         </fieldset>}
-        {galleryPhoto && <div className="cappatex-photo-strip" role="group" aria-label="Produktfotos auswählen">{baseVariant?.photos?.map(photo => <button type="button" disabled={Boolean(busy)} key={photo.url} aria-pressed={galleryPhoto.url === photo.url} onClick={() => setPhotoUrl(photo.url)}><img src={photo.url} alt="" loading="lazy" /><span>{photo.label}</span></button>)}</div>}
-        {galleryPhoto && <figure className="cappatex-provider-photo"><img src={galleryPhoto.url} alt={`${product?.name}, ${baseVariant?.color} – ${galleryPhoto.label}, unbedrucktes Anbieterfoto`} />
+            {variant && image && <div className="cappatex-history" role="group" aria-label="Platzierung">
+              <button type="button" disabled={!history.past.length || Boolean(busy) || Boolean(galleryPhoto)} onClick={undoPlacement} title="Rückgängig">↶<span>Rückgängig</span></button>
+              <button type="button" disabled={!history.future.length || Boolean(busy) || Boolean(galleryPhoto)} onClick={redoPlacement} title="Wiederholen">↷<span>Wiederholen</span></button>
+            </div>}
+          </div>
+          {galleryPhoto && <div className="cappatex-photo-strip" role="group" aria-label="Produktfotos auswählen">{baseVariant?.photos?.map(photo => <button type="button" disabled={Boolean(busy)} key={photo.url} aria-pressed={galleryPhoto.url === photo.url} onClick={() => setPhotoUrl(photo.url)}><img src={photo.url} alt="" loading="lazy" /><span>{photo.label}</span></button>)}</div>}
+          {galleryPhoto && <figure className="cappatex-provider-photo"><img src={galleryPhoto.url} alt={`${product?.name}, ${baseVariant?.color} – ${galleryPhoto.label}, unbedrucktes Anbieterfoto`} />
           <figcaption>Unbedrucktes Produkt · {galleryPhoto.label}. Dein Motiv siehst du unter „Dein Design“.</figcaption></figure>}
-        <div hidden={Boolean(galleryPhoto)} className={`cappatex-placement-workbench${variant ? " has-product" : ""}`}>
-        <div className="cappatex-verified-preview">
+          <div hidden={Boolean(galleryPhoto)} className={`cappatex-placement-workbench${variant ? " has-product" : ""}`}>
+          <div className="cappatex-verified-preview">
           {variant ? <div className="cappatex-blank-photo" style={{ aspectRatio: `${variant.mockup.width}/${variant.mockup.height}` }}>
             {blankSrc ? <img key={blankIdentity} className="cappatex-blank-image" src={blankSrc} alt={`${product?.name || "Blanko"}, ${variant.color}, ${variant.size}, unbedruckt`}
               onLoad={e => { if (e.currentTarget.naturalWidth === variant.mockup.width && e.currentTarget.naturalHeight === variant.mockup.height) {
@@ -701,7 +719,19 @@ export default function CappatexDesigner() {
               } else { setLoadedBlank(""); setError("Die Produktansicht stimmt nicht mit der geprüften Vorlage überein."); } }}
               onError={() => { setLoadedBlank(""); setError("Die Produktansicht konnte nicht geladen werden."); }} />
               : <p className="cappatex-error" role="alert">Diese Produktansicht ist noch nicht als feste Referenz bestätigt. Vorschau und Seitenübernahme bleiben gesperrt.</p>}
-            <div className="cappatex-verified-area" style={photoPrintArea(variant)}>
+            <div className={`cappatex-verified-area${canEditPlacement ? " is-editable" : ""}`} style={photoPrintArea(variant)}
+              tabIndex={canEditPlacement ? 0 : undefined} role={canEditPlacement ? "group" : undefined} aria-roledescription={canEditPlacement ? "Druckfläche" : undefined}
+              aria-label={canEditPlacement ? "Motiv platzieren: ziehen oder mit den Pfeiltasten verschieben, Plus und Minus ändern die Grösse" : undefined}
+              onPointerDown={e => { if (!canEditPlacement || e.button !== 0) return; const rect = e.currentTarget.getBoundingClientRect();
+                if (!rect.width || !rect.height) return; e.currentTarget.setPointerCapture?.(e.pointerId); lastPlacementEdit.current = 0;
+                dragStart.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, placement, width: rect.width, height: rect.height }; }}
+              onPointerMove={e => { const drag = dragStart.current; if (!drag || drag.pointerId !== e.pointerId) return;
+                editPlacement({ ...drag.placement, x: drag.placement.x + (e.clientX - drag.x) / drag.width, y: drag.placement.y + (e.clientY - drag.y) / drag.height }, true); }}
+              onPointerUp={() => { dragStart.current = null; }} onPointerCancel={() => { dragStart.current = null; }}
+              onKeyDown={e => { if (!canEditPlacement) return; const step = e.shiftKey ? .05 : .01;
+                const moves: Record<string, Partial<Placement>> = { ArrowLeft: { x: placement.x - step }, ArrowRight: { x: placement.x + step },
+                  ArrowUp: { y: placement.y - step }, ArrowDown: { y: placement.y + step }, "+": { scale: placement.scale + .02 }, "=": { scale: placement.scale + .02 }, "-": { scale: placement.scale - .02 } };
+                const move = moves[e.key]; if (!move) return; e.preventDefault(); editPlacement({ ...placement, ...move }, true); }}>
               {image && <img key={image} src={image} alt="Dein unverändertes Motiv in der Druckfläche"
                 onLoad={e => { if (e.currentTarget.naturalWidth === previewSize.width && e.currentTarget.naturalHeight === previewSize.height) {
                   setLoadedArtwork(image);
@@ -717,19 +747,50 @@ export default function CappatexDesigner() {
         </div>
         {legacyBlank && <p className="cappatex-profile-note" role="note">Ältere Rückseitenansicht: Dieses Anbieterfoto ist noch nicht als feste Referenz bestätigt.
           Die Gestaltung bleibt für deinen Entwurf nutzbar; der Verkauf bleibt bis zur Freigabe gesperrt.</p>}
-        {variant && <div className="cappatex-customize">
-          <button type="button" disabled={!image || Boolean(busy)} onClick={() => { setPlacement(initialPlacement(variant.area, artwork)); }}>Passend einfügen</button>
-          <button type="button" disabled={!image || Boolean(busy)} onClick={() => { setPlacement({ ...placement, x: .5, y: .5 }); }}>Zentrieren</button>
+          </div>
+          {image && variant && !galleryPhoto && <p className="cappatex-canvas-hint">Motiv in der gestrichelten Fläche ziehen, um es zu verschieben.</p>}
+          {image && geometry && <div className={`cappatex-quality ${geometry.ok ? "cappatex-quality-ok" : "cappatex-error"}`} role="status">
+          {printQuality && <span className={`cappatex-quality-meter is-${printQuality}`} aria-hidden="true"><i /><i /><i /></span>}
+          <p><b>{printQuality === "excellent" ? "Druckqualität: sehr gut" : printQuality === "good" ? "Druckqualität: gut" : printQuality === "low" ? "Druckqualität: zu niedrig" : "Druckprüfung"}</b>
+            <span>{geometry.reason}{geometry.dpi !== undefined && <> · {Math.floor(geometry.dpi)} dpi · {Math.round(geometry.widthMm!)} × {Math.round(geometry.heightMm!)} mm</>}</span></p></div>}
+        </div>
+        <div className="cappatex-inspector">
+          <div className="cappatex-tool-group">
+          {product && variant && <div className="cappatex-variant-fields">
+          <label className="cappatex-field">{product.optionLabel || "Farbe"}<select disabled={Boolean(busy)} value={variant.color} onChange={e => {
+            const choice = chooseColor(product, e.target.value, variant.size);
+            if (!choice.ok) { setMissingColor({ ...choice, profileId: product.id, profileVersion: product.profileVersion }); setError(choice.reason); return; }
+            selectVariant(product, choice.variant.shopifyVariantId);
+          }}>{[...new Set(product.variants.map(v => v.color))].map(color => <option key={color}>{color}</option>)}</select></label>
+          <label className="cappatex-field">Grösse<select disabled={Boolean(busy)} value={variant.shopifyVariantId} onChange={e => selectVariant(product, e.target.value)}>
+            {product.variants.filter(v => v.color === variant.color).map(v => <option key={v.shopifyVariantId} value={v.shopifyVariantId}>{v.size}</option>)}</select></label>
+        </div>}
+          {product && missingColor && missingColor.profileId === product.id && missingColor.profileVersion === product.profileVersion && <fieldset className="cappatex-photo-options">
+          <legend>{missingColor.color}: verfügbare Grössen ausdrücklich wählen</legend>
+          <p className="cappatex-action-hint">{missingColor.reason}</p>
+          {missingColor.options.map(option => <button type="button" disabled={Boolean(busy)} key={option.variantId}
+            onClick={() => selectVariant(product, option.variantId)}>{missingColor.color} · {option.size}</button>)}
+        </fieldset>}
+          {variant && <fieldset className="cappatex-styles cappatex-print-sides"><legend>Druckseite</legend>
+          <button type="button" aria-pressed={side === "front"} className={side === "front" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("front")}>Vorderseite</button>
+          {baseVariant?.back && <button type="button" aria-pressed={side === "back"} className={side === "back" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("back")}>Rückseite</button>}
+        </fieldset>}
+          </div>
+          {variant && <div className="cappatex-customize" hidden={Boolean(galleryPhoto)}>
+          <div className="cappatex-scale-buttons" role="group" aria-label="Motivgrösse">
+            <button type="button" aria-label="Motiv verkleinern" disabled={!canEditPlacement || placement.scale <= variant.area.minScale + 1e-9} onClick={() => editPlacement({ ...placement, scale: placement.scale - .05 })}>−</button>
+            <output aria-live="polite">{Math.round(placement.scale * 100)} %</output>
+            <button type="button" aria-label="Motiv vergrössern" disabled={!canEditPlacement || placement.scale >= variant.area.maxScale - 1e-9} onClick={() => editPlacement({ ...placement, scale: placement.scale + .05 })}>+</button>
+          </div>
+          <button type="button" disabled={!image || Boolean(busy)} onClick={() => editPlacement(initialPlacement(variant.area, artwork))}>Passend einfügen</button>
+          <button type="button" disabled={!image || Boolean(busy)} onClick={() => editPlacement({ ...placement, x: .5, y: .5 })}>Zentrieren</button>
           <details className="cappatex-detail cappatex-precise"><summary>Position genau einstellen</summary>
-          <label>Motivbreite <b>{Math.round(placement.scale * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min={variant.area.minScale} max={variant.area.maxScale} step="0.01" value={placement.scale} onChange={e => { setPlacement({ ...placement, scale: Number(e.target.value) }); }} /></label>
-          <label>Horizontal <b>{Math.round(placement.x * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min="0" max="1" step="0.01" value={placement.x} onChange={e => { setPlacement({ ...placement, x: Number(e.target.value) }); }} /></label>
-          <label>Vertikal <b>{Math.round(placement.y * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min="0" max="1" step="0.01" value={placement.y} onChange={e => { setPlacement({ ...placement, y: Number(e.target.value) }); }} /></label>
+          <label>Motivbreite <b>{Math.round(placement.scale * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min={variant.area.minScale} max={variant.area.maxScale} step="0.01" value={placement.scale} onChange={e => editPlacement({ ...placement, scale: Number(e.target.value) }, true)} /></label>
+          <label>Horizontal <b>{Math.round(placement.x * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min="0" max="1" step="0.01" value={placement.x} onChange={e => editPlacement({ ...placement, x: Number(e.target.value) }, true)} /></label>
+          <label>Vertikal <b>{Math.round(placement.y * 100)} %</b><input type="range" disabled={!image || Boolean(busy)} min="0" max="1" step="0.01" value={placement.y} onChange={e => editPlacement({ ...placement, y: Number(e.target.value) }, true)} /></label>
           </details>
         </div>}
-        </div>
-        {image && geometry && <p className={geometry.ok ? "cappatex-quality-ok" : "cappatex-error"} role="status">{geometry.reason}
-          {geometry.dpi !== undefined && <> · {Math.floor(geometry.dpi)} dpi · {Math.round(geometry.widthMm!)} × {Math.round(geometry.heightMm!)} mm</>}</p>}
-        <details className="cappatex-detail cappatex-print-details"><summary>Druckdetails & Datei</summary>
+          <details className="cappatex-detail cappatex-print-details"><summary>Druckdetails & Datei</summary>
         {printHelp && <div className="cappatex-profile-note" role="note" aria-label="Druckgrösse deiner Datei">
           <p><strong>Druckgrösse deiner Datei:</strong> Bei mindestens {printHelp.minDpi} dpi reicht die Originalauflösung für höchstens {centimetres(printHelp.maxWidthCm)} × {centimetres(printHelp.maxHeightCm)} cm Motivgrösse.
             Zusätzlich gilt die geprüfte Druckfläche des Produkts.</p>
@@ -747,12 +808,13 @@ export default function CappatexDesigner() {
                 : " Stofffalten werden vereinfacht dargestellt. Stoffstruktur und Bildschirmfarben können vom Druck abweichen."}</p>
         </>}
         </details>
-        {!image && <p className="cappatex-stage-hint">Wähle dein Produkt schon jetzt. Dein Motiv erstellst du in Schritt 1.</p>}
+          {!image && <p className="cappatex-stage-hint">Wähle dein Produkt schon jetzt. Dein Motiv erstellst du in Schritt 1.</p>}
         {image && <div className="cappatex-capture-status" role="status"><strong>{side === "front" ? "Vorderseite" : "Rückseite"}</strong><span>{capturedSide ? capturedSideChanged ? "Geändert · erneut übernehmen" : "Übernommen ✓" : "Noch nicht übernommen"}</span></div>}
         <div className="cappatex-stage-actions"><button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => goToStage(1)}>← Motiv bearbeiten</button>
           {pilotOwner && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => captureSide.current?.capture()}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
           <button type="button" className="button primary" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} onClick={() => goToStage(3)}>Druckseiten prüfen →</button></div>
         <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Persönliche Designhilfe ↗</a>
+        </div>
         </div>
         <section className="cappatex-save-step" id="cappatex-save" hidden={stage !== 3} tabIndex={-1} aria-labelledby="cappatex-save-heading">
         <div className="cappatex-step-heading"><div><h3 id="cappatex-save-heading">Dein Produkt prüfen.</h3><p>Gewünschte Druckseiten übernehmen und gemeinsam speichern.</p></div></div>

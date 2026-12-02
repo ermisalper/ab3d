@@ -74,6 +74,48 @@ function studioFixture(products = designProducts()) {
   };
 }
 
+test("CAPPATEX editor moves the motif by keyboard inside the print area and supports undo/redo without any request", async () => {
+  const fixture = studioFixture(), ui = await mount(CappatexDesigner, {}, fixture);
+  const label = (name) => [...ui.container.querySelectorAll(".cappatex-precise label")].find(element => element.textContent.startsWith(name)).textContent.replace(/\s+/g, " ").trim();
+  try {
+    await until(() => assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2"));
+    await until(() => assert.ok(ui.container.querySelector(".cappatex-blank-image")));
+    await ui.image(ui.container.querySelector(".cappatex-blank-image"), fixture.variant.mockup.width, fixture.variant.mockup.height);
+    await ui.image(ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), 512, 768);
+    const area = ui.container.querySelector(".cappatex-verified-area.is-editable");
+    assert.ok(area, "the print area is an editable, focusable target once a motif is shown");
+    assert.equal(area.getAttribute("tabindex"), "0");
+    const undo = ui.container.querySelector('.cappatex-history button[title="Rückgängig"]');
+    const redo = ui.container.querySelector('.cappatex-history button[title="Wiederholen"]');
+    assert.equal(undo.disabled, true); assert.equal(redo.disabled, true);
+    const callsBefore = fixture.calls.length;
+
+    for (let i = 0; i < 3; i++) await ui.key(area, "ArrowRight");
+    assert.equal(label("Horizontal"), "Horizontal 53 %");
+    assert.equal(undo.disabled, false);
+    await ui.click(undo);
+    assert.equal(label("Horizontal"), "Horizontal 50 %", "rapid key presses form a single undo step");
+    assert.equal(redo.disabled, false);
+    await ui.click(redo);
+    assert.equal(label("Horizontal"), "Horizontal 53 %");
+
+    // Large moves are clamped to the verified print area, so the geometry check stays valid.
+    for (let i = 0; i < 30; i++) await ui.key(area, "ArrowDown", { shiftKey: true });
+    assert.ok(ui.container.querySelector(".cappatex-quality.cappatex-quality-ok"), "clamped placement stays inside the print area");
+    assert.equal(ui.container.querySelector(".cappatex-quality.cappatex-error"), null);
+
+    await ui.click(ui.button("Zentrieren"));
+    assert.equal(label("Vertikal"), "Vertikal 50 %");
+    await ui.click(undo);
+    assert.notEqual(label("Vertikal"), "Vertikal 50 %", "button edits are undoable too");
+
+    const grow = ui.container.querySelector('[aria-label="Motiv vergrössern"]');
+    for (let i = 0; i < 40 && !grow.disabled; i++) await ui.click(grow);
+    assert.equal(grow.disabled, true, "scale stops at the profile maximum");
+    assert.equal(fixture.calls.length, callsBefore, "editing the placement never contacts the server");
+  } finally { await ui.close(); }
+});
+
 test("actual CAPPATEX guided component keeps front/back selections through stage and product navigation", async () => {
   const fixture = studioFixture(), ui = await mount(CappatexDesigner, {}, fixture);
   try {

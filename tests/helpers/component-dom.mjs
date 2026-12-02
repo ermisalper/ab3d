@@ -140,13 +140,21 @@ export async function mount(Component, props = {}, { url = "https://ab3d.example
       element.dispatchEvent(new window.Event("click", { bubbles: true, cancelable: true }));
     });
   };
+  const key = async (element, value, { shiftKey = false } = {}) => {
+    if (!element) throw new Error("Missing component key target");
+    await act(async () => {
+      const event = new window.Event("keydown", { bubbles: true, cancelable: true });
+      Object.defineProperties(event, { key: { value }, shiftKey: { value: shiftKey } });
+      element.dispatchEvent(event);
+    });
+  };
   const image = async (element, width, height, event = "load") => {
     if (!element) throw new Error("Missing component image");
     Object.defineProperties(element, { naturalWidth: { value: width, configurable: true }, naturalHeight: { value: height, configurable: true } });
     await act(async () => { element.dispatchEvent(new window.Event(event)); });
   };
   return {
-    container, text, button, click, change, check, image, storage, redirects, history,
+    container, text, button, click, change, check, key, image, storage, redirects, history,
     async render(nextProps) { await act(async () => { root.render(React.createElement(Component, nextProps)); }); },
     async close() { await act(async () => root.unmount()); container.remove(); },
   };
