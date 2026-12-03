@@ -1,6 +1,7 @@
 export const SHOPIFY_COLLECTIONS = {
   ab3d: "ab3d-3d-produkte",
   cappatex: "cappatex",
+  cappatexBlanks: "cappatex-selbst-gestalten",
 } as const;
 
 export type ShopifyMoney = {
@@ -14,9 +15,12 @@ export type ShopifyCatalogVariant = {
   sku: string;
   available: boolean;
   price: number;
+  /** Unmodified MoneyV2 amount for exact monetary validation; price remains the display number. */
+  priceAmount: string;
   currency: string;
   size: string;
   color: string;
+  selectedOptions: Array<{ name: string; value: string }>;
   image: string | null;
   imageAlt: string | null;
 };
@@ -66,7 +70,7 @@ type StorefrontProduct = {
   productType?: string;
   description?: string;
   featuredImage?: { url?: string; altText?: string | null } | null;
-  variants?: { nodes?: StorefrontVariant[] };
+  variants?: { nodes?: StorefrontVariant[]; pageInfo?: { hasNextPage?: boolean } };
 };
 
 type StorefrontCollectionPayload = {
@@ -76,7 +80,7 @@ type StorefrontCollectionPayload = {
       handle?: string;
       title?: string;
       updatedAt?: string;
-      products?: { nodes?: StorefrontProduct[] };
+      products?: { nodes?: StorefrontProduct[]; pageInfo?: { hasNextPage?: boolean } };
     } | null;
   };
   errors?: Array<{ message?: string }>;
@@ -90,6 +94,7 @@ const COLLECTION_QUERY = `#graphql
       title
       updatedAt
       products(first: 100) {
+        pageInfo { hasNextPage }
         nodes {
           id
           handle
@@ -99,6 +104,7 @@ const COLLECTION_QUERY = `#graphql
           description
           featuredImage { url altText }
           variants(first: 100) {
+            pageInfo { hasNextPage }
             nodes {
               id
               title
@@ -143,8 +149,17 @@ function colorValue(name: string) {
   return colorPalette[normalizedKey(name)] || "#d8d0c3";
 }
 
-function optionValue(variant: StorefrontVariant, pattern: RegExp, fallback: string) {
-  return variant.selectedOptions?.find((option) => pattern.test(option.name || ""))?.value?.trim() || fallback;
+const optionNames = {
+  size: /^(gr[oö]sse|größe|size)$/i,
+  color: /^(farbe|color|colour)$/i,
+  paper: /^(paper|papier)$/i,
+  surface: /^(surface|oberfläche|oberflaeche)$/i,
+};
+
+/** Exact, unambiguous supplier-option identity. Display fallbacks must never approve a sale. */
+export function shopifyVariantOption(variant: Pick<ShopifyCatalogVariant, "selectedOptions">, key: keyof typeof optionNames) {
+  const matches = variant.selectedOptions?.filter(option => optionNames[key].test(option.name)) || [];
+  return matches.length === 1 && matches[0].value.length > 0 ? matches[0].value : null;
 }
 
 function cleanDescription(description = "") {
@@ -192,18 +207,28 @@ export async function shopifyStorefrontRequest<T>(query: string, variables: Reco
 function normalizeProduct(product: StorefrontProduct): ShopifyCatalogProduct | null {
   if (!product.id || !product.handle || !product.title) return null;
   const variants = (product.variants?.nodes || []).flatMap((variant): ShopifyCatalogVariant[] => {
-    if (!variant.id || !variant.price) return [];
-    const size = optionValue(variant, /^(gr[oö]sse|größe|size)$/i, "Standard");
-    const color = optionValue(variant, /^(farbe|color|colour)$/i, "Standard");
+    if (!variant.id || !variant.price || typeof variant.price.amount !== "string") return [];
+    const price = Number(variant.price.amount);
+    const currency = variant.price.currencyCode;
+    if (!/^\d+(?:\.\d+)?$/.test(variant.price.amount) || !Number.isFinite(price)
+      || typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) return [];
+    if (variant.selectedOptions !== undefined && !Array.isArray(variant.selectedOptions)) return [];
+    const selectedOptions = (variant.selectedOptions || []).flatMap(option => option && typeof option.name === "string" && typeof option.value === "string"
+      ? [{ name: option.name, value: option.value }] : []);
+    if (selectedOptions.length !== (variant.selectedOptions || []).length) return [];
+    const size = shopifyVariantOption({ selectedOptions }, "size") || "Standard";
+    const color = shopifyVariantOption({ selectedOptions }, "color") || "Standard";
     return [{
       id: variant.id,
       title: variant.title || `${size} / ${color}`,
       sku: variant.sku?.trim() || "",
       available: Boolean(variant.availableForSale),
-      price: Number(variant.price.amount),
-      currency: variant.price.currencyCode || "CHF",
+      price,
+      priceAmount: variant.price.amount,
+      currency,
       size,
       color,
+      selectedOptions,
       image: variant.image?.url || product.featuredImage?.url || null,
       imageAlt: variant.image?.altText || product.featuredImage?.altText || null,
     }];
@@ -212,7 +237,7 @@ function normalizeProduct(product: StorefrontProduct): ShopifyCatalogProduct | n
   const availableVariants = variants.filter((variant) => variant.available);
   const pricedVariants = availableVariants.length ? availableVariants : variants;
   const minPrice = Math.min(...pricedVariants.map((variant) => variant.price));
-  const currency = pricedVariants[0]?.currency || "CHF";
+  const currency = pricedVariants[0].currency;
   const colorNames = unique(variants.map((variant) => variant.color));
   return {
     id: product.handle,
@@ -238,6 +263,9 @@ export async function fetchShopifyCollection(handle: string): Promise<ShopifyCol
   if (payload.errors?.length) throw new Error("shopify_graphql_error");
   const collection = payload.data?.collection;
   if (!collection?.id || !collection.handle || !collection.title) throw new Error("shopify_collection_missing");
+  if (collection.products?.pageInfo?.hasNextPage || collection.products?.nodes?.some(product => product.variants?.pageInfo?.hasNextPage)) {
+    throw new Error("shopify_catalog_incomplete");
+  }
   return {
     id: collection.id,
     handle: collection.handle,

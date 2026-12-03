@@ -1,0 +1,2378 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-22T14:58:51.146Z",
+  "scope": {
+    "privatePreviewOnly": true,
+    "grantsCheckout": false,
+    "grantsFulfillment": false,
+    "confirmsStorefrontAvailability": false,
+    "confirmsShippingPricesOrLabels": false
+  },
+  "shop": {
+    "printifyShopId": "23104859",
+    "salesChannel": "shopify",
+    "shopifyDomain": "1hagfh-b0.myshopify.com"
+  },
+  "sources": [
+    {
+      "path": "outputs/cappatex-catalog-audit-2026-11-22T14-58-51.146Z.json",
+      "sha256": "6e0abe54415ba417cdd9f805e759b25a46ed224cafdce2384886e7d140958a65",
+      "kind": "current_read_only_provider_and_reference_byte_observations",
+      "hashScope": "raw_file_bytes"
+    },
+    {
+      "path": "docs/evidence/cappatex-shopify-admin-2026-11-22.json",
+      "sha256": "cc1e10112627e4384cb9af9b02247f9ee213db38e26785085ff318bb70d4be78",
+      "kind": "visible_shopify_admin_draft_product_variant_sku_options",
+      "hashScope": "canonical_json_v1_sorted_keys_recursive_no_whitespace_utf8"
+    },
+    {
+      "path": "docs/evidence/cappatex-mockup-assets.json",
+      "sha256": "5a2221b6f1807543d369ba2a366e7a5ce33258481c48f6d53d5d65ef37ac70ce",
+      "kind": "historical_calibrated_original_reference_inventory",
+      "hashScope": "canonical_json_v1_sorted_keys_recursive_no_whitespace_utf8"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "gildan-64000-opt-front",
+      "previousVersion": "2026-10-09-design-1",
+      "version": "2026-11-22-preview-2",
+      "previousVerifiedAt": "2026-10-09T19:15:00Z",
+      "previousValidUntil": "2026-11-09T00:00:00Z",
+      "verifiedAt": "2026-11-22T14:58:51.146Z",
+      "validUntil": "2026-12-22T19:43:51.146Z",
+      "shopId": "23104859",
+      "printifyProductId": "6ac927b73b3a3e64620a53a3",
+      "blueprintId": 145,
+      "providerId": 30,
+      "shopifyProductId": "gid://shopify/Product/15925915418998",
+      "historicalCalibrationEvidence": [
+        "docs/CAPPATEX-FIRST-BLANK.md",
+        "docs/CAPPATEX-MOCKUP-CALIBRATION.md",
+        "docs/CAPPATEX-BACKS-AND-GALLERY.md"
+      ],
+      "variants": [
+        {
+          "printifyVariantId": 38163,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948132214",
+          "sku": "33603799854393951295",
+          "color": "White",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                "contentSha256": "7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db",
+                "src": "/cappatex/mockups/7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "4a6417384a6183d8268b02f1343c116b4297682265d473e403c0cbdd46c8cad7",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38177,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948164982",
+          "sku": "16514680811209162343",
+          "color": "White",
+          "size": "M",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                "contentSha256": "7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db",
+                "src": "/cappatex/mockups/7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "4a6417384a6183d8268b02f1343c116b4297682265d473e403c0cbdd46c8cad7",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38191,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948197750",
+          "sku": "20561467104941246541",
+          "color": "White",
+          "size": "L",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                "contentSha256": "7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db",
+                "src": "/cappatex/mockups/7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "4a6417384a6183d8268b02f1343c116b4297682265d473e403c0cbdd46c8cad7",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38205,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948230518",
+          "sku": "18802167567243624716",
+          "color": "White",
+          "size": "XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                "contentSha256": "7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db",
+                "src": "/cappatex/mockups/7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "4a6417384a6183d8268b02f1343c116b4297682265d473e403c0cbdd46c8cad7",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38219,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948263286",
+          "sku": "33604710571350644314",
+          "color": "White",
+          "size": "2XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                "contentSha256": "7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db",
+                "src": "/cappatex/mockups/7538270b71ee463b51e5c0c88f32fd3b8c3a6b44ca400f7d83a0b562911aa5db.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "4a6417384a6183d8268b02f1343c116b4297682265d473e403c0cbdd46c8cad7",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "25203950b78101dffabadee8561a3d4f68699faa78e0a375b762a04ab21c5800",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38164,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948296054",
+          "sku": "95708940648128493227",
+          "color": "Black",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                "contentSha256": "d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342",
+                "src": "/cappatex/mockups/d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "164785ec886d9634a82ed59b1d0ab924c90d8ebd1bbcaf510209136fd43cb8da",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38178,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948328822",
+          "sku": "54345834634857859010",
+          "color": "Black",
+          "size": "M",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                "contentSha256": "d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342",
+                "src": "/cappatex/mockups/d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "164785ec886d9634a82ed59b1d0ab924c90d8ebd1bbcaf510209136fd43cb8da",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38192,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948361590",
+          "sku": "11413559055592218079",
+          "color": "Black",
+          "size": "L",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                "contentSha256": "d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342",
+                "src": "/cappatex/mockups/d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "164785ec886d9634a82ed59b1d0ab924c90d8ebd1bbcaf510209136fd43cb8da",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38206,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948394358",
+          "sku": "17364865402080621657",
+          "color": "Black",
+          "size": "XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                "contentSha256": "d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342",
+                "src": "/cappatex/mockups/d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "164785ec886d9634a82ed59b1d0ab924c90d8ebd1bbcaf510209136fd43cb8da",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 38220,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58948948427126",
+          "sku": "77167321191872434834",
+          "color": "Black",
+          "size": "2XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                "contentSha256": "d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342",
+                "src": "/cappatex/mockups/d7885bf4c8cde159f9ceb0d8281445858198c8a9f1e73db8164717497762e342.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "164785ec886d9634a82ed59b1d0ab924c90d8ebd1bbcaf510209136fd43cb8da",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0526e9407ae51614d52a2232bb3f24830ddedb2eae7dcc38b0cdb9e4cd0d2a33",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        }
+      ],
+      "productReadStatus": 200,
+      "providerReadStatus": 200,
+      "purchaseReady": false
+    },
+    {
+      "id": "bella-3480-tde-front",
+      "previousVersion": "2026-10-10-design-1",
+      "version": "2026-11-22-preview-2",
+      "previousVerifiedAt": "2026-10-10T15:02:00Z",
+      "previousValidUntil": "2026-11-09T00:00:00Z",
+      "verifiedAt": "2026-11-22T14:58:51.146Z",
+      "validUntil": "2026-12-21T23:56:51.146Z",
+      "shopId": "23104859",
+      "printifyProductId": "6ac948494e4b21bea10a38d4",
+      "blueprintId": 39,
+      "providerId": 26,
+      "shopifyProductId": "gid://shopify/Product/15926045540726",
+      "historicalCalibrationEvidence": [
+        "docs/CAPPATEX-CATALOG-EXPANSION.md",
+        "docs/CAPPATEX-MOCKUP-CALIBRATION.md",
+        "docs/CAPPATEX-BACKS-AND-GALLERY.md"
+      ],
+      "variants": [
+        {
+          "printifyVariantId": 24830,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386830198",
+          "sku": "19746673615853889641",
+          "color": "White",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 2362,
+                "heightPx": 2908,
+                "widthMm": 199.98266666666666,
+                "heightMm": 246.21066666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                "contentSha256": "a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d",
+                "src": "/cappatex/mockups/a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "82e9b0c637f0e90ed3370635aba1fb9b2c5b39bfcea9d6f064a294cb8bd0479f",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 2362,
+                "heightPx": 2908,
+                "widthMm": 199.98266666666666,
+                "heightMm": 246.21066666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 1654,
+                "heightPx": 2067,
+                "widthMm": 140.03866666666667,
+                "heightMm": 175.00599999999997,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                "contentSha256": "6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55",
+                "src": "/cappatex/mockups/6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "54f879ad84c002b3bdb121204880150e9ba5d4114a99206d0ee8f0fa82c9e414",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 1654,
+                "heightPx": 2067,
+                "widthMm": 140.03866666666667,
+                "heightMm": 175.00599999999997,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 24829,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386895734",
+          "sku": "28550720649768312977",
+          "color": "White",
+          "size": "M",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 2717,
+                "heightPx": 3344,
+                "widthMm": 230.03933333333333,
+                "heightMm": 283.1253333333333,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                "contentSha256": "a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d",
+                "src": "/cappatex/mockups/a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "82e9b0c637f0e90ed3370635aba1fb9b2c5b39bfcea9d6f064a294cb8bd0479f",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 2717,
+                "heightPx": 3344,
+                "widthMm": 230.03933333333333,
+                "heightMm": 283.1253333333333,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 2008,
+                "heightPx": 2510,
+                "widthMm": 170.01066666666665,
+                "heightMm": 212.51333333333332,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                "contentSha256": "6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55",
+                "src": "/cappatex/mockups/6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "54f879ad84c002b3bdb121204880150e9ba5d4114a99206d0ee8f0fa82c9e414",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 2008,
+                "heightPx": 2510,
+                "widthMm": 170.01066666666665,
+                "heightMm": 212.51333333333332,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 24828,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386928502",
+          "sku": "20495463372002808285",
+          "color": "White",
+          "size": "L",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                "contentSha256": "a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d",
+                "src": "/cappatex/mockups/a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "82e9b0c637f0e90ed3370635aba1fb9b2c5b39bfcea9d6f064a294cb8bd0479f",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                "contentSha256": "6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55",
+                "src": "/cappatex/mockups/6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "54f879ad84c002b3bdb121204880150e9ba5d4114a99206d0ee8f0fa82c9e414",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 24831,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386961270",
+          "sku": "18864056977205457455",
+          "color": "White",
+          "size": "XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                "contentSha256": "a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d",
+                "src": "/cappatex/mockups/a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "82e9b0c637f0e90ed3370635aba1fb9b2c5b39bfcea9d6f064a294cb8bd0479f",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                "contentSha256": "6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55",
+                "src": "/cappatex/mockups/6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "54f879ad84c002b3bdb121204880150e9ba5d4114a99206d0ee8f0fa82c9e414",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 24833,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386994038",
+          "sku": "26864856465071405094",
+          "color": "White",
+          "size": "2XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                "contentSha256": "a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d",
+                "src": "/cappatex/mockups/a2005af40be7bfb66085adc8a217c339a7189a90966b7c978f41c633b554676d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "82e9b0c637f0e90ed3370635aba1fb9b2c5b39bfcea9d6f064a294cb8bd0479f",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3071,
+                "heightPx": 3780,
+                "widthMm": 260.0113333333333,
+                "heightMm": 320.04,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a32db4867624b60aa0d1172984b8fc3af4fee54530a08f51a9e42c71209c27f7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                "contentSha256": "6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55",
+                "src": "/cappatex/mockups/6b2d07f7f81fc31ffeee9af97b86a0e10eb8bc26bf4bc950ba8a7e9cf33bbe55.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "54f879ad84c002b3bdb121204880150e9ba5d4114a99206d0ee8f0fa82c9e414",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 2362,
+                "heightPx": 2953,
+                "widthMm": 199.98266666666666,
+                "heightMm": 250.02066666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "de653deccce0e3445c564b0f6b73f30c776c947fdfa8152970580837a7e99ca6",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 24641,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58949386797430",
+          "sku": "33114593541059620971",
+          "color": "Black",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 2362,
+                "heightPx": 2908,
+                "widthMm": 199.98266666666666,
+                "heightMm": 246.21066666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "0e33d04f022469640aa79bbf67b1375b9cbcfa12ec421111a81f7ed4da3dd0e7",
+                "contentSha256": "08113f89a43518d2547f03285120e624fb3e5ba8887bffc7aac6af0bdb8a9fda",
+                "src": "/cappatex/mockups/08113f89a43518d2547f03285120e624fb3e5ba8887bffc7aac6af0bdb8a9fda.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "750e6299722a60f60a5836ac0cfe84a929a7ecbf7fabd1e65dc7f2b99ed0d819",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 2362,
+                "heightPx": 2908,
+                "widthMm": 199.98266666666666,
+                "heightMm": 246.21066666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "0e33d04f022469640aa79bbf67b1375b9cbcfa12ec421111a81f7ed4da3dd0e7",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            },
+            {
+              "position": "back",
+              "area": {
+                "position": "back",
+                "decorationMethod": "dtg",
+                "widthPx": 1654,
+                "heightPx": 2067,
+                "widthMm": 140.03866666666667,
+                "heightMm": 175.00599999999997,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "7c49e842fec12f4583c4ed691bdb77599dc6d1a3c6af061ed13f00c3d1f0f41f",
+                "contentSha256": "7f341acea1a6ab3e077ad3aa807b22c4bea5d6057a1d8a4004ccccf4f965a2ff",
+                "src": "/cappatex/mockups/7f341acea1a6ab3e077ad3aa807b22c4bea5d6057a1d8a4004ccccf4f965a2ff.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "9feb9450a3680466eabc73eea39a1e011528c225821f43f64fbb5d50337ad057",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "back",
+                "widthPx": 1654,
+                "heightPx": 2067,
+                "widthMm": 140.03866666666667,
+                "heightMm": 175.00599999999997,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "7c49e842fec12f4583c4ed691bdb77599dc6d1a3c6af061ed13f00c3d1f0f41f",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        }
+      ],
+      "productReadStatus": 200,
+      "providerReadStatus": 200,
+      "purchaseReady": false
+    },
+    {
+      "id": "gildan-2400-opt-front",
+      "previousVersion": "2026-10-10-design-1",
+      "version": "2026-11-22-preview-2",
+      "previousVerifiedAt": "2026-10-10T15:29:06.664Z",
+      "previousValidUntil": "2026-11-09T00:00:00Z",
+      "verifiedAt": "2026-11-22T14:58:51.146Z",
+      "validUntil": "2026-12-21T23:29:44.482Z",
+      "shopId": "23104859",
+      "printifyProductId": "6aca580a7e00a6f93b0445b0",
+      "blueprintId": 80,
+      "providerId": 30,
+      "shopifyProductId": "gid://shopify/Product/15927119610230",
+      "historicalCalibrationEvidence": [
+        "docs/CAPPATEX-CATALOG-EXPANSION.md",
+        "docs/CAPPATEX-MOCKUP-CALIBRATION.md",
+        "docs/CAPPATEX-BACKS-AND-GALLERY.md"
+      ],
+      "variants": [
+        {
+          "printifyVariantId": 33791,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602676598",
+          "sku": "10966533159593605708",
+          "color": "White",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33792,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602742134",
+          "sku": "29415264002795040152",
+          "color": "White",
+          "size": "M",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33793,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602807670",
+          "sku": "30327933967500366128",
+          "color": "White",
+          "size": "L",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33794,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602873206",
+          "sku": "14062220185393388474",
+          "color": "White",
+          "size": "XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33795,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602938742",
+          "sku": "13386688221712842581",
+          "color": "White",
+          "size": "2XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33796,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602709366",
+          "sku": "53195723560638243391",
+          "color": "Black",
+          "size": "S",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3461,
+                "heightPx": 3955,
+                "widthMm": 293.0313333333333,
+                "heightMm": 334.8566666666667,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33797,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602774902",
+          "sku": "31423304680849399144",
+          "color": "Black",
+          "size": "M",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3839,
+                "heightPx": 4387,
+                "widthMm": 325.0353333333333,
+                "heightMm": 371.43266666666665,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33798,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602840438",
+          "sku": "16490252266190400769",
+          "color": "Black",
+          "size": "L",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33799,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602905974",
+          "sku": "23511004661059502159",
+          "color": "Black",
+          "size": "XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 33800,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954602971510",
+          "sku": "32719392498732429126",
+          "color": "Black",
+          "size": "2XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 64722,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954603004278",
+          "sku": "20866819771864043377",
+          "color": "White",
+          "size": "3XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                "contentSha256": "d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81",
+                "src": "/cappatex/mockups/d2180c702495b2a5a3f5cd2657809b84b417e6a3998451d32762d42c47c3be81.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "02113a2aa2ddfb716d2e87ec3f3158a118661c3a5c696403599d70b8e9888226",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "203e5126e1de696027d0459fde2ff8476bad9ee1854fbdc40a0efb9433b067db",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 64723,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954603037046",
+          "sku": "25867235486070762761",
+          "color": "Black",
+          "size": "3XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 77147,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954603069814",
+          "sku": "21783118743071385653",
+          "color": "Black",
+          "size": "4XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 77171,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954603102582",
+          "sku": "57613983606352375621",
+          "color": "Black",
+          "size": "5XL",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "dtg",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                "contentSha256": "8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d",
+                "src": "/cappatex/mockups/8293f1460101638b0a90a9302383c00bab925f976c548de7ecca6a52c351254d.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "45dbd3b20cdffb7f9426320d47d8d6f10a73b3b25a1ffb8a3d3bf959d7bddda4",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 4200,
+                "heightPx": 4800,
+                "widthMm": 355.6,
+                "heightMm": 406.4,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "a66d9e5fdf8a9de293983ffb3004eeed3ed556ce783763de2cb67500f364fb7e",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        }
+      ],
+      "productReadStatus": 200,
+      "providerReadStatus": 200,
+      "purchaseReady": false
+    },
+    {
+      "id": "poster-eu-opt-front",
+      "previousVersion": "2026-10-10-design-1",
+      "version": "2026-11-22-preview-2",
+      "previousVerifiedAt": "2026-10-10T15:32:40.471Z",
+      "previousValidUntil": "2026-11-09T00:00:00Z",
+      "verifiedAt": "2026-11-22T14:58:51.146Z",
+      "validUntil": "2026-12-21T23:26:10.675Z",
+      "shopId": "23104859",
+      "printifyProductId": "6aca585903e91232940b4de3",
+      "blueprintId": 443,
+      "providerId": 30,
+      "shopifyProductId": "gid://shopify/Product/15927121740150",
+      "historicalCalibrationEvidence": [
+        "docs/CAPPATEX-CATALOG-EXPANSION.md",
+        "docs/CAPPATEX-MOCKUP-CALIBRATION.md"
+      ],
+      "variants": [
+        {
+          "printifyVariantId": 62338,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954622206326",
+          "sku": "22943121005929413080",
+          "color": "Glossy",
+          "size": "11.7\" x 16.5\"",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "digital-printing",
+                "widthPx": 3510,
+                "heightPx": 4950,
+                "widthMm": 297.18,
+                "heightMm": 419.1,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "624acb014cbd98050225bb23a4b398224fd8e5a1537e99bc25e9e29afe8796b3",
+                "contentSha256": "2c67e124eb86687caf863ddd3792902b9407d3c6547e8d5b1e9919708d653134",
+                "src": "/cappatex/mockups/2c67e124eb86687caf863ddd3792902b9407d3c6547e8d5b1e9919708d653134.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "06c65212f4a6f4a9e8ef0dff8147fa26e489f95b57e2b051d13e81b0f4d03f31",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3510,
+                "heightPx": 4950,
+                "widthMm": 297.18,
+                "heightMm": 419.1,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "624acb014cbd98050225bb23a4b398224fd8e5a1537e99bc25e9e29afe8796b3",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 62339,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954622239094",
+          "sku": "33631565641566729113",
+          "color": "Matte",
+          "size": "11.7\" x 16.5\"",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "digital-printing",
+                "widthPx": 3510,
+                "heightPx": 4950,
+                "widthMm": 297.18,
+                "heightMm": 419.1,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "8fdade4ff51c7b61ac6e09a8eef28a5d3fc072b0cfb728d113f20f1926333c88",
+                "contentSha256": "528c3ccf7b7c893e95665febab4b36089bd2b973bef80f8cf07596ae2cb13d98",
+                "src": "/cappatex/mockups/528c3ccf7b7c893e95665febab4b36089bd2b973bef80f8cf07596ae2cb13d98.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "ccfab5316c6f4b66e050e139faf11ddd64257b9ef14660b479e34e8883739ea1",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 3510,
+                "heightPx": 4950,
+                "widthMm": 297.18,
+                "heightMm": 419.1,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "8fdade4ff51c7b61ac6e09a8eef28a5d3fc072b0cfb728d113f20f1926333c88",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 62354,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954622140790",
+          "sku": "10308888179880755219",
+          "color": "Glossy",
+          "size": "8.3\" x 11.7\"",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "digital-printing",
+                "widthPx": 2490,
+                "heightPx": 3510,
+                "widthMm": 210.82,
+                "heightMm": 297.18,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "7b5399c80feba4241d2971e5d877133673ba337209f4c6e3313372f927032fb8",
+                "contentSha256": "7d738fdd76d32cdf59d94f9c49b5fd3d49c4e22dc4c52a378cd25da1ef47fdc1",
+                "src": "/cappatex/mockups/7d738fdd76d32cdf59d94f9c49b5fd3d49c4e22dc4c52a378cd25da1ef47fdc1.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "2e279d968bae921395ac5d45d428b79933a07eb868381db830229f019360a530",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 2490,
+                "heightPx": 3510,
+                "widthMm": 210.82,
+                "heightMm": 297.18,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "7b5399c80feba4241d2971e5d877133673ba337209f4c6e3313372f927032fb8",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        },
+        {
+          "printifyVariantId": 62355,
+          "shopifyVariantId": "gid://shopify/ProductVariant/58954622173558",
+          "sku": "79637912688942858255",
+          "color": "Matte",
+          "size": "8.3\" x 11.7\"",
+          "currentProviderEnabledAndAvailable": true,
+          "shopifyAdminDraftMappingMatches": true,
+          "sides": [
+            {
+              "position": "front",
+              "area": {
+                "position": "front",
+                "decorationMethod": "digital-printing",
+                "widthPx": 2490,
+                "heightPx": 3510,
+                "widthMm": 210.82,
+                "heightMm": 297.18,
+                "minDpi": 300,
+                "minScale": 0.1,
+                "maxScale": 1
+              },
+              "providerAreaMatches": true,
+              "photoLinked": true,
+              "photo": {
+                "sourceUrlSha256": "ef94334b564482648d86cfb7ab7b14f7c7ff78e2e258c314c7b9ef443aab7efc",
+                "contentSha256": "5da9622cac50a3114069f856fbd0b09874b6f93792e37ad821220390d9e7f1aa",
+                "src": "/cappatex/mockups/5da9622cac50a3114069f856fbd0b09874b6f93792e37ad821220390d9e7f1aa.jpg",
+                "width": 1200,
+                "height": 1200,
+                "calibrationSha256": "e21599ab3b334ac3ec9badec24d6d25ef86c10a7e6405bbd6a647cf759a41060",
+                "bytesUnchanged": true,
+                "localBytesMatch": true,
+                "liveBytesMatch": true
+              },
+              "providerObservation": {
+                "position": "front",
+                "widthPx": 2490,
+                "heightPx": 3510,
+                "widthMm": 210.82,
+                "heightMm": 297.18,
+                "minimumDpi": 300,
+                "providerAreaMatches": true,
+                "photoLinked": true,
+                "photo": {
+                  "referenceSha256": "ef94334b564482648d86cfb7ab7b14f7c7ff78e2e258c314c7b9ef443aab7efc",
+                  "width": 1200,
+                  "height": 1200,
+                  "bytesStatus": "bytes_unchanged"
+                }
+              }
+            }
+          ],
+          "purchaseReady": false
+        }
+      ],
+      "productReadStatus": 200,
+      "providerReadStatus": 200,
+      "purchaseReady": false
+    }
+  ],
+  "excludedProfiles": [
+    {
+      "id": "bc-king-hoodie-opt-front",
+      "version": "2026-10-09-design-1",
+      "verifiedAt": "2026-10-09T19:59:00Z",
+      "validUntil": "2026-11-09T00:00:00Z",
+      "reason": "reference_bytes_changed",
+      "productReadStatus": 200,
+      "providerReadStatus": 200
+    },
+    {
+      "id": "bc-wui23-tde-front",
+      "version": "2026-10-10-design-1",
+      "verifiedAt": "2026-10-10T15:19:41.892Z",
+      "validUntil": "2026-11-09T00:00:00Z",
+      "reason": "provider_variants_unavailable",
+      "productReadStatus": 200,
+      "providerReadStatus": 404
+    }
+  ],
+  "heldVariants": [
+    {
+      "profileId": "bella-3480-tde-front",
+      "printifyVariantId": 24640,
+      "reason": "existing_variant_hold_and_unavailable"
+    }
+  ],
+  "excludedSides": [
+    {
+      "profileId": "gildan-64000-opt-front",
+      "side": "back",
+      "reason": "historical_source_bytes_unavailable"
+    },
+    {
+      "profileId": "gildan-2400-opt-front",
+      "side": "back",
+      "reason": "reference_bytes_changed"
+    }
+  ],
+  "counts": {
+    "frontVariants": 34,
+    "backVariants": 6
+  },
+  "excludedReferences": [
+    {
+      "profileId": "gildan-64000-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "ef633e9303b9ffb9558eb2fd37ea661c3d0a28cd5533a34ed42f7b62089b1ff8",
+      "bytesStatus": "unregistered_reference"
+    },
+    {
+      "profileId": "gildan-64000-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "842b38b8dd282261db27c7565bc7614b72d731723495df1552f35cb4802a6011",
+      "bytesStatus": "unregistered_reference"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "front",
+      "sourceUrlSha256": "e7265e216afb309ce118ca9a2f517fd74cad1c925c5dc66c6d8b936a1f91cf95",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "ff801dd686adcc1f03c70475a9eabb8db472a953da5b1268abba32452becf0ff",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "front",
+      "sourceUrlSha256": "18150dc1dd4e8ea3ae1b95b37dd218d56952ed18e8dffe0204153e62a11bce9c",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "d58a9fe5f65c664c588709937d69456f6cd7cb05e8d902100e800b6589bff3b7",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "front",
+      "sourceUrlSha256": "ca353207c7d2bf2b2326ef98fbae49153ba007f61e3b8b0c5c3066c345c59205",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "2a28904afcdaf673e5252d016291006371e74662e1cdea13d2c025a618d8fd27",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "front",
+      "sourceUrlSha256": "44a90171e742ba7fab27312d414bf363c8cd16ea28ea014b2950d51cb8139a77",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "bc-king-hoodie-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "be83a4ab9573d5abc6b7cdb31c8ed140d66cc8b125b51847ea603cab1e069393",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "gildan-2400-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "b022adb616adf05348ca0980c47260264442a3a8b94b7fc99459b966cbdd7827",
+      "bytesStatus": "live_bytes_changed"
+    },
+    {
+      "profileId": "gildan-2400-opt-front",
+      "position": "back",
+      "sourceUrlSha256": "6aa393358c6b2cc6f6565bca80b19b3311c35526cc59317c2cf2ed27aa007344",
+      "bytesStatus": "live_bytes_changed"
+    }
+  ]
+}

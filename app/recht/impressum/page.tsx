@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import LegalShell from "../legal-shell";
+import LegalShell, { type LegalPageProps } from "../legal-shell";
+import { CONTACT_PHONE_DISPLAY, contactWhatsAppUrl } from "../../contact-details";
 
 export const metadata: Metadata = { title: "Impressum | AB3D Swiss Design" };
 
-export default function ImpressumPage() {
+export default function ImpressumPage({ brand = "ab3d" }: LegalPageProps = {}) {
   return (
-    <LegalShell title="Impressum" intro="Kontakt- und Betreiberinformationen für AB3D Swiss Design und CAPPATEX.">
+    <LegalShell brand={brand} title="Impressum" intro="Kontakt- und Betreiberinformationen für AB3D Swiss Design und CAPPATEX.">
       <section>
         <h2>Betreiber</h2>
         <dl className="legal-identity">
@@ -18,8 +19,8 @@ export default function ImpressumPage() {
       </section>
       <section>
         <h2>Kontakt</h2>
-        <p>E-Mail: <a href="mailto:hello@ab3d.ch">hello@ab3d.ch</a></p>
-        <p className="legal-placeholder">Telefonnummer: vor Publikation ergänzen</p>
+        <p>E-Mail: <a href="mailto:cappatex@gmail.com">cappatex@gmail.com</a></p>
+        <p>WhatsApp: <a href={contactWhatsAppUrl(brand === "cappatex" ? "cappatex" : "objects")} target="_blank" rel="noopener noreferrer">{CONTACT_PHONE_DISPLAY}</a></p>
         <p>Für Bestellungen, Mängelmeldungen oder Datenschutzanfragen bitte die Bestell- beziehungsweise Designreferenz angeben. Sensible Daten sollen nicht unnötig per E-Mail übermittelt werden.</p>
       </section>
       <section>

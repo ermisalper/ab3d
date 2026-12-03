@@ -23,7 +23,7 @@ export async function fetchPrintifyProducts(token: string, shopId: string) {
     const response = await fetch(
       `https://api.printify.com/v1/shops/${encodeURIComponent(shopId)}/products.json?limit=50&page=${page}`,
       {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "AB3D-CAPPATEX/1.0" },
         signal: AbortSignal.timeout(20_000),
       },
     );
@@ -32,7 +32,7 @@ export async function fetchPrintifyProducts(token: string, shopId: string) {
       last_page?: number;
     } | null;
     if (!response.ok || !Array.isArray(payload?.data)) throw new Error(`printify_http_${response.status}`);
-    products.push(...payload.data.filter((product) => product.visible !== false));
+    products.push(...payload.data);
     if (page >= (payload.last_page || 1)) return products;
   }
   throw new Error("printify_catalog_too_large");

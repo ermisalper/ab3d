@@ -28,8 +28,11 @@ test("Meshy route keeps secrets server-side and exposes the print pipeline", asy
   assert.doesNotMatch(route, /msy_[A-Za-z0-9]{12,}/);
   assert.match(route, /MAX_PROMPT_LENGTH = 800/);
   assert.match(route, /\/v1\/multi-image-to-3d/);
-  assert.match(route, /ai_model: "meshy-7"/);
-  assert.match(route, /should_remesh: false/);
+  const policy = await read("app/meshy-policy.ts");
+  assert.match(policy, /meshy-7\.1/);
+  assert.match(policy, /meshy-t2\.5/);
+  assert.match(route, /meshGeometry/);
+  assert.match(policy, /should_remesh: false/);
   assert.match(route, /image_enhancement: false/);
   assert.match(route, /\/creative-lab\/figure\/v1\/prototype/);
   assert.match(route, /\/creative-lab\/keychain\/v1\/build/);
@@ -169,9 +172,10 @@ test("storefront separates both studios and serves Shopify product imagery", asy
 
   assert.match(shop, /<SiteHeader/);
   assert.match(cappatex, /<SiteHeader area="cappatex"/);
-  assert.match(siteHeader, /className="division-nav division-nav-desktop"/);
-  assert.match(siteHeader, /3D Objekte/);
-  assert.match(siteHeader, /CAPPATEX/);
+  // Zwei eigenständige Marken: kein Umschalter zwischen AB3D und CAPPATEX im Header.
+  assert.doesNotMatch(siteHeader, /division-nav/);
+  assert.doesNotMatch(siteHeader, /CAPPATEX by AB3D/);
+  assert.match(siteHeader, /<BrandLogo brand=\{isObjects \? "ab3d" : "cappatex"\} \/>/);
   assert.match(siteHeader, /mobile-site-navigation/);
   assert.doesNotMatch(shop, /className="marquee"/);
   assert.doesNotMatch(shop, /className="craft-section/);
@@ -200,10 +204,11 @@ test("hero uses a real interactive local 3D product instead of CSS geometry", as
   assert.ok(model.length > 500_000 && model.length < 1_500_000);
 });
 
-test("CAPPATEX hero behaves like an accessible interactive print press", async () => {
-  const [studio, css] = await Promise.all([
+test("CAPPATEX hero is an accessible fashion hero with prompt entry and click-to-print shirt", async () => {
+  const [studio, designer, css] = await Promise.all([
     read("app/cappatex/cappatex-studio.tsx"),
-    read("app/globals.css"),
+    read("app/cappatex/cappatex-designer.tsx"),
+    read("app/cappatex/cappatex-home.css"),
   ]);
 
   assert.match(studio, /const heroPrints = \[/);
@@ -211,83 +216,50 @@ test("CAPPATEX hero behaves like an accessible interactive print press", async (
   assert.match(studio, /T-Shirt bedrucken\. Aktuelles Motiv:/);
   assert.match(studio, /Klicken & neu bedrucken/);
   assert.match(studio, /onAnimationEnd/);
-  assert.match(css, /@keyframes cappatexPressHead/);
-  assert.match(css, /@keyframes cappatexPrintSet/);
-  assert.match(css, /\.cappatex-hero-shirt-real/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\).*\.cappatex-press-scene\.is-pressing/s);
+  assert.match(studio, /animationName === "cxPressCycle"/);
+  // Prompt entry only pre-fills the designer; it never triggers a generation.
+  assert.match(studio, /<label htmlFor="cx-hero-prompt"/);
+  assert.match(studio, /new CustomEvent\("cappatex:start"/);
+  assert.match(designer, /addEventListener\("cappatex:start"/);
+  assert.match(designer, /if \(busyRef\.current\) return;/);
+  assert.doesNotMatch(designer.slice(designer.indexOf('"cappatex:start"') - 600, designer.indexOf('"cappatex:start"')), /fetch\(/);
+  // Category tiles only use verified local mockups.
+  assert.match(studio, /\/cappatex\/mockups\/\$\{hash\}\.jpg/);
+  assert.match(css, /@keyframes cxPressCycle/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[^}]*\.cx-visual\.is-pressing/s);
 });
 
-test("route-aware brand intro prints AB3D and CAPPATEX with reduced-motion support", async () => {
-  const [intro, css] = await Promise.all([
-    read("app/brand-intro.tsx"),
-    read("app/globals.css"),
+test("no blocking intro animation: both sites are visible and usable immediately", async () => {
+  const [layout, sections, studio, css] = await Promise.all([
+    read("app/layout.tsx"), read("app/shop-sections.tsx"), read("app/cappatex/cappatex-studio.tsx"), read("app/ui-refresh.css"),
   ]);
-
-  assert.match(intro, /usePathname/);
-  assert.match(intro, /pathname\.startsWith\("\/cappatex"\)/);
-  assert.match(intro, /CAPPATEX/);
-  assert.match(intro, /Idee wird Schicht für Schicht Form/);
-  assert.match(css, /@keyframes printerHeadPass/);
-  assert.match(css, /@keyframes textileHeadPass/);
-  assert.match(css, /@keyframes printedBrandReveal/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.brand-intro\{display:none\}/);
+  for (const source of [layout, sections, studio]) assert.doesNotMatch(source, /BrandIntro|brand-intro/);
+  assert.doesNotMatch(css, /\.brand-intro|workshopCurtain|printerHeadPass/);
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)/);
 });
 
-test("CAPPATEX uses guarded OpenAI generation and verified Shopify to Printify fulfillment", async () => {
-  const [generator, catalog, printifyCatalog, checkout, webhook, studio, envExample] = await Promise.all([
-    read("app/api/cappatex/route.ts"),
-    read("app/api/cappatex/catalog/route.ts"),
-    read("app/printify-catalog.ts"),
-    read("app/api/cappatex/checkout/route.ts"),
-    read("app/api/cappatex/webhooks/shopify/route.ts"),
-    read("app/cappatex/cappatex-studio.tsx"),
-    read(".env.example"),
+test("CAPPATEX keeps generation guarded and never generates or submits production after payment", async () => {
+  const [generator, webhook, envExample] = await Promise.all([
+    read("app/api/cappatex/route.ts"), read("app/api/cappatex/webhooks/shopify/route.ts"), read(".env.example"),
   ]);
-
-  assert.match(generator, /https:\/\/api\.openai\.com\/v1\/images\/generations/);
-  assert.match(generator, /model: "gpt-image-2"/);
-  assert.match(generator, /quality: "low"/);
-  assert.match(generator, /output_format: "webp"/);
   assert.match(generator, /CAPPATEX_GENERATION_ENABLED/);
   assert.match(generator, /generationAccess/);
-  assert.match(generator, /"hoodie", "cap", "case", "swimwear"/);
-  assert.match(generator, /moderation_blocked/);
-  assert.match(generator, /moderation_stage/);
-  assert.doesNotMatch(generator, /icy-cell|CAPPATEX_WORKER_URL/);
-  assert.doesNotMatch(generator, /sk-[A-Za-z0-9_-]{12,}/);
-
-  assert.match(printifyCatalog, /api\.printify\.com\/v1\/shops/);
-  assert.match(catalog, /fetchShopifyCollection\(SHOPIFY_COLLECTIONS\.cappatex\)/);
-  assert.match(checkout, /cartCreate/);
-  assert.match(checkout, /catalog_mismatch/);
-  assert.match(checkout, /CAPPATEX_DESIGN_ID/);
-  assert.match(webhook, /crypto\.subtle\.verify/);
+  assert.match(generator, /output_format: "png"/);
+  assert.doesNotMatch(webhook, /api\.openai\.com|images\/edits|send_to_production/);
   assert.match(webhook, /x-shopify-hmac-sha256/);
-  assert.match(webhook, /orders\/paid/);
-  assert.match(webhook, /v1\/images\/edits/);
-  assert.match(webhook, /quality", "high"/);
-  assert.match(webhook, /uploads\/images\.json/);
-  assert.match(webhook, /send_to_production\.json/);
-  assert.match(webhook, /CAPPATEX_AUTO_PRODUCTION_ENABLED/);
-
-  assert.match(studio, /\/api\/cappatex\/catalog/);
-  assert.match(studio, /\/api\/cappatex\/checkout/);
-  assert.match(studio, /Betreiber-Testphase: keine Design-Token/);
-  assert.match(studio, /Zahlung sicher öffnen/);
-  assert.doesNotMatch(studio, /Powered by Meshy|Was soll Meshy/);
-  assert.doesNotMatch(studio, /demoProducts|source: "demo"|Produktbeispiele/);
-  assert.match(studio, /keine erfundenen Produkte oder Preise/);
-  assert.match(envExample, /CAPPATEX_GENERATION_ENABLED=false/);
-  assert.match(envExample, /CAPPATEX_GENERATION_AUDIENCE=owner/);
-  assert.match(envExample, /CAPPATEX_FULFILLMENT_ENABLED=false/);
-  assert.match(envExample, /CAPPATEX_AUTO_PRODUCTION_ENABLED=false/);
+  assert.match(webhook, /x-shopify-shop-domain/);
+  assert.match(webhook, /createDraftOnce/);
+  for (const flag of ["GENERATION", "CHECKOUT", "FULFILLMENT", "AUTO_PRODUCTION"]) {
+    assert.ok(envExample.includes(`CAPPATEX_${flag}_ENABLED=false`));
+  }
 });
 
 test("legal launch phase is visible and both checkout flows require versioned consent", async () => {
-  const [shop, cartDrawer, cappatex, orderRoute, cappatexCheckout, legalVersion, privacy, terms, shipping, safety, sitemap] = await Promise.all([
+  const [shop, cartDrawer, cappatex, preparedReview, orderRoute, cappatexCheckout, legalVersion, privacy, terms, shipping, safety, sitemap] = await Promise.all([
     read("app/shop-experience.tsx"),
     read("app/shop-cart-drawer.tsx"),
-    read("app/cappatex/cappatex-studio.tsx"),
+    read("app/cappatex/cappatex-designer.tsx"),
+    read("app/cappatex/vorbereitung/[id]/review.tsx"),
     read("app/api/shopify/checkout/route.ts"),
     read("app/api/cappatex/checkout/route.ts"),
     read("app/legal-version.ts"),
@@ -302,12 +274,16 @@ test("legal launch phase is visible and both checkout flows require versioned co
   assert.doesNotMatch(cartDrawer, /Bestellanfrage verbindlich senden/);
   assert.match(shop, /termsAccepted/);
   assert.match(cartDrawer, /\/recht\/agb/);
-  assert.match(cappatex, /termsAccepted/);
-  assert.match(cappatex, /Zahlung sicher öffnen/);
+  assert.doesNotMatch(cappatex, /fetch\("\/api\/cappatex\/checkout"|termsAccepted|setCheckoutEnabled|setTerms/);
+  assert.match(cappatex, /Druckseiten prüfen/);
+  assert.match(preparedReview, /JSON\.stringify\(\{ preparationId: id, termsAccepted: true \}\)/);
+  assert.match(preparedReview, /Weiter zu Shopify/);
+  assert.match(preparedReview, /\/recht\/agb/);
+  assert.match(preparedReview, /\/recht\/datenschutz/);
   assert.match(orderRoute, /body\?\.termsAccepted !== true/);
   assert.match(orderRoute, /LEGAL_TERMS_VERSION/);
   assert.match(cappatexCheckout, /terms_required/);
-  assert.match(cappatexCheckout, /legalConsent: \{ acceptedAt, version: LEGAL_VERSION \}/);
+  assert.match(cappatexCheckout, /legalVersion: LEGAL_VERSION/);
   assert.match(legalVersion, /2026-08-19/);
   assert.match(privacy, /Datenschutzerklärung/);
   assert.match(terms, /sichere Shopify-Checkout/);

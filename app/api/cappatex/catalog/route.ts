@@ -1,87 +1,49 @@
-import { fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "../../../shopify-catalog";
-import { duplicateShopifySkus, fetchPrintifyProducts, matchShopifyProduct, uniquePrintifySkuIndex, type PrintifyProduct } from "../../../printify-catalog";
-
-function productKind(title = "", category = "") {
-  const value = `${title} ${category}`.toLowerCase();
-  if (/phone|case|hülle/.test(value)) return "case";
-  if (/cap|hat|mütze/.test(value)) return "cap";
-  if (/swim|bade|bikini/.test(value)) return "swimwear";
-  if (/hoodie|sweat/.test(value)) return "hoodie";
-  if (/sock|socken/.test(value)) return "socks";
-  if (/poster|canvas|leinwand/.test(value)) return "poster";
-  if (/notebook|notiz/.test(value)) return "notebook";
-  if (/underwear|brief|boxer|unterwäsche/.test(value)) return "underwear";
-  return "tshirt";
-}
+import { verifiedCatalog } from "../../../cappatex-verified-catalog";
+import { designCatalog, type CappatexBlockedDesignProduct, type CappatexDesignProduct } from "../../../cappatex-design-catalog";
+import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
+import { generationAccess } from "../../../cappatex-generation-access";
+import { getChatGPTUser } from "../../../chatgpt-auth";
 
 export async function GET() {
   try {
-    const catalog = await fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatex);
-    const printifyToken = process.env.PRINTIFY_API_TOKEN?.trim();
-    const printifyShopId = process.env.PRINTIFY_SHOP_ID?.trim();
-    let printifyProducts: PrintifyProduct[] = [];
-    let printifyConnected = false;
-
-    if (printifyToken && printifyShopId) {
-      try {
-        printifyProducts = await fetchPrintifyProducts(printifyToken, printifyShopId);
-        printifyConnected = true;
-      } catch (error) {
-        console.error("CAPPATEX Printify catalog unavailable", { type: error instanceof Error ? error.message : "unknown" });
-      }
-    }
-
-    const printifyVariantBySku = uniquePrintifySkuIndex(printifyProducts);
-    const duplicateSkus = duplicateShopifySkus(catalog.products);
-
-    const products = catalog.products.map((product) => {
-      const { matches, product: printifyProduct } = matchShopifyProduct(product, printifyVariantBySku, duplicateSkus);
-      return {
-        id: product.handle,
-        shopifyProductId: product.shopifyId,
-        printifyProductId: printifyProduct?.id || null,
-        kind: productKind(product.name, product.category),
-        name: product.name,
-        category: product.category,
-        description: product.description,
-        image: product.image,
-        price: product.price,
-        currency: product.currency,
-        source: "shopify" as const,
-        blueprintId: printifyProduct?.blueprint_id || null,
-        printProviderId: printifyProduct?.print_provider_id || null,
-        variants: matches.map(({ shopify, printify }) => ({
-          printifyVariantId: printify?.variant.id || null,
-          shopifyVariantId: shopify.id,
-          sku: shopify.sku,
-          title: shopify.title,
-          available: shopify.available,
-          fulfillmentReady: Boolean(shopify.available && printify?.variant.id && printifyProduct?.id),
-          price: { amount: shopify.price.toFixed(2), currencyCode: shopify.currency },
-        })),
-      };
-    });
-    const fulfillmentConfigured = printifyConnected
-      && products.some((product) => product.variants.some((variant) => variant.fulfillmentReady));
-
-    return Response.json({
-      configured: true,
-      fulfillmentConfigured,
-      products,
-      message: fulfillmentConfigured
-        ? `${products.length} Shopify-Produkte sind live. Verfügbare Varianten wurden per eindeutiger SKU mit Printify abgeglichen.`
-        : printifyConnected && printifyProducts.length === 0
-          ? `${products.length} Shopify-Produkte sind live. Im verbundenen Printify-Shop sind noch keine Produkte vorhanden.`
-          : `${products.length} Shopify-Produkte sind live. Es gibt noch keine eindeutige SKU-Zuordnung zu Printify.`,
-    }, {
-      headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300" },
-    });
-  } catch (error) {
-    console.error("CAPPATEX Shopify catalog exception", { type: error instanceof Error ? error.message : "unknown" });
-    return Response.json({
-      configured: false,
-      products: [],
-      message: "Der Shopify-Produktkatalog ist momentan nicht erreichbar.",
-    }, { status: 502, headers: { "Cache-Control": "no-store" } });
+    const user = await getChatGPTUser();
+    const [sales, designs] = await Promise.allSettled([verifiedCatalog(), user ? designCatalog(user.email) : Promise.resolve([])]);
+    const products: CappatexDesignProduct[] = sales.status === "fulfilled" ? sales.value.map(({ id, name, kind, profileVersion, variants }) => {
+      const design = designs.status === "fulfilled" ? designs.value.find(p => p.id === id && p.profileVersion === profileVersion) : undefined;
+      return { id, name, kind, profileVersion, purchaseReady: true, blockedReason: null,
+        mockupReferenceSize: design?.mockupReferenceSize, optionLabel: design?.optionLabel,
+        // Only enrich an existing sales variant. A design-only SKU must never inherit a sales approval.
+        variants: variants.map(variant => {
+          const candidate = design?.variants.find(v => v.shopifyVariantId === variant.shopifyVariantId && v.printifyVariantId === variant.printifyVariantId
+            && v.sku === variant.sku && v.color === variant.color && v.size === variant.size
+            && JSON.stringify(v.area) === JSON.stringify(variant.area) && JSON.stringify(v.mockup) === JSON.stringify(variant.mockup));
+          return { ...variant, ...(candidate ? { back: candidate.back, photos: candidate.photos } : {}) };
+        }) };
+    }) : [];
+    if (designs.status === "fulfilled") products.push(...designs.value.filter(item => !products.some(product => product.id === item.id)));
+    if (!products.length && (sales.status === "rejected" || designs.status === "rejected")) throw new Error("catalog_unavailable");
+    const now = Date.now(), shopId = process.env.PRINTIFY_SHOP_ID?.trim() || "";
+    const privateOwner = Boolean(user && generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed);
+    // These registered product names explain missing choices; no variants, photos or prices are exposed as approved.
+    const blockedProducts: CappatexBlockedDesignProduct[] = privateOwner && shopId ? CAPPATEX_DESIGN_PROFILES
+      .filter(profile => profile.shopId === shopId && !products.some(product => product.id === profile.id))
+      .map(profile => ({ id: profile.id, name: profile.name, kind: profile.kind,
+        reasonCode: Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now
+          ? "profile_expired" : "verification_pending" })) : [];
+    // Explain the private preview's existing expiry gate; never renew a profile or grant access here.
+    const previewsExpired = !products.length && privateOwner
+      && Boolean(shopId) && CAPPATEX_DESIGN_PROFILES.length > 0 && CAPPATEX_DESIGN_PROFILES.every(profile =>
+        profile.shopId === shopId && Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now);
+    return Response.json({ products, checkoutEnabled: process.env.CAPPATEX_CHECKOUT_ENABLED === "true" && products.some(product => product.purchaseReady),
+      ...(privateOwner ? { blockedProducts } : {}),
+      ...(previewsExpired ? { code: "design_profiles_expired" } : {}),
+      message: previewsExpired ? "Die Produktprüfung für die Blanko-Vorschau ist abgelaufen. Varianten und Druckflächen müssen erneut geprüft werden, bevor du wieder ein Produkt auswählen kannst. Bestellungen bleiben gesperrt."
+        : products.some(product => !product.purchaseReady) ? "Echtes Blanko für deine Gestaltung: Farbe, Grösse und Platzierung sind wählbar. Bestellungen sind noch gesperrt."
+        : products.length ? `${products.length} geprüfte Blanko-Produkte. Versand in die Schweiz und nach Liechtenstein.`
+        : "Die Blanko-Produkte werden noch geprüft. Selbst gestaltete Artikel sind derzeit nicht bestellbar. Die fertige Kollektion findest du im normalen Katalog." },
+    { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return Response.json({ products: [], checkoutEnabled: false, message: "Die Verfügbarkeit der Blanko-Produkte konnte gerade nicht bestätigt werden." },
+      { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

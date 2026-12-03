@@ -13,6 +13,10 @@ import {
   updateTaskStatus,
 } from "../../../db/account";
 import { buildDesignPlan, buildServerMeshPrompt } from "../../design-planner";
+import { meshGeometry, printSize } from "../../meshy-policy";
+import { meshCreationIntent, linkMeshTask, failCreation, archiveMeshTask, importLegacyCreations } from "../../gallery-storage";
+import { reserveAiUsage } from "../../../db/ai-usage";
+import { isJsonObject, readRequestJson, RequestJsonError } from "../../request-json";
 
 const MESHY_API = "https://api.meshy.ai/openapi";
 const TASK_ID = /^[a-zA-Z0-9-]{8,80}$/;
@@ -60,6 +64,29 @@ function creativeTaskType(templateId: CreativeTemplateId, stage: "prototype" | "
   return `creative-${templateId}-${stage}` as TaskType;
 }
 
+function validMeshyRequest(value: unknown) {
+  if (!isJsonObject(value)) return false;
+  const strings = ["action", "type", "prompt", "texturePrompt", "imageData", "inputTaskId", "prototypeTaskId", "candidateId",
+    "templateId", "quality", "previewTaskId", "modelTaskId", "sourceTaskId", "sourceTaskType", "sourceFormat"];
+  if (strings.some(key => value[key] !== undefined && typeof value[key] !== "string")) return false;
+  if (["printReady", "willRefine"].some(key => value[key] !== undefined && typeof value[key] !== "boolean")) return false;
+  if (value.heightCm !== undefined && (typeof value.heightCm !== "number" || !Number.isFinite(value.heightCm))) return false;
+  if (value.imageDatas !== undefined && (!Array.isArray(value.imageDatas) || value.imageDatas.length > 4
+    || value.imageDatas.some(image => typeof image !== "string"))) return false;
+  if (value.designPlan !== undefined) {
+    if (!isJsonObject(value.designPlan)) return false;
+    const plan = value.designPlan;
+    if (["templateId", "idea", "planVersion"].some(key => plan[key] !== undefined && typeof plan[key] !== "string")) return false;
+    if (plan.answers !== undefined && (!isJsonObject(plan.answers) || Object.values(plan.answers).some(answer => typeof answer !== "string"))) return false;
+  }
+  if (value.visualDirection !== undefined) {
+    if (!isJsonObject(value.visualDirection)) return false;
+    const visual = value.visualDirection;
+    if (["style", "surface", "colorMood"].some(key => visual[key] !== undefined && typeof visual[key] !== "string")) return false;
+  }
+  return true;
+}
+
 function getApiKey() {
   const key = process.env.MESHY_API_KEY;
   if (!key) throw new Error("MESHY_API_KEY_NOT_CONFIGURED");
@@ -77,16 +104,37 @@ function sameOrigin(request: Request) {
   }
 }
 
+function uncertainSubmission() {
+  return { ok: false as const, status: 503, code: "provider_submission_uncertain" as const,
+    error: "Die Annahme deines Designauftrags konnte nicht bestätigt werden. Bitte starte ihn nicht erneut. AB3D muss den Status zuerst prüfen." };
+}
+
+function uncertainSubmissionReply() {
+  const { status, code, error } = uncertainSubmission();
+  return Response.json({ code, error }, { status, headers: { "Cache-Control": "no-store" } });
+}
+
 async function meshyFetch(path: string, init?: RequestInit) {
-  const response = await fetch(`${MESHY_API}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${getApiKey()}`,
-      ...(init?.body ? { "Content-Type": "application/json; charset=utf-8" } : {}),
-      ...init?.headers,
-    },
-  });
-  const data = await response.json().catch(() => ({ message: "Die Design Engine lieferte keine lesbare Antwort." }));
+  const submitting = init?.method?.toUpperCase() === "POST";
+  // Configuration errors happen before dispatch and are not an uncertain submission.
+  const apiKey = getApiKey();
+  let response: Response;
+  try {
+    response = await fetch(`${MESHY_API}${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        ...(init?.body ? { "Content-Type": "application/json; charset=utf-8" } : {}),
+        ...init?.headers,
+      },
+    });
+  } catch (error) {
+    if (submitting) return uncertainSubmission();
+    throw error;
+  }
+  const data = await response.json().catch(() => submitting ? null : { message: "Die Design Engine lieferte keine lesbare Antwort." });
+  if (submitting && (response.status >= 500 || (response.ok && (!isJsonObject(data)
+    || typeof data.result !== "string" || !TASK_ID.test(data.result))))) return uncertainSubmission();
   if (!response.ok) {
     const detail = String(data?.message || data?.detail || data?.error || "Der Designauftrag ist fehlgeschlagen.")
       .replace(/meshy/gi, "AB3D Design Engine");
@@ -96,7 +144,7 @@ async function meshyFetch(path: string, init?: RequestInit) {
       402: "Für diese Generierung ist momentan kein Verarbeitungsguthaben verfügbar.",
       429: "Die Design Engine ist momentan ausgelastet. Bitte versuche es in einigen Minuten erneut.",
     };
-    return { ok: false as const, status: response.status, error: messages[response.status] || String(detail) };
+    return { ok: false as const, status: response.status, code: undefined, error: messages[response.status] || String(detail) };
   }
   return { ok: true as const, data };
 }
@@ -138,6 +186,11 @@ async function chargeOrReply(email: string, amount: number, reason: string) {
   try {
     return { ok: true as const, balance: await chargeTokens(email, amount, reason) };
   } catch (error) {
+    if (error instanceof Error && error.message === "TOKEN_ACCOUNT_UNCONFIRMED") {
+      return { ok: false as const, response: Response.json({ code: "token_account_unconfirmed",
+        error: "Die Tokenbuchung konnte nicht bestätigt werden. Es wurde kein KI-Aufruf gestartet. Bitte prüfe dein Konto, bevor du erneut startest." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }) };
+    }
     if (error instanceof Error && error.message === "INSUFFICIENT_TOKENS") {
       return {
         ok: false as const,
@@ -160,16 +213,42 @@ async function beginChargedTask(options: {
   payload: Record<string, unknown>;
   kind: string;
   parentTaskId?: string;
+  galleryChoice?: unknown;
+  galleryRole?: "input"|"preview"|"result"|"version";
 }) {
+  // Reject unfunded requests before reserving shared provider capacity. The
+  // debit below remains atomic if another request spends the balance first.
   const tokenCost = hasUnlimitedTokens(options.email) ? 0 : options.amount;
+  if (tokenCost > await getTokenBalance(options.email)) {
+    return { ok: false as const, response: Response.json({
+      error: "Du hast nicht genügend Design-Tokens. Dein vorhandenes Guthaben findest du im Konto.",
+      code: "INSUFFICIENT_TOKENS",
+    }, { status: 402 }) };
+  }
+  getApiKey();
+  const role=options.galleryRole||"version";
+  let creationId:string|null;
+  try { creationId=await meshCreationIntent(options.email,options.parentTaskId,options.galleryChoice); }
+  catch(error) { return {ok:false as const,response:Response.json({code:"gallery_choice_required",error:error instanceof Error&&error.message==="gallery_choice_required"
+    ?"Bitte wähle vor der Erstellung, ob dein Ergebnis privat bleiben oder in der Galerie erscheinen soll.":"Die Sammlung ist noch nicht bereit. Es wurde keine Generierung gestartet."},{status:error instanceof Error&&error.message==="gallery_choice_required"?409:503})}; }
+  const admission = await reserveAiUsage(options.email, "meshy");
+  if (!admission.allowed) {
+    if(creationId&&!options.parentTaskId)await failCreation(creationId,options.email);
+    return { ok: false as const, response: Response.json({ code: admission.code, error: admission.error }, {
+      status: admission.status, headers: { "Cache-Control": "no-store",
+        ...(admission.retryAfterSeconds ? { "Retry-After": String(admission.retryAfterSeconds) } : {}) },
+    }) };
+  }
   const charge = await chargeOrReply(options.email, options.amount, options.reason);
-  if (!charge.ok) return { ok: false as const, response: charge.response };
+  if (!charge.ok) {if(creationId&&!options.parentTaskId)await failCreation(creationId,options.email);return { ok: false as const, response: charge.response };}
 
   const result = await meshyFetch(options.path, {
     method: "POST",
     body: JSON.stringify(options.payload),
   });
   if (!result.ok) {
+    if (result.code === "provider_submission_uncertain") return { ok: false as const, response: uncertainSubmissionReply() };
+    if(creationId&&!options.parentTaskId)await failCreation(creationId,options.email);
     if (tokenCost > 0) await refundUnstartedCharge(options.email, tokenCost, options.refundReason);
     return {
       ok: false as const,
@@ -180,7 +259,11 @@ async function beginChargedTask(options: {
     };
   }
 
-  await recordTask(result.data.result, options.email, options.kind, tokenCost, options.parentTaskId);
+  try {
+    await recordTask(result.data.result, options.email, options.kind, tokenCost, options.parentTaskId);
+    const apiType=options.kind==="text-preview"||options.kind==="text-refine"?"text":options.kind;
+    await linkMeshTask(creationId,options.email,result.data.result,apiType,role);
+  } catch { return { ok: false as const, response: uncertainSubmissionReply() }; }
   return {
     ok: true as const,
     taskId: result.data.result as string,
@@ -198,12 +281,11 @@ export async function POST(request: Request) {
       return Response.json({ error: "Das 3D Design Studio ist im 3D-Studio- oder Complete-Abo enthalten." }, { status: 403 });
     }
 
-    const contentLength = Number(request.headers.get("content-length") || 0);
-    if (contentLength > MAX_IMAGE_PAYLOAD_LENGTH + 60_000) {
-      return Response.json({ error: "Die Bildauswahl ist zu gross." }, { status: 413 });
-    }
-
-    const body = await request.json() as {
+    const input = await readRequestJson(request, MAX_IMAGE_PAYLOAD_LENGTH + 60_000);
+    if (!validMeshyRequest(input)) return Response.json({ error: "Die Designangaben sind ungültig. Bitte prüfe deine Eingabe." }, {
+      status: 400, headers: { "Cache-Control": "no-store" },
+    });
+    const body = input as {
       action?: "create" | "refine" | "transform-image" | "creative-prototype" | "creative-build" | "resize" | "analyze" | "repair" | "convert";
       type?: "text" | "image";
       prompt?: string;
@@ -234,9 +316,16 @@ export async function POST(request: Request) {
         surface?: string;
         colorMood?: string;
       };
+      galleryChoice?: unknown;
     };
 
     if (["analyze", "repair", "convert"].includes(body.action || "")) {
+      let size: ReturnType<typeof printSize> | undefined;
+      if (body.action !== "convert") {
+        try { size = printSize(body.heightCm); }
+        catch { return Response.json({ error: "Bitte gib für die Druckprüfung eine Zielhöhe zwischen 2 und 80 cm an." }, { status: 400 }); }
+        if (body.sourceFormat && body.sourceFormat !== "glb") return Response.json({ error: "Die höhenbezogene Druckprüfung benötigt das GLB-Modell." }, { status: 400 });
+      }
       const source = await ownedModelUrl({
         email: user.email,
         taskId: body.sourceTaskId,
@@ -246,12 +335,19 @@ export async function POST(request: Request) {
       if (!source.ok) return Response.json({ error: source.error }, { status: source.status });
 
       if (body.action === "analyze") {
+        const admission = await reserveAiUsage(user.email, "meshy");
+        if (!admission.allowed) return Response.json({ code: admission.code, error: admission.error }, {
+          status: admission.status, headers: { "Cache-Control": "no-store",
+            ...(admission.retryAfterSeconds ? { "Retry-After": String(admission.retryAfterSeconds) } : {}) },
+        });
         const result = await meshyFetch("/v1/print/analyze", {
           method: "POST",
-          body: JSON.stringify({ model_url: source.modelUrl }),
+          body: JSON.stringify({ model_url: source.modelUrl, ...size }),
         });
-        if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
-        await recordTask(result.data.result, user.email, "print-analyze", 0, body.sourceTaskId);
+        if (!result.ok) return result.code === "provider_submission_uncertain" ? uncertainSubmissionReply()
+          : Response.json({ error: result.error }, { status: result.status });
+        try { await recordTask(result.data.result, user.email, "print-analyze", 0, body.sourceTaskId); }
+        catch { return uncertainSubmissionReply(); }
         return Response.json({ taskId: result.data.result, type: "print-analyze", tokenBalance: await getTokenBalance(user.email) });
       }
 
@@ -263,7 +359,7 @@ export async function POST(request: Request) {
         refundReason: isRepair ? "Druckreparatur nicht gestartet" : "Dateikonvertierung nicht gestartet",
         path: isRepair ? "/v1/print/repair" : "/v1/convert",
         payload: isRepair
-          ? { model_url: source.modelUrl, alpha_thumbnail: true }
+          ? { model_url: source.modelUrl, alpha_thumbnail: true, ...size }
           : { model_url: source.modelUrl, target_formats: ["stl", "3mf"] },
         kind: isRepair ? "print-repair" : "convert",
         parentTaskId: body.sourceTaskId,
@@ -293,6 +389,7 @@ export async function POST(request: Request) {
           remove_background: false,
         },
         kind: taskType,
+        galleryChoice:body.galleryChoice,galleryRole:"input",
       });
       if (!task.ok) return task.response;
       return Response.json({ taskId: task.taskId, type: taskType, tokenBalance: task.tokenBalance });
@@ -306,7 +403,7 @@ export async function POST(request: Request) {
       if (!parent || parent.status !== "SUCCEEDED" || parent.kind !== creativeTaskType(body.templateId, "prototype")) {
         return Response.json({ error: "Der Spezialentwurf ist noch nicht fertig oder gehört nicht zu deinem Konto." }, { status: 403 });
       }
-      if (body.templateId === "keycap" && (!body.candidateId || body.candidateId.length > 200)) {
+      if (body.templateId === "keycap" && (!body.candidateId?.trim() || body.candidateId.length > 200)) {
         return Response.json({ error: "Die Keycap-Vorschau enthält keine gültige Auswahl." }, { status: 400 });
       }
       const taskType = creativeTaskType(body.templateId, "build");
@@ -331,6 +428,7 @@ export async function POST(request: Request) {
         },
         kind: taskType,
         parentTaskId: body.prototypeTaskId,
+        galleryRole:"result",
       });
       if (!task.ok) return task.response;
       return Response.json({ taskId: task.taskId, type: taskType, tokenBalance: task.tokenBalance });
@@ -365,14 +463,16 @@ export async function POST(request: Request) {
           remove_background: false,
         },
         kind: "image-transform",
+        galleryChoice:body.galleryChoice,galleryRole:"input",
       });
       if (!task.ok) return task.response;
       return Response.json({ taskId: task.taskId, type: "image-transform", tokenBalance: task.tokenBalance });
     }
 
     if (body.action === "resize") {
-      const heightCm = Number(body.heightCm);
-      if (!Number.isFinite(heightCm) || heightCm < 5 || heightCm > 80) return Response.json({ error: "Bitte wähle eine Höhe zwischen 5 und 80 cm." }, { status: 400 });
+      const heightCm = body.heightCm;
+      try { printSize(heightCm); }
+      catch { return Response.json({ error: "Bitte wähle eine Höhe zwischen 2 und 80 cm." }, { status: 400 }); }
       const source = await ownedModelUrl({
         email: user.email,
         taskId: body.sourceTaskId || body.modelTaskId,
@@ -388,7 +488,7 @@ export async function POST(request: Request) {
         path: "/v1/resize",
         payload: {
           model_url: source.modelUrl,
-          resize_height: Math.round(heightCm * 10) / 1000,
+          resize_height: Math.round(heightCm! * 10) / 1000,
           origin_at: "bottom",
         },
         kind: "resize",
@@ -403,7 +503,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "Ungültige Vorschau-ID." }, { status: 400 });
       }
       const parent = await getOwnedTask(body.previewTaskId, user.email);
-      if (!parent) return Response.json({ error: "Diese Vorschau gehört nicht zu deinem Konto." }, { status: 403 });
+      if (!parent || parent.kind !== "text-preview" || parent.status !== "SUCCEEDED") return Response.json({ error: "Diese Textvorschau ist noch nicht fertig oder gehört nicht zu deinem Konto." }, { status: 403 });
 
       const task = await beginChargedTask({
         email: user.email,
@@ -414,15 +514,15 @@ export async function POST(request: Request) {
         payload: {
           mode: "refine",
           preview_task_id: body.previewTaskId,
-          ai_model: "meshy-7",
+          // Inherit the preview model, including previews created before this update.
           enable_pbr: true,
           texture_resolution: "2k",
-          remove_lighting: true,
           ...(body.texturePrompt?.trim() ? { texture_prompt: body.texturePrompt.trim().slice(0, MAX_PROMPT_LENGTH) } : {}),
           target_formats: ["glb"],
         },
         kind: "text-refine",
         parentTaskId: body.previewTaskId,
+        galleryRole:"result",
       });
       if (!task.ok) return task.response;
       return Response.json({ taskId: task.taskId, type: "text", tokenBalance: task.tokenBalance });
@@ -431,6 +531,8 @@ export async function POST(request: Request) {
     if (body.action !== "create" || !["text", "image"].includes(body.type || "")) {
       return Response.json({ error: "Ungültiger Generierungsauftrag." }, { status: 400 });
     }
+    const quality = body.quality === "fast" ? "fast" : body.quality === "quality" ? "quality"
+      : body.type === "text" ? "quality" : "fast";
 
     if (body.type === "text") {
       const submittedPlan = body.designPlan;
@@ -451,7 +553,6 @@ export async function POST(request: Request) {
         colorMood: String(body.visualDirection?.colorMood || "").slice(0, 80),
         printReady: body.printReady,
       }).slice(0, MAX_PROMPT_LENGTH);
-      const quality = body.quality === "quality" ? "quality" : "fast";
       if (prompt.length < 12 || prompt.length > MAX_PROMPT_LENGTH) {
         return Response.json({ error: "Der Prompt muss zwischen 12 und 800 Zeichen enthalten." }, { status: 400 });
       }
@@ -470,25 +571,25 @@ export async function POST(request: Request) {
         payload: {
           mode: "preview",
           prompt,
-          model_type: "standard",
-          ai_model: "meshy-7",
-          should_remesh: false,
+          ...meshGeometry(quality),
           moderation: true,
           target_formats: ["glb"],
           alpha_thumbnail: true,
           origin_at: "bottom",
         },
         kind: "text-preview",
+        galleryChoice:body.galleryChoice,galleryRole:body.willRefine?"preview":"result",
       });
       if (!task.ok) return task.response;
       return Response.json({ taskId: task.taskId, type: "text", tokenBalance: task.tokenBalance });
     }
 
+    if (body.imageDatas !== undefined && (!Array.isArray(body.imageDatas) || body.imageDatas.length > 4
+      || body.imageDatas.some(entry => typeof entry !== "string"))) return Response.json({ error: "Bitte wähle ein bis vier gültige Bilder." }, { status: 400 });
     const imageDatas = Array.isArray(body.imageDatas)
-      ? body.imageDatas.slice(0, 4).filter((entry): entry is string => typeof entry === "string")
+      ? body.imageDatas
       : body.imageData ? [body.imageData] : [];
     const inputTaskId = body.inputTaskId || "";
-    const quality = body.quality === "quality" ? "quality" : "fast";
     const texturePrompt = body.texturePrompt?.trim().slice(0, MAX_PROMPT_LENGTH) || "";
     if (!inputTaskId && (imageDatas.length < 1 || imageDatas.some((entry) => !validImage(entry)))) {
       return Response.json({ error: "Bitte verwende ein bis vier gültige JPG- oder PNG-Bilder." }, { status: 400 });
@@ -499,7 +600,7 @@ export async function POST(request: Request) {
     if (inputTaskId) {
       if (!TASK_ID.test(inputTaskId)) return Response.json({ error: "Ungültige Bild-Auftrags-ID." }, { status: 400 });
       const parent = await getOwnedTask(inputTaskId, user.email);
-      if (!parent || parent.status !== "SUCCEEDED") {
+      if (!parent || parent.kind !== "image-transform" || parent.status !== "SUCCEEDED") {
         return Response.json({ error: "Die kreative Bildinterpretation ist noch nicht fertig oder gehört nicht zu dir." }, { status: 403 });
       }
     }
@@ -513,12 +614,10 @@ export async function POST(request: Request) {
       path: TASK_ENDPOINTS[taskType],
       payload: {
         ...(inputTaskId ? { input_task_id: inputTaskId } : useMultiImage ? { image_urls: imageDatas } : { image_url: imageDatas[0] }),
-        ...(useMultiImage ? {} : { model_type: "standard" }),
-        ai_model: "meshy-7",
-        should_remesh: false,
+        ...meshGeometry(quality, useMultiImage),
         should_texture: quality === "quality",
         ...(quality === "quality" ? { enable_pbr: true, texture_resolution: "2k" } : {}),
-        ...(inputTaskId ? {} : { image_enhancement: false }),
+        ...(quality === "quality" || useMultiImage ? inputTaskId ? {} : { image_enhancement: false } : {}),
         moderation: true,
         ...(quality === "quality" && texturePrompt ? { texture_prompt: texturePrompt } : {}),
         target_formats: ["glb"],
@@ -527,10 +626,15 @@ export async function POST(request: Request) {
       },
       kind: taskType,
       parentTaskId: inputTaskId || undefined,
+      galleryChoice:body.galleryChoice,galleryRole:"result",
     });
     if (!task.ok) return task.response;
     return Response.json({ taskId: task.taskId, type: taskType, tokenBalance: task.tokenBalance });
   } catch (error) {
+    if (error instanceof RequestJsonError) return Response.json({ code: error.code,
+      error: error.status === 413 ? "Die Bildauswahl ist zu gross." : "Die Anfrage ist ungültig. Bitte prüfe deine Designangaben." }, {
+      status: error.status, headers: { "Cache-Control": "no-store" },
+    });
     const message = error instanceof Error && error.message === "MESHY_API_KEY_NOT_CONFIGURED"
       ? "Der KI-Generator ist noch nicht aktiviert."
       : "Der KI-Dienst konnte nicht erreicht werden. Bitte versuche es erneut.";
@@ -588,6 +692,13 @@ export async function GET(request: Request) {
     const ownedTask = await getOwnedTask(taskId, ownershipEmail);
     if (!ownedTask) return Response.json({ error: "Dieser Auftrag gehört nicht zu deinem Konto." }, { status: 403 });
 
+    if(requestedFormat==="glb"){
+      const archive=await env.DB.prepare(`SELECT l.asset_key FROM gallery_task_links l JOIN gallery_entries e ON e.id=l.entry_id
+        WHERE l.task_id=? AND e.email=? AND l.state='ready'`).bind(taskId,ownershipEmail).first<{asset_key:string}>();
+      const object=archive?.asset_key?await env.BUCKET.get(archive.asset_key):null;
+      if(object)return new Response(object.body||await object.arrayBuffer(),{headers:{"Content-Type":"model/gltf-binary","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+    }
+
     const result = await meshyFetch(`${TASK_ENDPOINTS[type]}/${taskId}`);
     if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
 
@@ -612,7 +723,10 @@ export async function GET(request: Request) {
     if (status === "FAILED" || status === "CANCELED") {
       tokenBalance = await refundTokens(user.email, taskId, ownedTask.tokenCost, "Fehlgeschlagene KI-Generierung");
     }
-    return Response.json({ ...result.data, tokenBalance }, { headers: { "Cache-Control": "no-store" } });
+    let creationId=await archiveMeshTask(user.email,taskId,result.data);
+    if(!creationId&&status==="SUCCEEDED"&&result.data.model_urls?.glb){await importLegacyCreations(user.email);creationId=await archiveMeshTask(user.email,taskId,result.data);}
+    const collection=creationId?await env.DB.prepare("SELECT state FROM gallery_entries WHERE id=? AND email=?").bind(creationId,user.email).first<{state:string}>():null;
+    return Response.json({ ...result.data, tokenBalance,creationId,collectionSaved:collection?.state==="ready"||collection?.state==="preview_ready" }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error && error.message === "MESHY_API_KEY_NOT_CONFIGURED"
       ? "Die AB3D Design Engine ist noch nicht konfiguriert."

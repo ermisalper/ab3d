@@ -4,6 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { DesignPlan } from "./design-planner";
 import ModelViewer from "./model-viewer";
+import { printReportVerified, type Printability } from "./meshy-policy";
+import GalleryConsent from "./gallery-consent";
+import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
+import { productionQuote } from "./production-quote";
+import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
 
 type InputMode = "text" | "image";
 type GenerationMode = "fast" | "quality";
@@ -14,13 +19,6 @@ type TaskType = InputMode | "multi-image" | "image-transform" | CreativeTaskType
 type ModelTaskType = Exclude<TaskType, "image-transform" | "print-analyze" | `creative-${CreativeTemplateId}-prototype`>;
 type GenerationState = "idle" | "uploading" | "transforming" | "generating" | "refining" | "resizing" | "analyzing" | "repairing" | "converting" | "complete" | "error";
 type ModelUrls = { glb?: string; stl?: string; "3mf"?: string; obj?: string; fbx?: string; usdz?: string };
-type Printability = {
-  status: "healthy" | "warning" | "error" | "unknown";
-  issue_count: number;
-  error_count: number;
-  warning_count: number;
-  metrics: { is_watertight: boolean; volume: number; non_manifold_edges: number; degenerate_faces: number; holes: number };
-};
 type MeshyTask = {
   id: string;
   status: "PENDING" | "IN_PROGRESS" | "SUCCEEDED" | "FAILED" | "CANCELED";
@@ -32,6 +30,7 @@ type MeshyTask = {
   task_error?: { message?: string };
   tokenBalance?: number;
   printability?: Printability | null;
+  collectionSaved?: boolean;
 };
 type Template = {
   id: string;
@@ -101,6 +100,18 @@ const colorMoods = {
 const money = new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF" });
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const formatElapsed = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const INQUIRY_UNCONFIRMED = "Die unverbindliche Anfrage konnte nicht bestätigt werden. Deine Angaben bleiben hier erhalten. Bitte prüfe zuerst den Status im Konto, bevor du sie erneut sendest.";
+
+function savedInquiryConfirmation(value: unknown): { id: string; message: string } | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>, order = data.order;
+  if (data.ok !== true || !order || typeof order !== "object" || Array.isArray(order)) return null;
+  const record = order as Record<string, unknown>;
+  if (typeof record.id !== "string" || !/^PRINT-[A-Z0-9]{10}$/.test(record.id) || record.status !== "inquiry"
+    || record.currency !== "CHF" || !Number.isSafeInteger(record.estimatedTotalCents) || Number(record.estimatedTotalCents) < 0
+    || typeof data.message !== "string" || !data.message.trim() || data.message.length > 500) return null;
+  return { id: record.id, message: data.message };
+}
 
 async function readJson(response: Response) {
   const data = await response.json().catch(() => ({ error: "Unbekannte Serverantwort." }));
@@ -139,6 +150,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const [interpretedPreview, setInterpretedPreview] = useState("");
   const [imageStrategy, setImageStrategy] = useState<ImageStrategy>("accurate");
   const [generationMode, setGenerationMode] = useState<GenerationMode>("quality");
+  const [galleryChoice,setGalleryChoice]=useState(newGalleryDraft);
   const [style, setStyle] = useState<keyof typeof styles>("Japandi");
   const [surface, setSurface] = useState<keyof typeof surfaces>("Feine Rillen");
   const [colorMood, setColorMood] = useState<keyof typeof colorMoods>("Warm Ivory");
@@ -158,6 +170,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const [productionOrderId, setProductionOrderId] = useState("");
   const [orderBusy, setOrderBusy] = useState(false);
   const [orderMessage, setOrderMessage] = useState("");
+  const [orderError, setOrderError] = useState("");
+  const [inquiryDetails, setInquiryDetails] = useState<ProductionInquiryDetails>({});
   const [heightCm, setHeightCm] = useState(templates[0].defaultHeight);
   const [scaledHeight, setScaledHeight] = useState<number | null>(null);
   const [printability, setPrintability] = useState<Printability | null>(null);
@@ -178,9 +192,13 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const generationRef = useRef(0);
+  const pendingRunRef = useRef<number | null>(null);
+  const inquiryPendingRef = useRef(false);
+  const inquiryRequestIds = useRef(new Map<string, string>());
 
   const busy = ["uploading", "transforming", "generating", "refining", "resizing", "analyzing", "repairing", "converting"].includes(state);
   const creativeImage = mode === "image" && imageStrategy === "creative";
+  const specialPhotoWorkflow = creativeImage && imageDatas.length === 1 && isCreativeTemplate(selectedTemplate.id);
   const textured = generationMode === "quality";
   const imageData = imageDatas[0] || "";
   const imagePreview = interpretedPreview || imageData;
@@ -199,14 +217,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     printReady ? `Manufacturing constraint: ${selectedTemplate.printRule} Watertight manufacturable parts, stable flat base, minimum practical wall thickness, no floating parts, no paper-thin or fragile details.` : "",
     mode === "text" ? "Complete product assembly, centered, no scene, no text, no logo." : "Single complete object, centered, no scene, no text, no logo.",
   ].filter(Boolean).join(". ").slice(0, 1200), [colorMood, customerWish, designPlan, mode, printReady, selectedTemplate, style, surface]);
-  const estimate = useMemo(() => {
-    const scale = Math.pow(heightCm / 20, 2.25);
-    const materialFactor = material === "PETG" ? 1.16 : 1;
-    const finishing = finish === "Premium" ? 24 + heightCm * .65 : 0;
-    const unit = Math.max(24, 14 + 24 * scale * selectedTemplate.complexity * materialFactor + finishing);
-    const discount = quantity >= 5 ? .86 : quantity >= 3 ? .92 : 1;
-    return Math.ceil(unit * quantity * discount / 5) * 5;
-  }, [finish, heightCm, material, quantity, selectedTemplate]);
+  const quote = useMemo(() => productionQuote({ templateId: selectedTemplate.id, heightCm, material, finish, quantity }),
+    [finish, heightCm, material, quantity, selectedTemplate.id]);
 
   useEffect(() => {
     import("@google/model-viewer");
@@ -226,6 +238,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => () => {
     generationRef.current += 1;
+    pendingRunRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -238,6 +251,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
   const resetResult = () => {
     generationRef.current += 1;
+    pendingRunRef.current = null;
     setState("idle");
     setProgress(0);
     setStatusText("Bereit für deine Idee");
@@ -255,6 +269,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     setError("");
     setProductionOrderId("");
     setOrderMessage("");
+    setOrderError("");
+    setInquiryDetails({});
   };
 
   const resetPlanner = () => {
@@ -318,10 +334,11 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
   const stopWatching = () => {
     generationRef.current += 1;
+    pendingRunRef.current = null;
     setState("idle");
     setProgress(0);
     setStartedAt(0);
-    setStatusText("Überwachung gestoppt – du kannst einen neuen Auftrag starten");
+    setStatusText("Ansicht angehalten – gestartete Aufträge laufen weiter. Prüfe deine Sammlung, bevor du neu startest.");
     setError("");
   };
 
@@ -335,7 +352,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     setCustomerWish("");
     resetPlanner();
     resetResult();
-    workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    workspaceRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   };
 
   const switchMode = (next: InputMode) => {
@@ -373,11 +390,36 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     }
   };
 
+  const assertCurrentRun = (runId: number) => {
+    if (generationRef.current !== runId) throw new Error("Generierung abgebrochen.");
+  };
+
+  // A stopped view does not cancel an accepted provider task. It must, however,
+  // ignore late responses before updating this model or starting another step.
+  const readRunJson = async (response: Response, runId: number) => {
+    assertCurrentRun(runId);
+    const data = await response.json().catch(() => null);
+    assertCurrentRun(runId);
+    if (response.status !== 200 || !data || typeof data !== "object" || Array.isArray(data) || typeof data.error === "string") {
+      throw new Error(!response.ok && typeof data?.error === "string" ? data.error
+        : "Die Antwort der Design Engine konnte nicht bestätigt werden. Prüfe deine Sammlung und dein Guthaben, bevor du erneut startest.");
+    }
+    return data;
+  };
+
+  const readTaskStart = async (response: Response, runId: number) => {
+    const data = await readRunJson(response, runId);
+    if (typeof data.taskId !== "string" || !/^[a-zA-Z0-9-]{8,80}$/.test(data.taskId)) {
+      throw new Error("Der Designauftrag konnte nicht bestätigt werden. Prüfe deine Sammlung und dein Guthaben, bevor du erneut startest.");
+    }
+    return data;
+  };
+
   const pollTask = async (id: string, taskType: TaskType, runId: number): Promise<MeshyTask> => {
     for (let attempt = 0; attempt < 144; attempt += 1) {
       if (generationRef.current !== runId) throw new Error("Generierung abgebrochen.");
       const response = await fetch(`/api/meshy?taskId=${encodeURIComponent(id)}&type=${taskType}`, { cache: "no-store" });
-      const task = (await readJson(response)) as MeshyTask;
+      const task = (await readRunJson(response, runId)) as MeshyTask;
       if (typeof task.tokenBalance === "number") setTokenBalance(task.tokenBalance);
       setProgress(Math.max(2, Math.min(100, Number(task.progress || 0))));
       if (task.status === "SUCCEEDED") return task;
@@ -407,8 +449,10 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   };
 
   const generate = async () => {
+    if (pendingRunRef.current !== null) return;
+    if(!galleryChoiceValid(galleryChoice,"ab3d")){setError("Bitte entscheide vor der Erstellung, ob dein Ergebnis privat bleiben oder in der Galerie erscheinen soll.");return;}
     if (!signedIn) {
-      window.location.href = "/signin-with-chatgpt?return_to=%2F%23studio";
+      window.location.href = "/signin-with-chatgpt?return_to=%2Fstudio";
       return;
     }
     if (mode === "image" && !imageData) {
@@ -425,29 +469,28 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
       return;
     }
 
-    try {
-      await readJson(await fetch("/api/meshy?health=1", { cache: "no-store" }));
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Die AB3D Design Engine ist momentan nicht erreichbar.");
-      return;
-    }
-
     const runId = generationRef.current + 1;
     generationRef.current = runId;
+    pendingRunRef.current = runId;
     setState(mode === "image" ? "uploading" : "generating");
+    setStatusText("Verbindung zur Design Engine wird geprüft …");
     setProgress(2);
     setStartedAt(Date.now());
     setElapsedSeconds(0);
     setError("");
-    setModelUrls({});
-    setThumbnail("");
-    setScaledHeight(null);
 
     try {
+      const health = await readRunJson(await fetch("/api/meshy?health=1", { cache: "no-store" }), runId);
+      if (health.ok !== true || health.service !== "ab3d-design-engine") {
+        throw new Error("Die Verbindung zur Design Engine konnte nicht bestätigt werden. Es wurde kein Designauftrag gestartet.");
+      }
+      setModelUrls({});
+      setThumbnail("");
+      setScaledHeight(null);
       let completed: MeshyTask;
       let finalTaskId: string;
       let finalTaskType: ModelTaskType;
-      const useSpecialWorkflow = mode === "image" && creativeImage && imageDatas.length === 1 && isCreativeTemplate(selectedTemplate.id);
+      const useSpecialWorkflow = specialPhotoWorkflow;
 
       if (useSpecialWorkflow) {
         setState("transforming");
@@ -456,9 +499,9 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
         const prototypeResponse = await fetch("/api/meshy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "creative-prototype", templateId: selectedTemplate.id, imageData }),
+          body: JSON.stringify({ action: "creative-prototype", templateId: selectedTemplate.id, imageData,galleryChoice }),
         });
-        const prototype = await readJson(prototypeResponse);
+        const prototype = await readTaskStart(prototypeResponse, runId);
         if (typeof prototype.tokenBalance === "number") setTokenBalance(prototype.tokenBalance);
         setTaskId(prototype.taskId);
         const prototypeResult = await pollTask(prototype.taskId, prototypeType, runId);
@@ -479,7 +522,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             candidateId: prototypeResult.candidate_ids?.[0],
           }),
         });
-        const built = await readJson(buildResponse);
+        const built = await readTaskStart(buildResponse, runId);
         if (typeof built.tokenBalance === "number") setTokenBalance(built.tokenBalance);
         setTaskId(built.taskId);
         completed = await pollTask(built.taskId, buildType, runId);
@@ -503,9 +546,9 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           const transformResponse = await fetch("/api/meshy", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "transform-image", imageData, prompt: transformation.slice(0, 800) }),
+            body: JSON.stringify({ action: "transform-image", imageData, prompt: transformation.slice(0, 800),galleryChoice }),
           });
-          const transformed = await readJson(transformResponse);
+          const transformed = await readTaskStart(transformResponse, runId);
           if (typeof transformed.tokenBalance === "number") setTokenBalance(transformed.tokenBalance);
           setTaskId(transformed.taskId);
           const transformedTask = await pollTask(transformed.taskId, "image-transform", runId);
@@ -516,12 +559,13 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
         setState("generating");
         setProgress(2);
-        setStatusText(mode === "image" && imageDatas.length > 1 ? "Meshy 7 verbindet deine Ansichten zur präzisen 3D-Form …" : "AB3D baut die echte 3D-Geometrie …");
+        setStatusText(mode === "image" && imageDatas.length > 1 ? "Meshy 7.1 verbindet deine Ansichten zur präzisen 3D-Form …" : "AB3D baut die echte 3D-Geometrie …");
         const createResponse = await fetch("/api/meshy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action: "create",
+            galleryChoice,
             type: mode,
             prompt: finalPrompt,
             texturePrompt: finalPrompt,
@@ -543,7 +587,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             willRefine: mode === "text" && textured,
           }),
         });
-        const created = await readJson(createResponse);
+        const created = await readTaskStart(createResponse, runId);
         if (typeof created.tokenBalance === "number") setTokenBalance(created.tokenBalance);
         setTaskId(created.taskId);
         const createdType = (created.type || mode) as TaskType;
@@ -560,7 +604,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "refine", previewTaskId: created.taskId, texturePrompt: finalPrompt }),
           });
-          const refined = await readJson(refineResponse);
+          const refined = await readTaskStart(refineResponse, runId);
           if (typeof refined.tokenBalance === "number") setTokenBalance(refined.tokenBalance);
           setTaskId(refined.taskId);
           finalTaskId = refined.taskId;
@@ -577,19 +621,23 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
       setThumbnail(safeMeshyUrl(completed.thumbnail_url) || "");
       setProgress(100);
       setState("complete");
-      setStatusText(generationMode === "fast" ? "Schnellvorschau fertig – jetzt Form prüfen" : "Dein finales 3D-Design ist fertig");
+      setGalleryChoice(newGalleryDraft());
+      setStatusText(completed.collectionSaved===false?"3D-Modell fertig – Speicherung in deiner Sammlung noch prüfen":generationMode === "fast" ? "Schnellvorschau fertig – jetzt Form prüfen" : "Dein finales 3D-Design ist fertig");
     } catch (caught) {
       if (generationRef.current !== runId) return;
       setState("error");
       setError(caught instanceof Error ? caught.message : "Die Generierung ist fehlgeschlagen.");
       setStatusText("Generierung nicht abgeschlossen");
+    } finally {
+      if (pendingRunRef.current === runId) pendingRunRef.current = null;
     }
   };
 
   const preparePrintFiles = async () => {
-    if (!modelTaskId) return;
+    if (!modelTaskId || pendingRunRef.current !== null) return;
     const runId = generationRef.current + 1;
     generationRef.current = runId;
+    pendingRunRef.current = runId;
     setState("resizing");
     setProgress(2);
     setError("");
@@ -603,7 +651,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "resize", sourceTaskId: modelTaskId, sourceTaskType: modelTaskType, heightCm }),
       });
-      const created = await readJson(response);
+      const created = await readTaskStart(response, runId);
       if (typeof created.tokenBalance === "number") setTokenBalance(created.tokenBalance);
       setTaskId(created.taskId);
       const resized = await pollTask(created.taskId, "resize", runId);
@@ -620,32 +668,46 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
       const analyzeResponse = await fetch("/api/meshy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "analyze", sourceTaskId: created.taskId, sourceTaskType: "resize" }),
+        body: JSON.stringify({ action: "analyze", sourceTaskId: created.taskId, sourceTaskType: "resize", heightCm }),
       });
-      const analyzeCreated = await readJson(analyzeResponse);
-      const analyzed = await pollTask(analyzeCreated.taskId, "print-analyze", runId);
+      const analyzeCreated = await readTaskStart(analyzeResponse, runId);
+      let analyzed = await pollTask(analyzeCreated.taskId, "print-analyze", runId);
       if (!analyzed.printability) throw new Error("Die Design Engine hat keinen Druckbarkeitsbericht geliefert.");
       setPrintability(analyzed.printability);
 
       let productionSourceId = created.taskId as string;
       let productionSourceType: ModelTaskType = "resize";
-      if (analyzed.printability.status !== "healthy") {
+      if (!printReportVerified(analyzed.printability, heightCm)) {
+        if (!analyzed.printability.thin_walls || !analyzed.printability.intended_print
+          || analyzed.printability.status === "unknown" || analyzed.printability.thin_walls.status === "unknown")
+          throw new Error("Die Wandstärkenprüfung ist unvollständig. Das Druckpaket wird noch nicht freigegeben.");
         setState("repairing");
         setProgress(35);
         setStatusText("AB3D repariert Löcher und fehlerhafte Kanten …");
         const repairResponse = await fetch("/api/meshy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "repair", sourceTaskId: productionSourceId, sourceTaskType: productionSourceType }),
+          body: JSON.stringify({ action: "repair", sourceTaskId: productionSourceId, sourceTaskType: productionSourceType, heightCm }),
         });
-        const repairCreated = await readJson(repairResponse);
+        const repairCreated = await readTaskStart(repairResponse, runId);
         if (typeof repairCreated.tokenBalance === "number") setTokenBalance(repairCreated.tokenBalance);
         const repaired = await pollTask(repairCreated.taskId, "print-repair", runId);
         if (!repaired.model_urls?.glb) throw new Error("Die Druckreparatur hat keine Modelldatei geliefert.");
         productionSourceId = repairCreated.taskId;
         productionSourceType = "print-repair";
         setPrintRepaired(true);
+        setModelUrls(proxiedModelUrls(repaired.model_urls, productionSourceId, productionSourceType));
+        setModelTaskId(productionSourceId); setModelTaskType(productionSourceType);
+        setState("analyzing"); setStatusText("Repariertes Modell und Wandstärken werden erneut geprüft …");
+        const checkResponse = await fetch("/api/meshy", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "analyze", sourceTaskId: productionSourceId, sourceTaskType: productionSourceType, heightCm }),
+        });
+        const check = await readTaskStart(checkResponse, runId);
+        analyzed = await pollTask(check.taskId, "print-analyze", runId);
+        setPrintability(analyzed.printability || null);
       }
+      if (!printReportVerified(analyzed.printability, heightCm)) throw new Error("Die Druckprüfung bestätigt noch kein fehlerfreies Modell in deiner Zielgrösse. Bitte vor der Fertigung prüfen lassen.");
 
       setState("converting");
       setProgress(70);
@@ -655,7 +717,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "convert", sourceTaskId: productionSourceId, sourceTaskType: productionSourceType }),
       });
-      const convertCreated = await readJson(convertResponse);
+      const convertCreated = await readTaskStart(convertResponse, runId);
       if (typeof convertCreated.tokenBalance === "number") setTokenBalance(convertCreated.tokenBalance);
       setTaskId(convertCreated.taskId);
       const converted = await pollTask(convertCreated.taskId, "convert", runId);
@@ -667,38 +729,57 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
       setState("complete");
       setStatusText(`Druckpaket in ${heightCm} cm ist bereit`);
     } catch (caught) {
+      if (generationRef.current !== runId) return;
       setState("complete");
       setError(caught instanceof Error ? caught.message : "Das Druckpaket konnte nicht fertiggestellt werden.");
       setStatusText("3D-Modell bleibt verfügbar – Druckpaket nicht abgeschlossen");
+    } finally {
+      if (pendingRunRef.current === runId) pendingRunRef.current = null;
     }
   };
 
   const createProductionOrder = async () => {
-    if (!printFilesReady || !taskId || orderBusy) return;
+    if (!printFilesReady || scaledHeight !== heightCm || !taskId || !quote || orderBusy || productionOrderId || inquiryPendingRef.current) return;
+    const requestDetails = productionInquiryDetails(inquiryDetails);
+    if (!requestDetails) {
+      setOrderError("Bitte prüfe deine Kontaktangaben. Für Ort oder Postleitzahl bitte das Land wählen; die Postleitzahl hat vier Ziffern.");
+      return;
+    }
+    const inquiry = { sourceTaskId: taskId, templateId: selectedTemplate.id, heightCm, material, finish, quantity, requestDetails };
+    const signature = JSON.stringify(inquiry);
+    // Reuse an uncertain attempt only for exactly the same normalized inquiry.
+    // Store before fetch; a connection failure must not create another request ID.
+    const requestId = inquiryRequestIds.current.get(signature) || crypto.randomUUID();
+    inquiryRequestIds.current.set(signature, requestId);
+    const submittedGeneration = generationRef.current;
+    inquiryPendingRef.current = true;
     setOrderBusy(true);
     setError("");
+    setOrderError("");
     setOrderMessage("");
     try {
       const response = await fetch("/api/production-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sourceTaskId: taskId,
-          templateName: selectedTemplate.name,
-          heightCm,
-          material,
-          finish,
-          quantity,
-          estimatedTotal: estimate,
-        }),
+        body: JSON.stringify({ ...inquiry, requestId }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Der Fertigungsauftrag konnte nicht gespeichert werden.");
-      setProductionOrderId(data.order.id);
-      setOrderMessage(data.message);
+      const data = await response.json().catch(() => null);
+      // A reply belongs to the submitted model, never a later template, mode or
+      // newly generated model. The original inquiry can still appear in Konto.
+      if (generationRef.current !== submittedGeneration) return;
+      if (!response.ok) throw new Error(typeof data?.error === "string" ? data.error : INQUIRY_UNCONFIRMED);
+      if (response.status !== 200) throw new Error(INQUIRY_UNCONFIRMED);
+      const confirmation = savedInquiryConfirmation(data);
+      if (!confirmation) throw new Error(INQUIRY_UNCONFIRMED);
+      setProductionOrderId(confirmation.id);
+      setOrderMessage(confirmation.message);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Der Fertigungsauftrag konnte nicht gespeichert werden.");
+      if (generationRef.current !== submittedGeneration) return;
+      setOrderError(caught instanceof TypeError
+        ? INQUIRY_UNCONFIRMED
+        : caught instanceof Error ? caught.message : "Die unverbindliche Anfrage konnte nicht gespeichert werden. Deine Angaben bleiben hier erhalten.");
     } finally {
+      inquiryPendingRef.current = false;
       setOrderBusy(false);
     }
   };
@@ -706,7 +787,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const tokenCost = mode === "text" ? (textured ? 2 : 1) : creativeImage ? 3 : generationMode === "quality" ? 2 : 1;
   const processStages = mode === "text"
     ? (textured ? ["Auftrag", "Geometrie", "Material", "Fertig"] : ["Auftrag", "Geometrie", "Fertig"])
-    : (creativeImage ? ["Upload", "Entwurf", "3D-Modell", "Fertig"] : [imageDatas.length > 1 ? "Ansichten" : "Foto", "Meshy 7", "Fertig"]);
+    : (creativeImage ? ["Upload", "Entwurf", "3D-Modell", "Fertig"] : [imageDatas.length > 1 ? "Ansichten" : "Foto", generationMode === "fast" && imageDatas.length <= 1 ? "Meshy T2.5" : "Meshy 7.1", "Fertig"]);
   const activeStage = state === "complete"
     ? processStages.length - 1
     : state === "refining"
@@ -730,7 +811,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
       <div className="creation-browser">
         <div className="creation-browser-head"><div><p className="eyebrow">Schritt 1 · Frei starten oder Vorlage wählen</p><h3>Was möchtest du gestalten?</h3><p>Schreibe jede beliebige Idee – die Produkte darunter sind nur praktische Abkürzungen.</p></div><span>{shownTemplates.length} Vorlagen</span></div>
-        <button type="button" className={`free-idea-start ${selectedTemplate.id === freeTemplate.id ? "selected" : ""}`} onClick={() => chooseTemplate(freeTemplate)}>
+        <button type="button" aria-pressed={selectedTemplate.id === freeTemplate.id} className={`free-idea-start ${selectedTemplate.id === freeTemplate.id ? "selected" : ""}`} onClick={() => chooseTemplate(freeTemplate)}>
           <span className="free-idea-symbol">✦</span>
           <span><small>Freier Start</small><strong>Eigene Idee beschreiben</strong><em>Vom Kopfhörerständer bis zur Mondlampe: Der Planer erkennt Zweck und Aufbau und fragt nur nach fehlenden Angaben.</em></span>
           <b>{selectedTemplate.id === freeTemplate.id ? "Ausgewählt ✓" : "Idee eingeben →"}</b>
@@ -738,12 +819,12 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
         <div className="creation-paths" aria-label="Optionale Vorlagen"><span><b>Foto-Vorlagen</b> Figuren, Motive und persönliche Produkte</span><span><b>Produkt-Vorlagen</b> Schneller Start mit vorbereiteten Druckregeln</span></div>
         <div className="creation-filters">
           {["Alle", "Figuren", "Personalisieren", "Wohnen & Licht", "Spiel & Hobby"].map((item) => (
-            <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>
+            <button key={item} aria-pressed={category === item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>
           ))}
         </div>
         <div className="creation-grid">
           {shownTemplates.map((template) => (
-            <button className={`creation-card ${selectedTemplate.id === template.id ? "selected" : ""}`} key={template.id} onClick={() => chooseTemplate(template)}>
+            <button aria-pressed={selectedTemplate.id === template.id} className={`creation-card ${selectedTemplate.id === template.id ? "selected" : ""}`} key={template.id} onClick={() => chooseTemplate(template)}>
               <span className="creation-art">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={template.image} alt="" loading="lazy" />
@@ -764,20 +845,20 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
               <img src={selectedTemplate.image} alt="" />
             </span>
             <div><small>Dein Produkt</small><b>{selectedTemplate.name}</b><span>{selectedTemplate.mode === "image" ? "Start mit Foto" : "Start mit Idee"}</span></div>
-            <button type="button" onClick={() => document.querySelector(".creation-browser")?.scrollIntoView({ behavior: "smooth" })}>Ändern</button>
+            <button type="button" onClick={() => document.querySelector(".creation-browser")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>Ändern</button>
           </div>
           <div className="product-guidance"><span>1</span><div><b>{selectedTemplate.inputHint}</b><small>{selectedTemplate.printRule}</small></div></div>
-          <div className="ai-mode-tabs" role="tablist" aria-label="Eingabeart">
-            <button role="tab" aria-selected={mode === "text"} className={mode === "text" ? "active" : ""} onClick={() => switchMode("text")}><span>Aa</span> Idee eingeben</button>
-            <button role="tab" aria-selected={mode === "image"} className={mode === "image" ? "active" : ""} onClick={() => switchMode("image")}><span>▧</span> Foto verwenden</button>
+          <div className="ai-mode-tabs" role="group" aria-label="Eingabeart">
+            <button type="button" aria-pressed={mode === "text"} className={mode === "text" ? "active" : ""} onClick={() => switchMode("text")}><span>Aa</span> Idee eingeben</button>
+            <button type="button" aria-pressed={mode === "image"} className={mode === "image" ? "active" : ""} onClick={() => switchMode("image")}><span>▧</span> Foto verwenden</button>
           </div>
 
           {mode === "text" ? (
             <div className="design-agent-flow">
               <div className="simple-idea-input">
                 <label htmlFor="customer-idea">Was möchtest du gestalten?</label>
-                <p>Schreibe es ganz normal. Der AB3D Produktplaner fragt danach nur die Punkte, die für Funktion und 3D-Druck wirklich fehlen.</p>
-                <textarea id="customer-idea" value={customerWish} onChange={(event) => updateCustomerIdea(event.target.value)} rows={4} placeholder={`Zum Beispiel: ${selectedTemplate.examples[0]}`} disabled={busy || plannerBusy} />
+                <p id="ab3d-prompt-help">Beschreibe Objekt, Form und Zweck konkret; die KI erstellt daraus zuerst die 3D-Form. <strong>Beispiel:</strong> «Ein runder Stiftehalter in Eulenform, oben offen, mit breitem flachem Boden und glatter Oberfläche.»</p>
+                <textarea id="customer-idea" aria-describedby="ab3d-prompt-help" value={customerWish} onChange={(event) => updateCustomerIdea(event.target.value)} rows={4} placeholder={`Zum Beispiel: ${selectedTemplate.examples[0]}`} disabled={busy || plannerBusy} />
                 <div className="wish-examples">{selectedTemplate.examples.map((example) => <button type="button" key={example} onClick={() => updateCustomerIdea(example)} disabled={busy || plannerBusy}>{example}</button>)}</div>
                 {!designPlan && <button type="button" className="planner-start" onClick={startDesignPlanner} disabled={busy || plannerBusy || customerWish.trim().length < 6}>{plannerBusy ? <><i className="spinner" /> Produkt wird analysiert …</> : <><span>✦</span> Idee mit KI planen</>}</button>}
               </div>
@@ -843,11 +924,16 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
                 )}
               </div>
               {imageData && <div className="image-strategy" role="radiogroup" aria-label="Bildverarbeitung">
-                <button type="button" role="radio" aria-checked={imageStrategy === "accurate"} className={imageStrategy === "accurate" ? "active" : ""} onClick={() => { setImageStrategy("accurate"); setInterpretedPreview(""); resetResult(); }} disabled={busy}><b>Originalgetreu</b><small>{imageDatas.length > 1 ? "Meshy 7 verbindet alle Ansichten direkt" : "Foto direkt mit Meshy 7 in 3D umwandeln"}</small></button>
+                <button type="button" role="radio" aria-checked={imageStrategy === "accurate"} className={imageStrategy === "accurate" ? "active" : ""} onClick={() => { setImageStrategy("accurate"); setInterpretedPreview(""); resetResult(); }} disabled={busy}><b>Originalgetreu</b><small>{imageDatas.length > 1 ? "Meshy 7.1 verbindet alle Ansichten direkt" : "Dein Foto direkt in 3D umwandeln"}</small></button>
                 <button type="button" role="radio" aria-checked={imageStrategy === "creative"} className={imageStrategy === "creative" ? "active" : ""} onClick={() => { setImageStrategy("creative"); setGenerationMode("quality"); setInterpretedPreview(""); resetResult(); }} disabled={busy || imageDatas.length > 1}><b>Kreativ gestalten</b><small>{isCreativeTemplate(selectedTemplate.id) ? `Spezialablauf für ${selectedTemplate.name}` : "Zuerst konsistente Mehransicht gestalten"}</small></button>
                 {imageDatas.length > 1 && <p>Mehrere Ansichten werden immer originalgetreu verarbeitet. So entstehen die zuverlässigsten Proportionen.</p>}
               </div>}
-              <label className="simple-photo-wish"><span>Was soll daraus entstehen?</span><textarea value={customerWish} onChange={(event) => setCustomerWish(event.target.value.slice(0, 180))} rows={3} placeholder={`Zum Beispiel: ${selectedTemplate.examples[0]}`} disabled={busy} /></label>
+              <p className="photo-prompt-help" id="ab3d-photo-prompt-help">{specialPhotoWorkflow
+                ? <>Foto und gewählte Vorlage bestimmen hier den 3D-Entwurf. <strong>Beispiel:</strong> Ein scharfes Foto mit vollständig sichtbarem Hauptmotiv vor ruhigem Hintergrund.</>
+                : creativeImage
+                  ? <>Beschreibe konkret, wie die KI dein Foto vor der 3D-Erstellung verändern soll. <strong>Beispiel:</strong> «Den Hund als sitzende Figur mit runden Formen und breitem Sockel gestalten.»</>
+                  : <>Die Fotos bestimmen die Form: Zeige ein einzelnes Objekt vollständig vor ruhigem Hintergrund. <strong>Beispiel:</strong> Dasselbe Objekt von vorn, seitlich und hinten bei ähnlichem Licht.</>}</p>
+              {!specialPhotoWorkflow && (creativeImage || generationMode === "quality") && <label className="simple-photo-wish"><span>{creativeImage ? "Was möchtest du verändern?" : "Wünsche zur Farbe oder Oberfläche (optional)"}</span><textarea aria-describedby="ab3d-photo-prompt-help" value={customerWish} onChange={(event) => setCustomerWish(event.target.value.slice(0, 180))} rows={3} placeholder={creativeImage ? "Zum Beispiel: Den Hund als rundliche Figur mit breitem Sockel gestalten" : "Zum Beispiel: Eine matte Oberfläche in dunklem Blau"} disabled={busy} /></label>}
             </>
           )}
 
@@ -890,14 +976,16 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           {(mode === "image" || plannerApproved) && <div className="generation-mode-picker">
             <div><span>Wie möchtest du starten?</span></div>
             <div>
-              <button type="button" className={generationMode === "fast" ? "active" : ""} onClick={() => setGenerationMode("fast")} disabled={busy || creativeImage}><b>Schnelle Vorschau</b><small>{creativeImage ? "Im Kreativmodus nicht verfügbar" : "Form prüfen · etwa 1–3 Minuten"}</small></button>
-              <button type="button" className={generationMode === "quality" ? "active" : ""} onClick={() => setGenerationMode("quality")} disabled={busy}><b>Finales Modell</b><small>Texturen und feine Details · etwa 3–8 Minuten</small></button>
+              <button type="button" aria-pressed={generationMode === "fast"} className={generationMode === "fast" ? "active" : ""} onClick={() => setGenerationMode("fast")} disabled={busy || creativeImage}><b>Schnelle Vorschau</b><small>{creativeImage ? "Im Kreativmodus nicht verfügbar" : mode === "image" && imageDatas.length > 1 ? "Meshy 7.1 · alle Ansichten, ohne Texturen" : "Meshy T2.5 · leichtes Netz, ohne Texturen"}</small></button>
+              <button type="button" aria-pressed={generationMode === "quality"} className={generationMode === "quality" ? "active" : ""} onClick={() => setGenerationMode("quality")} disabled={busy}><b>Finales Modell</b><small>{creativeImage && isCreativeTemplate(selectedTemplate.id) ? "Spezialmodell mit Material und Farbe" : "Meshy 7.1 · Texturen und feine Details"}</small></button>
             </div>
           </div>}
 
+          {(mode==="image"||plannerApproved)&&<GalleryConsent studio="ab3d" value={galleryChoice} onChange={setGalleryChoice} disabled={busy}/>}
           {error && <div className="ai-error" role="alert">{error}</div>}
-          {(mode === "image" || plannerApproved) && <><div className="generation-actions"><button className="generate-button" onClick={generate} disabled={busy}>{busy ? <><i className="spinner" /> KI arbeitet · {formatElapsed(elapsedSeconds)}</> : signedIn ? <><span>✦</span> {generationMode === "fast" ? "Schnellvorschau erstellen" : "3D-Design in bester Qualität"}{unlimited ? " · Launch-Pass" : ` · ${tokenCost} Token`}</> : <>Anmelden & Design starten</>}</button>{busy && <button type="button" className="stop-generation" onClick={stopWatching}>Überwachung stoppen</button>}</div>
-          <p className="credit-note">{signedIn ? unlimited ? <><b>Launch-Pass aktiv · unbegrenzte Generierungen</b></> : <>Dein Guthaben: <b>{tokenBalance ?? "–"} Design-Tokens</b> · Exakte Grössenskalierung: 1 Token</> : <>Neue Accounts erhalten Start-Tokens für die erste Kreation.</>}</p></>}
+          {(mode === "image" || plannerApproved) && <><div className="generation-actions"><button className="generate-button" onClick={generate} disabled={busy||!galleryChoiceValid(galleryChoice,"ab3d")}>{busy ? <><i className="spinner" /> KI arbeitet · {formatElapsed(elapsedSeconds)}</> : signedIn ? <><span>✦</span> {generationMode === "fast" ? "Schnellvorschau erstellen" : "3D-Design in bester Qualität"}{unlimited ? " · Launch-Pass" : ` · ${tokenCost} Token`}</> : <>Anmelden & Design starten</>}</button>{busy && <button type="button" className="stop-generation" onClick={stopWatching}>Überwachung stoppen</button>}</div>
+          <p className="credit-note">{signedIn ? unlimited ? <><b>Launch-Pass aktiv · kein Tokenabzug</b></> : <>Dein Guthaben: <b>{tokenBalance ?? "–"} Design-Tokens</b> · Exakte Grössenskalierung: 1 Token{tokenBalance === 0 && <> · Eigene KI-Designs benötigen Tokens. <Link href="/konto#tokens-kaufen">Tokenpakete im Konto ansehen</Link>.</>}</> : <>Beispiele kannst du kostenlos ansehen. Eigene KI-Designs benötigen Tokens; neue Konten erhalten kein automatisches Gratisguthaben.</>}</p></>}
+          <p className="studio-personal-help">Fragen zu deiner Idee oder zum Ergebnis? <a href="/kontakt" target="_blank" rel="noopener noreferrer">Persönliche 3D-Hilfe ↗</a><small>Öffnet einen neuen Tab. Dein Studio bleibt hier geöffnet.</small></p>
         </div>
 
         <div className={`ai-output-panel state-${state}`}>
@@ -911,36 +999,54 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
               <div className="empty-viewer"><div className="wire-vase"><i /><i /><i /><i /><i /></div><p>Dein echtes 3D-Modell erscheint hier</p><small>Mit der Maus drehen · Scrollen zum Zoomen</small></div>
             )}
           </div>
-          <div className="progress-area"><div><span>{statusText}</span><b>{Math.round(progress)}%</b></div><div className="process-stages">{displayedStages.map((stage, index) => <span key={stage} className={index < displayedActiveStage ? "done" : index === displayedActiveStage ? "active" : ""}><i>{index < displayedActiveStage ? "✓" : index + 1}</i>{stage}</span>)}</div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><small className="progress-note">{printPipeline ? "Die Druckprüfung kontrolliert Wasserdichtheit, Löcher und fehlerhafte Kanten. Die finale Freigabe erfolgt vor der Fertigung." : "Du kannst diesen Tab geöffnet lassen. AB3D baut zuerst die Geometrie und danach – falls gewählt – Material und Farbe."}</small></div>
+          <div className="progress-area"><div><span>{statusText}</span><b>{Math.round(progress)}%</b></div><div className="process-stages">{displayedStages.map((stage, index) => <span key={stage} className={index < displayedActiveStage ? "done" : index === displayedActiveStage ? "active" : ""}><i>{index < displayedActiveStage ? "✓" : index + 1}</i>{stage}</span>)}</div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><small className="progress-note">{printPipeline ? "Die Druckprüfung kontrolliert Wasserdichtheit, Löcher, fehlerhafte Kanten und Wandstärken bei deiner Zielhöhe für FDM-Druck. Die finale Freigabe erfolgt vor der Fertigung." : "Du kannst diesen Tab geöffnet lassen. AB3D baut zuerst die Geometrie und danach – falls gewählt – Material und Farbe."}</small></div>
 
           {modelUrls.glb && (
             <div className="production-config">
               <div className="size-config">
                 <label>Zielhöhe <b>{heightCm} cm</b></label>
-                <input type="range" min={selectedTemplate.minHeight} max={selectedTemplate.maxHeight} step="1" value={heightCm} onChange={(event) => { setHeightCm(Number(event.target.value)); setScaledHeight(null); setPrintFilesReady(false); setPrintability(null); }} disabled={busy} />
+                <input type="range" min={selectedTemplate.minHeight} max={selectedTemplate.maxHeight} step="1" value={heightCm} onChange={(event) => { if (inquiryPendingRef.current) return; setHeightCm(Number(event.target.value)); setScaledHeight(null); setPrintFilesReady(false); setPrintability(null); setProductionOrderId(""); setOrderMessage(""); }} disabled={busy || orderBusy} />
                 <small>{printFilesReady && scaledHeight === heightCm ? "✓ GLB, STL und 3MF sind exakt skaliert und geprüft." : `Empfohlener Bereich für ${selectedTemplate.name}: ${selectedTemplate.minHeight}–${selectedTemplate.maxHeight} cm.`}</small>
                 <button onClick={preparePrintFiles} disabled={busy || (printFilesReady && scaledHeight === heightCm)}>{busy && printPipeline ? "Druckpaket wird vorbereitet …" : `Druckpaket für ${heightCm} cm vorbereiten`}{unlimited ? " · Launch-Pass" : " · 2–3 Token"}</button>
               </div>
               <div className="price-config">
-                <label>Material<select value={material} onChange={(event) => setMaterial(event.target.value as "PLA" | "PETG")}><option>PLA</option><option>PETG</option></select></label>
-                <label>Finish<select value={finish} onChange={(event) => setFinish(event.target.value as "Roh" | "Premium")}><option>Roh</option><option>Premium</option></select></label>
-                <label>Menge<input type="number" min="1" max="20" value={quantity} onChange={(event) => setQuantity(Math.max(1, Math.min(20, Number(event.target.value) || 1)))} /></label>
-                <div className="price-total"><span>Automatischer Richtpreis</span><b>{money.format(estimate)}</b><small>inkl. Fertigung · final nach Druckbarkeitsprüfung</small></div>
+                <label>Material<select value={material} disabled={orderBusy} onChange={(event) => { if (inquiryPendingRef.current) return; setMaterial(event.target.value as "PLA" | "PETG"); setProductionOrderId(""); setOrderMessage(""); }}><option>PLA</option><option>PETG</option></select></label>
+                <label>Finish<select value={finish} disabled={orderBusy} onChange={(event) => { if (inquiryPendingRef.current) return; setFinish(event.target.value as "Roh" | "Premium"); setProductionOrderId(""); setOrderMessage(""); }}><option>Roh</option><option>Premium</option></select></label>
+                <label>Menge<input type="number" min="1" max="20" step="1" value={quantity} disabled={orderBusy} onChange={(event) => { if (inquiryPendingRef.current) return; setQuantity(Math.max(1, Math.min(20, Math.trunc(Number(event.target.value) || 1)))); setProductionOrderId(""); setOrderMessage(""); }} /></label>
+                <div className="price-total"><span>Unverbindlicher Richtpreis</span><b>{quote ? money.format(quote.estimatedTotalCents / 100) : "Eingaben prüfen"}</b><small>Modell, Herstellung und endgültigen Preis prüft AB3D persönlich.</small></div>
               </div>
               {printability && <div className={`printability-report status-${printability.status}`}>
                 <div><span>{printFilesReady ? "✓" : "!"}</span><p><b>{printFilesReady ? "Druckpaket bereit" : "Geometrie geprüft"}</b><small>{printRepaired ? "Geometrie wurde automatisch repariert." : printability.status === "healthy" ? "Die Geometrie ist sauber und geschlossen." : "Auffälligkeiten werden im Druckpaket repariert."}</small></p></div>
                 <dl><div><dt>Wasserdicht</dt><dd>{printability.metrics.is_watertight ? "Ja" : "Nein"}</dd></div><div><dt>Löcher</dt><dd>{printability.metrics.holes}</dd></div><div><dt>Nicht-manifold</dt><dd>{printability.metrics.non_manifold_edges}</dd></div><div><dt>Fehlerflächen</dt><dd>{printability.metrics.degenerate_faces}</dd></div></dl>
+                <p>Wandstärken bei {printability.intended_print?.height_mm ?? "–"} mm: {printability.thin_walls?.status === "healthy" ? "nach Anbieterprüfung unauffällig" : "Prüfung offen oder auffällig"} · FDM{printability.intended_print?.wall_thickness_mm ? ` · Prüfgrenze ${printability.intended_print.wall_thickness_mm} mm` : ""}</p>
               </div>}
             </div>
           )}
 
           {state === "complete" && (
-            <><div className="result-actions">
+            <><details className="production-inquiry-contact">
+              <summary>Angaben für deine Anfrage <span>(optional)</span></summary>
+              <p>Hilf AB3D, Rückfragen und eine passende Offerte vorzubereiten. Die Antwort geht an die E-Mail deines angemeldeten Kontos.</p>
+              <fieldset disabled={orderBusy || Boolean(productionOrderId)}>
+                <legend className="sr-only">Optionale Kontaktangaben für AB3D</legend>
+                <label>Name<input name="inquiry-name" autoComplete="name" maxLength={120} value={inquiryDetails.name ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, name: event.target.value }))} /></label>
+                <label>Telefon<input name="inquiry-phone" type="tel" autoComplete="tel" maxLength={40} value={inquiryDetails.phone ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, phone: event.target.value }))} /></label>
+                <label>Land<select name="inquiry-country" autoComplete="country" value={inquiryDetails.country ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, country: event.target.value === "CH" || event.target.value === "LI" ? event.target.value : undefined }))}><option value="">Bitte wählen (optional)</option><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
+                <label>Postleitzahl<input name="inquiry-postal-code" autoComplete="postal-code" inputMode="numeric" maxLength={4} value={inquiryDetails.postalCode ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, postalCode: event.target.value }))} /></label>
+                <label>Ort<input name="inquiry-city" autoComplete="address-level2" maxLength={120} value={inquiryDetails.city ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, city: event.target.value }))} /></label>
+                <label className="inquiry-note">Wünsche oder Rückfragen<textarea name="inquiry-note" maxLength={1000} rows={3} placeholder="Zum Beispiel Wunschfarbe, Einsatzzweck oder Fragen zum Modell" value={inquiryDetails.customerNote ?? ""} onChange={event => setInquiryDetails(current => ({ ...current, customerNote: event.target.value }))} /></label>
+              </fieldset>
+              <p>Die vollständige Lieferadresse wird erst vor einer späteren verbindlichen Bestellung benötigt.</p>
+            </details>
+            <div className="production-inquiry-disclosure">Mit „Unverbindlich bei AB3D anfragen“ sendest du dein Druckpaket und diese Angaben an AB3D zur persönlichen Prüfung. Dein Modell wird dadurch nicht öffentlich. <Link href="/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz ↗</Link></div>
+            {orderError && <p className="production-inquiry-error" role="alert">{orderError}</p>}
+            <div className="result-actions">
               <div>{modelUrls.glb && <a href={modelUrls.glb} download>{scaledHeight === heightCm ? `GLB · ${heightCm} cm` : "GLB herunterladen"}</a>}{printFilesReady && canDownload3d && modelUrls.stl && <a href={modelUrls.stl} download>STL · {heightCm} cm</a>}{printFilesReady && canDownload3d && modelUrls["3mf"] && <a href={modelUrls["3mf"]} download>3MF · {heightCm} cm</a>}{printFilesReady && !canDownload3d && <Link href="/konto#plaene">STL selbst laden · Abo wählen</Link>}</div>
-              <button className="button light" type="button" onClick={createProductionOrder} disabled={!printFilesReady || orderBusy || Boolean(productionOrderId)}>{orderBusy ? "Auftrag wird gespeichert …" : productionOrderId ? `Gespeichert · ${productionOrderId}` : printFilesReady ? `Für ${money.format(estimate)} fertigen lassen` : "Zuerst Druckpaket vorbereiten"}</button>
-            </div>{generationMode === "fast" && <div className="quality-upgrade"><div><b>Gefällt dir die Grundform?</b><span>Erstelle jetzt Material, Farben und die druckbaren STL-/3MF-Dateien.</span></div><button type="button" onClick={() => { setGenerationMode("quality"); workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Beste Qualität vorbereiten</button></div>}</>
+              <button className="button light" type="button" onClick={createProductionOrder} disabled={!printFilesReady || scaledHeight !== heightCm || !quote || orderBusy || Boolean(productionOrderId)}>{orderBusy ? "Anfrage wird gespeichert …" : productionOrderId ? `Anfrage gespeichert · ${productionOrderId}` : printFilesReady ? "Unverbindlich bei AB3D anfragen" : "Zuerst Druckpaket vorbereiten"}</button>
+            </div>{generationMode === "fast" && <div className="quality-upgrade"><div><b>Gefällt dir die Grundform?</b><span>Erstelle jetzt Material, Farben und die druckbaren STL-/3MF-Dateien.</span></div><button type="button" onClick={() => { setGenerationMode("quality"); workspaceRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); }}>Beste Qualität vorbereiten</button></div>}</>
           )}
-          {state === "complete" && <div className="file-access-note"><b>Physisch bestellen oder Datei besitzen?</b><span>Bei einer Fertigung geht die geprüfte STL automatisch intern an AB3D. Nur für einen eigenen STL-/3MF-Download brauchst du das 3D-Studio- oder Complete-Abo.</span>{orderMessage && <small role="status">✓ {orderMessage}</small>}</div>}
+          {state === "complete" && <div className="file-access-note"><b>Erst prüfen lassen, später fertigen.</b><span>Deine Anfrage ist unverbindlich und löst keine Zahlung oder Produktion aus. AB3D prüft zuerst Modell und Richtpreis. Eigene STL-/3MF-Downloads sind im 3D-Studio- oder Complete-Abo enthalten.</span>{orderMessage && <small role="status">✓ {orderMessage}</small>}</div>}
+          {modelTaskId&&<Link className="gallery-collection-link" href="/sammlung">Deine gespeicherten 3D-Modelle ansehen →</Link>}
         </div>
       </div>
 

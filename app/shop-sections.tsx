@@ -1,34 +1,97 @@
 import Link from "next/link";
+import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
+import TokenPackTeaser from "./token-pack-teaser";
+import { signInHref } from "./sign-in-link";
 
 export function ShopHero({ productCount }: { productCount: number }) {
   return (
-    <section className="hero" id="top">
-      <div className="hero-copy">
-        <p className="eyebrow hero-kicker">Designed in Zürich · Für dich gefertigt</p>
-        <h1>Objekte, die kein zweites Mal <em>genauso entstehen.</em></h1>
-        <p className="hero-lead">Skulpturale Wohnobjekte und persönliche 3D-Kreationen – lokal, auf Bestellung und in deiner Wunschfarbe gefertigt.</p>
-        <div className="hero-actions"><a className="button primary" href="#kollektion">Kollektion entdecken</a><a className="button ghost" href="#studio">Eigenes Design erschaffen</a></div>
-        <div className="trust-row"><span><b>360°</b> Produktvorschau</span><span><b>100%</b> erst nach Bestellung</span><span><b>{productCount}</b> Shopify-Produkte</span></div>
+    <section className="ab-hero" id="top">
+      <div className="ab-hero-copy">
+        <p className="ab-kicker"><span>AB3D Swiss</span>3D-Studio &amp; Shop</p>
+        <h1>Deine Idee.<br /><em>Präzise</em> gefertigt.</h1>
+        <p className="ab-lead">Wähle ein Objekt aus dem Shop oder gestalte dein eigenes mit KI. Jedes Modell wird technisch geprüft und erst auf Bestellung in der Schweiz gefertigt.</p>
+        <div className="ab-actions"><Link className="button primary" href="/studio">Objekt gestalten</Link><a className="button ghost" href="#kollektion">Shop entdecken</a></div>
+        <dl className="ab-specs">
+          <div><dt>Grösse</dt><dd>mm-genau</dd></div>
+          <div><dt>Material</dt><dd>PLA · PETG</dd></div>
+          <div><dt>{productCount > 0 ? "Kollektion" : "Prüfung"}</dt><dd>{productCount > 0 ? `${productCount} Objekte` : "jedes Modell"}</dd></div>
+        </dl>
       </div>
-      <div className="hero-art hero-product-stage" aria-label="Interaktive dreidimensionale AB3D Produktvorschau">
-        <div className="sun-disc" aria-hidden="true" />
+      <div className="ab-hero-stage hero-product-stage" aria-label="Interaktive dreidimensionale AB3D Produktvorschau">
+        <span className="ab-stage-grid" aria-hidden="true" />
         <div className="hero-model-wrap">
           {/* @ts-expect-error model-viewer is a registered web component. */}
-          <model-viewer src="/models/ab3d-ribbed-vase.glb" alt="Gerippte terracottafarbene AB3D Japandi-Vase als frei drehbares 3D-Modell" camera-controls touch-action="pan-y" camera-orbit="28deg 72deg auto" min-camera-orbit="auto 25deg 68%" max-camera-orbit="auto 155deg 250%" field-of-view="27deg" shadow-intensity="1.35" shadow-softness=".75" exposure="1.08" tone-mapping="aces" environment-image="neutral" interaction-prompt="auto" interaction-prompt-style="wiggle" loading="eager" reveal="auto" />
-          <span className="hero-product-floor" aria-hidden="true" />
+          <model-viewer src="/models/ab3d-ribbed-vase.glb" alt="Gerippte AB3D-Vase als frei drehbares 3D-Modell" camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg" touch-action="pan-y" camera-orbit="28deg 72deg auto" min-camera-orbit="auto 25deg 68%" max-camera-orbit="auto 155deg 250%" field-of-view="27deg" shadow-intensity="1.1" shadow-softness=".9" exposure="1.02" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="eager" reveal="auto" />
         </div>
+        <span className="ab-dim ab-dim-y" aria-hidden="true"><i>H</i></span>
+        <span className="ab-dim ab-dim-x" aria-hidden="true"><i>Ø</i></span>
+        <span className="ab-stage-label" aria-hidden="true">PRINT-PREVIEW · LAYER 0.2 MM</span>
         <div className="drag-hint"><i aria-hidden="true">360°</i> Drehen &amp; zoomen</div>
       </div>
     </section>
   );
 }
 
-export function CappatexTeaser() {
+export function TrustBar() {
   return (
-    <section className="cappatex-home section" data-reveal>
-      <div className="cappatex-home-copy"><p className="eyebrow">Neu · CAPPATEX by AB3D</p><h2>Deine Idee.<br /><em>Jetzt tragbar.</em></h2><p>Erstelle mit wenigen Worten ein eigenes Motiv, platziere es direkt auf Kleidung oder Accessoires und bestelle dein Einzelstück on demand.</p><Link className="button light" href="/cappatex">CAPPATEX Studio öffnen →</Link></div>
-      <div className="cappatex-home-art" aria-hidden="true"><span /><div><b>AB</b><i>DEINE<br />IDEE</i></div><small>Prompt → Motiv → Produkt</small></div>
+    <ul className="ab-trust" aria-label="Darauf kannst du dich verlassen">
+      <li><b>Gefertigt in der Schweiz</b><span>auf eigenen 3D-Druckern</span></li>
+      <li><b>Jedes Modell geprüft</b><span>vor der Fertigung, persönlich</span></li>
+      <li><b>Sicher bezahlen</b><span>über den Shopify-Checkout</span></li>
+      <li><b>Gratis Versand</b><span>ab CHF 80 in CH &amp; LI</span></li>
+    </ul>
+  );
+}
+
+const studioSteps = [
+  ["01", "Idee beschreiben", "Text eingeben oder Foto hochladen – Vorlagen helfen beim Start."],
+  ["02", "3D-Modell ansehen", "Die KI erstellt dein Modell. Du drehst und prüfst es direkt im Browser."],
+  ["03", "Grösse & Material", "Höhe in Zentimetern, PLA oder PETG, Menge – der Richtpreis passt sich sofort an."],
+  ["04", "Prüfen & anfragen", "Wir prüfen Druckbarkeit und Wandstärken und senden dir ein verbindliches Angebot."],
+] as const;
+
+export function StudioTeaser() {
+  return (
+    <section className="ab-studio-teaser section" aria-labelledby="ab-studio-teaser-title">
+      <div className="ab-section-head" data-reveal>
+        <p className="ab-kicker"><span>KI-3D-Studio</span>In 4 Schritten</p>
+        <h2 id="ab-studio-teaser-title">Von der Idee zum Objekt.</h2>
+        <p>Kein CAD-Wissen nötig. Du gestaltest, wir sorgen dafür, dass es sich auch drucken lässt.</p>
+      </div>
+      <ol className="ab-steps">
+        {studioSteps.map(([number, title, text]) => <li key={number} data-reveal><span className="ab-step-no">{number}</span><b>{title}</b><p>{text}</p></li>)}
+      </ol>
+      <div className="ab-studio-cta" data-reveal>
+        <Link className="button primary" href="/studio">Studio öffnen</Link>
+        <Link className="text-link" href="/modelle">Beispiele in der Modellgalerie ansehen →</Link>
+      </div>
+    </section>
+  );
+}
+
+const materials = [
+  ["PLA", "Der Allrounder", "Matte, edle Oberfläche und präzise Details. Ideal für Deko, Figuren und Objekte im Innenraum.", ["Detailtreue", 5], ["Robustheit", 3], ["Wärmebeständigkeit", 2]],
+  ["PETG", "Der Robuste", "Zäher und temperaturbeständiger. Gut für Gebrauchsgegenstände, Halterungen und Teile mit Belastung.", ["Detailtreue", 4], ["Robustheit", 5], ["Wärmebeständigkeit", 4]],
+] as const;
+
+export function MaterialsSection() {
+  return (
+    <section className="ab-materials section" id="materialien" aria-labelledby="ab-materials-title">
+      <div className="ab-section-head" data-reveal>
+        <p className="ab-kicker"><span>Materialien</span>Einfach erklärt</p>
+        <h2 id="ab-materials-title">Welches Material passt?</h2>
+        <p>Unsicher? Wähle PLA – bei der technischen Prüfung beraten wir dich, falls PETG besser geeignet ist.</p>
+      </div>
+      <div className="ab-material-grid">
+        {materials.map(([code, title, text, ...ratings]) => (
+          <article key={code} data-reveal>
+            <header><span className="ab-material-code">{code}</span><h3>{title}</h3></header>
+            <p>{text}</p>
+            <dl>{ratings.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><meter min={0} max={5} value={value} aria-label={`${label}: ${value} von 5`} /><span aria-hidden="true">{value}/5</span></dd></div>)}</dl>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
@@ -36,7 +99,7 @@ export function CappatexTeaser() {
 export function PlansSection({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="subscription-teaser section" id="preise">
-      <div className="section-heading" data-reveal><div><p className="eyebrow">AB3D Creator Plans</p><h2>Zwei Studios.<br />Einfach gewählt.</h2></div><p>Nutze AB3D 3D und CAPPATEX getrennt oder gemeinsam. Bei physischen Bestellungen geht die Produktionsdatei intern an uns; ein eigener Dateidownload ist im passenden Abo enthalten.</p></div>
+      <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten.</p></div>
       <div className="home-plan-grid">
         {creatorPlans.map((plan) => (
           <article className={plan.popular ? "featured" : ""} data-reveal key={plan.id}>
@@ -44,8 +107,9 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
           </article>
         ))}
       </div>
+      <TokenPackTeaser signedIn={signedIn} />
       <div className="home-token-guide" data-reveal><strong>Tokens pro Aktion</strong><div>{tokenRules.map(([tokens, use]) => <span key={tokens}><b>{tokens}</b>{use}</span>)}</div></div>
-      <Link className="button primary" href={signedIn ? "/konto" : "/signin-with-chatgpt?return_to=%2Fkonto"}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
+      <Link className="button primary" href={signedIn ? "/konto" : signInHref("/konto")}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
     </section>
   );
 }
@@ -53,31 +117,30 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
 const faqItems = [
   ["Wie lange dauert die Fertigung?", "Die meisten Kollektionsteile benötigen 5–10 Werktage. Individuelle KI-Designs erhalten nach der Druckbarkeitsprüfung einen konkreten Termin."],
   ["Sind die Objekte wasserdicht?", "Dekorative Vasen sind primär für Trockenblumen gedacht. Eine zusätzliche Versiegelung kann individuell angefragt werden."],
-  ["Kann ich Farbe und Grösse ändern?", "Ja. In der Kollektion stehen mehrere Farben und drei Grössen bereit. Im AI Studio kannst du die Modellhöhe exakt zwischen 5 und 80 cm festlegen."],
+  ["Kann ich Farbe und Grösse ändern?", "Ja. In der Kollektion stehen mehrere Farben und drei Grössen bereit. Im 3D-Studio legst du die Höhe in Zentimetern fest – der mögliche Bereich hängt von der Vorlage ab (bis 50 cm)."],
   ["Wo bezahle ich meine Bestellung?", "Du gestaltest und wählst alles direkt hier bei AB3D. Erst beim Bezahlen öffnet sich der sichere Shopify-Checkout für Adresse, Versandart und Zahlungsmethode."],
 ] as const;
 
 export function FaqSection() {
   return (
     <section className="faq-section section" id="faq">
-      <div data-reveal><p className="eyebrow">Gut zu wissen</p><h2>Fragen vor<br />der Bestellung.</h2><p>Der Design-Guide unten rechts hilft dir ebenfalls sofort weiter.</p></div>
+      <div data-reveal><p className="ab-kicker"><span>FAQ</span> Gut zu wissen</p><h2>Fragen vor der Bestellung.</h2><p>Der Design-Guide unten rechts hilft dir weiter. Für eigene Wünsche oder persönliche Hilfe kannst du <a className="text-link" href="/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Berk direkt kontaktieren (neuer Tab)">Berk direkt kontaktieren ↗</a>.</p></div>
       <div className="faq-list">{faqItems.map(([question, answer]) => <details data-reveal key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
   );
 }
 
 const footerGroups = [
-  { title: "3D Design", links: [["Kollektion", "/#kollektion"], ["3D AI Studio", "/#studio"], ["Creator Plans", "/#preise"]] },
-  { title: "CAPPATEX", links: [["Print Studio", "/cappatex"], ["So funktioniert es", "/cappatex#ablauf"]] },
-  { title: "Service & Recht", links: [["Kontakt", "mailto:hello@ab3d.ch"], ["Rechtscenter", "/recht"], ["Impressum", "/recht/impressum"], ["Datenschutz", "/recht/datenschutz"], ["AGB", "/recht/agb"], ["Versand & Rückgabe", "/recht/versand-rueckgabe"]] },
+  { title: "Shop & Studio", links: [["Kollektion", "/#kollektion"], ["3D gestalten", "/studio"], ["Modellgalerie", "/modelle"], ["Meine 3D-Modelle", "/sammlung"], ["Creator Plans", "/#preise"]] },
+  { title: "Service & Recht", links: [["Kontakt", "/kontakt"], ["Rechtscenter", "/recht"], ["Impressum", "/recht/impressum"], ["Datenschutz", "/recht/datenschutz"], ["AGB", "/recht/agb"], ["Versand & Rückgabe", "/recht/versand-rueckgabe"]] },
 ] as const;
 
 export function ShopFooter() {
   return (
     <footer>
-      <div className="footer-brand"><a className="brand" href="#top"><span>AB</span><b>3D</b></a><p>Schweizer 3D-Design für Räume mit Persönlichkeit.</p></div>
-      {footerGroups.map((group) => <div key={group.title}><b>{group.title}</b>{group.links.map(([label, href]) => href.startsWith("mailto:") ? <a href={href} key={href}>{label}</a> : <Link href={href} key={href}>{label}</Link>)}</div>)}
-      <small>© 2026 AB3D · Designed & made in Switzerland</small>
+      <div className="footer-brand"><Link className="brand" href="/" aria-label="AB3D Swiss Startseite"><BrandLogo brand="ab3d" /></Link><p>Individuelle 3D-Objekte – gestaltet mit KI, geprüft und gefertigt in der Schweiz.</p></div>
+      {footerGroups.map((group) => <div key={group.title}><b>{group.title}</b>{group.links.map(([label, href]) => href.startsWith("mailto:") || href === "/kontakt" ? <a href={href} key={href} target={href === "/kontakt" ? "_blank" : undefined} rel={href === "/kontakt" ? "noopener noreferrer" : undefined} aria-label={href === "/kontakt" ? "Kontakt (neuer Tab)" : undefined}>{label}{href === "/kontakt" && " ↗"}</a> : <Link href={href} key={href}>{label}</Link>)}</div>)}
+      <small>© 2026 AB3D Swiss · Designed & made in Switzerland</small>
     </footer>
   );
 }
