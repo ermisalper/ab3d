@@ -203,6 +203,10 @@ test("fresh variant query rejects price, SKU, digital, quantity and subscription
 test("server-owned prices, tokens, authenticated account and accepted legal versions are frozen without issuing credit", async () => {
   const preparedPurchase = await prepared({ packId: "tokens-15", country: "LI", tokens: 9000, priceCents: 1, email: other });
   const { row, snapshot } = preparedPurchase;
+  const cartInput = calls.find(call => call.query.includes("mutation")).variables.input;
+  for (const [key, page] of [["LEGAL_TERMS_URL", "agb"], ["LEGAL_PRIVACY_URL", "datenschutz"], ["TOKEN_TERMS_URL", "tokenpakete"]]) {
+    assert.ok(cartInput.attributes.some(a => a.key === key && a.value === `https://ab3d-swiss-design.berk-ermis.chatgpt.site/recht/${page}`));
+  }
   assert.equal(row.email, actor); assert.equal(row.tokens, 15); assert.equal(row.price_cents, 1200); assert.equal(row.country, "LI");
   assert.equal(snapshot.email, actor); assert.equal(snapshot.tokens, 15); assert.equal(snapshot.priceCents, 1200); assert.equal(snapshot.tokenTermsVersion, TOKEN_TERMS_VERSION);
   assert.ok(snapshot.legalVersion); assert.equal(row.status, "checkout_created"); assert.equal(rows("token_ledger").length, 0); assert.equal(balance(), 4);

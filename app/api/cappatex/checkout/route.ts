@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../../../chatgpt-auth";
 import { LEGAL_VERSION } from "../../../legal-version";
+import { legalCartAttributes } from "../../../legal-links";
 import { verifiedCatalog } from "../../../cappatex-verified-catalog";
 import { placementGeometry } from "../../../cappatex-print-profile";
 import { sha256 } from "../../../cappatex-artwork";
@@ -113,7 +114,7 @@ export async function POST(request: Request) {
         { key: "Motiv", value: motifLabel },
       ] }],
       buyerIdentity: { email: user.email, countryCode: snapshot.country },
-      attributes: [{ key: "CAPPATEX_ORDER", value: "true" }, { key: "LEGAL_TERMS_VERSION", value: LEGAL_VERSION }],
+      attributes: [{ key: "CAPPATEX_ORDER", value: "true" }, { key: "LEGAL_TERMS_VERSION", value: LEGAL_VERSION }, ...legalCartAttributes("cappatex")],
     } });
     const cart = response.data?.cartCreate?.cart;
     if (response.errors?.length || response.data?.cartCreate?.userErrors?.length || !cart) throw new Error("cart_failed");

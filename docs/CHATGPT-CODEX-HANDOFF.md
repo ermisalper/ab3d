@@ -78,6 +78,28 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+**Integrationsprüfung03.12.:** Der Betreiber hat die gemeinsame Prüfung und einen
+separaten PR vor einer späteren Main-Freigabe beauftragt. Integrationsbranch:
+`codex/integration-review-2026-12`, feste Eingänge PR9=`6d3146e` (enthält5429bed)
+und PR10=`3f78aa5`. Beide Ursprungsbranches bleiben unverändert. Die gemeinsame
+Dokumentation enthält die Ergänzungen beider Seiten; keine Produktionsmigration.
+
+**Entscheidung X-07 / C-06 zu Rechtslinks:** Das gemeinsame Konto und der
+markenübergreifende Tokenkauf bleiben bei den bestehenden AB3D-Bedingungen.
+Explizite `brandUrl("ab3d", "/recht/...")`-Links verhindern einen unbeabsichtigten
+Wechsel durch das spätere CAPPATEX-Domain-Rewrite. CAPPATEX-Produktcheckout und
+Anmeldemail verwenden `brandUrl("cappatex", "/cappatex/recht/...")`.
+Zentrale Umsetzung in `app/legal-links.ts`, keine Änderung an Rechtstexten,
+Kontozuordnung, Auth-Vertrag oder DB-Schema. Einzige ergänzende UI-Anpassung im
+Integrationsbranch: die drei Token-Zustimmungslinks in `app/konto/token-shop.tsx`.
+Rechtsinhalt/Betreiberangaben bleiben B-07; diese Routingentscheidung ist keine
+rechtliche Abnahme. Shopify-eigene Benachrichtigungen wurden nicht verändert.
+
+**Vor Aktivierung zusätzlich prüfen:** Die bestehende Konto-Abmeldung zeigt
+noch auf den ChatGPT-Abmeldeweg. Claude muss für eine echte E-Mail-Sitzung den
+vorbereiteten POST `/api/auth/logout` verwenden; andernfalls beendet der
+Plattformlink die eigene Sitzung nicht. `EMAIL_CODE_LOGIN_LIVE` bleibt aus.
+
 **Codex-Status02.12., PR10 / `codex/backend-launch-2026-12`, Ausgangscommit
 `a1df902`:** Aktualisierte Übergabe und UI-Adapter aus PR9/a01d2d9 gelesen.
 Keine Dateien aus `app/login/**`, `app/anmelden/`, `app/cappatex/anmelden/`,
@@ -283,6 +305,10 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 - CAPPATEX: Snapshot `prepared` → Shopify `orders/paid` (signiert) → Fulfillment-Schritte bis Printify-Entwurf; Freigaben manuell.
 
 ### D.4 Login per E-Mail-Code (Backend vorbereitet, standardmässig deaktiviert; Frontendvertrag erhalten)
+
+Rechtslinks: Login und Mail zeigen die jeweilige Marke; das gemeinsame Konto/
+Tokenprodukt behält explizite AB3D-Rechtslinks über `ACCOUNT_LEGAL_BRAND`.
+So hängt der Tokenvertrag nicht vom gewählten Anmeldeweg oder aktuellen Host ab.
 Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex darf Namen ändern – dann nur `app/login/auth-client.ts` anpassen.
 
 | Endpunkt | Anfrage | Erfolg | Fehler (Status, `error`) |

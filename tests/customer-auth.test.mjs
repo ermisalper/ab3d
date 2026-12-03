@@ -327,6 +327,9 @@ for (const brand of ["ab3d", "cappatex"]) test(`D.4 ${brand}: real start/verify/
   const before = db.sqlite.prepare("SELECT * FROM accounts").all();
   const flow = await beginEmail("customer@example.test", brand);
   assert.equal(mails[0].sender.name, brand === "ab3d" ? "AB3D Swiss" : "CAPPATEX");
+  const legalBase = `https://ab3d-swiss-design.berk-ermis.chatgpt.site${brand === "cappatex" ? "/cappatex" : ""}/recht`;
+  assert.ok(mails[0].textContent.includes(`Datenschutz: ${legalBase}/datenschutz`));
+  assert.ok(mails[0].textContent.includes(`Impressum: ${legalBase}/impressum`));
   assert.equal(mails[0].sender.email, process.env[brand === "ab3d" ? "AB3D_LOGIN_FROM_EMAIL" : "CAPPATEX_LOGIN_FROM_EMAIL"]);
   const persisted = JSON.stringify(db.sqlite.prepare("SELECT * FROM customer_email_codes").all());
   assert.doesNotMatch(persisted, /customer@example\.test/); assert.doesNotMatch(persisted, new RegExp(`"${flow.code}"`));
@@ -452,8 +455,8 @@ test("D.4 cookies cannot cross the two brand origins, and a verified customer ca
 
 // Optional cross-PR probe: pass an explicit, locally materialized actual frontend
 // adapter. CI remains self-contained; no network/git lookup or skipped test.
-if (process.env.AB3D_FRONTEND_AUTH_CLIENT) test("actual Claude D.4 auth-client interoperates with the real backend routes and simulated provider", async () => {
-  enableEmail(); const client = await import(pathToFileURL(process.env.AB3D_FRONTEND_AUTH_CLIENT).href);
+if (process.env.AB3D_FRONTEND_AUTH_CLIENT || existsSync(new URL("../app/login/auth-client.ts", import.meta.url))) test("actual Claude D.4 auth-client interoperates with the real backend routes and simulated provider", async () => {
+  enableEmail(); const client = await import(process.env.AB3D_FRONTEND_AUTH_CLIENT ? pathToFileURL(process.env.AB3D_FRONTEND_AUTH_CLIENT).href : new URL("../app/login/auth-client.ts", import.meta.url).href);
   const providerFetch = globalThis.fetch, cookies = new Map();
   globalThis.fetch = async (url, init) => {
     if (!String(url).startsWith("/api/auth/")) return providerFetch(url, init);

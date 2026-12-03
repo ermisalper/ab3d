@@ -1,5 +1,12 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
+Aktuelle gemeinsame Codeprüfung03.12.2026:
+[Integrationsbericht](INTEGRATION-REVIEW-2026-12-03.md), Branch
+`codex/integration-review-2026-12`, Frontend6d3146e + Backend3f78aa5.
+1037/1037Offline-Tests, TypeScript, Lint und Build erfolgreich. Browserprüfung
+durch gespeicherte Berechtigung blockiert; keine Main-, Live- oder Verkaufsfreigabe.
+Die nachstehenden Abschnitte dokumentieren ihre jeweiligen historischen Stände.
+
 Stand 02.12.2026. Ausschliesslich `ermisalper/ab3d`, Branch `codex/cappatex-production`. Die Site bleibt owner-private. Dieser Schritt ist keine Verkaufsfreigabe; ältere Prüfprotokolle behalten ihren damaligen Stand.
 
 ## Quellübergabe und teilweise erneuerte Vorschau · 02.12.2026

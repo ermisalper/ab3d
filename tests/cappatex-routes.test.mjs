@@ -1923,6 +1923,9 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(snapshot.preparationSha256, await sha256(JSON.stringify(saved)));
     assert.equal(snapshot.quantity, saved.quantity); assert.equal(snapshot.country, saved.country);
     assert.ok(fixture.carts[0].lines[0].attributes.some(a => a.key === "CAPPATEX_PREPARATION_ID" && a.value === id));
+    for (const [key, page] of [["LEGAL_TERMS_URL", "agb"], ["LEGAL_PRIVACY_URL", "datenschutz"]]) {
+      assert.ok(fixture.carts[0].attributes.some(a => a.key === key && a.value === `https://ab3d-swiss-design.berk-ermis.chatgpt.site/cappatex/recht/${page}`));
+    }
     // The approved full-canvas print survives changes to source-object bytes: no post-payment rendering or fresh AI generation.
     fixture.bucket.objects.get(front.key).bytes = imageBytes(11); fixture.bucket.objects.get(back.key).bytes = imageBytes(12);
     const order = paidOrder(snapshot);
