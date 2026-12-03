@@ -12,5 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: brandUrl("ab3d", "/kontakt"), changeFrequency: "monthly", priority: 0.5 },
     { url: brandUrl("cappatex", "/cappatex/kontakt"), changeFrequency: "monthly", priority: 0.5 },
     ...legalRoutes.map((route) => ({ url: brandUrl("ab3d", route), lastModified: new Date(), changeFrequency: "monthly" as const, priority: route === "/recht" ? 0.5 : 0.4 })),
+    ...legalRoutes.map((route) => ({ url: brandUrl("cappatex", `/cappatex${route}`), lastModified: new Date(), changeFrequency: "monthly" as const, priority: route === "/recht" ? 0.5 : 0.4 })),
   ];
 }

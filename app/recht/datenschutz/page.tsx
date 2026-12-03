@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import LegalShell from "../legal-shell";
+import LegalShell, { type LegalPageProps } from "../legal-shell";
 
 export const metadata: Metadata = { title: "Datenschutz | AB3D Swiss Design" };
 
-export default function DatenschutzPage() {
+export default function DatenschutzPage({ brand = "ab3d" }: LegalPageProps = {}) {
   return (
-    <LegalShell title="Datenschutzerklärung" intro="Wie AB3D Daten im Shop, in den KI-Studios und bei der Produktion verarbeitet.">
+    <LegalShell brand={brand} title="Datenschutzerklärung" intro="Wie AB3D Daten im Shop, in den KI-Studios und bei der Produktion verarbeitet.">
       <section>
         <h2>1. Verantwortliche Stelle</h2>
         <p>Verantwortlich ist der im Impressum bezeichnete Betreiber von AB3D Swiss Design, Zürich, Schweiz. Datenschutzanfragen können an <a href="mailto:cappatex@gmail.com">cappatex@gmail.com</a> gerichtet werden. Die vollständigen Betreiber- und Adressangaben werden vor der öffentlichen Freigabe ergänzt.</p>

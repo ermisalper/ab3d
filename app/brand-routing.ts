@@ -20,7 +20,7 @@ const CAPPATEX_PREFIX = "/cappatex";
 
 /** Pfade, die beide Marken gemeinsam nutzen und nie markenspezifisch umgeschrieben werden. */
 const SHARED_PREFIXES = [
-  "/api/", "/konto", "/recht", "/signin-with-chatgpt", "/signout", "/_next/", "/assets/", "/fonts/",
+  "/api/", "/konto", "/signin-with-chatgpt", "/signout", "/_next/", "/assets/", "/fonts/",
   "/models/", "/products/", "/creations/", "/robots.txt", "/sitemap.xml", "/__vinext",
 ] as const;
 

@@ -39,9 +39,12 @@ test("cappatex domain: short paths are rewritten, prefixed paths redirect to one
     assert.deepEqual(resolveBrandRouting("CAPPATEX.example.test:443", "/designs"), { type: "rewrite", pathname: "/cappatex/designs" });
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/sammlung", "?a=1"), { type: "redirect", location: "https://cappatex.example.test/sammlung?a=1", status: 308 });
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex"), { type: "redirect", location: "https://cappatex.example.test/", status: 308 });
-    for (const shared of ["/api/cappatex/designs", "/konto", "/recht/agb", "/signin-with-chatgpt", "/fonts/inter-latin-var.woff2", "/cappatex/og.png".replace("/cappatex", ""), "/robots.txt"]) {
+    for (const shared of ["/api/cappatex/designs", "/konto", "/signin-with-chatgpt", "/fonts/inter-latin-var.woff2", "/cappatex/og.png".replace("/cappatex", ""), "/robots.txt"]) {
       assert.deepEqual(resolveBrandRouting("cappatex.example.test", shared), { type: "next" }, shared);
     }
+    // Legal pages are brand-specific (same text, CAPPATEX frame): /recht on the CAPPATEX domain is the CAPPATEX legal center.
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/recht/agb"), { type: "rewrite", pathname: "/cappatex/recht/agb" });
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/recht/impressum"), { type: "redirect", location: "https://cappatex.example.test/recht/impressum", status: 308 });
     assert.equal(brandUrl("cappatex", "/cappatex/designs"), "https://cappatex.example.test/designs");
     assert.equal(brandUrl("cappatex", "/cappatex"), "https://cappatex.example.test");
   });
@@ -58,8 +61,8 @@ test("ab3d domain keeps its own pages and sends CAPPATEX pages to the CAPPATEX d
 });
 
 test("shared paths and files are never brand-rewritten", () => {
-  for (const path of ["/api/x", "/konto", "/konto/abo", "/recht", "/_next/static/a.js", "/models/a.glb", "/favicon.svg"]) assert.equal(isSharedPath(path), true, path);
-  for (const path of ["/", "/designs", "/kontakt", "/kontoauszug", "/rechtliches"]) assert.equal(isSharedPath(path), false, path);
+  for (const path of ["/api/x", "/konto", "/konto/abo", "/_next/static/a.js", "/models/a.glb", "/favicon.svg"]) assert.equal(isSharedPath(path), true, path);
+  for (const path of ["/", "/designs", "/kontakt", "/kontoauszug", "/rechtliches", "/recht"]) assert.equal(isSharedPath(path), false, path);
 });
 
 test("proxy, sitemap and robots use the central brand configuration", () => {

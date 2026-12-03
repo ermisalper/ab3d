@@ -134,3 +134,47 @@ footer { background: var(--ink); }
 .footer-brand .brand .brand-logo-ab3d .brand-word { font-size: 30px; }
 .footer-brand .brand .brand-logo-cappatex .brand-word { font-size: 34px; }
 .footer-brand .brand { display: inline-flex; }
+
+/* C-06 · Legal center per brand + mobile overflow fix. Text is shared, frame follows the brand. */
+.legal-hero > div, .legal-draft-notice { min-width: 0; }
+.legal-nav { gap: 0; } /* the global header nav gap (34px) leaked into the legal side nav */
+.legal-hero h1 { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.legal-footer-logo { display: inline-flex; color: inherit; }
+.legal-footer-logo .brand-word { font-size: 30px; }
+.legal-footer-logo .brand-logo-ab3d .brand-signet path { stroke: #fff; }
+@media (max-width: 560px) { .legal-hero h1 { font-size: clamp(34px, 10.5vw, 48px); } }
+
+.brand-cappatex .legal-page { background: var(--brand-bone); color: var(--brand-ink); }
+.brand-cappatex .legal-hero { background: var(--brand-ink); color: var(--brand-bone); border-bottom: 0; }
+.brand-cappatex .legal-hero .eyebrow { color: #9aa6ff; }
+.brand-cappatex .legal-hero h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; } /* Anton umlaut dots (Ä, Ö, Ü) touch the line above below ~1.12 */
+.brand-cappatex .legal-hero > div > p:last-child { color: #c9c5bd; }
+.brand-cappatex .legal-draft-notice { background: #17171a; border-left-color: var(--brand-cobalt); box-shadow: none; }
+.brand-cappatex .legal-draft-notice b { color: #b8c0ff; }
+.brand-cappatex .legal-draft-notice p { color: #c9c5bd; }
+.brand-cappatex .legal-nav, .brand-cappatex .legal-nav a { border-color: var(--line); }
+.brand-cappatex .legal-nav a { color: var(--muted); }
+.brand-cappatex .legal-nav a:hover, .brand-cappatex .legal-nav a:focus-visible { color: var(--brand-cobalt); }
+.brand-cappatex .legal-content section { border-color: var(--line); }
+.brand-cappatex .legal-content h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+.brand-cappatex .legal-content p, .brand-cappatex .legal-content li, .brand-cappatex .legal-content dd { color: #3d3c39; }
+.brand-cappatex .legal-content a { color: var(--brand-cobalt); }
+.brand-cappatex .legal-card-grid > a { border-color: var(--line); border-radius: 0; }
+.brand-cappatex .legal-card-grid > a:hover, .brand-cappatex .legal-card-grid > a:focus-visible { border-color: var(--brand-ink); }
+.brand-cappatex .legal-card-grid b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; }
+.brand-cappatex .legal-card-grid i { color: var(--brand-cobalt); }
+.brand-cappatex .legal-action-box { background: var(--brand-ink); }
+.brand-cappatex .legal-identity > div { border-color: var(--line); }
+.brand-cappatex .legal-identity .is-missing dd { color: #b42318; }
+.brand-cappatex .legal-footer { background: var(--brand-ink); }
+
+/* C-06 · CAPPATEX contact headings in the display face (AB3D keeps its accent serif). */
+.brand-cappatex .contact-page .contact-channel h2,
+.brand-cappatex .contact-page .contact-help h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+
+/* C-06 · Gallery error state: calm card with a retry action instead of a bare red line. */
+.gallery-error-state { display: grid; justify-items: center; gap: 14px; margin: 30px 0; padding: 56px 20px; border-block: 1px solid var(--line); text-align: center; }
+.gallery-error-state > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff0ed; color: var(--danger, #b42318); font-weight: 700; font-size: 22px; }
+.gallery-error-state h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); }
+.gallery-error-state .gallery-error { max-width: 520px; margin: 0; padding: 0; background: none; border: 0; color: var(--muted); }
+.brand-cappatex .gallery-error-state h2, .brand-cappatex .gallery-empty h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; }

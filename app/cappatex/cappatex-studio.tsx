@@ -138,7 +138,7 @@ export default function CappatexStudio({ userName, finishedProducts, storeDomain
       <footer className="cappatex-footer">
         <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung und Poster gedruckt.</p></div>
         <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex#kollektion">Fertige Artikel</Link></div>
-        <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/recht">Rechtscenter</Link><Link href="/recht/impressum">Impressum</Link><Link href="/recht/datenschutz">Datenschutz</Link><Link href="/recht/agb">AGB</Link><Link href="/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
+        <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/cappatex/recht">Rechtscenter</Link><Link href="/cappatex/recht/impressum">Impressum</Link><Link href="/cappatex/recht/datenschutz">Datenschutz</Link><Link href="/cappatex/recht/agb">AGB</Link><Link href="/cappatex/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
         <small>© 2026 CAPPATEX · Designed in Switzerland</small>
       </footer>
     </main>

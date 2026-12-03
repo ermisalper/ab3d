@@ -72,11 +72,11 @@ export default function ContactPage({ area, userName }: { area: ContactArea; use
       </div>
     </main>
     <footer className="contact-footer">
-      <p className="contact-footer-brand">AB3D Swiss Design <span>· Kontakt mit Berk</span></p>
+      <p className="contact-footer-brand">{cappatex ? "CAPPATEX" : "AB3D Swiss Design"} <span>· Kontakt mit Berk</span></p>
       <nav className="contact-footer-links" aria-label="Kontakt und rechtliche Informationen">
         <a href={contactPageHref(cappatex ? "objects" : "cappatex")}>Kontakt: {cappatex ? "3D-Objekte" : "CAPPATEX"}</a>
-        <a href="/recht/impressum">Impressum</a>
-        <a href="/recht/datenschutz">Datenschutz</a>
+        <a href={`${cappatex ? "/cappatex" : ""}/recht/impressum`}>Impressum</a>
+        <a href={`${cappatex ? "/cappatex" : ""}/recht/datenschutz`}>Datenschutz</a>
       </nav>
     </footer>
   </div>;

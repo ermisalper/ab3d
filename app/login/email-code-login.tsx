@@ -18,7 +18,7 @@ type Step = { name: "email" } | { name: "code"; challengeId: string; email: stri
 
 const copy = {
   ab3d: { title: "Anmelden bei AB3D", lead: "Für 3D-Studio, Tokens, gespeicherte Modelle und Bestellungen.", accountHref: "/konto", termsHref: "/recht/agb", privacyHref: "/recht/datenschutz" },
-  cappatex: { title: "Anmelden bei CAPPATEX", lead: "Für das Designstudio, deine Motive und deine Gestaltungen.", accountHref: "/konto", termsHref: "/recht/agb", privacyHref: "/recht/datenschutz" },
+  cappatex: { title: "Anmelden bei CAPPATEX", lead: "Für das Designstudio, deine Motive und deine Gestaltungen.", accountHref: "/konto", termsHref: "/cappatex/recht/agb", privacyHref: "/cappatex/recht/datenschutz" },
 } as const;
 
 function maskEmail(email: string) {

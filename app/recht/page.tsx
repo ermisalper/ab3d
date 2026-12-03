@@ -1,23 +1,23 @@
 import Link from "next/link";
-import LegalShell from "./legal-shell";
+import LegalShell, { type LegalPageProps, legalBase } from "./legal-shell";
 
 const cards = [
-  ["Impressum", "Wer AB3D und CAPPATEX betreibt und wie du uns erreichst.", "/recht/impressum"],
-  ["Datenschutz", "Welche Daten wir wofür verarbeiten und welche Rechte du hast.", "/recht/datenschutz"],
-  ["Allgemeine Geschäftsbedingungen", "Regeln für Kollektion, individuelle 3D-Produkte, KI-Designs und Abos.", "/recht/agb"],
-  ["Versand & Rückgabe", "Liefergebiete, Kosten, Fertigungszeiten, Schäden und Rückgaben.", "/recht/versand-rueckgabe"],
-  ["KI & Produktsicherheit", "Verantwortung für Uploads, Designprüfung, Material- und Sicherheitshinweise.", "/recht/ki-produktsicherheit"],
-  ["Design-Tokenpakete", "Einmalige Tokenkäufe, Zahlungsbestätigung und Gutschrift im Konto.", "/recht/tokenpakete"],
+  ["Impressum", "Wer AB3D und CAPPATEX betreibt und wie du uns erreichst.", "/impressum"],
+  ["Datenschutz", "Welche Daten wir wofür verarbeiten und welche Rechte du hast.", "/datenschutz"],
+  ["Allgemeine Geschäftsbedingungen", "Regeln für Kollektion, individuelle 3D-Produkte, KI-Designs und Abos.", "/agb"],
+  ["Versand & Rückgabe", "Liefergebiete, Kosten, Fertigungszeiten, Schäden und Rückgaben.", "/versand-rueckgabe"],
+  ["KI & Produktsicherheit", "Verantwortung für Uploads, Designprüfung, Material- und Sicherheitshinweise.", "/ki-produktsicherheit"],
+  ["Design-Tokenpakete", "Einmalige Tokenkäufe, Zahlungsbestätigung und Gutschrift im Konto.", "/tokenpakete"],
 ] as const;
 
-export default function LegalOverviewPage() {
+export default function LegalOverviewPage({ brand = "ab3d" }: LegalPageProps = {}) {
   return (
-    <LegalShell title="Rechtlich klar. Verständlich erklärt." intro="Hier findest du die Regeln für beide AB3D Bereiche: individuelle 3D-Objekte und CAPPATEX Print-on-Demand-Produkte.">
+    <LegalShell brand={brand} title="Rechtlich klar. Verständlich erklärt." intro="Hier findest du die Regeln für beide Marken: individuelle 3D-Objekte von AB3D und Print-on-Demand-Produkte von CAPPATEX.">
       <section>
         <h2>Alles an einem Ort</h2>
         <p>Diese Dokumente bilden den Arbeitsstand für den geplanten Schweizer Shop. Sie sind bewusst in verständlicher Sprache geschrieben und orientieren sich an den tatsächlichen Abläufen der Website.</p>
         <div className="legal-card-grid">
-          {cards.map(([title, text, href]) => <Link href={href} key={href}><b>{title}</b><span>{text}</span><i>Öffnen →</i></Link>)}
+          {cards.map(([title, text, path]) => <Link href={`${legalBase(brand)}${path}`} key={path}><b>{title}</b><span>{text}</span><i>Öffnen →</i></Link>)}
         </div>
       </section>
       <section className="legal-action-box">

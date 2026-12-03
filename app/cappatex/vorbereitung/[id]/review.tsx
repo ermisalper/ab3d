@@ -92,8 +92,8 @@ export default function PreparedReview({ id }: { id: string }) {
           <p>Versand und endgültigen Gesamtpreis prüfst du im Shopify-Checkout. Deine gespeicherten Motive und Positionen werden gemeinsam übernommen.</p>
           {!previewReady && <p className="cappatex-preparation-warning" role="status">Bitte lade und prüfe zuerst alle gespeicherten Produktansichten. Eine unvollständige oder nicht bestätigte Bildansicht kann noch nicht für die Bestellung bestätigt werden.</p>}
           <label className="legal-consent cappatex-consent"><input type="checkbox" checked={terms} disabled={Boolean(busy) || !previewReady} onChange={event => setTerms(event.target.checked)} />
-            <span>Ich habe die gespeicherten Druckseiten geprüft und akzeptiere die <Link href="/recht/agb" target="_blank" rel="noopener noreferrer">AGB</Link>.
-              Die <Link href="/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</Link> habe ich gelesen.</span></label>
+            <span>Ich habe die gespeicherten Druckseiten geprüft und akzeptiere die <Link href="/cappatex/recht/agb" target="_blank" rel="noopener noreferrer">AGB</Link>.
+              Die <Link href="/cappatex/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</Link> habe ich gelesen.</span></label>
           <button type="button" className="button primary" disabled={!terms || !previewReady || Boolean(busy)} onClick={checkout}>Weiter zu Shopify</button>
         </> : <p>{blockedReason}</p>}
       </section>
