@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import LegalShell from "../legal-shell";
+import LegalShell, { type LegalPageProps } from "../legal-shell";
 
 export const metadata: Metadata = { title: "KI & Produktsicherheit | AB3D Swiss Design" };
 
-export default function KiProduktsicherheitPage() {
+export default function KiProduktsicherheitPage({ brand = "ab3d" }: LegalPageProps = {}) {
   return (
-    <LegalShell title="KI & Produktsicherheit" intro="Damit kreative Entwürfe zu sinnvollen, sicheren und druckbaren Produkten werden.">
+    <LegalShell brand={brand} title="KI & Produktsicherheit" intro="Damit kreative Entwürfe zu sinnvollen, sicheren und druckbaren Produkten werden.">
       <section><h2>Verantwortung für Eingaben</h2><p>Bitte lade nur Inhalte hoch, die du verwenden darfst. Fotos erkennbarer Personen erfordern deren Einwilligung. Marken, Figuren, Kunstwerke oder Designs Dritter dürfen nur mit ausreichender Berechtigung genutzt werden. Illegale, diskriminierende, gewaltverherrlichende, sexualisierte oder gefährliche Inhalte können blockiert werden.</p></section>
       <section><h2>KI-Ergebnisse sind Entwürfe</h2><p>KI kann Formen missverstehen, Details erfinden oder technisch ungeeignete Geometrie erzeugen. Eine Vorschau ist deshalb weder eine Garantie für Einzigartigkeit noch eine Produktionsfreigabe. Vor der Fertigung prüfen wir unter anderem geschlossene Geometrie, Wandstärken, Standfläche, Teilung, Verbindung, Massstab und vorgesehenen Zweck.</p></section>
       <section><h2>Mehrteilige Produkte</h2><p>Elektronik, Kabel, Schrauben, Leuchtmittel, Magnete oder andere Zukaufteile werden nicht als Kunststoffbestandteil mitgedruckt. Der Produktplan muss gedruckte Teile, separat zu beschaffende Komponenten, Montagefolge und sichere Zugänge klar trennen. Abbildungen können Zubehör zur Veranschaulichung enthalten; der Lieferumfang wird vor Vertragsschluss bestätigt.</p></section>

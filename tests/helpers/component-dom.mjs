@@ -78,11 +78,19 @@ export class MemoryStorage {
 export const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 export const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 export async function flush() { await act(async () => { await new Promise(resolve => setImmediate(resolve)); }); }
-export async function until(assertion) {
+// Waits for the expected UI state instead of a fixed number of event-loop turns.
+// Components hash keys with WebCrypto, which completes on Node's threadpool in real time;
+// under CPU load that can take longer than any fixed count of setImmediate turns.
+// Between checks we flush React and yield to timers/IO so threadpool results are delivered.
+export const UNTIL_TIMEOUT_MS = 10_000;
+export async function until(assertion, { timeout = UNTIL_TIMEOUT_MS } = {}) {
+  const deadline = performance.now() + timeout;
   let last;
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     await flush();
     try { return assertion(); } catch (error) { last = error; }
+    if (performance.now() >= deadline) break;
+    if (attempt >= 50) await act(async () => { await new Promise(resolve => setTimeout(resolve, 2)); });
   }
   throw last;
 }
@@ -132,13 +140,21 @@ export async function mount(Component, props = {}, { url = "https://ab3d.example
       element.dispatchEvent(new window.Event("click", { bubbles: true, cancelable: true }));
     });
   };
+  const key = async (element, value, { shiftKey = false } = {}) => {
+    if (!element) throw new Error("Missing component key target");
+    await act(async () => {
+      const event = new window.Event("keydown", { bubbles: true, cancelable: true });
+      Object.defineProperties(event, { key: { value }, shiftKey: { value: shiftKey } });
+      element.dispatchEvent(event);
+    });
+  };
   const image = async (element, width, height, event = "load") => {
     if (!element) throw new Error("Missing component image");
     Object.defineProperties(element, { naturalWidth: { value: width, configurable: true }, naturalHeight: { value: height, configurable: true } });
     await act(async () => { element.dispatchEvent(new window.Event(event)); });
   };
   return {
-    container, text, button, click, change, check, image, storage, redirects, history,
+    container, text, button, click, change, check, key, image, storage, redirects, history,
     async render(nextProps) { await act(async () => { root.render(React.createElement(Component, nextProps)); }); },
     async close() { await act(async () => root.unmount()); container.remove(); },
   };

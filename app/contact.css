@@ -29,7 +29,7 @@
   border: 0;
   background: transparent;
   color: var(--accent);
-  font: 700 13px/1.5 Arial, Helvetica, sans-serif;
+  font: 700 13px/1.5 var(--font-body);
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -90,7 +90,7 @@
 .contact-eyebrow {
   margin: 0 0 22px;
   color: var(--accent);
-  font: 700 11px/1.5 Arial, Helvetica, sans-serif;
+  font: 700 11px/1.5 var(--font-body);
   letter-spacing: .1em;
   text-transform: uppercase;
 }
@@ -98,7 +98,7 @@
 .contact-title {
   max-width: 12ch;
   margin: 0;
-  font: 400 clamp(44px, 5.5vw, 80px)/1.04 Georgia, "Times New Roman", serif;
+  font: 400 clamp(44px, 5.5vw, 80px)/1.04 var(--font-accent);
   letter-spacing: -.045em;
 }
 
@@ -131,7 +131,7 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--accent);
-  font: 400 28px/1 Georgia, "Times New Roman", serif;
+  font: 400 28px/1 var(--font-accent);
 }
 
 .contact-person strong,
@@ -159,7 +159,7 @@
 
 .contact-help h2 {
   margin: 0;
-  font: 400 25px/1.25 Georgia, "Times New Roman", serif;
+  font: 400 25px/1.25 var(--font-accent);
   letter-spacing: -.025em;
 }
 
@@ -216,7 +216,7 @@
 
 .contact-channel h2 {
   margin: 0;
-  font: 400 32px/1.15 Georgia, "Times New Roman", serif;
+  font: 400 32px/1.15 var(--font-accent);
   letter-spacing: -.035em;
 }
 

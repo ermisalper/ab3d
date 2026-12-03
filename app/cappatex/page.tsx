@@ -6,7 +6,7 @@ import { fetchShopifyCollection, SHOPIFY_COLLECTIONS, shopifyStorefrontConfig } 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "CAPPATEX – KI-Design auf deinem Produkt | AB3D",
+  title: "CAPPATEX – Dein Motiv auf Kleidung & Postern, gestaltet mit KI",
   description: "Erstelle ein eigenes Motiv mit KI, platziere es auf Kleidung oder Accessoires und bestelle dein Einzelstück on demand.",
 };
 

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { contactPageHref } from "./contact-details";
+import BrandLogo from "./brand-logo";
+import { BRANDS } from "./brand";
+import { signInHref } from "./sign-in-link";
 
 type SiteHeaderProps = {
   area: "objects" | "cappatex";
@@ -13,12 +16,12 @@ type SiteHeaderProps = {
 };
 
 const objectLinks = [
-  ["Kollektion", "/#kollektion"],
-  ["3D gestalten", "/#studio"],
+  ["Shop", "/#kollektion"],
+  ["3D-Studio", "/studio"],
+  ["Materialien", "/#materialien"],
   ["Modellgalerie", "/modelle"],
-  ["Meine 3D-Modelle", "/sammlung"],
-  ["Creator Plans", "/#preise"],
-  ["FAQ", "/#faq"],
+  ["Meine Modelle", "/sammlung"],
+  ["Tokens & Abos", "/#preise"],
 ] as const;
 
 const cappatexLinks = [
@@ -37,7 +40,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
   const current = (href: string) => !href.includes("#") && href === pathname ? "page" as const : undefined;
   const isObjects = area === "objects";
   const links = isObjects ? objectLinks : cappatexLinks;
-  const accountHref = userName ? "/konto" : "/signin-with-chatgpt?return_to=%2Fkonto";
+  const accountHref = userName ? "/konto" : signInHref("/konto", isObjects ? "ab3d" : "cappatex");
 
   return (
     <>
@@ -45,25 +48,14 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
         {isObjects ? (
           <><span>Swiss made</span><b>Kostenloser Versand ab CHF 80</b><span>Auf Bestellung gefertigt</span></>
         ) : (
-          <><span>CAPPATEX by AB3D</span><b>Dein Motiv. Dein Produkt.</b><span>Print on Demand</span></>
+          <><span>Einzeln für dich gedruckt</span><b>Dein Motiv. Dein Produkt.</b><span>Gestalten mit KI</span></>
         )}
       </div>
       <header className={`site-header ${isObjects ? "" : "cappatex-site-header"}`}>
         <div className="nav-shell">
-          <Link className="brand" href="/#top" aria-label="AB3D Startseite"><span>AB</span><b>3D</b></Link>
-
-          <nav className="division-nav division-nav-desktop" aria-label="AB3D Bereiche">
-            <Link className={isObjects ? "active" : ""} href="/#top" aria-current={isObjects ? "page" : undefined}>
-              <span className="division-mark">3D</span>
-              <span className="division-copy"><b>3D Objekte</b><small>Shop & AI Studio</small></span>
-            </Link>
-            <Link className={!isObjects ? "active cappatex-active" : ""} href="/cappatex" aria-current={!isObjects ? "page" : undefined}>
-              <span className="division-mark">POD</span>
-              <span className="division-copy"><b>CAPPATEX</b><small>Kleidung gestalten</small></span>
-            </Link>
-          </nav>
-
-          <span className="mobile-area-label">{isObjects ? "3D Objekte" : "CAPPATEX"}</span>
+          <Link className="brand" href={isObjects ? "/#top" : "/cappatex"} aria-label={`${isObjects ? BRANDS.ab3d.name : BRANDS.cappatex.name} Startseite`}>
+            <BrandLogo brand={isObjects ? "ab3d" : "cappatex"} />
+          </Link>
 
           <div className="nav-actions">
             <a className="header-contact-link" href={contactPageHref(area)} aria-current={current(contactPageHref(area))}
@@ -85,7 +77,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
             <button
               className="header-menu-button"
               type="button"
-              aria-label={menuOpen ? "Menü schließen" : "Menü öffnen"}
+              aria-label={menuOpen ? "Menü schliessen" : "Menü öffnen"}
               aria-expanded={menuOpen}
               aria-controls="mobile-site-navigation"
               onClick={() => setMenuOpen((open) => !open)}
@@ -103,11 +95,6 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
         </div>
 
         <div id="mobile-site-navigation" className={`mobile-site-navigation ${menuOpen ? "open" : ""}`}>
-          <p>Bereich wählen</p>
-          <nav className="division-nav" aria-label="AB3D Bereiche mobil">
-            <Link className={isObjects ? "active" : ""} href="/#top" onClick={() => setMenuOpen(false)}><span className="division-mark">3D</span><span className="division-copy"><b>3D Objekte</b><small>Shop & AI Studio</small></span></Link>
-            <Link className={!isObjects ? "active cappatex-active" : ""} href="/cappatex" onClick={() => setMenuOpen(false)}><span className="division-mark">POD</span><span className="division-copy"><b>CAPPATEX</b><small>Kleidung gestalten</small></span></Link>
-          </nav>
           <nav className="mobile-section-links" aria-label="Seitennavigation mobil">
             {links.map(([label, href]) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setMenuOpen(false)}>{label}<span>↗</span></Link>)}
           </nav>

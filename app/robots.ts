@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { brandUrl } from "./brand-routing";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/cappatex", "/recht/"],
       disallow: ["/api/", "/konto"],
     },
-    sitemap: "https://ab3d-swiss-design.berk-ermis.chatgpt.site/sitemap.xml",
+    sitemap: brandUrl("ab3d", "/sitemap.xml"),
   };
 }
