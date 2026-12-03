@@ -332,3 +332,58 @@
   .cappatex-guided .cappatex-source button { min-height: 104px; padding: 12px; font-size: 13px; }
   .cappatex-guided .cappatex-dropzone { min-height: 104px; padding: 14px; }
 }
+
+/* Stage 3 – checkout-style review: side cards left, sticky order summary right. */
+.cappatex-guided .cappatex-save-step { padding: clamp(20px, 3.5vw, 40px); }
+.cappatex-guided .cappatex-save-step .cappatex-step-heading { margin-bottom: 20px; }
+.cappatex-guided .cappatex-preparation { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr); align-items: start; gap: clamp(20px, 3vw, 40px); margin: 0 0 24px; padding: 0; border: 0; background: transparent; }
+.cappatex-guided .cappatex-preparation-main { min-width: 0; }
+.cappatex-guided .cappatex-preparation-main > h3 { font-size: 18px; }
+.cappatex-guided .cappatex-preparation-main > p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.cappatex-guided .cappatex-preparation .cappatex-side-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cappatex-guided .cappatex-preparation-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; margin: 16px 0; }
+.cappatex-guided .cappatex-preparation-sides article { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--studio-line); border-radius: 14px; background: white; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="captured"] { box-shadow: 0 10px 26px rgb(24 49 47 / 7%); }
+.cappatex-guided .cappatex-preparation-sides article[data-state="empty"] { border-style: dashed; background: var(--studio-surface); }
+.cappatex-guided .cappatex-preparation-sides h4 { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 14px; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓ Übernommen"; color: #3f7a5c; font-size: 11px; font-weight: 700; }
+.cappatex-guided .cappatex-preparation-sides article > p { margin: 0; color: var(--muted); font-size: 11px; }
+.cappatex-guided .cappatex-preparation-photo { max-width: none; width: 100%; border-radius: 10px; }
+.cappatex-guided .cappatex-side-placeholder { display: grid; place-items: center; align-content: center; gap: 6px; aspect-ratio: 1; border-radius: 10px; color: var(--muted); text-align: center; }
+.cappatex-guided .cappatex-side-placeholder span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: white; color: var(--studio-copper); font-size: 22px; }
+.cappatex-guided .cappatex-side-placeholder p { margin: 0; font-size: 13px; }
+.cappatex-guided .cappatex-side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cappatex-guided .cappatex-preparation-sides button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--studio-line); border-radius: 8px; background: white; color: var(--studio-ink); font: 600 12px/1.3 var(--font-body); cursor: pointer; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="empty"] > button { border-color: var(--studio-ink); }
+.cappatex-guided .cappatex-preparation-sides button:disabled { opacity: .5; cursor: not-allowed; }
+.cappatex-guided .cappatex-capture-current { min-height: 44px; font-size: 11px; }
+.cappatex-guided .cappatex-preparation-summary { position: sticky; top: 140px; display: grid; gap: 14px; padding: 20px; border: 1px solid var(--studio-line); border-radius: 16px; background: white; box-shadow: 0 16px 40px rgb(24 49 47 / 8%); }
+.cappatex-guided .cappatex-preparation-summary > .button { width: 100%; min-height: 52px; }
+.cappatex-guided .cappatex-preparation-summary > p { margin: 0; font-size: 12px; }
+.cappatex-guided .cappatex-preparation-line { color: var(--muted); }
+.cappatex-guided .cappatex-preparation-save-state { padding: 10px 12px; border-radius: 8px; background: var(--studio-surface); }
+.cappatex-guided .cappatex-preparation-save-state[data-state="unsaved"] { background: #fff4e5; color: #6b4300; }
+.cappatex-guided .cappatex-preparation-save-state[data-state="saved"] { background: #edf2ef; }
+.cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt { margin-top: 4px; padding-top: 16px; }
+.cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 8px; }
+.cappatex-guided .cappatex-review-summary { display: grid; gap: 14px; }
+.cappatex-guided .cappatex-review-summary .cappatex-review-product { padding-bottom: 14px; }
+.cappatex-guided .cappatex-review-summary .cappatex-review-product strong { width: 100%; font-size: 17px; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config { grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config > div { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 1px solid var(--studio-line); text-align: left; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config strong { margin: 0; font: 700 17px/1.25 var(--font-body); color: var(--studio-ink); text-align: right; }
+.cappatex-guided .cappatex-review-layout { display: grid; gap: 16px; max-width: 520px; padding: 20px; border: 1px solid var(--studio-line); border-radius: 16px; background: white; }
+.cappatex-guided .cappatex-save-step .cappatex-ready { padding: 16px 18px; border-radius: 12px; }
+@media (max-width: 900px) {
+  .cappatex-guided .cappatex-preparation { grid-template-columns: minmax(0, 1fr); }
+  .cappatex-guided .cappatex-preparation-summary { position: static; }
+  .cappatex-guided .cappatex-preparation-summary > .button { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 8px 20px rgb(0 0 0 / 18%); }
+}
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-save-step { padding: 18px 14px; }
+  .cappatex-guided .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cappatex-guided .cappatex-preparation-sides article { padding: 10px; gap: 8px; }
+  .cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓"; }
+  .cappatex-guided .cappatex-side-actions { grid-template-columns: 1fr; }
+  .cappatex-guided .cappatex-preparation-summary { padding: 16px; }
+}

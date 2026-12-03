@@ -74,6 +74,39 @@ function studioFixture(products = designProducts()) {
   };
 }
 
+test("CAPPATEX review step shows one card per print side with edit, remove and design actions", async () => {
+  const fixture = studioFixture(), ui = await mount(CappatexDesigner, {}, fixture);
+  const cards = () => [...ui.container.querySelectorAll(".cappatex-preparation-main .cappatex-preparation-sides > article")];
+  try {
+    await until(() => assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2"));
+    await until(() => assert.ok(ui.container.querySelector(".cappatex-blank-image")));
+    await ui.image(ui.container.querySelector(".cappatex-blank-image"), fixture.variant.mockup.width, fixture.variant.mockup.height);
+    await ui.image(ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), 512, 768);
+    await ui.click(ui.button("Vorderseite übernehmen"));
+    await ui.click(ui.button("Druckseiten prüfen →"));
+    assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "3");
+    assert.deepEqual(cards().map(card => [card.querySelector("h4").textContent, card.getAttribute("data-state")]),
+      [["Vorderseite", "captured"], ["Rückseite", "empty"]]);
+    const summary = ui.container.querySelector(".cappatex-preparation-summary");
+    assert.ok(summary.querySelector(".cappatex-review-product"), "product, quantity and country sit in the order summary");
+    assert.ok(summary.querySelector(".cappatex-order-config"));
+    assert.ok([...summary.querySelectorAll("button")].some(button => button.textContent === "Druckseiten & Dateien speichern"));
+    assert.equal(ui.container.querySelector(".cappatex-review-edit"), null, "side actions live on the cards instead");
+
+    await ui.click(ui.button("Rückseite gestalten"));
+    assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2");
+    assert.equal(ui.button("Rückseite").getAttribute("aria-pressed"), "true");
+    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.button("Vorderseite bearbeiten"));
+    assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2");
+    assert.equal(ui.button("Vorderseite").getAttribute("aria-pressed"), "true");
+    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.button("Vorderseite entfernen"));
+    assert.deepEqual(cards().map(card => card.getAttribute("data-state")), ["empty", "empty"]);
+    assert.ok(fixture.calls.every(([, method]) => method === "GET"), "reviewing never saves or orders");
+  } finally { await ui.close(); }
+});
+
 test("CAPPATEX editor moves the motif by keyboard inside the print area and supports undo/redo without any request", async () => {
   const fixture = studioFixture(), ui = await mount(CappatexDesigner, {}, fixture);
   const label = (name) => [...ui.container.querySelectorAll(".cappatex-precise label")].find(element => element.textContent.startsWith(name)).textContent.replace(/\s+/g, " ").trim();

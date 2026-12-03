@@ -235,6 +235,7 @@ export default function CappatexDesigner() {
   const redoPlacement = () => { const next = history.future[0]; if (!next) return;
     setPlacementHistory({ key: historyKey, past: [...history.past, placement], future: history.future.slice(1) }); setPlacement(next); };
   const canEditPlacement = Boolean(image && variant && !busy);
+  const showPreparation = Boolean(pilotOwner && product && variant && !localRecoveryBlocked);
   const chooseUploadFile = (file: File | null) => {
     if (file && !UPLOAD_TYPES.includes(file.type)) { setError("Bitte wähle ein PNG- oder JPG-Bild."); return; }
     if (localFilePreviewRef.current) URL.revokeObjectURL(localFilePreviewRef.current);
@@ -595,6 +596,19 @@ export default function CappatexDesigner() {
     } catch (caught) { setCreationError({ source: "upload", message: caught instanceof Error ? caught.message : "Das Bild konnte nicht verarbeitet werden." }); }
     finally { setBusy(""); }
   }
+  const editSide = (position: "front" | "back") => { selectSide(position); goToStage(2); };
+  const reviewSummary = <div className="cappatex-review-summary">
+        <div className="cappatex-review-product"><strong>{product?.name}</strong><span>{variant?.color} · {variant?.size}</span><button type="button" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt ändern</button></div>
+        {image && geometry && !geometry.ok && <p className="cappatex-error" role="alert">{geometry.reason} Öffne „Produkt ändern“, um die Platzierung zu korrigieren.</p>}
+        {legacyBlank && <p className="cappatex-profile-note">Ältere Anbieteransicht · Verkauf bis zur Bestätigung gesperrt.</p>}
+        {variant && <div className="cappatex-order-config">
+            <label>Menge<select disabled={Boolean(busy)} value={quantity} onChange={e => { setQuantity(Number(e.target.value)); }}>{[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}</select></label>
+            <label>Lieferland<select disabled={Boolean(busy)} value={country} onChange={e => { setCountry(e.target.value === "LI" ? "LI" : "CH"); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
+            <div><small>{variant.price ? "Artikelpreis · zzgl. Versand" : "Gestaltungsvorschau"}</small><strong>{variant.price ? money(Number(variant.price.amount) * quantity, variant.price.currencyCode) : `${quantity} Artikel ausgewählt`}</strong></div>
+          </div>
+        }
+        </div>;
+
   return <section className="cappatex-flow cappatex-guided" id="studio" data-stage={stage}>
     <div className="cappatex-flow-intro"><p className="eyebrow">Dein Designstudio</p><h2>Von deiner Idee<br />zu deinem Produkt.</h2>
       <p>Ein Schritt nach dem anderen. Du behältst die Kontrolle.</p></div>
@@ -853,18 +867,9 @@ export default function CappatexDesigner() {
         </div>
         </div>
         <section className="cappatex-save-step" id="cappatex-save" hidden={stage !== 3} tabIndex={-1} aria-labelledby="cappatex-save-heading">
-        <div className="cappatex-step-heading"><div><h3 id="cappatex-save-heading">Dein Produkt prüfen.</h3><p>Gewünschte Druckseiten übernehmen und gemeinsam speichern.</p></div></div>
-        <div className="cappatex-review-product"><strong>{product?.name}</strong><span>{variant?.color} · {variant?.size}</span><button type="button" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt ändern</button></div>
-        {image && geometry && !geometry.ok && <p className="cappatex-error" role="alert">{geometry.reason} Öffne „Produkt ändern“, um die Platzierung zu korrigieren.</p>}
-        {legacyBlank && <p className="cappatex-profile-note">Ältere Anbieteransicht · Verkauf bis zur Bestätigung gesperrt.</p>}
-        {variant && <div className="cappatex-order-config">
-            <label>Menge<select disabled={Boolean(busy)} value={quantity} onChange={e => { setQuantity(Number(e.target.value)); }}>{[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}</select></label>
-            <label>Lieferland<select disabled={Boolean(busy)} value={country} onChange={e => { setCountry(e.target.value === "LI" ? "LI" : "CH"); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
-            <div><small>{variant.price ? "Artikelpreis · zzgl. Versand" : "Gestaltungsvorschau"}</small><strong>{variant.price ? money(Number(variant.price.amount) * quantity, variant.price.currencyCode) : `${quantity} Artikel ausgewählt`}</strong></div>
-          </div>
-        }
-        <div className="cappatex-review-edit" role="group" aria-label="Druckseite bearbeiten"><button type="button" disabled={Boolean(busy)} onClick={() => { selectSide("front"); goToStage(2); }}>Vorderseite bearbeiten</button>{baseVariant?.back && <button type="button" disabled={Boolean(busy)} onClick={() => { selectSide("back"); goToStage(2); }}>Rückseite gestalten</button>}</div>
-        {pilotOwner && product && variant && !localRecoveryBlocked && <CappatexPreparationPanel key={`${product.id}:${product.profileVersion}:${variant.shopifyVariantId}`}
+        <div className="cappatex-step-heading"><div><h3 id="cappatex-save-heading">Dein Produkt prüfen.</h3><p>Sieh dir deine Druckseiten an, wähle Menge und Lieferland und speichere deine Zusammenstellung.</p></div></div>
+        {showPreparation ? <>
+            {product && variant && <CappatexPreparationPanel key={`${product.id}:${product.profileVersion}:${variant.shopifyVariantId}`}
           captureRef={captureSide}
           product={product} variant={variant} side={side} designId={designId} artwork={artwork} placement={placement}
           ready={previewReady && Boolean(geometry?.ok) && !busy} quantity={quantity} country={country}
@@ -873,7 +878,10 @@ export default function CappatexDesigner() {
           onPersist={value => { if (sessionKey && product && baseVariant) try {
             window.sessionStorage.setItem(sessionKey, serializeSessionDraft(product, baseVariant, value, motifs, quantity, country, side));
           } catch { setSessionNotice("Die Sitzungssicherung ist nicht verfügbar. Bei unklarem Speicherstatus bleibe auf dieser Seite und wiederhole dieselbe Anfrage."); } }}
-          onSaving={saving => setBusy(saving ? "preparation" : "")} />}
+          onSaving={saving => setBusy(saving ? "preparation" : "")} summary={reviewSummary} onEditSide={editSide} />}
+          </> : <div className="cappatex-review-layout">{reviewSummary}
+        <div className="cappatex-review-edit" role="group" aria-label="Druckseite bearbeiten"><button type="button" disabled={Boolean(busy)} onClick={() => { selectSide("front"); goToStage(2); }}>Vorderseite bearbeiten</button>{baseVariant?.back && <button type="button" disabled={Boolean(busy)} onClick={() => { selectSide("back"); goToStage(2); }}>Rückseite gestalten</button>}</div>
+          </div>}
         <div className="cappatex-ready">
           {designId&&<Link className="text-link" href="/cappatex/sammlung">Deine gespeicherten CAPPATEX-Motive ansehen →</Link>}
           <p>Testphase · Bestellungen sind noch nicht freigegeben.</p>
