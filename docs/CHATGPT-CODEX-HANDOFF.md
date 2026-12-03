@@ -15,7 +15,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
 | Neuester Claude-Commit | `662e7d3` (Studio Schritt 3), davor `535c0a9` (Studio Schritt 1), davor `4c114d8` (Login-Oberfläche, inaktiv), davor `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
-| Teststand | `pnpm check` am 03.12.2026 auf dem C-06-Stand: TypeScript, ESLint, Build, **991/991 Tests bestanden**; davor 988/988 auf `662e7d3` (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
+| Teststand | `pnpm check` am 03.12.2026 auf `5429bed`: TypeScript, ESLint, Build, **991/991 Tests bestanden**; davor 988/988 auf `662e7d3` (lokal, Node 22 im Container). Auf `f504f03` waren es 978/978; laut Betreiber war der CI-Lauf dort ebenfalls erfolgreich. |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -301,7 +301,7 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 
 ## Änderungsprotokoll
 
-- 03.12.2026 – C-06 teilweise: Rechtscenter je Marke, `/cappatex/recht/*`, Routing-Test angepasst (`/recht` markenspezifisch), Sitemap, Galerie-Fehlerzustand, CAPPATEX-Überschriften; Teststand 991/991 (Claude).
+- 03.12.2026 – C-06 teilweise (`5429bed`): Rechtscenter je Marke, `/cappatex/recht/*`, Routing-Test angepasst (`/recht` markenspezifisch), Sitemap, Galerie-Fehlerzustand, CAPPATEX-Überschriften; Teststand 991/991 (Claude).
 - 02.12.2026 21:45 UTC – erste Fassung (Claude), Ausgangscommit `f504f03`.
 - 03.12.2026 – C-03 Teil 3 (`662e7d3`): Studio Schritt 3; Teststand 988/988 (Claude).
 - 02.12.2026 – C-03 Teil 2 (`535c0a9`): Studio Schritt 1; Teststand 987/987 (Claude).
