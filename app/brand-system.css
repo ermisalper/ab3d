@@ -216,3 +216,18 @@ footer { background: var(--ink); }
   .gallery-detail-layout { grid-template-columns: 1fr; }
   .gallery-detail-media { position: static; }
 }
+
+/* C-10 · Contrast fixes (WCAG AA 4.5:1 for small text), measured with axe-core. Brand hues kept, only lightness adjusted.
+   Prefixed with .brand-scope so they win over later-loaded page stylesheets. */
+.brand-scope .announcement > span { color: #b3b5b9; opacity: 1; }
+.brand-scope .brand-logo-ab3d small { color: #c41b12; }
+.brand-scope .footer-brand .brand-logo-ab3d small, .brand-scope .legal-footer-logo .brand-logo-ab3d small { color: #ff6b61; }
+.brand-scope .ab-step-no { color: #ff6b61; }
+.brand-scope .section-nav > span { color: #5b615d; }
+.brand-scope .ai-mode-tabs > button:not(.active), .brand-scope .selected-creation > div > small, .brand-scope .selected-creation > div > span { color: #545b56; }
+.brand-scope .process-stages span, .brand-scope .progress-note { color: #5b615c; }
+.brand-scope .cappatex-flow-intro > p, .brand-scope .cappatex-guided .cappatex-flow-intro > p:last-child, .brand-scope #faq p, .brand-scope .cappatex-prompt > small, .brand-scope .cappatex-preview-head > div > small { color: #555a56; }
+.brand-cappatex .legal-action-box li, .brand-cappatex .legal-action-box p { color: #dcdad5; }
+.brand-scope .legal-identity dt { color: #575d58; }
+.brand-ab3d .home-plan-grid .featured h3 small, .brand-ab3d .home-plan-grid .featured > span { color: #a9aeb5; }
+.brand-scope .home-token-guide > div > span { color: #565e58; }

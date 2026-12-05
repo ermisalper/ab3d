@@ -222,7 +222,11 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     [finish, heightCm, material, quantity, selectedTemplate.id]);
 
   useEffect(() => {
-    import("@google/model-viewer");
+    // Needed only once a model is shown (minutes after start): load when the browser is idle, not during first paint.
+    const load = () => { void import("@google/model-viewer"); };
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const handle = hasIdle ? window.requestIdleCallback(load, { timeout: 4000 }) : window.setTimeout(load, 2000);
+    return () => { if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
   }, []);
 
   useEffect(() => {

@@ -15,7 +15,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
 | Neuester Claude-Commit | `662e7d3` (Studio Schritt 3), davor `535c0a9` (Studio Schritt 1), davor `4c114d8` (Login-Oberfläche, inaktiv), davor `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
-| Teststand | `pnpm check` am 05.12.2026 auf `c2583a9`: TypeScript, ESLint, Build, **995/995 Tests bestanden** (lokal). |
+| Teststand | `pnpm check` am 05.12.2026 auf dem C-10-Stand: TypeScript, ESLint, Build, **999/999 Tests bestanden** (lokal). |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -74,7 +74,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-07 | P1 | Oberfläche fertig, **nicht aktiv** | Login-Oberfläche je Marke (E-Mail-Code; ChatGPT als Übergang) | `app/login/email-code-login.tsx`, `app/login/auth-client.ts`, `app/login/login-page.tsx`, `app/login/login.css`, `app/anmelden/page.tsx`, `app/cappatex/anmelden/page.tsx`, `app/sign-in-link.ts`, Header/Teaser-Links | X-07 (Endpunkte D.4) | Seiten `/anmelden` und `/cappatex/anmelden` (noindex, nicht verlinkt). Alle Anmelde-Links laufen über `signInHref()`; Umschalten erst mit `EMAIL_CODE_LOGIN_LIVE = true` nach X-07-Abnahme. Ohne Backend zeigt die Seite ehrlich „noch nicht freigeschaltet“ und den bisherigen Login. 6 Komponententests. |
 | C-08 | P1 | offen | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, CAPPATEX-Checkout-UI | X-04, X-05 | Nutzt bestehende Fehlercodes (D.2) |
 | C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
-| C-10 | P1 | offen | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | UI-Dateien | – | Lighthouse lokal dokumentiert, keine Regressionen |
+| C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. **Offen:** Bildvarianten, Messung auf echten Geräten, Entscheidung B-15 | – | Lighthouse lokal dokumentiert, keine Regressionen |
 
 ## C. Aufgaben für ChatGPT/Codex
 
@@ -298,9 +298,11 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 | B-12 | **Produktionsfreigaben** (AB3D-Fertigung, CAPPATEX-Druck) | Manuelle Freigabe bleibt Pflicht | laufend |
 | B-13 | **Veröffentlichung** freigeben | Erst nach allen Prüfungen | vor 23.12. |
 | B-14 | Login-Seiten mit echtem Konto im Browser ansehen (Konto, Sammlung, Gestaltungen) | Claude kann sie ohne Login nicht sehen | nach C-06 |
+| B-15 | **Startseite AB3D:** 3D-Vase sofort drehend (heute, max. 12 s) oder zuerst Standbild und 3D erst bei Antippen? | Standbild bringt auf schwachen Handys spürbar mehr Tempo (Messung ohne 3D: 94 statt ~60 Punkte), kostet aber den „Wow“-Moment beim Öffnen | vor 23.12. |
 
 ## Änderungsprotokoll
 
+- 05.12.2026 – C-10: Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
 - 05.12.2026 – C-04 Teil 1 (`ad8404f`): AB3D-Studio Fortschritt, Vorlagenleiste, mitlaufende Vorschau, Ergebnisbereich, Anbieternamen entfernt; Teststand 994/994 (Claude).
 - 03.12.2026 – C-06 teilweise (`5429bed`): Rechtscenter je Marke, `/cappatex/recht/*`, Routing-Test angepasst (`/recht` markenspezifisch), Sitemap, Galerie-Fehlerzustand, CAPPATEX-Überschriften; Teststand 991/991 (Claude).

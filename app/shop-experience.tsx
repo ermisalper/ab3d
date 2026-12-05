@@ -60,7 +60,23 @@ export default function ShopExperience({ user, products }: { user: { displayName
   }, []);
 
   useEffect(() => {
-    void import("@google/model-viewer");
+    // The 3D library (≈260 KB + 1.1 MB model) is not needed for the first paint: load it once the browser is idle.
+    // Customers who prefer reduced motion get a still model they can still rotate themselves.
+    let stopRotation = 0;
+    const loadViewer = () => {
+      const viewers = document.querySelectorAll<HTMLElement>(".hero-model-wrap model-viewer[auto-rotate]");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) viewers.forEach((viewer) => viewer.removeAttribute("auto-rotate"));
+      // A short turn is enough as an eye-catcher; endless rotation keeps the GPU/CPU busy and drains phone batteries.
+      // Customers can still rotate and zoom the model themselves afterwards.
+      else viewers.forEach((viewer) => viewer.addEventListener("load", () => { stopRotation = window.setTimeout(() => viewer.removeAttribute("auto-rotate"), 12000); }, { once: true }));
+      void import("@google/model-viewer");
+    };
+    const hasIdle = typeof window.requestIdleCallback === "function"; // Safari < 18 has no requestIdleCallback
+    const handle = hasIdle ? window.requestIdleCallback(loadViewer, { timeout: 2500 }) : window.setTimeout(loadViewer, 1200);
+    return () => { window.clearTimeout(stopRotation); if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
+  }, []);
+
+  useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {

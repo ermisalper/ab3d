@@ -78,18 +78,18 @@ export default function CappatexStudio({ userName, finishedProducts, storeDomain
             onAnimationEnd={(event) => {
               if (event.animationName === "cxPressCycle") setHeroPressActive(false);
             }}
-            aria-label={`T-Shirt bedrucken. Aktuelles Motiv: ${heroPrints[heroPrintIndex].label}. Klicken für das nächste Design.`}
+            aria-label={`${heroPrints[heroPrintIndex].lineOne} ${heroPrints[heroPrintIndex].lineTwo} ${String(heroPrintIndex + 1).padStart(2, "0")} / ${String(heroPrints.length).padStart(2, "0")} ${heroPressActive ? "Wird gedruckt …" : "Klicken & neu bedrucken"} – T-Shirt bedrucken. Aktuelles Motiv: ${heroPrints[heroPrintIndex].label}. Klicken für das nächste Design.`}
           >
             <span className="cx-shirt" aria-hidden="true">
               <img src={heroShirt} alt="" width="1200" height="1200" fetchPriority="high" />
               <span className={`cx-print print-${heroPrints[heroPrintIndex].id}`}>
-                <i>{heroPrints[heroPrintIndex].mark}</i>
-                <b>{heroPrints[heroPrintIndex].lineOne}</b>
+                <i>{heroPrints[heroPrintIndex].mark}</i>{" "}
+                <b>{heroPrints[heroPrintIndex].lineOne}</b>{" "}
                 <strong>{heroPrints[heroPrintIndex].lineTwo}</strong>
               </span>
-            </span>
+            </span>{" "}
             <span className="cx-visual-chip">
-              <i>{String(heroPrintIndex + 1).padStart(2, "0")} / {String(heroPrints.length).padStart(2, "0")}</i>
+              <i>{String(heroPrintIndex + 1).padStart(2, "0")} / {String(heroPrints.length).padStart(2, "0")}</i>{" "}
               <b>{heroPressActive ? "Wird gedruckt …" : "Klicken & neu bedrucken"}</b>
             </span>
           </button>

@@ -100,7 +100,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="subscription-teaser section" id="preise">
       <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten.</p></div>
-      <div className="home-plan-grid">
+      <div className="home-plan-grid" role="region" aria-label="Tokenpakete und Abos" tabIndex={0}>
         {creatorPlans.map((plan) => (
           <article className={plan.popular ? "featured" : ""} data-reveal key={plan.id}>
             {plan.popular && <i>Beide Studios</i>}<span>{plan.name}</span><h3>{plan.price}<small>{plan.cadence}</small></h3><b>{plan.tokens}</b><p><strong>{plan.audience}</strong><br />{plan.features.join(" · ")}</p>

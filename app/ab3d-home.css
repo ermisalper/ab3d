@@ -246,7 +246,7 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .assistant-launcher span, .brand-ab3d .assistant-panel header, .brand-ab3d .assistant-messages p.user { background: var(--brand-graphite); }
 
 /* Studio-Seite: eigene Überschrift genügt, Studio startet direkt mit Schritt 1 */
-.ab-studio-page .ai-studio-heading { display: none; }
+.ab-studio-page .ai-studio-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; } /* stays in the outline (h2 before the step h3), visually hidden */
 .ab-studio-page .ai-studio { padding-top: 28px; }
 
 @media (max-width: 640px) {
