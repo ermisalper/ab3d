@@ -15,7 +15,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
 | Neuester Claude-Commit | `662e7d3` (Studio Schritt 3), davor `535c0a9` (Studio Schritt 1), davor `4c114d8` (Login-Oberfläche, inaktiv), davor `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
-| Teststand | `pnpm check` am 05.12.2026 auf dem C-10-Stand: TypeScript, ESLint, Build, **999/999 Tests bestanden** (lokal). |
+| Teststand | `pnpm check` am 05.12.2026 auf `97ca636`: TypeScript, ESLint, Build, **999/999 Tests bestanden** (lokal). |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -302,7 +302,7 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 
 ## Änderungsprotokoll
 
-- 05.12.2026 – C-10: Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
+- 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
 - 05.12.2026 – C-04 Teil 1 (`ad8404f`): AB3D-Studio Fortschritt, Vorlagenleiste, mitlaufende Vorschau, Ergebnisbereich, Anbieternamen entfernt; Teststand 994/994 (Claude).
 - 03.12.2026 – C-06 teilweise (`5429bed`): Rechtscenter je Marke, `/cappatex/recht/*`, Routing-Test angepasst (`/recht` markenspezifisch), Sitemap, Galerie-Fehlerzustand, CAPPATEX-Überschriften; Teststand 991/991 (Claude).
