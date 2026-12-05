@@ -3,7 +3,7 @@ import type { ShopifyCatalogProduct } from "../shopify-catalog";
 
 export default function FinishedCollection({ products, storeDomain }: { products: ShopifyCatalogProduct[]; storeDomain: string }) {
   return <section className="collection section" id="kollektion">
-    <div className="section-heading"><div><p className="eyebrow">Fertige Motive</p><h2>Die CAPPATEX Kollektion.</h2></div>
+    <div className="cx-section-head"><p className="cx-kicker">Fertige Motive</p><h2>Die CAPPATEX Kollektion.</h2>
       <p>Unsere bestehenden Designs – direkt als fertigen Artikel auswählen.</p></div>
     <div className="product-grid">{products.map(product => <article className="product-card" key={product.id}>
       <a className="product-visual" href={`https://${storeDomain}/products/${encodeURIComponent(product.handle)}`}>

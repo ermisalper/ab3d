@@ -31,9 +31,10 @@ type ProductCollectionProps = {
 export function ProductCollection({ categories, filter, products, selectionFor, onFilter, onSelect, onQuickView, onAdd }: ProductCollectionProps) {
   return (
     <section className="collection section" id="kollektion">
-      <div className="section-heading" data-reveal>
-        <div><p className="eyebrow">Die Kollektion</p><h2>Formen, die bleiben.</h2></div>
-        <p>Wähle Farbe und Grösse direkt am Objekt. Jedes Stück wird erst nach deiner Bestellung produziert.</p>
+      <div className="ab-section-head" data-reveal>
+        <p className="ab-kicker"><span>Shop</span> Die Kollektion</p>
+        <h2>Formen, die bleiben.</h2>
+        <p>Wähle Farbe und Grösse direkt am Objekt. Jedes Stück wird erst nach deiner Bestellung gefertigt.</p>
       </div>
       <div className="filters" role="group" aria-label="Produkte filtern">
         {categories.map((category) => (
@@ -65,7 +66,7 @@ export function ProductCollection({ categories, filter, products, selectionFor, 
                 ))}
               </div>
               <button type="button" className="add-button" aria-haspopup={needsSizeChoice ? "dialog" : undefined} onClick={() => needsSizeChoice ? onQuickView(product) : onAdd(product)}>
-                {needsSizeChoice ? "Grösse & Farbe wählen" : "In den Warenkorb"}<span aria-hidden="true">{needsSizeChoice ? "→" : "+"}</span>
+                {needsSizeChoice ? "Optionen wählen" : "In den Warenkorb"}<span aria-hidden="true">{needsSizeChoice ? "→" : "+"}</span>
               </button>
             </article>
           );

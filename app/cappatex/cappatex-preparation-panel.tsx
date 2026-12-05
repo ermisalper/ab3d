@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useImperativeHandle, useState, type Ref } from "react";
+import { useCallback, useEffect, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import type { CappatexDesignProduct } from "../cappatex-design-catalog";
 import type { ArtworkSize, Placement } from "../cappatex-print-profile";
 import type { PreparationInput, PreparationSummary, PrintSide } from "../cappatex-preparation";
@@ -30,12 +30,16 @@ export function PreparedReceipt({ receipt, onPreviewReady }: { receipt: Preparat
   </div>;
 }
 
-export default function CappatexPreparationPanel({ product, variant, side, designId, artwork, placement, ready, quantity, country, onSaving, draft, onDraftChange, onPersist, captureRef }: {
+export default function CappatexPreparationPanel({ product, variant, side, designId, artwork, placement, ready, quantity, country, onSaving, draft, onDraftChange, onPersist, captureRef, summary, onEditSide }: {
   product: CappatexDesignProduct; variant: CappatexDesignProduct["variants"][number]; side: PrintSide; designId: string;
   artwork: ArtworkSize; placement: Placement; ready: boolean; quantity: number; country: "CH" | "LI"; onSaving: (saving: boolean) => void;
   draft: CompositionDraft; onDraftChange: (update: (current: CompositionDraft) => CompositionDraft) => void;
   onPersist: (value: CompositionDraft) => void;
   captureRef?: Ref<CaptureSideHandle>;
+  /** Product/quantity/country block shown at the top of the order summary (layout only). */
+  summary?: ReactNode;
+  /** Opens the designer on a print side (layout only; no draft change). */
+  onEditSide?: (side: PrintSide) => void;
 }) {
   const { selections, receipt } = draft;
   const [saving, setSaving] = useState(false);
@@ -90,6 +94,7 @@ export default function CappatexPreparationPanel({ product, variant, side, desig
     finally { setSaving(false); onSaving(false); }
   }
   return <section className="cappatex-preparation" id="order-preparation" aria-labelledby="preparation-heading">
+    <div className="cappatex-preparation-main">
     <h3 id="preparation-heading">Druckseiten zusammenstellen</h3>
     <p>Wähle vorne, hinten oder beide Seiten. Nur übernommene Seiten werden gespeichert.</p>
     <details className="cappatex-detail"><summary>Was wird gespeichert?</summary><p className="cappatex-preparation-note">Jede Produktvariante behält ihren eigenen Entwurf. Auf einer neuen Farbe oder Grösse prüfst und übernimmst du die Seiten erneut. Gespeicherte Stände bleiben unverändert.</p></details>
@@ -102,13 +107,27 @@ export default function CappatexPreparationPanel({ product, variant, side, desig
     })}</ul>
     {activeSelectionChanged && <p className="cappatex-preparation-warning" role="status">Die aktuelle {sideName(side)} wurde seit dem Übernehmen geändert. Übernimm sie erneut, damit das neue Motiv oder die neue Platzierung mitgespeichert wird.</p>}
     {!ready && !saving && <p className="cappatex-action-hint">{!designId ? "Erstelle oder lade zuerst dein Motiv und prüfe es auf dem Produkt." : "Prüfe die Produktvorschau, Druckfläche und Auflösung, bevor du diese Seite übernimmst."}</p>}
-    <button type="button" className="button secondary" disabled={!ready || saving} onClick={capture}>Aktuelle {sideName(side)} {activeSelection ? "erneut übernehmen" : "übernehmen"}</button>
-    <div className="cappatex-preparation-sides">{selections.map(s => <article key={s.position}>
-      <h4>{sideName(s.position)}</h4><PreparationPreview key={preparationPreviewIdentity(s)} selection={s} /><p>{s.designId} · {Math.round(s.placement.scale * 100)} % Breite</p>
-      <button type="button" disabled={saving} onClick={() => onDraftChange(current => ({ ...current,
-        selections: current.selections.filter(item => item.position !== s.position) }))}>{sideName(s.position)} entfernen</button>
-    </article>)}</div>
-    {!!selections.length && <p>{product.name} · {variant.color} / {variant.size} · {quantity} Stück · {country} · {selections.length} Druckseite{selections.length === 1 ? "" : "n"}</p>}
+    <div className="cappatex-preparation-sides">{availableSides.map(position => {
+      const s = selections.find(selection => selection.position === position);
+      if (!s) return <article key={position} data-state="empty">
+        <h4>{sideName(position)}</h4>
+        <div className="cappatex-side-placeholder"><span aria-hidden="true">＋</span><p>Noch nicht übernommen</p></div>
+        {onEditSide && <button type="button" disabled={saving} onClick={() => onEditSide(position)}>{sideName(position)} gestalten</button>}
+      </article>;
+      return <article key={position} data-state="captured">
+        <h4>{sideName(position)}</h4><PreparationPreview key={preparationPreviewIdentity(s)} selection={s} /><p>{s.designId} · {Math.round(s.placement.scale * 100)} % Breite</p>
+        <div className="cappatex-side-actions">
+          {onEditSide && <button type="button" disabled={saving} onClick={() => onEditSide(position)}>{sideName(position)} bearbeiten</button>}
+          <button type="button" disabled={saving} onClick={() => onDraftChange(current => ({ ...current,
+            selections: current.selections.filter(item => item.position !== s.position) }))}>{sideName(s.position)} entfernen</button>
+        </div>
+      </article>;
+    })}</div>
+    <button type="button" className="button secondary cappatex-capture-current" disabled={!ready || saving} onClick={capture}>Aktuelle {sideName(side)} {activeSelection ? "erneut übernehmen" : "übernehmen"}</button>
+    </div>
+    <aside className="cappatex-preparation-summary" aria-label="Zusammenfassung">
+    {summary}
+    {!!selections.length && <p className="cappatex-preparation-line">{product.name} · {variant.color} / {variant.size} · {quantity} Stück · {country} · {selections.length} Druckseite{selections.length === 1 ? "" : "n"}</p>}
     <p className="cappatex-preparation-save-state" data-state={hasUnsavedSelections ? "unsaved" : selections.length ? "saved" : "empty"} role="status">
       {saving ? "Die übernommenen Druckseiten werden gespeichert …" : hasUnsavedSelections ? "Diese Zusammenstellung ist noch nicht gespeichert."
         : selections.length ? "Diese Zusammenstellung ist gespeichert. Weitere Änderungen erzeugen beim Speichern einen neuen Stand."
@@ -117,5 +136,6 @@ export default function CappatexPreparationPanel({ product, variant, side, desig
     <button type="button" className="button primary" disabled={!selections.length || saving || (!hasUnsavedSelections && Boolean(receipt))} onClick={save}>{saving ? "Dateien werden vorbereitet …" : "Druckseiten & Dateien speichern"}</button>
     {message && <p role="status">{message}</p>}
     {receipt && <PreparedReceipt receipt={receipt} />}
+    </aside>
   </section>;
 }

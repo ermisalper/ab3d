@@ -1,4 +1,5 @@
 import ShopExperience from "./shop-experience";
+import StructuredData from "./structured-data";
 import { getChatGPTUser } from "./chatgpt-auth";
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "./shopify-catalog";
 
@@ -12,5 +13,5 @@ export default async function Home() {
       return null;
     }),
   ]);
-  return <ShopExperience user={user ? { displayName: user.displayName, email: user.email } : null} products={catalog?.products || []} />;
+  return <><StructuredData brand="ab3d" /><ShopExperience user={user ? { displayName: user.displayName, email: user.email } : null} products={catalog?.products || []} /></>;
 }

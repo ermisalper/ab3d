@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import AIDesignStudio from "./ai-design-studio";
 import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
-import { CappatexTeaser, FaqSection, PlansSection, ShopFooter, ShopHero } from "./shop-sections";
+import { FaqSection, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
+import { AB3D_CART_STORAGE_KEY, restoreCart, serializeCart } from "./shop-cart-storage";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -21,6 +21,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  const [cartRestored, setCartRestored] = useState(false);
 
   const categories = useMemo(() => ["Alle", ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const shownProducts = filter === "Alle" ? products : products.filter((product) => product.category === filter);
@@ -36,7 +37,46 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const total = subtotal + shipping;
 
   useEffect(() => {
-    void import("@google/model-viewer");
+    // Gespeicherten Warenkorb erst nach dem Laden übernehmen (kein Hydrationsunterschied).
+    const timer = window.setTimeout(() => {
+      let raw: string | null = null;
+      try { raw = window.localStorage.getItem(AB3D_CART_STORAGE_KEY); } catch { raw = null; }
+      const restored = restoreCart(raw, products);
+      setCart((current) => Object.keys(current).length ? current : restored.cart);
+      setSelections((current) => ({ ...restored.selections, ...current }));
+      setCartRestored(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [products]);
+
+  useEffect(() => {
+    if (!cartRestored) return;
+    try { window.localStorage.setItem(AB3D_CART_STORAGE_KEY, serializeCart({ cart, selections })); } catch { /* Speicher nicht verfügbar: Warenkorb bleibt nur in diesem Tab. */ }
+  }, [cart, selections, cartRestored]);
+
+  useEffect(() => {
+    // Ältere Links auf das frühere Studio der Startseite führen zur eigenen Studio-Seite.
+    if (window.location.hash === "#studio") window.location.replace("/studio");
+  }, []);
+
+  useEffect(() => {
+    // The 3D library (≈260 KB + 1.1 MB model) is not needed for the first paint: load it once the browser is idle.
+    // Customers who prefer reduced motion get a still model they can still rotate themselves.
+    let stopRotation = 0;
+    const loadViewer = () => {
+      const viewers = document.querySelectorAll<HTMLElement>(".hero-model-wrap model-viewer[auto-rotate]");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) viewers.forEach((viewer) => viewer.removeAttribute("auto-rotate"));
+      // A short turn is enough as an eye-catcher; endless rotation keeps the GPU/CPU busy and drains phone batteries.
+      // Customers can still rotate and zoom the model themselves afterwards.
+      else viewers.forEach((viewer) => viewer.addEventListener("load", () => { stopRotation = window.setTimeout(() => viewer.removeAttribute("auto-rotate"), 12000); }, { once: true }));
+      void import("@google/model-viewer");
+    };
+    const hasIdle = typeof window.requestIdleCallback === "function"; // Safari < 18 has no requestIdleCallback
+    const handle = hasIdle ? window.requestIdleCallback(loadViewer, { timeout: 2500 }) : window.setTimeout(loadViewer, 1200);
+    return () => { window.clearTimeout(stopRotation); if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
+  }, []);
+
+  useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -156,9 +196,10 @@ export default function ShopExperience({ user, products }: { user: { displayName
       <div className="scroll-progress" ref={progressRef} />
       <SiteHeader area="objects" userName={user?.displayName} cartCount={cartCount} onCartOpen={() => { setCartStep("cart"); setCartOpen(true); }} />
       <ShopHero productCount={products.length} />
+      <TrustBar />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
-      <AIDesignStudio signedIn={Boolean(user)} />
-      <CappatexTeaser />
+      <StudioTeaser />
+      <MaterialsSection />
       <PlansSection signedIn={Boolean(user)} />
       <FaqSection />
       <ShopFooter />
