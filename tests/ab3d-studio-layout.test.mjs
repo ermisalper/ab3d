@@ -38,3 +38,22 @@ test("customer-facing studio copy does not expose provider model names", async (
   assert.doesNotMatch(source, /"[^"]*Meshy (?:7\.1|T2\.5)[^"]*"/);
   assert.doesNotMatch(source, /spezialisierten Meshy-Ablauf/);
 });
+
+const { default: CreationGallery } = await import("../app/creation-gallery.tsx");
+const work = { id: "GLA-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", studio: "ab3d", title: "Synthetic lamp", category: "wohnen", createdAt: 1, thumbnailUrl: "/creations/lamp.webp", modelUrl: null };
+
+test("public work detail invites visitors into the matching studio; owners see their controls instead", async () => {
+  const visitor = await mount(CreationGallery, { studio: "ab3d", scope: "public", detailId: work.id }, { fetch: async () => json({ ...work, mine: false, canReview: false, versions: [] }) });
+  try {
+    await until(() => assert.ok(visitor.container.querySelector(".gallery-detail-layout .gallery-detail-cta")));
+    const cta = visitor.container.querySelector(".gallery-detail-cta a");
+    assert.equal(cta.getAttribute("href"), "/studio"); assert.equal(cta.textContent, "Eigenes Objekt gestalten");
+    assert.ok(visitor.container.querySelector(".gallery-rights-note"));
+  } finally { await visitor.close(); }
+  const owner = await mount(CreationGallery, { studio: "ab3d", scope: "mine", detailId: work.id }, { fetch: async () => json({ ...work, mine: true, canReview: false, visibility: "pending", state: "ready", revision: 1, versions: [] }) });
+  try {
+    await until(() => assert.ok(owner.container.querySelector(".gallery-owner-controls")));
+    assert.equal(owner.container.querySelector(".gallery-detail-cta"), null);
+    assert.equal(owner.container.querySelector(".gallery-detail-status").dataset.visibility, "pending");
+  } finally { await owner.close(); }
+});
