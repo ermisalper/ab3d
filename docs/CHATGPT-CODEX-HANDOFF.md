@@ -302,7 +302,7 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 
 ## Änderungsprotokoll
 
-- 05.12.2026 – B-15 umgesetzt: Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
+- 05.12.2026 – B-15 umgesetzt (`edd4dd1`): Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
 - 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
 - 05.12.2026 – C-04 Teil 1 (`ad8404f`): AB3D-Studio Fortschritt, Vorlagenleiste, mitlaufende Vorschau, Ergebnisbereich, Anbieternamen entfernt; Teststand 994/994 (Claude).
