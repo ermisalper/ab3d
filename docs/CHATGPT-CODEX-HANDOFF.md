@@ -74,7 +74,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-07 | P1 | Oberfläche fertig, **nicht aktiv** | Login-Oberfläche je Marke (E-Mail-Code; ChatGPT als Übergang) | `app/login/email-code-login.tsx`, `app/login/auth-client.ts`, `app/login/login-page.tsx`, `app/login/login.css`, `app/anmelden/page.tsx`, `app/cappatex/anmelden/page.tsx`, `app/sign-in-link.ts`, Header/Teaser-Links | X-07 (Endpunkte D.4) | Seiten `/anmelden` und `/cappatex/anmelden` (noindex, nicht verlinkt). Alle Anmelde-Links laufen über `signInHref()`; Umschalten erst mit `EMAIL_CODE_LOGIN_LIVE = true` nach X-07-Abnahme. Ohne Backend zeigt die Seite ehrlich „noch nicht freigeschaltet“ und den bisherigen Login. 6 Komponententests. |
 | C-08 | P1 | offen | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, CAPPATEX-Checkout-UI | X-04, X-05 | Nutzt bestehende Fehlercodes (D.2) |
 | C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
-| C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. **Offen:** Bildvarianten, Messung auf echten Geräten, Entscheidung B-15 | – | Lighthouse lokal dokumentiert, keine Regressionen |
+| C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. B-15 umgesetzt: Handy zeigt zuerst ein aus dem 3D-Modell gerendertes Standbild (20 KB), Startseite mobil 93 statt ~60. **Offen:** Bildvarianten, Messung auf echten Geräten | – | Lighthouse lokal dokumentiert, keine Regressionen |
 
 ## C. Aufgaben für ChatGPT/Codex
 
@@ -298,10 +298,11 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 | B-12 | **Produktionsfreigaben** (AB3D-Fertigung, CAPPATEX-Druck) | Manuelle Freigabe bleibt Pflicht | laufend |
 | B-13 | **Veröffentlichung** freigeben | Erst nach allen Prüfungen | vor 23.12. |
 | B-14 | Login-Seiten mit echtem Konto im Browser ansehen (Konto, Sammlung, Gestaltungen) | Claude kann sie ohne Login nicht sehen | nach C-06 |
-| B-15 | **Startseite AB3D:** 3D-Vase sofort drehend (heute, max. 12 s) oder zuerst Standbild und 3D erst bei Antippen? | Standbild bringt auf schwachen Handys spürbar mehr Tempo (Messung ohne 3D: 94 statt ~60 Punkte), kostet aber den „Wow“-Moment beim Öffnen | vor 23.12. |
+| B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
 
+- 05.12.2026 – B-15 umgesetzt: Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
 - 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
 - 05.12.2026 – C-04 Teil 1 (`ad8404f`): AB3D-Studio Fortschritt, Vorlagenleiste, mitlaufende Vorschau, Ergebnisbereich, Anbieternamen entfernt; Teststand 994/994 (Claude).

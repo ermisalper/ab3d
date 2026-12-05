@@ -4,11 +4,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
-import { FaqSection, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
+import { FaqSection, HERO_POSTER_QUERY, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
 import { AB3D_CART_STORAGE_KEY, restoreCart, serializeCart } from "./shop-cart-storage";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
+
+type HeroBoot = { booted: boolean; timers: number[] };
+
+/** Loads the hero 3D viewer once per mount; the eye-catcher turn stops after 12 s, and not at all with reduced motion. */
+function bootHeroViewer(boot: HeroBoot) {
+  if (boot.booted) return;
+  boot.booted = true;
+  const viewers = document.querySelectorAll<HTMLElement>(".hero-model-wrap model-viewer[auto-rotate]");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) viewers.forEach((viewer) => viewer.removeAttribute("auto-rotate"));
+  // A short turn is enough as an eye-catcher; endless rotation keeps the GPU/CPU busy and drains phone batteries.
+  else viewers.forEach((viewer) => viewer.addEventListener("load", () => { boot.timers.push(window.setTimeout(() => viewer.removeAttribute("auto-rotate"), 12000)); }, { once: true }));
+  void import("@google/model-viewer");
+}
 
 export default function ShopExperience({ user, products }: { user: { displayName: string; email: string } | null; products: Product[] }) {
   const [filter, setFilter] = useState("Alle");
@@ -17,6 +30,8 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const [cartOpen, setCartOpen] = useState(false);
   const [cartStep, setCartStep] = useState<"cart" | "checkout">("cart");
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
+  const [hero3dLive, setHero3dLive] = useState(false);
+  const heroBoot = useRef<HeroBoot>({ booted: false, timers: [] });
   const [checkoutError, setCheckoutError] = useState("");
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -60,21 +75,29 @@ export default function ShopExperience({ user, products }: { user: { displayName
   }, []);
 
   useEffect(() => {
-    // The 3D library (≈260 KB + 1.1 MB model) is not needed for the first paint: load it once the browser is idle.
-    // Customers who prefer reduced motion get a still model they can still rotate themselves.
-    let stopRotation = 0;
-    const loadViewer = () => {
-      const viewers = document.querySelectorAll<HTMLElement>(".hero-model-wrap model-viewer[auto-rotate]");
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) viewers.forEach((viewer) => viewer.removeAttribute("auto-rotate"));
-      // A short turn is enough as an eye-catcher; endless rotation keeps the GPU/CPU busy and drains phone batteries.
-      // Customers can still rotate and zoom the model themselves afterwards.
-      else viewers.forEach((viewer) => viewer.addEventListener("load", () => { stopRotation = window.setTimeout(() => viewer.removeAttribute("auto-rotate"), 12000); }, { once: true }));
-      void import("@google/model-viewer");
-    };
+    // The 3D library (≈260 KB + 1.1 MB model) is not needed for the first paint. Desktop loads it once the browser is idle;
+    // phones keep the still image until the customer taps "In 3D drehen" (B-15).
+    const boot = heroBoot.current;
+    const start = () => { bootHeroViewer(boot); setHero3dLive(true); };
+    const stopTimers = () => boot.timers.forEach((timer) => window.clearTimeout(timer));
+    const phone = window.matchMedia(HERO_POSTER_QUERY);
+    if (phone.matches) {
+      // Turning the phone to landscape (wider than the breakpoint) hides the still image, so start the 3D view then.
+      const onChange = (event: MediaQueryListEvent) => { if (!event.matches) start(); };
+      phone.addEventListener("change", onChange);
+      return () => { phone.removeEventListener("change", onChange); stopTimers(); };
+    }
     const hasIdle = typeof window.requestIdleCallback === "function"; // Safari < 18 has no requestIdleCallback
-    const handle = hasIdle ? window.requestIdleCallback(loadViewer, { timeout: 2500 }) : window.setTimeout(loadViewer, 1200);
-    return () => { window.clearTimeout(stopRotation); if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
+    const handle = hasIdle ? window.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200);
+    return () => { stopTimers(); if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
   }, []);
+
+  const activateHero3d = () => {
+    bootHeroViewer(heroBoot.current);
+    setHero3dLive(true);
+    // The button disappears after the tap; keep keyboard focus in the 3D area instead of dropping it to the page start.
+    window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".hero-product-stage")?.focus({ preventScroll: true }));
+  };
 
   useEffect(() => {
     const elements = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -195,7 +218,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
     <main id="main-content">
       <div className="scroll-progress" ref={progressRef} />
       <SiteHeader area="objects" userName={user?.displayName} cartCount={cartCount} onCartOpen={() => { setCartStep("cart"); setCartOpen(true); }} />
-      <ShopHero productCount={products.length} />
+      <ShopHero productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
       <TrustBar />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
       <StudioTeaser />

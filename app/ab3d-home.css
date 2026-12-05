@@ -358,3 +358,21 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
   .brand-ab3d .process-stages span:last-child { flex: none; min-width: max-content; }
   .brand-ab3d .process-stages span i { font-size: 11px; }
 }
+
+/* B-15 · Phones: still image first, live 3D only after "In 3D drehen". Desktop is unchanged. */
+.hero-poster, .hero-3d-activate { display: none; }
+.hero-product-stage:focus { outline: none; }
+.hero-product-stage:focus-visible { outline: 2px solid var(--brand-graphite); outline-offset: -2px; }
+@media (max-width: 760px) {
+  .hero-product-stage:not(.is-3d-live) .hero-poster { display: block; position: relative; z-index: 2; width: 100%; height: 100%; }
+  .hero-product-stage:not(.is-3d-live) .hero-poster img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(15px 24px 16px rgb(53 39 28 / 18%)); } /* same shadow as the live viewer on phones */
+  .hero-product-stage:not(.is-3d-live) model-viewer, .hero-product-stage:not(.is-3d-live) .drag-hint { display: none; }
+  .hero-product-stage:not(.is-3d-live) .hero-3d-activate {
+    position: absolute; z-index: 4; bottom: 16px; left: 16px; /* left, so the fixed "Fragen?" button never covers it */
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px;
+    border: 1px solid rgb(20 22 25 / 16%); border-radius: 999px; background: rgb(255 255 255 / 92%); color: var(--brand-graphite);
+    font: 600 13px/1 var(--font-body); cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 8px 22px rgb(0 0 0 / 8%);
+  }
+  .hero-3d-activate i { font: 600 11px/1 var(--font-mono); font-style: normal; color: var(--brand-signal); }
+  .hero-3d-activate:focus-visible { outline: 2px solid var(--brand-graphite); outline-offset: 3px; }
+}
