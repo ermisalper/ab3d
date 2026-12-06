@@ -376,3 +376,18 @@ footer { background: var(--ink); }
   .brand-cappatex .cappatex-ops-summary strong { font-size: 28px; }
   .brand-cappatex .cappatex-ops-toolbar .button { width: 100%; }
 }
+
+/* Startbereitschaft · Eigene 404-Seite je Marke mit Wegen zurück. */
+.not-found-page { min-height: 100vh; background: var(--canvas); }
+.not-found-main { max-width: 960px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 40px) 80px; }
+.not-found-main .eyebrow { margin: 0 0 12px; }
+.not-found-main h1 { margin: 0; font-size: clamp(36px, 6vw, 68px); line-height: 1.05; }
+.brand-cappatex .not-found-main h1 { line-height: 1.02; }
+.not-found-lead { max-width: 52ch; margin: 18px 0 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.not-found-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+.not-found-ways a { display: grid; gap: 6px; height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.not-found-ways a:hover { border-color: var(--ink); transform: translateY(-1px); }
+.not-found-ways strong { font-size: 16px; }
+.not-found-ways strong::after { content: " →"; color: var(--accent); }
+.not-found-ways span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .not-found-ways a { transition: none; } .not-found-ways a:hover { transform: none; } }
