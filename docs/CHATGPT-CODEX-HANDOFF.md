@@ -78,6 +78,8 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+> **Neuer Auftrag 06.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-06.md`](CODEX-AUFTRAG-2026-12-06.md) – Integrationsstand mit PR9=`f247e2c` und PR10=`3f78aa5` aktualisieren (einziger Merge-Konflikt laut Probe: diese Datei) und alle Abläufe offline erneut kontrollieren (AB3D-Shopkauf, CAPPATEX-Bestellstrecke, Tokenkauf, Fertigung, Login/Abmeldung, KI-Kosten, Galerien, Marken/Recht, Sicherung/Migrationen, Fristen, Sicherheit). Ergebnis in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
+
 > **Hinweis C-06 (03.12.2026, zur Kenntnis):** `/recht` ist nicht mehr in `SHARED_PREFIXES` (`app/brand-routing.ts`). Auf der späteren CAPPATEX-Domain wird `/recht/agb` intern auf `/cappatex/recht/agb` umgeschrieben (gleicher Text, CAPPATEX-Rahmen). Wenn Codex in Shopify-Checkout, E-Mails oder Bestellbestätigungen Rechtslinks setzt: für CAPPATEX bitte `brandUrl("cappatex", "/cappatex/recht/agb")` verwenden. Das gemeinsame Konto (`/konto`, Tokenkauf) verlinkt weiterhin `/recht/*` (AB3D) – bitte bei X-07/Konto-Trennung mitentscheiden.
 
 **Codex-Status02.12., PR10 / `codex/backend-launch-2026-12`, Ausgangscommit
@@ -353,6 +355,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 06.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-06.md` (neuer Integrationsstand, Ablaufkontrolle offline); keine Codeänderung (Claude).
 - 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (`e137598`, siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).
 - 06.12.2026 – Abgleich mit PR #10 (`3f78aa5`): Codex-Status zu X-07 (Login-Backend, standardmässig aus), D.4-Präzisierung, B-10a (Anbieterempfehlung) und Backup-Prüfer wortgleich übernommen; Projektstand-Tabelle aktualisiert (Claude).
 - 05.12.2026 – B-15 umgesetzt (`edd4dd1`): Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
