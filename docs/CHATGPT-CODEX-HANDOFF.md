@@ -14,7 +14,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10) (Entwurf), Ausgangspunkt `ad095d0`, Stand gelesen: `3f78aa5` (06.12.2026). Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. **Einzige gemeinsame Datei mit PR #9: diese Übergabe** (beide PRs legen sie neu an). Claude hat am 06.12. alle Codex-Ergänzungen aus `3f78aa5` wortgleich übernommen (3-Wege-Abgleich, 49/49 Zeilen); diese Fassung ist damit die Obermenge. Beim Zusammenführen des zweiten PR: diese Fassung behalten und nur neuere Codex-Zeilen ergänzen. |
-| Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt C-05 (Betreiberbereich) |
+| Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt `857798c` (C-05 Betreiberbereich) |
 | Teststand | `pnpm check` am 06.12.2026 (C-05): TypeScript, ESLint, Build, **1013/1013 Tests bestanden**, 0 übersprungen (lokal, Container). |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
@@ -355,7 +355,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
-- 06.12.2026 – C-05 Betreiberbereich beider Marken (nur Oberfläche, siehe Zeile C-05); Teststand 1013/1013 (Claude).
+- 06.12.2026 – C-05 Betreiberbereich beider Marken (`857798c`, nur Oberfläche, siehe Zeile C-05); Teststand 1013/1013 (Claude).
 - 06.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-06.md` (neuer Integrationsstand, Ablaufkontrolle offline); keine Codeänderung (Claude).
 - 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (`e137598`, siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).
 - 06.12.2026 – Abgleich mit PR #10 (`3f78aa5`): Codex-Status zu X-07 (Login-Backend, standardmässig aus), D.4-Präzisierung, B-10a (Anbieterempfehlung) und Backup-Prüfer wortgleich übernommen; Projektstand-Tabelle aktualisiert (Claude).
