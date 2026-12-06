@@ -13,9 +13,9 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Ausgangscommit dieser Übergabe | `f504f03` (danach folgen nur noch Doku- und Frontend-Commits von Claude, siehe Git-Log) |
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
-| Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10), Ausgangspunkt `ad095d0`, Stand gelesen: `a1df902`. Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. Keine gemeinsamen Dateien mit PR #9 (geprüft per `git diff`). |
-| Neuester Claude-Commit | `662e7d3` (Studio Schritt 3), davor `535c0a9` (Studio Schritt 1), davor `4c114d8` (Login-Oberfläche, inaktiv), davor `456ffbc` (CAPPATEX-Studio-Editor), davor `d3854f8` (stabile DOM-Tests), `541ade0` (diese Übergabe) |
-| Teststand | `pnpm check` am 05.12.2026 auf `97ca636`: TypeScript, ESLint, Build, **999/999 Tests bestanden** (lokal). |
+| Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10) (Entwurf), Ausgangspunkt `ad095d0`, Stand gelesen: `3f78aa5` (06.12.2026). Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. **Einzige gemeinsame Datei mit PR #9: diese Übergabe** (beide PRs legen sie neu an). Claude hat am 06.12. alle Codex-Ergänzungen aus `3f78aa5` wortgleich übernommen (3-Wege-Abgleich, 49/49 Zeilen); diese Fassung ist damit die Obermenge. Beim Zusammenführen des zweiten PR: diese Fassung behalten und nur neuere Codex-Zeilen ergänzen. |
+| Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt `de29cb4` (B-15) |
+| Teststand | `pnpm check` am 05.12.2026 auf `edd4dd1`: TypeScript, ESLint, Build, **1000/1000 Tests bestanden**, 0 übersprungen (lokal, Container). |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -79,6 +79,23 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 ## C. Aufgaben für ChatGPT/Codex
 
 > **Hinweis C-06 (03.12.2026, zur Kenntnis):** `/recht` ist nicht mehr in `SHARED_PREFIXES` (`app/brand-routing.ts`). Auf der späteren CAPPATEX-Domain wird `/recht/agb` intern auf `/cappatex/recht/agb` umgeschrieben (gleicher Text, CAPPATEX-Rahmen). Wenn Codex in Shopify-Checkout, E-Mails oder Bestellbestätigungen Rechtslinks setzt: für CAPPATEX bitte `brandUrl("cappatex", "/cappatex/recht/agb")` verwenden. Das gemeinsame Konto (`/konto`, Tokenkauf) verlinkt weiterhin `/recht/*` (AB3D) – bitte bei X-07/Konto-Trennung mitentscheiden.
+
+**Codex-Status02.12., PR10 / `codex/backend-launch-2026-12`, Ausgangscommit
+`a1df902`:** Aktualisierte Übergabe und UI-Adapter aus PR9/a01d2d9 gelesen.
+Keine Dateien aus `app/login/**`, `app/anmelden/`, `app/cappatex/anmelden/`,
+`app/sign-in-link.ts`, Headern oder anderen UI-/CSS-Bereichen verändert.
+Direkter Code-Backendvertrag D.4 implementiert und standardmässig deaktiviert;
+kein Gegenvorschlag für die vorhandene Oberfläche erforderlich. Details und
+Anbieterempfehlung: `docs/EMAIL-CODE-LOGIN-CONTRACT.md`. 36gezielte Auth-Tests
+einschliesslich tatsächlicher Routen/DB/Signaturen und D.4-Codes grün;
+zusätzliche lokale Probe mit Claudes originalem API-Client und simuliertem Mailversand
+(37/37 einschliesslich Adapterprobe). Vollständiges `pnpm check`:1009/1009Tests,
+TypeScript, ESLint und Produktionsbuild erfolgreich,0übersprungen. Keine Browser-
+oder echte Mailabnahme; GitHub-CI wird nach dem Push separat geprüft.
+Backup-Integritätsprüfer und vier lokale Restore-Tests ergänzt, aber kein vollständiges
+Hosted-Backup vorhanden. Printify-HTTP202-Bestätigungslücke mit drei Regressionen
+reproduziert und geschlossen; bestehender Schema2-Mehrseiten-Kaufweg ist bereits
+offline implementiert und geprüft. Keine Verkaufsfreigabe oder Anbieter-Schreibaktion.
 
 Empfohlener Ausgangsbranch: `codex/cappatex-production` auf `ad095d0`, oder für Integration mit dem
 Frontend der Claude-Branch auf `f504f03` (bzw. neuester Stand). Codex arbeitet auf einem eigenen Branch,
@@ -184,6 +201,16 @@ nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine a
 12. **Claude ändert nicht:** genannte Dateien.
 
 ### X-07 · Eigenes Kundenlogin per E-Mail-Code (P0, Entscheidung des Betreibers vom 02.12.2026)
+
+**Backend-Fortschritt Codex:** Start/Verify/Logout und zentraler kompatibler
+Auth-Adapter sind für D.4 lokal implementiert; keine Frontendänderung nötig.
+Codes: CSPRNG, HMAC/HKDF, verschlüsselte Kontaktdaten, einmaliger atomarer Verbrauch,
+höchstens10Minuten/5Versuche, Versand-/Browser-/UTC-Tagesgrenzen, sichere hostgebundene
+Sitzungen, neue Konten0Tokens, Erhalt bestehender Guthaben/Abos/Designs und gesonderte
+Betreibersperre. Brevo-Adapter nur vorbereitet/default-off, Anbieter noch nicht beauftragt.
+Aktivierung weiter **blockiert durch B-10a, Absender-/Domain-/Datenschutz-/Zustellabnahme,
+Hosting-Gastzugang und Backup/Restore/Migrationen0017–0018**.
+Die anschliessende ursprüngliche Aufgabenbeschreibung bleibt als Abnahmeliste bestehen.
 1. **Problem:** Heute nur ChatGPT-Login (`app/chatgpt-auth.ts`, Kopfzeile von Sites). Der Betreiber hat entschieden:
    eigenes, einfaches Kundenlogin, **passwortlos per E-Mail-Code**; Google/Apple später. Kein ChatGPT-Zwang.
 2. **Ziel:** Endpunkte gemäss D.4, sichere Sitzung, bestehende Konten und Guthaben bleiben erhalten (Konto = verifizierte E-Mail),
@@ -191,8 +218,9 @@ nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine a
 3. **Dateien (Codex):** `app/chatgpt-auth.ts` bzw. neuer Auth-Adapter, alle `app/api/**` mit `getChatGPTUser`, neue `app/api/auth/**`, `db/**` (Codes, Sitzungen), Migration nur nach Abstimmung und Sicherung.
 4. **Vorhanden:** E-Mail-basierte Konten, `ensureAccount()` (0 Tokens), `sameOrigin`, Rate-Limit-Muster.
    **Frontend vorhanden (C-07):** fertige Login-Seiten je Marke, die genau D.4 aufrufen (`app/login/auth-client.ts`).
-5. **Fehlt:** Mail-Anbieter (Kosten → Freigabe B-10a), Code-Erzeugung/Ablauf/Versuche, Sitzungscookie, Logout, Prüfung, ob Sites
-   Gäste vor dem App-Code zum ChatGPT-Login zwingt (sonst anderer Hosting-Weg, X-08).
+5. **Fehlt nach Backendumsetzung:** Mail-Anbieterfreigabe B-10a, bestätigte Absender und echte Zustell-/Browserabnahme.
+   Code-Erzeugung/Ablauf/Versuche, Sitzungscookie und Logout sind offline implementiert/geprüft.
+   Die aktuelle private Sites-Grenze liefert Gästen401 vor dem App-Code; unterstützten Hosting-Gastweg in X-08 abnehmen.
 6. **Frontend:** Umschalten der Links über `EMAIL_CODE_LOGIN_LIVE` in `app/sign-in-link.ts` macht Claude nach Abnahme.
    `app/ai-design-studio.tsx` (gemischt) enthält noch einen festen Link auf `/signin-with-chatgpt` (Zeile ~455) – wird beim Umschalten mitgezogen.
 7. **Zugänge:** Mail-Anbieter (neu, kostenpflichtig möglich), Hosting-Einstellungen.
@@ -254,7 +282,7 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
   `PATCH /api/production-orders { id, action: "accept_offer", offerVersion }` (neu, abzustimmen).
 - CAPPATEX: Snapshot `prepared` → Shopify `orders/paid` (signiert) → Fulfillment-Schritte bis Printify-Entwurf; Freigaben manuell.
 
-### D.4 Login per E-Mail-Code (Vorschlag, abgestimmt auf `docs/CODEX-BACKEND-LAUNCH-2026-12.md`; Frontend ruft genau dies auf)
+### D.4 Login per E-Mail-Code (Backend vorbereitet, standardmässig deaktiviert; Frontendvertrag erhalten)
 Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex darf Namen ändern – dann nur `app/login/auth-client.ts` anpassen.
 
 | Endpunkt | Anfrage | Erfolg | Fehler (Status, `error`) |
@@ -268,6 +296,23 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 - `brand` steuert Absendername und Gestaltung der E-Mail (AB3D bzw. CAPPATEX).
 - `404/405/501/503` zeigt das Frontend als „noch nicht freigeschaltet“ mit Link zum bisherigen Login.
 - Keine Tokens im Local/Session Storage; das Frontend speichert nichts.
+
+**Codex-Präzisierung:** Vertrag oben wird unverändert unterstützt. Start202 ist
+eine neutrale bestätigte Mailanbieter-Übergabe plus gespeicherte Challenge, keine
+Anmeldung und kein Beleg einer tatsächlichen Postfachzustellung. Ohne Anbieter-
+freigabe/Konfiguration503 `login_unavailable`, keine erfundene Challenge.
+Alle POSTs prüfen Origin (zusätzlicher Fehler403 `invalid_origin`). Verbleibende
+Zeitwerte kommen vom Server und überschreiten weder600Sekunden Codegültigkeit
+noch60Sekunden Sendeabstand. Nach fünf Fehlversuchen429; nach Verbrauch oder
+bestätigtem neuen Code wird der alte Code nicht erneut angenommen. Unklare Mail-
+oder DB-Antworten werden nicht automatisch wiederholt. Ein Versandfehler löscht
+den vorherigen gültigen Code nicht. Konto-/Betreiberkonflikte bleiben gesperrt,
+kein automatisches Zusammenführen. Details: `docs/EMAIL-CODE-LOGIN-CONTRACT.md`.
+
+Die bereits vorbereitete Shopify-PKCE-Alternative benutzt ausdrücklich
+`POST /api/auth/start {provider:"shopify",returnTo}` und einen OAuth-Callback.
+Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
+`EMAIL_CODE_LOGIN_LIVE`; Claude aktiviert erst nach Backend-/Betreiberabnahme.
 
 ### D.5 Studio-Autosave (Vorschlag für X-09, optional)
 - `PUT /api/cappatex/drafts/current { productId, variantId, side, designId, placement, updatedAt }` → `{ saved: true, updatedAt }`
@@ -293,7 +338,7 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 | B-08 | **Verkaufspreise und Margen** festlegen (CAPPATEX-Varianten, AB3D-Kalkulation) | Nichts darf erfunden werden | bis 12.12. |
 | B-09 | **Versandbedingungen CH/LI** bestätigen (Tarife, Gratisversand ab CHF 80?) | Anzeige und Checkout müssen übereinstimmen | bis 12.12. |
 | B-10 | ~~Login-Entscheidung~~ **entschieden 02.12.:** eigenes Login per E-Mail-Code, Google/Apple später | – | erledigt |
-| B-10a | **Mail-Anbieter für die Login-Codes freigeben** (Kosten, Absenderadresse je Marke). Codex schlägt den Anbieter vor. | Ohne E-Mail-Versand kein Login ohne ChatGPT | bis ca. 08.12. |
+| B-10a | **Mail-Anbieter und Absender je Marke freigeben**: Codex empfiehlt Brevo (Anbietertarif aktuell Free ab0USD,300/Tag, EU-Datenhosting). Noch kein Konto, Versand oder Vertrag eingerichtet. Eigene bestätigte Absenderdomains, Datenschutz und sichere Zugangskonfiguration fehlen; `cappatex@gmail.com` bleibt Kontaktadresse, keine eigene authentifizierbare Versanddomain. Siehe `docs/EMAIL-CODE-LOGIN-CONTRACT.md`. | Ohne gesonderte Anbieter-/Absender-/Zustellfreigabe bleibt D.4 inaktiv | bis ca. 08.12. |
 | B-11 | **Testbestellungen** freigeben (Betrag, Produkt, Zahlungsart) | Echte Zahlung/Produktion nur mit deiner Zustimmung | nach X-04/X-05 |
 | B-12 | **Produktionsfreigaben** (AB3D-Fertigung, CAPPATEX-Druck) | Manuelle Freigabe bleibt Pflicht | laufend |
 | B-13 | **Veröffentlichung** freigeben | Erst nach allen Prüfungen | vor 23.12. |
@@ -302,6 +347,7 @@ Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex
 
 ## Änderungsprotokoll
 
+- 06.12.2026 – Abgleich mit PR #10 (`3f78aa5`): Codex-Status zu X-07 (Login-Backend, standardmässig aus), D.4-Präzisierung, B-10a (Anbieterempfehlung) und Backup-Prüfer wortgleich übernommen; Projektstand-Tabelle aktualisiert (Claude).
 - 05.12.2026 – B-15 umgesetzt (`edd4dd1`): Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
 - 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
