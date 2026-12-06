@@ -178,3 +178,120 @@ footer { background: var(--ink); }
 .gallery-error-state h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); }
 .gallery-error-state .gallery-error { max-width: 520px; margin: 0; padding: 0; background: none; border: 0; color: var(--muted); }
 .brand-cappatex .gallery-error-state h2, .brand-cappatex .gallery-empty h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; }
+
+/* C-04 · Gallery cards and work detail (both brands; brand colours come from the scope tokens). */
+.gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.gallery-work { padding: 10px; transition: border-color .2s, box-shadow .2s; }
+.gallery-work:hover, .gallery-work:focus-within { border-color: var(--ink); box-shadow: 0 14px 34px rgb(0 0 0 / 7%); }
+.gallery-work-image { aspect-ratio: 1 / 1; }
+.gallery-work-image img { object-fit: cover; }
+.gallery-work-image.cappatex img { object-fit: contain; }
+.gallery-work > a > p { margin: 12px 2px 4px; }
+.gallery-work h2 { margin: 0 2px 4px; font-size: 19px; line-height: 1.25; }
+.gallery-work a:hover h2 { color: var(--accent, var(--terracotta)); }
+@media (max-width: 1100px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .gallery-work { padding: 6px; border-radius: 12px; } .gallery-work h2 { font-size: 15px; } .gallery-work-status { font-size: 10.5px; } }
+
+.gallery-detail-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 24px; }
+.gallery-detail-media { position: sticky; top: 140px; aspect-ratio: 1 / 1; min-height: 0; border-radius: 16px; overflow: hidden; }
+.gallery-detail-media > img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.gallery-detail-media .model-viewer-shell { height: 100%; min-height: 0; }
+.gallery-detail-info { min-width: 0; }
+.gallery-detail-head { margin: 0 0 8px; }
+.gallery-detail-head h1 { font-size: clamp(32px, 3.6vw, 52px); overflow-wrap: break-word; hyphens: auto; }
+.gallery-detail-status { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: #fff; }
+.gallery-detail-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa0a6; }
+.gallery-detail-status[data-visibility="published"]::before { background: #1f7a4d; }
+.gallery-detail-status[data-visibility="pending"]::before { background: #c58a00; }
+.gallery-detail-status[data-visibility="rejected"]::before { background: #b42318; }
+.gallery-owner-controls { margin-top: 24px; padding-top: 22px; }
+.gallery-owner-controls h2, .gallery-detail-cta h2 { font-size: 24px; margin: 0 0 8px; }
+.gallery-detail-cta { margin-top: 24px; padding: 22px; border-radius: 16px; background: var(--ink); color: #fff; }
+.gallery-detail-cta p { color: rgb(255 255 255 / 75%); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+.gallery-detail-cta .button.primary { background: #fff; color: var(--ink); border-color: #fff; }
+.gallery-rights-note { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
+.brand-cappatex .gallery-detail-head h1, .brand-cappatex .gallery-owner-controls h2, .brand-cappatex .gallery-detail-cta h2, .brand-cappatex .gallery-work h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; }
+.brand-cappatex .gallery-detail-media, .brand-cappatex .gallery-detail-cta { border-radius: 0; }
+@media (max-width: 900px) {
+  .gallery-detail-layout { grid-template-columns: 1fr; }
+  .gallery-detail-media { position: static; }
+}
+
+/* C-10 · Contrast fixes (WCAG AA 4.5:1 for small text), measured with axe-core. Brand hues kept, only lightness adjusted.
+   Prefixed with .brand-scope so they win over later-loaded page stylesheets. */
+.brand-scope .announcement > span { color: #b3b5b9; opacity: 1; }
+.brand-scope .brand-logo-ab3d small { color: #c41b12; }
+.brand-scope .footer-brand .brand-logo-ab3d small, .brand-scope .legal-footer-logo .brand-logo-ab3d small { color: #ff6b61; }
+.brand-scope .ab-step-no { color: #ff6b61; }
+.brand-scope .section-nav > span { color: #5b615d; }
+.brand-scope .ai-mode-tabs > button:not(.active), .brand-scope .selected-creation > div > small, .brand-scope .selected-creation > div > span { color: #545b56; }
+.brand-scope .process-stages span, .brand-scope .progress-note { color: #5b615c; }
+.brand-scope .cappatex-flow-intro > p, .brand-scope .cappatex-guided .cappatex-flow-intro > p:last-child, .brand-scope #faq p, .brand-scope .cappatex-prompt > small, .brand-scope .cappatex-preview-head > div > small { color: #555a56; }
+.brand-cappatex .legal-action-box li, .brand-cappatex .legal-action-box p { color: #dcdad5; }
+.brand-scope .legal-identity dt { color: #575d58; }
+.brand-ab3d .home-plan-grid .featured h3 small, .brand-ab3d .home-plan-grid .featured > span { color: #a9aeb5; }
+.brand-scope .home-token-guide > div > span { color: #565e58; }
+
+/* C-08 · Nur für Screenreader sichtbarer Zusatztext (z. B. „öffnet in neuem Tab“). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* C-08 · CAPPATEX Prüfseite vor dem Bezahlen: Druckseiten links, mitlaufende Bestellübersicht rechts. */
+.brand-cappatex .cappatex-preparation-review { max-width: 1200px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 64px; border: 0; border-radius: 0; background: transparent; }
+.brand-cappatex .cappatex-review-head { display: grid; gap: 10px; margin-bottom: clamp(20px, 3vw, 32px); }
+.brand-cappatex .cappatex-review-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-bottom: 8px; font-size: 14px; }
+.brand-cappatex .cappatex-review-head .eyebrow { margin: 0; }
+.brand-cappatex .cappatex-preparation-review h1 { margin: 0; font-size: clamp(34px, 5vw, 60px); line-height: 1.14; letter-spacing: .005em; }
+.brand-cappatex .cappatex-review-head > p:last-child { margin: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
+.brand-cappatex .cappatex-review-status:empty { display: none; }
+.brand-cappatex .cappatex-review-status { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+.brand-cappatex .cappatex-review-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, .85fr); align-items: start; gap: clamp(20px, 3vw, 40px); }
+.brand-cappatex .cappatex-review-main { min-width: 0; }
+.brand-cappatex .cappatex-review-main > .cappatex-preparation-receipt { margin-top: 0; padding-top: 0; border-top: 0; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-receipt > h2 { margin: 0 0 10px; font: 600 12px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article h3 { margin: 0; font: 600 15px/1.3 var(--font-body); text-transform: none; letter-spacing: 0; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article > p { margin: 0; color: var(--muted); font-size: 12px; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-photo { border-radius: 10px; }
+
+.brand-cappatex .cappatex-order-card { position: sticky; top: 24px; display: grid; gap: 14px; margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 18px 44px rgb(11 11 12 / 8%); }
+.brand-cappatex .cappatex-order-card h2 { margin: 0; font-size: 30px; line-height: 1.14; }
+.brand-cappatex .cappatex-order-card p { margin: 0; font-size: 14px; }
+.brand-cappatex .cappatex-order-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0 0 14px; list-style: none; border-bottom: 1px solid var(--line); }
+.brand-cappatex .cappatex-order-steps li { display: grid; justify-items: start; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.brand-cappatex .cappatex-order-steps li span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #b9b4aa; border-radius: 50%; font-size: 11px; font-weight: 700; }
+.brand-cappatex .cappatex-order-steps li[data-state="current"] { color: var(--ink); font-weight: 700; }
+.brand-cappatex .cappatex-order-steps li[data-state="current"] span { border-color: var(--accent); background: var(--accent); color: #fff; }
+.brand-cappatex .cappatex-order-steps li[data-state="done"] span { border-color: var(--ink); color: var(--ink); }
+.brand-cappatex .cappatex-order-lines { display: grid; gap: 0; margin: 0; }
+.brand-cappatex .cappatex-order-lines > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid #ece8e1; }
+.brand-cappatex .cappatex-order-lines dt { color: var(--muted); font-size: 13px; }
+.brand-cappatex .cappatex-order-lines dd { margin: 0; font-size: 14px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total { padding: 12px 0; border-bottom: 2px solid var(--ink); }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total dt { color: var(--ink); font-size: 15px; font-weight: 700; }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total dd { font-size: 20px; }
+.brand-cappatex .cappatex-order-note { color: var(--muted); font-size: 13px !important; line-height: 1.55; }
+.brand-cappatex .cappatex-order-card .cappatex-consent { margin: 0; padding: 14px; border: 1px solid #bdb7ac; border-radius: 12px; background: #fff; font-size: 13px !important; line-height: 1.55; }
+.brand-cappatex .cappatex-order-card .cappatex-consent input { width: 20px !important; height: 20px; accent-color: var(--accent); }
+.brand-cappatex .cappatex-order-card .cappatex-consent a, .brand-cappatex .cappatex-order-links a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.brand-cappatex .cappatex-order-links { color: var(--muted); font-size: 13px !important; }
+.brand-cappatex .cappatex-order-card .button { width: 100%; min-height: 52px; }
+.brand-cappatex .cappatex-order-card .button.primary:disabled { opacity: .45; cursor: not-allowed; }
+.brand-cappatex .cappatex-problem { display: grid; gap: 10px; }
+.brand-cappatex .cappatex-problem .cappatex-action-error { margin: 0; border-left: 4px solid var(--danger, #b3261e); }
+.brand-cappatex .cappatex-problem-action { justify-self: start; display: inline-grid; place-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1 var(--font-body); text-decoration: none; cursor: pointer; }
+.brand-cappatex .cappatex-problem-action:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.brand-cappatex .cappatex-problem-action:disabled { opacity: .5; cursor: not-allowed; }
+.brand-cappatex .cappatex-preparation-review > .cappatex-problem { max-width: 720px; margin-bottom: 16px; }
+
+@media (max-width: 900px) {
+  .brand-cappatex .cappatex-review-layout { grid-template-columns: minmax(0, 1fr); }
+  .brand-cappatex .cappatex-order-card { position: static; }
+}
+@media (max-width: 600px) {
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { padding: 10px; }
+  .brand-cappatex .cappatex-order-card { padding: 18px 16px; border-radius: 16px; }
+  .brand-cappatex .cappatex-order-steps li { font-size: 11px; }
+}

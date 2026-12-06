@@ -41,7 +41,7 @@ export default function LegalShell({
           <h1>{title}</h1>
           <p>{intro}</p>
         </div>
-        <aside className="legal-draft-notice" role="status">
+        <aside className="legal-draft-notice" role="note">
           <b>Entwurf für die private Vorbereitungsphase</b>
           <p>Vor der öffentlichen Freigabe müssen Betreibername, Rechtsform, vollständige Adresse und gegebenenfalls UID/MWST-Nummer bestätigt werden.</p>
         </aside>
@@ -55,7 +55,7 @@ export default function LegalShell({
       </div>
 
       <footer className="legal-footer">
-        <div className="footer-brand"><Link className="legal-footer-logo" href={cappatex ? "/cappatex" : "/"} aria-label={cappatex ? "CAPPATEX Startseite" : "AB3D Startseite"}><BrandLogo brand={brand} /></Link>
+        <div className="footer-brand"><Link className="legal-footer-logo" href={cappatex ? "/cappatex" : "/"} aria-label={cappatex ? "CAPPATEX Startseite" : "AB3D Swiss Startseite"}><BrandLogo brand={brand} /></Link>
           <p>{cappatex ? "Dein Motiv auf Kleidung und Postern – einzeln für dich gedruckt." : "Schweizer 3D-Design und personalisierte Produkte."}</p></div>
         <div><b>Rechtliches</b>{legalLinks.slice(1, 4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>
         <div><b>Service</b><Link href={cappatex ? "/cappatex/kontakt" : "/kontakt"}>Kontakt</Link>{legalLinks.slice(4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}<a href="mailto:cappatex@gmail.com">cappatex@gmail.com</a></div>

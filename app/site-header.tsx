@@ -44,7 +44,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
 
   return (
     <>
-      <div className={`announcement ${isObjects ? "" : "cappatex-announcement"}`}>
+      <div className={`announcement ${isObjects ? "" : "cappatex-announcement"}`} role="region" aria-label="Hinweise">
         {isObjects ? (
           <><span>Swiss made</span><b>Kostenloser Versand ab CHF 80</b><span>Auf Bestellung gefertigt</span></>
         ) : (
@@ -70,8 +70,8 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
               <i aria-hidden="true" /> <span>{userName ? userName.split(" ")[0] : "Anmelden"}</span>
             </Link>
             {isObjects && onCartOpen && (
-              <button className="cart-button" onClick={onCartOpen} aria-label={`Warenkorb öffnen, ${cartCount} Artikel`}>
-                <span className="cart-label">Warenkorb</span><b>{cartCount}</b>
+              <button className="cart-button" onClick={onCartOpen} aria-label={`Warenkorb, ${cartCount} Artikel`}>
+                <span className="cart-label">Warenkorb</span>{" "}<b>{cartCount}</b>
               </button>
             )}
             <button

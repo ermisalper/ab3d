@@ -53,12 +53,13 @@ export default function CreationGallery({studio,scope="public",detailId}:{studio
   if(detailId)return <div className="gallery-detail">
     <Link className="text-link" href={detail?.mine?collectionPath(studio):publicGalleryPath(studio)}>← Zur Übersicht</Link>
     {loading&&<p role="status">Werk wird geladen …</p>}{error&&<p role="alert" className="gallery-error">{error}</p>}{message&&<p role="status">{message}</p>}
-    {detail&&<><div className="gallery-detail-head"><p className="eyebrow">{detail.studio==="ab3d"?"AB3D · 3D-Modell":"CAPPATEX · Motiv"} / {categoryName(detail.studio,detail.category)}</p><h1>{detail.title}</h1>
-      {detail.visibility&&<p>{visibilityName[detail.visibility]} · {stateName[detail.state||""]}</p>}</div>
+    {detail&&<div className="gallery-detail-layout">
       <div className={`gallery-detail-media ${detail.studio}`}>
         {detail.modelUrl?<ModelViewer src={detail.modelUrl} poster={detail.thumbnailUrl||undefined} autoRotate={rotate} setAutoRotate={setRotate}/>
           :detail.thumbnailUrl?<img src={detail.thumbnailUrl} alt={detail.title}/>:<p>{stateName[detail.state||""]||"Vorschau noch nicht verfügbar"}</p>}
       </div>
+      <div className="gallery-detail-info"><div className="gallery-detail-head"><p className="eyebrow">{detail.studio==="ab3d"?"AB3D · 3D-Modell":"CAPPATEX · Motiv"} / {categoryName(detail.studio,detail.category)}</p><h1>{detail.title}</h1>
+      {detail.visibility&&<p className="gallery-detail-status" data-visibility={detail.visibility}>{visibilityName[detail.visibility]} · {stateName[detail.state||""]}</p>}</div>
       {detail.mine&&<section className="gallery-owner-controls"><h2>Dein gespeichertes Werk</h2><p>Deine Sammlung bleibt privat. Über eine Veröffentlichung entscheidest du selbst.</p>
         {detail.studio==="cappatex"&&detail.sourceId&&<Link className="button secondary" href={`/cappatex?designId=${encodeURIComponent(detail.sourceId)}#studio`}>Im CAPPATEX Studio öffnen</Link>}
         {detail.studio==="ab3d"&&detail.resultTaskId&&detail.state!=="ready"&&<><button type="button" className="button secondary" disabled={busy} onClick={checkArchive}>Fertigstellung & Speicherung prüfen</button><p>Keine neue Generierung. Bei alten Aufträgen kann die Anbieterdatei bereits abgelaufen sein.</p></>}
@@ -72,8 +73,11 @@ export default function CreationGallery({studio,scope="public",detailId}:{studio
       {detail.canReview&&<section className="gallery-owner-controls"><h2>Beitrag prüfen</h2><p>Eine ausdrückliche Galerie-Anfrage und Rechtebestätigung liegen vor. Prüfe Inhalt und Kategorie vor der Freigabe.</p>
         <button type="button" className="button primary" disabled={busy} onClick={()=>change("approve")}>Für Galerie freigeben</button>
         <button type="button" className="button secondary" disabled={busy} onClick={()=>change("reject")}>Nicht freigeben</button></section>}
+      {!detail.mine&&<section className="gallery-detail-cta"><h2>{detail.studio==="cappatex"?"Lust auf ein eigenes Motiv?":"Lust auf ein eigenes Objekt?"}</h2>
+        <p>{detail.studio==="cappatex"?"Gestalte dein Motiv im CAPPATEX Studio und sieh es direkt auf deinem Produkt.":"Beschreibe deine Idee oder lade ein Foto hoch. Im 3D-Studio siehst du dein Modell sofort in 3D."}</p>
+        <Link className="button primary" href={detail.studio==="cappatex"?"/cappatex#studio":"/studio"}>{detail.studio==="cappatex"?"Eigenes Motiv gestalten":"Eigenes Objekt gestalten"}</Link></section>}
       {!detail.mine&&<p className="gallery-rights-note">Zum Ansehen freigegeben. Daraus entsteht keine Erlaubnis, das Werk zu verkaufen oder fremde Motive als eigene zu verwenden.</p>}
-    </>}
+    </div></div>}
   </div>;
 
   return <>

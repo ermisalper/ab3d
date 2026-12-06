@@ -4,7 +4,11 @@ import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
 import { signInHref } from "./sign-in-link";
 
-export function ShopHero({ productCount }: { productCount: number }) {
+/** Phones show a still image first and load the 3D viewer only on request (B-15); desktop keeps the live model. */
+export const HERO_POSTER_QUERY = "(max-width: 760px)";
+const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+export function ShopHero({ productCount, live3d = true, onActivate3d }: { productCount: number; live3d?: boolean; onActivate3d?: () => void }) {
   return (
     <section className="ab-hero" id="top">
       <div className="ab-hero-copy">
@@ -18,9 +22,14 @@ export function ShopHero({ productCount }: { productCount: number }) {
           <div><dt>{productCount > 0 ? "Kollektion" : "Prüfung"}</dt><dd>{productCount > 0 ? `${productCount} Objekte` : "jedes Modell"}</dd></div>
         </dl>
       </div>
-      <div className="ab-hero-stage hero-product-stage" aria-label="Interaktive dreidimensionale AB3D Produktvorschau">
+      <div className={`ab-hero-stage hero-product-stage${live3d ? " is-3d-live" : ""}`} role="group" tabIndex={-1} aria-label="Interaktive dreidimensionale AB3D Produktvorschau">
         <span className="ab-stage-grid" aria-hidden="true" />
         <div className="hero-model-wrap">
+          {/* Only phones download the 20 KB still; desktop gets a 1×1 placeholder and the live model. */}
+          <picture className="hero-poster">
+            <source media={HERO_POSTER_QUERY} srcSet="/models/ab3d-ribbed-vase-poster.webp" type="image/webp" />
+            <img src={TRANSPARENT_PIXEL} alt="Gerippte AB3D-Vase, gerendert aus dem 3D-Modell" width="624" height="723" decoding="async" fetchPriority="high" />
+          </picture>
           {/* @ts-expect-error model-viewer is a registered web component. */}
           <model-viewer src="/models/ab3d-ribbed-vase.glb" alt="Gerippte AB3D-Vase als frei drehbares 3D-Modell" camera-controls auto-rotate auto-rotate-delay="2500" rotation-per-second="14deg" touch-action="pan-y" camera-orbit="28deg 72deg auto" min-camera-orbit="auto 25deg 68%" max-camera-orbit="auto 155deg 250%" field-of-view="27deg" shadow-intensity="1.1" shadow-softness=".9" exposure="1.02" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="eager" reveal="auto" />
         </div>
@@ -28,6 +37,7 @@ export function ShopHero({ productCount }: { productCount: number }) {
         <span className="ab-dim ab-dim-x" aria-hidden="true"><i>Ø</i></span>
         <span className="ab-stage-label" aria-hidden="true">PRINT-PREVIEW · LAYER 0.2 MM</span>
         <div className="drag-hint"><i aria-hidden="true">360°</i> Drehen &amp; zoomen</div>
+        {!live3d && <button type="button" className="hero-3d-activate" onClick={onActivate3d}><i aria-hidden="true">360°</i> In 3D drehen</button>}
       </div>
     </section>
   );
@@ -100,7 +110,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="subscription-teaser section" id="preise">
       <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten.</p></div>
-      <div className="home-plan-grid">
+      <div className="home-plan-grid" role="region" aria-label="Tokenpakete und Abos" tabIndex={0}>
         {creatorPlans.map((plan) => (
           <article className={plan.popular ? "featured" : ""} data-reveal key={plan.id}>
             {plan.popular && <i>Beide Studios</i>}<span>{plan.name}</span><h3>{plan.price}<small>{plan.cadence}</small></h3><b>{plan.tokens}</b><p><strong>{plan.audience}</strong><br />{plan.features.join(" · ")}</p>

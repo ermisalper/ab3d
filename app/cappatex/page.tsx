@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CappatexStudio from "./cappatex-studio";
+import StructuredData from "../structured-data";
 import { getChatGPTUser } from "../chatgpt-auth";
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS, shopifyStorefrontConfig } from "../shopify-catalog";
 
@@ -14,5 +15,5 @@ export default async function CappatexPage() {
   const [user, catalog] = await Promise.all([
     getChatGPTUser(), fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatex).catch(() => null),
   ]);
-  return <CappatexStudio userName={user?.fullName || null} finishedProducts={catalog?.products || []} storeDomain={shopifyStorefrontConfig().domain} />;
+  return <><StructuredData brand="cappatex" /><CappatexStudio userName={user?.fullName || null} finishedProducts={catalog?.products || []} storeDomain={shopifyStorefrontConfig().domain} /></>;
 }

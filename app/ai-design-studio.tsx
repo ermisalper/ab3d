@@ -191,6 +191,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const [plannerApproved, setPlannerApproved] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const templateRailRef = useRef<HTMLDivElement>(null);
   const generationRef = useRef(0);
   const pendingRunRef = useRef<number | null>(null);
   const inquiryPendingRef = useRef(false);
@@ -221,7 +222,11 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     [finish, heightCm, material, quantity, selectedTemplate.id]);
 
   useEffect(() => {
-    import("@google/model-viewer");
+    // Needed only once a model is shown (minutes after start): load when the browser is idle, not during first paint.
+    const load = () => { void import("@google/model-viewer"); };
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const handle = hasIdle ? window.requestIdleCallback(load, { timeout: 4000 }) : window.setTimeout(load, 2000);
+    return () => { if (hasIdle) window.cancelIdleCallback(handle); else window.clearTimeout(handle); };
   }, []);
 
   useEffect(() => {
@@ -494,7 +499,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
       if (useSpecialWorkflow) {
         setState("transforming");
-        setStatusText(`${selectedTemplate.name} wird mit dem spezialisierten Meshy-Ablauf entworfen …`);
+        setStatusText(`${selectedTemplate.name} wird im spezialisierten Figuren-Ablauf entworfen …`);
         const prototypeType = `creative-${selectedTemplate.id}-prototype` as TaskType;
         const prototypeResponse = await fetch("/api/meshy", {
           method: "POST",
@@ -559,7 +564,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
         setState("generating");
         setProgress(2);
-        setStatusText(mode === "image" && imageDatas.length > 1 ? "Meshy 7.1 verbindet deine Ansichten zur präzisen 3D-Form …" : "AB3D baut die echte 3D-Geometrie …");
+        setStatusText(mode === "image" && imageDatas.length > 1 ? "AB3D verbindet deine Ansichten zur präzisen 3D-Form …" : "AB3D baut die echte 3D-Geometrie …");
         const createResponse = await fetch("/api/meshy", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -787,7 +792,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const tokenCost = mode === "text" ? (textured ? 2 : 1) : creativeImage ? 3 : generationMode === "quality" ? 2 : 1;
   const processStages = mode === "text"
     ? (textured ? ["Auftrag", "Geometrie", "Material", "Fertig"] : ["Auftrag", "Geometrie", "Fertig"])
-    : (creativeImage ? ["Upload", "Entwurf", "3D-Modell", "Fertig"] : [imageDatas.length > 1 ? "Ansichten" : "Foto", generationMode === "fast" && imageDatas.length <= 1 ? "Meshy T2.5" : "Meshy 7.1", "Fertig"]);
+    : (creativeImage ? ["Upload", "Entwurf", "3D-Modell", "Fertig"] : [imageDatas.length > 1 ? "Ansichten" : "Foto", generationMode === "fast" && imageDatas.length <= 1 ? "Schnellform" : "3D-Form", "Fertig"]);
   const activeStage = state === "complete"
     ? processStages.length - 1
     : state === "refining"
@@ -802,12 +807,26 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const displayedActiveStage = printPipeline
     ? state === "resizing" ? 0 : state === "analyzing" ? 1 : state === "repairing" ? 2 : state === "converting" ? 3 : 4
     : activeStage;
+  const studioSteps = ["Vorlage", "Idee oder Foto", "3D-Modell", "Grösse & Anfrage"];
+  const studioStep = state === "complete" ? 3 : busy || state === "error" ? 2 : customerWish.trim() || imageData || designPlan ? 1 : 0;
+  const scrollTemplates = (direction: 1 | -1) => {
+    const rail = templateRailRef.current;
+    if (!rail) return;
+    const left = direction * Math.max(220, rail.clientWidth * .8);
+    if (typeof rail.scrollBy === "function") rail.scrollBy({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    else rail.scrollLeft += left;
+  };
+
   return (
     <section className="ai-studio section" id="studio">
       <div className="ai-studio-heading">
         <div><p className="eyebrow">AB3D AI Design Studio</p><h2>Deine Idee wird<br /><em>dreidimensional.</em></h2></div>
         <p>Wähle dein Produkt und starte mit einem Foto oder einer kurzen Idee. Unsere Design Engine übersetzt deine Auswahl in ein echtes 3D-Modell und führt dich bis zur drehbaren, druckgeprüften Datei.</p>
       </div>
+
+      <ol className="ab-studio-steps" aria-label="Dein Fortschritt im 3D-Studio">
+        {studioSteps.map((label, index) => <li key={label} data-state={index < studioStep ? "done" : index === studioStep ? "active" : "todo"} aria-current={index === studioStep ? "step" : undefined}><i aria-hidden="true">{index < studioStep ? "✓" : index + 1}</i><span>{label}</span></li>)}
+      </ol>
 
       <div className="creation-browser">
         <div className="creation-browser-head"><div><p className="eyebrow">Schritt 1 · Frei starten oder Vorlage wählen</p><h3>Was möchtest du gestalten?</h3><p>Schreibe jede beliebige Idee – die Produkte darunter sind nur praktische Abkürzungen.</p></div><span>{shownTemplates.length} Vorlagen</span></div>
@@ -816,13 +835,14 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           <span><small>Freier Start</small><strong>Eigene Idee beschreiben</strong><em>Vom Kopfhörerständer bis zur Mondlampe: Der Planer erkennt Zweck und Aufbau und fragt nur nach fehlenden Angaben.</em></span>
           <b>{selectedTemplate.id === freeTemplate.id ? "Ausgewählt ✓" : "Idee eingeben →"}</b>
         </button>
-        <div className="creation-paths" aria-label="Optionale Vorlagen"><span><b>Foto-Vorlagen</b> Figuren, Motive und persönliche Produkte</span><span><b>Produkt-Vorlagen</b> Schneller Start mit vorbereiteten Druckregeln</span></div>
         <div className="creation-filters">
           {["Alle", "Figuren", "Personalisieren", "Wohnen & Licht", "Spiel & Hobby"].map((item) => (
             <button key={item} aria-pressed={category === item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>
           ))}
         </div>
-        <div className="creation-grid">
+        <div className="creation-rail">
+        <button type="button" className="creation-rail-nav is-prev" aria-label="Vorherige Vorlagen" onClick={() => scrollTemplates(-1)}><span aria-hidden="true">‹</span></button>
+        <div className="creation-grid" ref={templateRailRef} role="group" aria-label="Vorlagen">
           {shownTemplates.map((template) => (
             <button aria-pressed={selectedTemplate.id === template.id} className={`creation-card ${selectedTemplate.id === template.id ? "selected" : ""}`} key={template.id} onClick={() => chooseTemplate(template)}>
               <span className="creation-art">
@@ -834,6 +854,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
               <span className="creation-card-copy"><strong>{template.name}</strong><small>{template.description}</small><em>{template.mode === "image" ? "Foto verwenden" : "Idee beschreiben"} →</em></span>
             </button>
           ))}
+        </div>
+        <button type="button" className="creation-rail-nav is-next" aria-label="Weitere Vorlagen" onClick={() => scrollTemplates(1)}><span aria-hidden="true">›</span></button>
         </div>
       </div>
 
@@ -924,7 +946,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
                 )}
               </div>
               {imageData && <div className="image-strategy" role="radiogroup" aria-label="Bildverarbeitung">
-                <button type="button" role="radio" aria-checked={imageStrategy === "accurate"} className={imageStrategy === "accurate" ? "active" : ""} onClick={() => { setImageStrategy("accurate"); setInterpretedPreview(""); resetResult(); }} disabled={busy}><b>Originalgetreu</b><small>{imageDatas.length > 1 ? "Meshy 7.1 verbindet alle Ansichten direkt" : "Dein Foto direkt in 3D umwandeln"}</small></button>
+                <button type="button" role="radio" aria-checked={imageStrategy === "accurate"} className={imageStrategy === "accurate" ? "active" : ""} onClick={() => { setImageStrategy("accurate"); setInterpretedPreview(""); resetResult(); }} disabled={busy}><b>Originalgetreu</b><small>{imageDatas.length > 1 ? "Alle Ansichten werden direkt verbunden" : "Dein Foto direkt in 3D umwandeln"}</small></button>
                 <button type="button" role="radio" aria-checked={imageStrategy === "creative"} className={imageStrategy === "creative" ? "active" : ""} onClick={() => { setImageStrategy("creative"); setGenerationMode("quality"); setInterpretedPreview(""); resetResult(); }} disabled={busy || imageDatas.length > 1}><b>Kreativ gestalten</b><small>{isCreativeTemplate(selectedTemplate.id) ? `Spezialablauf für ${selectedTemplate.name}` : "Zuerst konsistente Mehransicht gestalten"}</small></button>
                 {imageDatas.length > 1 && <p>Mehrere Ansichten werden immer originalgetreu verarbeitet. So entstehen die zuverlässigsten Proportionen.</p>}
               </div>}
@@ -976,8 +998,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           {(mode === "image" || plannerApproved) && <div className="generation-mode-picker">
             <div><span>Wie möchtest du starten?</span></div>
             <div>
-              <button type="button" aria-pressed={generationMode === "fast"} className={generationMode === "fast" ? "active" : ""} onClick={() => setGenerationMode("fast")} disabled={busy || creativeImage}><b>Schnelle Vorschau</b><small>{creativeImage ? "Im Kreativmodus nicht verfügbar" : mode === "image" && imageDatas.length > 1 ? "Meshy 7.1 · alle Ansichten, ohne Texturen" : "Meshy T2.5 · leichtes Netz, ohne Texturen"}</small></button>
-              <button type="button" aria-pressed={generationMode === "quality"} className={generationMode === "quality" ? "active" : ""} onClick={() => setGenerationMode("quality")} disabled={busy}><b>Finales Modell</b><small>{creativeImage && isCreativeTemplate(selectedTemplate.id) ? "Spezialmodell mit Material und Farbe" : "Meshy 7.1 · Texturen und feine Details"}</small></button>
+              <button type="button" aria-pressed={generationMode === "fast"} className={generationMode === "fast" ? "active" : ""} onClick={() => setGenerationMode("fast")} disabled={busy || creativeImage}><b>Schnelle Vorschau</b><small>{creativeImage ? "Im Kreativmodus nicht verfügbar" : mode === "image" && imageDatas.length > 1 ? "Alle Ansichten, ohne Texturen" : "Leichtes Netz, ohne Texturen"}</small></button>
+              <button type="button" aria-pressed={generationMode === "quality"} className={generationMode === "quality" ? "active" : ""} onClick={() => setGenerationMode("quality")} disabled={busy}><b>Finales Modell</b><small>{creativeImage && isCreativeTemplate(selectedTemplate.id) ? "Spezialmodell mit Material und Farbe" : "Texturen und feine Details"}</small></button>
             </div>
           </div>}
 
@@ -1050,7 +1072,6 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
         </div>
       </div>
 
-      <div className="ai-steps"><span><b>01</b><i>Vorlage</i>Kategorie und Produktart wählen</span><span><b>02</b><i>KI-Design</i>Motiv kreativ interpretieren</span><span><b>03</b><i>3D & Grösse</i>Modell prüfen und exakt skalieren</span><span><b>04</b><i>Preis & Fertigung</i>Richtpreis erhalten und anfragen</span></div>
     </section>
   );
 }

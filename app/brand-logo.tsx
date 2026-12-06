@@ -10,7 +10,7 @@ function Ab3dLogo() {
         <path d="M7 11.5l9 5 9-5M16 16.5v9" fill="none" stroke="var(--brand-paper, #F5F5F2)" strokeWidth="1.8" strokeLinejoin="round" />
         <path d="M16 19.5l9-5M16 22.5l9-5" fill="none" stroke="var(--brand-paper, #F5F5F2)" strokeWidth="1.2" strokeLinecap="round" opacity=".7" />
       </svg>
-      <span className="brand-word">AB<b>3D</b></span>
+      <span className="brand-word">AB<b>3D</b></span>{" "}
       <small>Swiss</small>
     </span>
   );
