@@ -353,7 +353,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
-- 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).
+- 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (`e137598`, siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).
 - 06.12.2026 – Abgleich mit PR #10 (`3f78aa5`): Codex-Status zu X-07 (Login-Backend, standardmässig aus), D.4-Präzisierung, B-10a (Anbieterempfehlung) und Backup-Prüfer wortgleich übernommen; Projektstand-Tabelle aktualisiert (Claude).
 - 05.12.2026 – B-15 umgesetzt (`edd4dd1`): Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
 - 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
