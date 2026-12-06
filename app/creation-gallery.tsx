@@ -95,7 +95,7 @@ export default function CreationGallery({studio,scope="public",detailId}:{studio
       {scope!=="review"&&<Link className="button primary" href={studio==="cappatex"?"/cappatex#studio":"/studio"}>Eigene Idee gestalten</Link>}</div>:
       <div className="gallery-grid">{items.map(item=><article className="gallery-work" key={item.id}><Link href={galleryWorkPath(item.studio,item.id)}>
         <div className={`gallery-work-image ${item.studio}`}>{item.thumbnailUrl?<img src={item.thumbnailUrl} alt={item.title} loading="lazy"/>:<span>{stateName[item.state||""]||"3D-Modell"}</span>}<small>{item.studio==="ab3d"?"3D":"MOTIV"}</small></div>
-        <p>{categoryName(item.studio,item.category)}</p><h2>{item.title}</h2>{item.visibility&&<span className="gallery-work-status">{visibilityName[item.visibility]} · {stateName[item.state||""]}</span>}</Link></article>)}</div>}
+        <p>{categoryName(item.studio,item.category)}</p><h2>{item.title}</h2>{item.visibility&&<span className="gallery-work-status" data-visibility={item.visibility}>{visibilityName[item.visibility]} · {stateName[item.state||""]}</span>}</Link></article>)}</div>}
     {!error&&(page>1||more)&&<div className="gallery-pagination"><button type="button" disabled={page<=1||loading} onClick={()=>{setPage(v=>v-1);requestRefresh();}}>← Zurück</button><span>Seite {page}</span><button type="button" disabled={!more||loading} onClick={()=>{setPage(v=>v+1);requestRefresh();}}>Weitere Werke →</button></div>}
   </>;
 }

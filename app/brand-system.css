@@ -391,3 +391,34 @@ footer { background: var(--ink); }
 .not-found-ways strong::after { content: " →"; color: var(--accent); }
 .not-found-ways span { color: var(--muted); font-size: 14px; line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) { .not-found-ways a { transition: none; } .not-found-ways a:hover { transform: none; } }
+
+/* C-06 · Konto (AB3D): gemeinsame Kopfzeile, Kontoleiste als Reiter, AB3D-Papier statt altem Beige, Kontrast WCAG AA. Nur Darstellung. */
+.brand-ab3d .account-page { background: var(--canvas); }
+.brand-ab3d .account-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 7vw; border-bottom: 1px solid var(--line); }
+.brand-ab3d .account-tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; text-decoration: none; }
+.brand-ab3d .account-tabs a:hover { border-color: var(--ink); }
+.brand-ab3d .account-tabs a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.brand-ab3d .account-tabs .account-tabs-signout { margin-left: auto; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.brand-ab3d .account-wrap { padding-top: clamp(40px, 6vw, 72px); }
+.brand-ab3d .account-hero h1 { line-height: 1.02; margin-bottom: 14px; }
+.brand-ab3d .account-page .eyebrow, .brand-ab3d .account-hero > p, .brand-ab3d .production-order-main > span,
+.brand-ab3d .order-list > article span, .brand-ab3d .order-list > article small, .brand-ab3d .billing-note { color: var(--muted); }
+.brand-ab3d .token-rule-grid article b { color: var(--ink); }
+.brand-ab3d .account-page .no-orders { color: var(--muted); }
+.brand-ab3d .account-page .no-orders a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.brand-ab3d .plan-card > p, .brand-ab3d .plan-card h3 small, .brand-ab3d .plan-card .plan-audience, .brand-ab3d .plan-card li { color: #4d535a; }
+@media (max-width: 720px) {
+  .brand-ab3d .account-tabs { padding: 12px 16px; }
+  .brand-ab3d .account-tabs .account-tabs-signout { margin-left: 0; }
+}
+
+/* C-06 · Sammlung: Platzhaltertext lesbar (WCAG AA auf Beige), Status mit derselben Punktfarbe wie die Detailansicht. Nur Darstellung. */
+.brand-ab3d .gallery-work-image > span { color: var(--muted); }
+.gallery-work-status[data-visibility] { display: flex; align-items: center; gap: 7px; }
+.gallery-work-status[data-visibility]::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #9aa0a6; }
+.gallery-work-status[data-visibility="published"]::before { background: #1f7a4d; }
+.gallery-work-status[data-visibility="pending"]::before { background: #c58a00; }
+.gallery-work-status[data-visibility="rejected"]::before { background: #b42318; }
+/* C-06 · CAPPATEX Sammlung/Gestaltungen: die enge Displayschrift braucht Luft bis zum Lead-Text und zum Kartentext. */
+.brand-cappatex .gallery-intro h1 { margin-bottom: 18px; }
+.brand-cappatex .cappatex-saved-card h2 { margin-bottom: 8px; }
