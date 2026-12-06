@@ -5,13 +5,15 @@
 import type { CSSProperties } from "react";
 import { productPrice, type Product, type ProductSize } from "./products";
 import { formatChf, type ProductSelection } from "./shop-types";
+import { PRODUCT_IMAGE_SIZES, shopifyImageSrcSet, type ProductImageContext } from "./shop-image";
 import useDialogFocus from "./use-dialog-focus";
 
-export function ProductPhoto({ product, color }: { product: Product; color?: string }) {
+export function ProductPhoto({ product, color, context = "grid" }: { product: Product; color?: string; context?: ProductImageContext }) {
   const selectedColor = product.colors.find((entry) => entry.name === color) || product.colors[0];
+  const srcSet = shopifyImageSrcSet(product.image);
   return (
     <span className="product-photo-wrap" style={{ "--selected-color": selectedColor?.value || "#d8d0c3" } as CSSProperties}>
-      {product.image && <img className="product-photo" src={product.image} alt={product.imageAlt} width="800" height="800" loading="lazy" decoding="async" />}
+      {product.image && <img className="product-photo" src={product.image} srcSet={srcSet} sizes={srcSet ? PRODUCT_IMAGE_SIZES[context] : undefined} alt={product.imageAlt} width="800" height="800" loading="lazy" decoding="async" />}
       <span className="product-color-wash" aria-hidden="true" />
     </span>
   );
@@ -90,7 +92,7 @@ export function QuickProductModal({ product, selection, onClose, onSelect, onAdd
     <div ref={dialogRef} tabIndex={-1} className="quick-modal" role="dialog" aria-modal="true" aria-labelledby="quick-product-title">
       <button type="button" className="quick-close" onClick={onClose} aria-label="Schnellansicht schliessen">×</button>
       <div className="quick-art">
-        <ProductPhoto product={product} color={selection.color} />
+        <ProductPhoto product={product} color={selection.color} context="detail" />
         <span>Produktansicht · Farbe direkt wählbar</span>
       </div>
       <div className="quick-copy">
