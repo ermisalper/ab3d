@@ -10,17 +10,22 @@ import { parseSavedPreparationResponse } from "../cappatex-preparation-response"
 const sideName = (side: PrintSide) => side === "front" ? "Vorderseite" : "Rückseite";
 export type CaptureSideHandle = { capture: () => void };
 
-export function PreparedReceipt({ receipt, onPreviewReady }: { receipt: PreparationSummary; onPreviewReady?: (ready: boolean) => void }) {
+export function PreparedReceipt({ receipt, onPreviewReady, headingLevel = 4 }: {
+  receipt: PreparationSummary; onPreviewReady?: (ready: boolean) => void;
+  /** 2 on its own page (title h2, sides h3) so the outline has no gaps; 4 inside the studio and lists (unchanged). */
+  headingLevel?: 2 | 4;
+}) {
+  const Title = headingLevel === 2 ? "h2" : "h4", Side = headingLevel === 2 ? "h3" : "h4";
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   const report = useCallback((identity: string, ready: boolean) => {
     setLoaded(current => current[identity] === ready ? current : { ...current, [identity]: ready });
   }, []);
   const ready = receipt.sides.length > 0 && receipt.sides.every(side => loaded[preparationPreviewIdentity(side, side.printPreview ?? null)] === true);
   useEffect(() => { onPreviewReady?.(ready); }, [ready, onPreviewReady]);
-  return <div className="cappatex-preparation-receipt"><h4>Gespeicherter Stand</h4>
+  return <div className="cappatex-preparation-receipt"><Title>Gespeicherter Stand</Title>
     <p>{receipt.name} · {receipt.variant.color} / {receipt.variant.size} · {receipt.quantity} Stück · {receipt.country}</p>
     <p>Dieser Stand bleibt unverändert, auch wenn du im Designer weiterarbeitest.</p>
-    <div className="cappatex-preparation-sides">{receipt.sides.map(s => <article key={s.position}><h4>{sideName(s.position)}</h4>
+    <div className="cappatex-preparation-sides">{receipt.sides.map(s => <article key={s.position}><Side>{sideName(s.position)}</Side>
       <PreparationPreview key={preparationPreviewIdentity(s, s.printPreview ?? null)} selection={s} printPreview={s.printPreview ?? null} onReadyChange={report} /><p>{s.file.width} × {s.file.height} px · Motiv: {Math.floor(s.dpi)} dpi</p>
       {s.downloadUrl ? <a className="text-link" href={s.downloadUrl}>{sideName(s.position)} als Druck-PNG herunterladen</a> : <p>Original-Download für dein Konto noch nicht freigegeben.</p>}
     </article>)}</div>

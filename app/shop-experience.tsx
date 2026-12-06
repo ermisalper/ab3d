@@ -5,7 +5,8 @@ import AssistantChat from "./assistant-chat";
 import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
 import { FaqSection, HERO_POSTER_QUERY, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
-import { AB3D_CART_STORAGE_KEY, restoreCart, serializeCart } from "./shop-cart-storage";
+import { AB3D_CART_STORAGE_KEY, MAX_CART_QUANTITY, restoreCart, serializeCart } from "./shop-cart-storage";
+import { ab3dCheckoutProblem, CLIENT_CHECKOUT_CODES, type CheckoutProblem } from "./checkout-feedback";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -32,7 +33,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const [quickProduct, setQuickProduct] = useState<Product | null>(null);
   const [hero3dLive, setHero3dLive] = useState(false);
   const heroBoot = useRef<HeroBoot>({ booted: false, timers: [] });
-  const [checkoutError, setCheckoutError] = useState("");
+  const [checkoutProblem, setCheckoutProblem] = useState<CheckoutProblem | null>(null);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -157,7 +158,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
 
   const addToCart = (product: Product) => {
     setSelections((current) => current[product.id] ? current : { ...current, [product.id]: defaultProductSelection(product) });
-    setCart((current) => ({ ...current, [product.id]: (current[product.id] || 0) + 1 }));
+    setCart((current) => ({ ...current, [product.id]: Math.min(MAX_CART_QUANTITY, (current[product.id] || 0) + 1) }));
     setQuickProduct(null);
     setCartStep("cart");
     setCartOpen(true);
@@ -165,16 +166,25 @@ export default function ShopExperience({ user, products }: { user: { displayName
 
   const changeQuantity = (id: string, delta: number) => {
     setCart((current) => {
-      const next = Math.max(0, (current[id] || 0) + delta);
+      // Same upper limit as the checkout route (more than 20 per line is rejected there).
+      const next = Math.min(MAX_CART_QUANTITY, Math.max(0, (current[id] || 0) + delta));
       const updated = { ...current, [id]: next };
       if (!next) delete updated[id];
       return updated;
     });
   };
 
+  const removeFromCart = (id: string) => {
+    setCart((current) => {
+      const updated = { ...current };
+      delete updated[id];
+      return updated;
+    });
+  };
+
   const setCheckoutStep = (step: "cart" | "checkout") => {
     if (step === "checkout") {
-      setCheckoutError("");
+      setCheckoutProblem(null);
       setTermsAccepted(false);
     }
     setCartStep(step);
@@ -183,31 +193,54 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const startShopifyCheckout = async () => {
     if (!termsAccepted || checkoutBusy) return;
     setCheckoutBusy(true);
-    setCheckoutError("");
+    setCheckoutProblem(null);
+    const fail = (problem: CheckoutProblem) => { setCheckoutProblem(problem); setCheckoutBusy(false); };
+    const items = products.filter((product) => cart[product.id]).map((product) => {
+      const selection = selectionFor(product);
+      return {
+        productHandle: product.handle,
+        variantId: productVariant(product, selection.size, selection.color)?.id,
+        quantity: cart[product.id],
+      };
+    });
+    let response: Response;
     try {
-      const items = products.filter((product) => cart[product.id]).map((product) => {
-        const selection = selectionFor(product);
-        return {
-          productHandle: product.handle,
-          variantId: productVariant(product, selection.size, selection.color)?.id,
-          quantity: cart[product.id],
-        };
-      });
-      const response = await fetch("/api/shopify/checkout", {
+      response = await fetch("/api/shopify/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items, termsAccepted }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Der sichere Checkout konnte nicht vorbereitet werden.");
-      const checkoutUrl = new URL(data.checkoutUrl);
-      if (checkoutUrl.protocol !== "https:") throw new Error("Der sichere Checkout konnte nicht geöffnet werden.");
-      window.location.assign(checkoutUrl.toString());
-    } catch (error) {
-      setCheckoutError(error instanceof Error ? error.message : "Der sichere Checkout konnte nicht vorbereitet werden.");
-      setCheckoutBusy(false);
+    } catch {
+      fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.network));
+      return;
     }
+    const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown } | null = await response.json().catch(() => null);
+    if (!response.ok) {
+      // Codes and messages come from the checkout route (handoff D.2); the UI only adds the matching next step.
+      fail(data ? ab3dCheckoutProblem(data.code, data.error) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
+      return;
+    }
+    let checkoutUrl: URL;
+    try {
+      checkoutUrl = new URL(String(data?.checkoutUrl ?? ""));
+    } catch {
+      fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
+      return;
+    }
+    if (checkoutUrl.protocol !== "https:") {
+      fail(ab3dCheckoutProblem("invalid_checkout_url"));
+      return;
+    }
+    window.location.assign(checkoutUrl.toString());
   };
+
+  useEffect(() => {
+    // Coming back from Shopify with the browser's back button restores this page from the cache:
+    // the button must not stay frozen on "Checkout wird vorbereitet …".
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) setCheckoutBusy(false); };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const closeOverlays = () => {
     setCartOpen(false);
@@ -227,7 +260,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
       <FaqSection />
       <ShopFooter />
 
-      <CartDrawer open={cartOpen} step={cartStep} cart={cart} products={products} subtotal={subtotal} shipping={shipping} total={total} termsAccepted={termsAccepted} checkoutBusy={checkoutBusy} checkoutError={checkoutError} selectionFor={selectionFor} onClose={() => setCartOpen(false)} onStep={setCheckoutStep} onQuantity={changeQuantity} onTerms={setTermsAccepted} onCheckout={startShopifyCheckout} />
+      <CartDrawer open={cartOpen} step={cartStep} cart={cart} products={products} subtotal={subtotal} shipping={shipping} total={total} termsAccepted={termsAccepted} checkoutBusy={checkoutBusy} checkoutProblem={checkoutProblem} selectionFor={selectionFor} onClose={() => setCartOpen(false)} onStep={setCheckoutStep} onQuantity={changeQuantity} onRemove={removeFromCart} onTerms={setTermsAccepted} onCheckout={startShopifyCheckout} onReload={() => window.location.reload()} />
       {quickProduct && <QuickProductModal product={quickProduct} selection={selectionFor(quickProduct)} onClose={() => setQuickProduct(null)} onSelect={(patch) => updateSelection(quickProduct, patch)} onAdd={() => addToCart(quickProduct)} />}
       {(cartOpen || quickProduct) && <button type="button" className="overlay" onClick={closeOverlays} aria-label="Dialog schliessen" />}
       <AssistantChat signedIn={Boolean(user)} />

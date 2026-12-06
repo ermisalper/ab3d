@@ -15,7 +15,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
 | Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10) (Entwurf), Ausgangspunkt `ad095d0`, Stand gelesen: `3f78aa5` (06.12.2026). Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. **Einzige gemeinsame Datei mit PR #9: diese Übergabe** (beide PRs legen sie neu an). Claude hat am 06.12. alle Codex-Ergänzungen aus `3f78aa5` wortgleich übernommen (3-Wege-Abgleich, 49/49 Zeilen); diese Fassung ist damit die Obermenge. Beim Zusammenführen des zweiten PR: diese Fassung behalten und nur neuere Codex-Zeilen ergänzen. |
 | Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt `de29cb4` (B-15) |
-| Teststand | `pnpm check` am 05.12.2026 auf `edd4dd1`: TypeScript, ESLint, Build, **1000/1000 Tests bestanden**, 0 übersprungen (lokal, Container). |
+| Teststand | `pnpm check` am 06.12.2026 (C-08): TypeScript, ESLint, Build, **1007/1007 Tests bestanden**, 0 übersprungen (lokal, Container). |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -33,7 +33,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 ### Offen (Überblick, Details in B und C)
 
 - Frontend: CAPPATEX-Designstudio (Canva/Printify-Stil), AB3D-Unterseiten, Konto-, Galerie-
-  und Rechtsseiten je Marke, Login-Oberfläche, Checkout-Oberflächen, Barrierefreiheit/SEO-Feinschliff.
+  und Rechtsseiten je Marke, Login-Oberfläche, Barrierefreiheit/SEO-Feinschliff (Checkout-Oberflächen: erledigt in C-08).
 - Backend: D1/R2-Sicherung, Migration 0016, Printify-Nachweise (laufen **21./22.12.2026** ab),
   Live-Abnahme Shopify/Printify, AB3D-Angebots- und Zahlungsablauf, Kundenlogin, Hosting/Domains.
 
@@ -72,7 +72,7 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-05 | P1 | offen | Betreiberbereich `/betrieb` und `/cappatex/betrieb` benutzerfreundlicher (nur Oberfläche) | `app/betrieb/*.tsx`, `app/cappatex/betrieb/*.tsx` | X-06 | Keine Änderung an Rechten/Freigabelogik |
 | C-06 | P1 | teilweise | Konto, Sammlung, Gestaltungen, Galerien, Kontakt, Recht je Marke modernisieren | **Erledigt:** Rechtscenter je Marke (`/recht` AB3D, neu `/cappatex/recht/*` mit gleichem Rechtstext im CAPPATEX-Rahmen), mobiler Überlauf AGB behoben, CAPPATEX-Links auf eigene Rechtsseiten, Galerie-Fehlerzustand mit „Erneut versuchen“, CAPPATEX-Schrift auf Kontakt/Galerie. **Offen:** Konto, Sammlung, Gestaltungen (nur mit Login sichtbar) | B-07 für Rechtstexte | Visuelle Prüfung mit echtem Login durch Betreiber (B-14) |
 | C-07 | P1 | Oberfläche fertig, **nicht aktiv** | Login-Oberfläche je Marke (E-Mail-Code; ChatGPT als Übergang) | `app/login/email-code-login.tsx`, `app/login/auth-client.ts`, `app/login/login-page.tsx`, `app/login/login.css`, `app/anmelden/page.tsx`, `app/cappatex/anmelden/page.tsx`, `app/sign-in-link.ts`, Header/Teaser-Links | X-07 (Endpunkte D.4) | Seiten `/anmelden` und `/cappatex/anmelden` (noindex, nicht verlinkt). Alle Anmelde-Links laufen über `signInHref()`; Umschalten erst mit `EMAIL_CODE_LOGIN_LIVE = true` nach X-07-Abnahme. Ohne Backend zeigt die Seite ehrlich „noch nicht freigeschaltet“ und den bisherigen Login. 6 Komponententests. |
-| C-08 | P1 | offen | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, CAPPATEX-Checkout-UI | X-04, X-05 | Nutzt bestehende Fehlercodes (D.2) |
+| C-08 | P1 | erledigt (Oberfläche) | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, `app/shop-experience.tsx`, `app/checkout-feedback.ts`, `app/cappatex/vorbereitung/[id]/*`, `app/cappatex/cappatex-preparation-panel.tsx` (nur Überschriftenebene) | X-04, X-05 (Live-Abnahme) | **Erledigt 06.12.:** AB3D-Warenkorb mit Schrittanzeige, Zeilensummen, Entfernen, Mengengrenze 20 wie Route, Zusammenfassung „Richtwert“, Zustimmung mit Erklärung statt stummem Knopf, jeder D.2-Fehlercode mit passendem nächsten Schritt, Zurück-Taste nach Shopify hängt nicht mehr; CAPPATEX-Prüfseite zweispaltig mit Bestellübersicht, Schritten, Fehler-Aktion (Anmelden/Kontakt/erneut prüfen), Fokus auf Fehlermeldung. Keine Route, kein Preis, keine Sperre geändert. axe 0 Treffer (18 Zustände), 7 neue Tests. **Offen:** Live-Abnahme mit echtem Shopify (X-04/X-05) |
 | C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
 | C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. B-15 umgesetzt: Handy zeigt zuerst ein aus dem 3D-Modell gerendertes Standbild (20 KB), Startseite mobil 93 statt ~60. **Offen:** Bildvarianten, Messung auf echten Geräten | – | Lighthouse lokal dokumentiert, keine Regressionen |
 
@@ -162,6 +162,12 @@ nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine a
 4. **Vorhanden:** Variantenprüfung, Rechtszustimmung (`terms_required`), HMAC-Prüfung, Idempotenz.
 5. **Fehlt:** Live-Nachweise, freigegebene Preise (B-08), Versandprofile (B-09), Testbestellung (B-11).
 6. **Frontend:** C-08 nutzt die Fehlercodes aus D.2; Warenkorb-UI bleibt clientseitig ohne Preisberechnung.
+   **Hinweis Claude (C-08, 06.12.):** Umgesetzt in `app/checkout-feedback.ts` (Code → Text + nächster Schritt; ein Test liest alle
+   Codes direkt aus beiden Routen und `app/cappatex-prepared-checkout.ts`, neue Codes fallen dort auf). Die Warenkorb-Summen sind
+   reine Anzeige aus Katalogpreisen und als „Richtwert“ beschriftet. Die Versandregel (CHF 9, frei ab CHF 80) steht heute doppelt:
+   in `app/shop-experience.tsx` (Anzeige) und in `app/api/shopify/checkout/route.ts` (`estimated_total_cents`). Sobald B-09 bestätigt
+   ist, bitte einen Wert aus einer Quelle liefern (z. B. im Katalog-Endpunkt); Claude stellt die Anzeige dann darauf um.
+   Die Mengengrenze 20 pro Zeile ist in der Oberfläche jetzt gleich wie in der Route (`MAX_CART_QUANTITY`).
 7. **Zugänge:** Shopify Admin (Märkte, Versand, Webhooks).
 8. **Betreiber:** Preise, Versand, Testbestellung freigeben.
 9. **Risiken:** Preisabweichung Anzeige ↔ Checkout; doppelte Verarbeitung von Webhooks.
@@ -347,6 +353,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).
 - 06.12.2026 – Abgleich mit PR #10 (`3f78aa5`): Codex-Status zu X-07 (Login-Backend, standardmässig aus), D.4-Präzisierung, B-10a (Anbieterempfehlung) und Backup-Prüfer wortgleich übernommen; Projektstand-Tabelle aktualisiert (Claude).
 - 05.12.2026 – B-15 umgesetzt (`edd4dd1`): Startseite AB3D auf dem Handy mit Standbild (`public/models/ab3d-ribbed-vase-poster.webp`, aus dem GLB gerendert) und Knopf „In 3D drehen“; Computer unverändert. Lighthouse mobil Startseite 54–63 → 93; Teststand 1000/1000 (Claude).
 - 05.12.2026 – C-10 (`97ca636`): Barrierefreiheit (axe 0 Treffer), Performance (3D verzögert, Schrift-Preload), schema.org je Marke, Messprotokoll `docs/QUALITAET-C10.md`, B-15 neu; Teststand 999/999 (Claude).
