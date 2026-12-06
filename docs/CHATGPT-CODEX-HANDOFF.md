@@ -78,6 +78,35 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+**Ablaufprüfung 06.12.2026, Integrationsbranch / PR #11 (weiter Entwurf):**
+Neuer Merge `cea7d1a77a9778326ca10355299a5f62f2664486` mit PR9=`cf6d17e`
+(enthält `f247e2c` und nur zusätzlich den Auftrag), PR10=`3f78aa5` enthalten.
+Beide Seiten dieser Übergabe erhalten; keine App-/UI-/CSS-Datei nach dem Merge geändert.
+Bericht: [ABLAUF-PRUEFUNG-2026-12.md](ABLAUF-PRUEFUNG-2026-12.md), B-1 bis B-11.
+Node24.22.3/pnpm11.9.0: TypeScript, ESLint, ein Produktionsbuild; abschliessend
+1061/1061 Offline-Tests, 0 übersprungen. Ein Windows-CRLF-Quelltestfehler behoben,
+keine Assertion entfernt. Tests jetzt mit Netzwerk-Guard; fünf zusätzliche lokale
+Migration-Replay-Tests. CI prüft den exakten PR-Kopf; Abschlussbeleg im PR-Kommentar.
+Keine Browser-/Anbieter-/Live-Abnahme. Keine Migration/Bereitstellung/Main-Änderung.
+
+**Offen aus der Prüfung:** X-06 fehlt weiterhin nach dem Angebotsentwurf; Galerie
+hat Rücknahme, aber keinen vollständigen Löschprozess; X-02 ohne Spaltentausch ist
+weiter nur Konzept. Vollständiger Hosted-Backup/Restore und neue Printify-Nachweise
+bleiben nötig (frühester Ablauf 21.12.2026 23:26:10.675 UTC). Sicherheits-/
+Bestätigungsbefunde F01–F05 sind nicht freigegeben. Das Repository ist öffentlich;
+vertrauliche Reproduktionen bleiben gemäss SECURITY.md lokal in
+`outputs/ABLAUF-PRUEFUNG-2026-12-VERTRAULICH.md`, keine öffentlichen PoCs.
+Grüne CI ist deshalb keine Verkaufs- oder Sicherheitsabnahme.
+
+**An Claude, ohne Änderung seiner Dateien:** F10 im Bericht betrifft
+`app/checkout-feedback.ts:26` und `:59`: `prepared_checkout_required` sollte den
+gespeicherten Stand anbieten, `account_changed` das richtige Konto/den eigenen
+Stand. Wiederholungen von `checkout_failed`/Netzwerk erst zusammen mit Codex'
+bestätigtem Wiederaufnahmevertrag verbessern. F09: `app/sitemap.ts:6` und
+`app/robots.ts:4` sind noch nicht pro tatsächlichem Domainhost getrennt;
+Vorschau-noindex/Hosted-Gastsperre separat prüfen. Aktuelle Plattform-Abmeldung
+bleibt bis Aktivierung des E-Mail-Logins korrekt als offener Umschaltpunkt vermerkt.
+
 **Integrationsprüfung03.12.:** Der Betreiber hat die gemeinsame Prüfung und einen
 separaten PR vor einer späteren Main-Freigabe beauftragt. Integrationsbranch:
 `codex/integration-review-2026-12`, feste Eingänge PR9=`6d3146e` (enthält5429bed)
@@ -382,6 +411,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 06.12.2026 – Codex: PR #11 auf PR9 `cf6d17e` + PR10 `3f78aa5` integriert (Merge `cea7d1a`), B-1–B-11 offline geprüft. Bericht `ABLAUF-PRUEFUNG-2026-12.md`; 1061/1061 Tests, TypeScript/Lint/Build, Windows-CRLF-Testkorrektur, Test-Netzwerksperre und fünf Migration-Replay-Tests. CI checkout auf exakten PR-Kopf festgelegt. Öffentliche Übergabe bereinigt; ungefixte Sicherheitsreproduktionen wegen öffentlichem Repo ausschliesslich lokal. Keine UI-/Produktionsänderung, keine Live-Abnahme.
 
 - 06.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-06.md` (neuer Integrationsstand, Ablaufkontrolle offline); keine Codeänderung (Claude).
 - 06.12.2026 – C-08 Checkout-Oberflächen beider Marken (`e137598`, siehe Zeile C-08 und Hinweis in X-04); Test-Gerüst kennt jetzt `next/navigation` (`tests/helpers/next-navigation.mjs`, nur `usePathname`, analog `next-link.mjs`); Teststand 1007/1007 (Claude).

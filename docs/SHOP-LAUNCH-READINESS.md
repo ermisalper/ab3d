@@ -1,5 +1,14 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
+Aktuelle Integrationsprüfung **06.12.2026**:
+[Ablaufprüfung B-1 bis B-11](ABLAUF-PRUEFUNG-2026-12.md), Merge `cea7d1a`
+mit Frontend `cf6d17e` und Backend `3f78aa5`, PR #11 weiterhin Entwurf.
+1061/1061 Offline-Tests, TypeScript, ESLint und ein Produktionsbuild erfolgreich.
+**Keine Verkaufsfreigabe:** zusätzliche offene Befunde, Hosted-Backup/Restore,
+Migrationen, Anbieter- und Browserabnahme fehlen. Ungefixte Sicherheitsdetails
+bleiben lokal; keine Veröffentlichung, Migration oder Lockerung der Sperren.
+Die folgenden Angaben sind historische Prüfstände.
+
 Aktuelle gemeinsame Codeprüfung03.12.2026:
 [Integrationsbericht](INTEGRATION-REVIEW-2026-12-03.md), Branch
 `codex/integration-review-2026-12`, Frontend6d3146e + Backend3f78aa5.
