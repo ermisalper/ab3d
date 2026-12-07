@@ -1,65 +1,62 @@
-# Migration 0016 – risikoärmere Variante (Konzept)
+# Migration 0016 – Entscheidungsvorlage vom 07.12.2026
 
-Stand: 02.12.2026, Ausgangscommit `f504f03` auf `claude/bestandsaufnahme-2026-12`.
-Status: **Konzept. Umsetzung, Prüfung und Ausführung übernimmt ChatGPT/Codex (Aufgabe X-02).**
-Keine Produktionsmigration ohne nachgewiesene D1-Sicherung, Rückspielweg und Freigabe.
+**Beide Varianten lokal geprüft, keine Produktionsfreigabe.** Kein vorhandenes SQL,
+Schema, Snapshot oder Journal wurde umgeschrieben. Der frühere Konzeptstand vom
+02.12. ist durch diese Entscheidungsvorlage ersetzt.
 
-## Ausgangslage (im Repository geprüft)
-
-| Punkt | Befund | Quelle |
+| Variante | Vorteil | Risiko / Bedingung |
 | --- | --- | --- |
-| Inhalt 0016 | 1) neue Tabelle `ai_usage_admissions` mit 2 Indizes, 2) Spaltentausch `accounts.token_balance` (ADD Kopie DEFAULT 0 → UPDATE → DROP → RENAME) | `drizzle/0016_powerful_tenebrous.sql` |
-| Ursprünglicher Default | `token_balance integer DEFAULT 2 NOT NULL` | `drizzle/0000_lucky_ulik.sql`, Snapshots 0000–0015 |
-| Aktuelles Drizzle-Schema | `.default(0)` | `db/schema.ts:7`, Snapshot 0016 |
-| Kontoerstellung | **Ein einziger** Produktionspfad: `ensureAccount()` setzt `token_balance` **explizit auf 0** (`INSERT … VALUES (?, ?, 0, 'free', 'inactive', …) ON CONFLICT(email) DO UPDATE` ohne Guthabenänderung). Alle Routen (`/api/account`, `/api/meshy`, `/api/cappatex`, `/api/cappatex/upload`, `/api/cappatex/artwork/[id]`, `/api/design-agent`, `/api/assistant`, `/api/shopify/checkout`) rufen diese Funktion auf. Weitere `INSERT INTO accounts` gibt es nur in Tests. | `db/account.ts:33–51`, `grep` über `app/`, `db/`, `worker/` |
-| Wurde 0016 produktiv ausgeführt? | Laut Repository-Dokumentation **nein**: „Produktionsmigrationen 0014–0016 blockiert“ (fehlende D1-Sicherung). **Ein direkter Nachweis aus der Produktionsdatenbank liegt mir nicht vor.** | `docs/CLAUDE-HANDOFF.md`, `docs/NEXT-MANUAL-STEPS.md` |
-| Vorhandene Tests | Legacy-Datenbank (0000–0015) mit Guthaben, Ledger, Abos, Aufträgen, Designs, Snapshots, Tokenkäufen; prüft Erhalt aller Zeilen, Fremdschlüssel, Rollback bei Abbruch und neuen Default 0 | `tests/account-enrollment.test.mjs` |
+| A: vorhandene 0016 unverändert | Historie und Schema bleiben identisch, DB-Default wird 0 | Spaltenkopie/UPDATE/DROP/RENAME benötigt unterstützte atomare Ausführung und vollständigen Restore; bei Abbruch ohne Transaktion gefährlich |
+| B: nur ai_usage_admissions und zwei Indizes | Kein Schreiben an bestehenden Kontoguthaben, keine Änderung der accounts-Tabelle | DB-Default bleibt 2; jeder produktive Konto-Insert muss weiterhin ausdrücklich 0 setzen; nur nach nachgewiesener, noch nirgends angewendeter 0016/0017/0018-Historie und Betreiberentscheidung |
 
-**Folgerung:** Der Spaltentausch ist für die Regel „neue Konten starten mit 0 Tokens“ **nicht nötig**,
-weil der einzige Erstellungsweg 0 explizit schreibt. Der Tausch bringt aber das grösste Risiko
-(DROP/RENAME auf der Tabelle mit allen Guthaben, abhängig von der atomaren Ausführung beim Hosting).
+**Empfehlung bedingt:** B, falls die Nichtanwendung verlässlich nachgewiesen ist
+und alle Umgebungen kontrolliert konsistent umgestellt werden können. Andernfalls
+historische Migrationen erhalten; keine Journal-Einträge löschen oder Nummern
+überspringen. Eine neue Alternative für bereits angewendete Historie muss gesondert
+abgestimmt werden. B ist kein sofort ausführbarer Produktionsauftrag.
 
-## Empfohlene Variante „0016 ohne Spaltentausch“
+## Tatsächlich ausgeführte lokale Prüfung
 
-1. **Vorab-Nachweis (Pflicht, nur lesend):** In der Produktionsdatenbank die Migrationshistorie
-   lesen (Tabelle der angewendeten Migrationen des Hostings bzw. `__drizzle_migrations`/`d1_migrations`)
-   und `PRAGMA table_info(accounts)` prüfen. Erwartet: 0014–0016 **nicht** angewendet,
-   `token_balance` mit Default `2`. Ergebnis datiert dokumentieren.
-   - Falls 0016 doch angewendet wurde: **nichts umschreiben**, stattdessen Stand dokumentieren
-     und das Vorgehen neu abstimmen.
-2. **SQL:** `0016_powerful_tenebrous.sql` auf die Tabelle `ai_usage_admissions` mit ihren
-   beiden Indizes reduzieren. Das ist zulässig, **weil 0016 nachweislich nirgends angewendet wurde**
-   (lokale Entwicklungsdatenbanken neu aufsetzen). Alternativ, falls die Historie unverändert
-   bleiben soll: 0016 unverändert lassen und **nicht** anwenden, sondern eine neue 0017 nur mit
-   `ai_usage_admissions` anlegen – dann muss 0016 aus dem Journal entfernt werden. Empfehlung:
-   0016 selbst reduzieren (eine Datei, keine verwaiste Migration).
-3. **Drizzle-Schema und Snapshot konsistent halten:**
-   - Variante B1 (empfohlen): `tokenBalance: integer("token_balance").notNull()` **ohne** `.default()`.
-     Damit muss jeder Insert über Drizzle einen Wert angeben. Snapshot 0016 entsprechend
-     (kein Default) erzeugen, damit `drizzle-kit generate` keinen erneuten Spaltentausch vorschlägt.
-     Den tatsächlich vorhandenen Datenbank-Default `2` in einem Kommentar in `db/schema.ts` und
-     hier dokumentieren (bewusste, dokumentierte Abweichung, kein Wert wird je implizit genutzt).
-   - Variante B2: `.default(2)` im Schema, exakt wie die Datenbank. Ehrlich, aber missverständlich
-     („Start mit 2 Tokens“); nur mit deutlichem Kommentar.
-4. **Absicherung im Code:** `ensureAccount()` bleibt der einzige Erstellungsweg und schreibt 0 explizit.
-5. **Kein** UPDATE/DROP/RENAME auf `accounts`. Bestehende Guthaben, `token_ledger` und alle
-   abhängigen Tabellen bleiben unberührt.
+`scripts/migration-0016-candidate.mjs` liefert beide Kandidaten ausschliesslich im
+Speicher: SQL, vorgeschlagene Schemaquelle, Snapshots0016–0018 und bestehendes
+Journal. Kein Datei-Schreiben, keine DB-Verbindung und keine Hosting-Aufrufe.
 
-## Geplante Regressionstests (für X-02)
+`tests/account-enrollment.test.mjs` prüft mit echten SQLite-Datenbanken:
 
-- Legacy-DB 0000–0015 + reduzierte 0016: alle Tabellen inkl. Guthaben und Historie byte-gleich
-  (vorhandenes `tableSnapshots`-Muster wiederverwenden), `foreign_key_check` leer.
-- `ensureAccount()` auf Legacy-DB mit Default 2: neues Konto hat **0**; zweiter Aufruf ändert
-  ein bestehendes Guthaben (z. B. 73) **nicht**.
-- Quellcode-Wächter: Jeder `INSERT INTO accounts` ausserhalb von `tests/` muss `token_balance`
-  explizit enthalten (scheitert, wenn jemand einen Insert ohne Wert ergänzt).
-- Drizzle-Konsistenz: `drizzle-kit generate` (bzw. Snapshot-Vergleich) erzeugt nach der Änderung
-  keine neue Migration.
-- Die bestehenden Tests zu Rollback und Spaltentausch werden auf die neue Variante angepasst,
-  **nicht** entfernt: Der Rollback-Test prüft künftig die Tabellenerstellung.
+- A und B auf Legacy0000–0015 mit bestehenden Konten, Guthaben73/4/8/0, Abos,
+  Ledger, Anfragen, Designs, Vorbereitungen, Snapshots und Tokenkäufen;
+  vorhandene Zeilen bleiben identisch, Fremdschlüssel intakt.
+- Tatsächliches `ensureAccount()` erzeugt in beiden Varianten neue Konten mit0
+  Tokens und erhält73 Tokens bei wiederholter Anmeldung.
+- A: impliziter DB-Insert erhält0. B: impliziter Insert erhält weiterhin2;
+  dieser Unterschied wird ausdrücklich getestet, nicht verschwiegen.
+- Abbruch/Rollback an jeder SQL-Anweisungsgrenze stellt Schema und Daten wieder her.
+- Lokales Hash-Journal verhindert doppelte Ausführung und verweigert geändertes SQL
+  unter derselben Migrationskennung; Journal und Daten bleiben bei Konflikt erhalten.
+  Dieses Testjournal ersetzt keinen Nachweis des tatsächlichen Hosting-Runners.
+- Nachfolgende0017/0018 lassen sich in beiden lokalen Varianten anwenden.
+- Kandidaten-Schema und alle betroffenen Snapshots tragen denselben DB-Default;
+  UUID-Verkettung und Journal-Reihenfolge bleiben erhalten. Kein Default auslassen,
+  während die reale DB weiterhin2 meldet: das wäre ein Schemaunterschied.
 
-## Voraussetzungen vor jeder Produktionsausführung
+Bestehende Tests für die aktuelle Variante A bleiben vollständig bestehen.
+Keine produktive Guthabenänderung, kein Drizzle-Generate gegen Produktionsdaten.
+Für B wird `.default(2)` nur im Vorschlag verwendet, nicht in `db/schema.ts`.
+Die Regel »neue Konten0« bleibt im expliziten Konto-Insert; zusätzliche Insert-Pfade
+müssen vor einer Umstellung ausgeschlossen und durch Tests begrenzt werden.
 
-- Vollständige D1-Sicherung mit Kennung und Zeitpunkt, getesteter Rückspielweg (Betreiber + X-01).
-- Reihenfolge 0014 → 0015 → 0016 gemäss Hosting-Mechanismus, atomar je Migration.
-- Freigabe durch den Betreiber.
+## Benötigte Betreiberentscheidung und Ausführungsbelege
+
+1. Unterstützte vollständige D1- und R2-Sicherung mit Kennung, Prüfsummen und
+   erfolgreich getestetem Rückspielweg. Git/Build/Site-Version genügt nicht.
+2. Nur lesend: tatsächlicher Migrationsstand und `PRAGMA table_info(accounts)` in
+   jeder betroffenen Umgebung. Bei fehlender oder widersprüchlicher Historie stoppen.
+3. Entscheidung A oder B. Bei B erst einen separaten überprüfbaren Änderungsstand
+   für SQL, Schema, Snapshots und Journal erzeugen; keine bereits angewendete Datei ändern.
+4. Ausführung0014–0018 gemäss bestätigtem Runner und atomaren Grenzen; eigene Freigabe.
+5. Danach Zeilenzahlen/Prüfsummen, Guthaben, Ledger, Fremdschlüssel und neues Konto0
+   prüfen. Bei Abweichung keine automatische Korrektur, sondern unterstützter Restore.
+
+**Nicht verifiziert:** Hosted-Transaktionen, tatsächliche Migrationshistorie,
+vollständige Produktionssicherung und Restore. Keine dieser lokalen Prüfungen
+belegt die Einsatzbereitschaft der Produktion.

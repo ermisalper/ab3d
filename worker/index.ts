@@ -73,6 +73,18 @@ const worker = {
     secured.headers.set("X-Content-Type-Options", "nosniff");
     secured.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     secured.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    // Observation only until the real hosting/viewer/checkout paths are reviewed.
+    // No reporting endpoint: keep diagnostic URLs out of third-party collectors.
+    secured.headers.set("Content-Security-Policy-Report-Only", [
+      "default-src 'self'", "base-uri 'self'", "object-src 'none'",
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com",
+      "style-src 'self' 'unsafe-inline'", "font-src 'self'",
+      "img-src 'self' data: blob: https://cdn.shopify.com https://assets.meshy.ai https://images.printify.com",
+      "connect-src 'self' https://assets.meshy.ai https://cdn.shopify.com https://www.gstatic.com",
+      "worker-src 'self' blob:", "media-src 'self' blob:", "frame-src 'self'",
+      "frame-ancestors 'self' https://chatgpt.com",
+      "form-action 'self' https://1hagfh-b0.myshopify.com",
+    ].join("; "));
     return secured;
   },
 };

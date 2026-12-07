@@ -12,6 +12,7 @@ import { shopifyStorefrontConfig, shopifyStorefrontRequest } from "../../../shop
 import { readPreparation } from "../../../cappatex-preparation-storage";
 import { validatePreparedCheckout } from "../../../cappatex-prepared-checkout";
 import { shippingReleaseBinding, shippingReleaseForBasket } from "../../../cappatex-shipping";
+import { checkoutPending } from "../../../checkout-pending";
 
 const CART_CREATE = `mutation CappatexCartCreate($input: CartInput!) {
   cartCreate(input: $input) {
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
       if (!saved) return error(409, "preparation_not_ready", "Der Gestaltungsstand ist nicht verfügbar oder gehört nicht zu deinem Konto.");
       const checked = await validatePreparedCheckout(saved, user.email);
       if (!checked.ok) return error(409, checked.code, checked.reason);
-      snapshot = { schemaVersion: 2, id: `CPS-${crypto.randomUUID().replaceAll("-", "")}`, email: user.email,
+      snapshot = { schemaVersion: 2, id: `CPS-${(await sha256(JSON.stringify([user.email, saved.id]))).slice(0, 32)}`, email: user.email,
         designId: saved.sides[0].designId, preparation: saved, preparationSha256: await sha256(JSON.stringify(saved)),
         profile: checked.profile, variant: checked.variant, quantity: saved.quantity, country: saved.country,
         unitPriceCents: checked.unitPriceCents, currency: checked.currency, shippingRelease: checked.shippingRelease,
@@ -101,9 +102,17 @@ export async function POST(request: Request) {
       shippingRelease: await shippingReleaseBinding(shipping), legalVersion: LEGAL_VERSION, consentAt: Date.now() };
     motifLabel = `${Math.round(geometry.widthMm!)} × ${Math.round(geometry.heightMm!)} mm · ${variant.area.position}`;
     }
+    if (snapshot.schemaVersion === 2) {
+      const existing = await env.DB.prepare(`SELECT id FROM cappatex_snapshots WHERE email=?
+        AND json_valid(payload_json) AND json_extract(payload_json,'$.preparation.id')=? LIMIT 1`)
+        .bind(user.email, snapshot.preparation.id).first();
+      if (existing) return checkoutPending();
+    }
     const payloadJson = JSON.stringify(snapshot);
-    await env.DB.prepare("INSERT INTO cappatex_snapshots (id,email,design_id,payload_json,payload_sha256,created_at) VALUES (?,?,?,?,?,?)")
+    const claim = await env.DB.prepare("INSERT INTO cappatex_snapshots (id,email,design_id,payload_json,payload_sha256,created_at) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING")
       .bind(snapshot.id, user.email, snapshot.designId, payloadJson, await sha256(payloadJson), snapshot.consentAt).run();
+    if (claim.success !== true || ![0, 1].includes(claim.meta?.changes)) throw new Error("checkout_not_saved");
+    if (claim.meta.changes === 0) return checkoutPending();
     const response = await shopifyStorefrontRequest<{
       data?: { cartCreate?: { cart?: CappatexCheckoutCart; userErrors?: unknown[]; warnings?: unknown[] } }; errors?: unknown[];
     }>(CART_CREATE, { input: {
@@ -118,15 +127,16 @@ export async function POST(request: Request) {
     } });
     const cart = response.data?.cartCreate?.cart;
     if (response.errors?.length || response.data?.cartCreate?.userErrors?.length || !cart) throw new Error("cart_failed");
-    if (response.data?.cartCreate?.warnings?.length || !cartMatchesSnapshot(cart, snapshot)) {
-      return error(409, "cart_changed", "Shopify hat Warenkorb, Preis oder Verfügbarkeit geändert. Bitte starte den Checkout erneut.");
+    const warnings = response.data?.cartCreate?.warnings;
+    if ((warnings !== undefined && (!Array.isArray(warnings) || warnings.length)) || !cartMatchesSnapshot(cart, snapshot)) {
+      return error(409, "cart_changed", "Shopify hat Warenkorb, Preis oder Verfügbarkeit geändert. Bitte kontaktiere uns vor einem neuen Versuch.");
     }
     const checkoutUrl = new URL(cart.checkoutUrl);
     if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== shopifyStorefrontConfig().domain
       || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port || checkoutUrl.hash) throw new Error("checkout_url_invalid");
     const committed = await env.DB.prepare("UPDATE cappatex_snapshots SET cart_id = ?, state = 'checkout_created' WHERE id = ? AND state = 'prepared'")
       .bind(cart.id, snapshot.id).run();
-    if (!committed.meta.changes) throw new Error("checkout_not_saved");
+    if (committed.success !== true || committed.meta?.changes !== 1) throw new Error("checkout_not_saved");
     return Response.json({ checkoutUrl: checkoutUrl.toString(), snapshotId: snapshot.id }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return error(502, "checkout_failed", "Der Checkout konnte nicht sicher vorbereitet werden. Bitte versuche es später erneut.");

@@ -1902,13 +1902,59 @@ describe("offline immutable multi-side print preparations", { concurrency: false
   });
 
   test("multiple prepared line items share only this request's fresh catalog reads", async () => {
-    const { candidate, id } = await readyPrepared(); approvePrepared(candidate);
-    const first = await preparedSnapshot(id), second = await preparedSnapshot(id);
+    const { candidate, id, front, back } = await readyPrepared(); approvePrepared(candidate);
+    const another = input(front, back); another.requestId = crypto.randomUUID(); another.sides[0].placement.x = .51;
+    const created = await post(another); assert.equal(created.status, 201);
+    const secondId = (await created.json()).id;
+    const first = await preparedSnapshot(id), second = await preparedSnapshot(secondId);
     fixture.requests.splice(0);
     const response = await callWebhook(paidOrder([first, second])); assert.equal(response.status, 200);
     assert.equal((await response.json()).status, "draft_ready"); assert.equal(fixture.orders.length, 1); assert.equal(fixture.uploads.length, 4);
     assert.equal(fixture.requests.filter(r => r.method === "GET" && r.url.includes("/variants.json")).length, 3,
       "One fresh pair of sales/design provider reads plus the legacy availability guard, independent of line count");
+  });
+
+  for (const mode of ["front", "back", "both"]) test(`saved ${mode} checkout permits one handoff across concurrent and later requests`, async () => {
+    const {candidate,id,saved}=await readyPrepared(mode);approvePrepared(candidate,[saved.sides.map(s=>s.position)]);
+    const responses=await Promise.all([preparedCheckout(id),preparedCheckout(id)]);
+    assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+    const retry=await preparedCheckout(id);assert.equal(retry.status,409);
+    const body=await retry.json();assert.equal(body.state,"checkout_pending");assert.equal(body.retryable,false);assert.equal(body.checkoutUrl,undefined);
+    assert.equal(fixture.carts.length,1);assert.equal(fixture.orders.length,0);
+  });
+
+  test("an uncertain prepared handoff remains reserved on reload and after time passes",async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);
+    fixture.changeCart=()=>{throw new Error("Offline provider timeout");};
+    assert.equal((await preparedCheckout(id)).status,502);
+    fixture.changeCart=undefined;
+    fixture.db.sqlite.prepare("UPDATE cappatex_snapshots SET created_at=1").run();
+    assert.equal((await preparedCheckout(id)).status,409);assert.equal(fixture.carts.length,1);
+    runtime.actor="other@example.test";assert.notEqual((await preparedCheckout(id)).status,200);
+    assert.equal(fixture.carts.length,1);
+  });
+
+  test("historical prepared receipts also prevent another provider handoff",async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);await preparedSnapshot(id);
+    fixture.db.sqlite.prepare("UPDATE cappatex_snapshots SET id=?").run(`CPS-${"b".repeat(32)}`);
+    assert.equal((await preparedCheckout(id)).status,409);assert.equal(fixture.carts.length,1);
+  });
+
+  for(const phase of ["INSERT INTO cappatex_snapshots","UPDATE cappatex_snapshots SET cart_id"]) test(`prepared checkout requires confirmed storage at ${phase}`,async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);
+    const prepare=fixture.db.prepare.bind(fixture.db);
+    fixture.db.prepare=sql=>{
+      const initial=prepare(sql);
+      if(!sql.startsWith(phase))return initial;
+      const bind=initial.bind;
+      initial.bind=(...args)=>{const statement=bind(...args),run=statement.run.bind(statement);
+        statement.run=async()=>({...await run(),success:false});return statement;};return initial;
+    };
+    assert.equal((await preparedCheckout(id)).status,502);
+    fixture.db.prepare=prepare;
+    assert.equal((await preparedCheckout(id)).status,409);
+    assert.equal(fixture.carts.length,phase.startsWith("INSERT")?0:1);
+    assert.equal(fixture.orders.length,0);
   });
 
   for (const mode of ["front", "back", "both"]) test(`approved ${mode} preparation reaches exactly one order with exact full-canvas files and centred placement`, async () => {

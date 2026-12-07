@@ -2,6 +2,9 @@ import { env } from "cloudflare:workers";
 import { ensureAccount } from "../../../../db/account";
 import { getChatGPTUser } from "../../../chatgpt-auth";
 import { LEGAL_VERSION } from "../../../legal-version";
+import { sha256 } from "../../../cappatex-artwork";
+import { checkoutPending } from "../../../checkout-pending";
+import { CONFIRMED_CART_FIELDS, confirmedStorefrontCart, type StorefrontCart } from "../../../shopify-checkout-confirmation";
 import { isJsonObject, readRequestJson, RequestJsonError } from "../../../request-json";
 import {
   fetchShopifyCollection,
@@ -13,7 +16,7 @@ import {
 const CART_CREATE = `#graphql
   mutation Ab3dCartCreate($input: CartInput!) {
     cartCreate(input: $input) {
-      cart { id checkoutUrl }
+      cart { ${CONFIRMED_CART_FIELDS} }
       userErrors { field message code }
       warnings { message code }
     }
@@ -23,7 +26,7 @@ const CART_CREATE = `#graphql
 type CartCreatePayload = {
   data?: {
     cartCreate?: {
-      cart?: { id?: string; checkoutUrl?: string };
+      cart?: StorefrontCart;
       userErrors?: Array<{ message?: string }>;
       warnings?: unknown[];
     };
@@ -69,6 +72,9 @@ export async function POST(request: Request) {
     requested.push({ productHandle: item.productHandle, variantId: item.variantId, quantity: item.quantity });
   }
 
+  if (typeof body.requestId !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.requestId))
+    return error(400, "invalid_request", "Die Checkout-Kennung fehlt oder ist ungültig. Bitte kontaktiere uns, bevor du den Checkout erneut startest.");
+
   try {
     const [user, catalog] = await Promise.all([
       getChatGPTUser(),
@@ -95,7 +101,19 @@ export async function POST(request: Request) {
       normalized.push({ ...item, ...catalogItem, unitPriceCents });
     }
 
-    const sessionId = `CHK-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+    const sessionId = `CHK-${(await sha256(JSON.stringify([user?.email || null, body.requestId.toLowerCase()]))).slice(0, 16).toUpperCase()}`;
+    const now = Date.now();
+    const shippingCents = subtotalCents >= 8_000 ? 0 : 900;
+    const itemsJson = JSON.stringify(normalized.map(item => ({ productHandle: item.product.handle,
+      productId: item.product.shopifyId, name: item.product.name, variantId: item.variant.id, sku: item.variant.sku,
+      quantity: item.quantity, size: item.variant.size, color: item.variant.color, unitPriceCents: item.unitPriceCents })));
+    // Persist the attempt before contacting Shopify. A duplicate key never retries the mutation.
+    const claim = await env.DB.prepare(`INSERT INTO checkout_sessions
+      (id,account_email,shopify_cart_id,channel,status,items_json,estimated_total_cents,currency,legal_version,created_at,updated_at)
+      VALUES (?,?,?,'ab3d','checkout_pending',?,?,'CHF',?,?,?) ON CONFLICT(id) DO NOTHING`)
+      .bind(sessionId, user?.email || null, `pending:${sessionId}`, itemsJson, subtotalCents + shippingCents, LEGAL_VERSION, now, now).run();
+    if (claim.success !== true || ![0, 1].includes(claim.meta?.changes)) throw new Error("checkout_storage_unconfirmed");
+    if (claim.meta.changes === 0) return checkoutPending();
     const payload = await shopifyStorefrontRequest<CartCreatePayload>(CART_CREATE, {
       input: {
         lines: normalized.map((item) => ({
@@ -122,6 +140,9 @@ export async function POST(request: Request) {
       console.error("AB3D Shopify cart creation not confirmed");
       return error(502, "checkout_failed", "Der sichere Checkout konnte nicht vorbereitet werden.");
     }
+    if (!confirmedStorefrontCart(cart, normalized.map(item => ({ variantId: item.variant.id,
+      quantity: item.quantity, unitPriceCents: item.unitPriceCents })), sessionId, LEGAL_VERSION))
+      return error(502, "checkout_failed", "Der Warenkorb konnte nicht vollständig bestätigt werden. Bitte kontaktiere uns vor einem neuen Versuch.");
 
     const checkoutUrl = new URL(cart.checkoutUrl);
     const { domain } = shopifyStorefrontConfig();
@@ -130,33 +151,9 @@ export async function POST(request: Request) {
       return error(502, "invalid_checkout_url", "Der sichere Checkout konnte nicht geöffnet werden.");
     }
 
-    const now = Date.now();
-    const shippingCents = subtotalCents >= 8_000 ? 0 : 900;
     const saved = await env.DB.prepare(
-      `INSERT INTO checkout_sessions
-        (id, account_email, shopify_cart_id, channel, status, items_json,
-         estimated_total_cents, currency, legal_version, created_at, updated_at)
-       VALUES (?, ?, ?, 'ab3d', 'checkout_created', ?, ?, 'CHF', ?, ?, ?)`,
-    ).bind(
-      sessionId,
-      user?.email || null,
-      cart.id,
-      JSON.stringify(normalized.map((item) => ({
-        productHandle: item.product.handle,
-        productId: item.product.shopifyId,
-        name: item.product.name,
-        variantId: item.variant.id,
-        sku: item.variant.sku,
-        quantity: item.quantity,
-        size: item.variant.size,
-        color: item.variant.color,
-        unitPriceCents: item.unitPriceCents,
-      }))),
-      subtotalCents + shippingCents,
-      LEGAL_VERSION,
-      now,
-      now,
-    ).run();
+      "UPDATE checkout_sessions SET shopify_cart_id=?,status='checkout_created',updated_at=? WHERE id=? AND status='checkout_pending' AND shopify_cart_id=?",
+    ).bind(cart.id, Date.now(), sessionId, `pending:${sessionId}`).run();
     if (saved.success !== true || saved.meta?.changes !== 1) throw new Error("checkout_storage_unconfirmed");
     return Response.json({ checkoutUrl: checkoutUrl.toString(), sessionId }, { headers: { "Cache-Control": "no-store" } });
   } catch (caught) {

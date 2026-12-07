@@ -74,3 +74,14 @@ test("HEAD responses have no body while the optimizer still receives image bytes
   }
   assert.equal(runtime.network,0);
 });
+
+test("application responses expose an observation-only CSP without a reporting service",async()=>{
+  const response=await worker.fetch(new Request("https://site.example.test/"),env(),{});
+  const policy=response.headers.get("Content-Security-Policy-Report-Only");
+  assert.ok(policy);assert.equal(response.headers.has("Content-Security-Policy"),false);
+  for(const directive of ["frame-ancestors 'self' https://chatgpt.com","font-src 'self'","worker-src 'self' blob:",
+    "form-action 'self' https://1hagfh-b0.myshopify.com","'wasm-unsafe-eval'","https://cdn.shopify.com","https://assets.meshy.ai"])
+    assert.ok(policy.includes(directive),directive);
+  assert.doesNotMatch(policy,/report-uri|report-to|'unsafe-eval'/);
+  assert.equal(runtime.network,0);assert.equal(await response.text(),"app");
+});
