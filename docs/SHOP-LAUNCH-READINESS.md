@@ -1,5 +1,12 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
+Nachtrag **07.12.2026**: Backend-Bestätigungsprüfungen ergänzt; F01/F02/F04/F05
+offline erledigt, F03 teilweise. **1127/1127 Tests**, TypeScript, ESLint und
+Produktionsbuild erfolgreich. Siehe Nachtrag der
+[Ablaufprüfung](ABLAUF-PRUEFUNG-2026-12.md). Keine Browser-/Anbieterabnahme,
+Migration oder Bereitstellung. Claudes neuer Kopf `eb68e36` ist noch nicht in
+diesem Prüfstand enthalten. Sämtliche Verkaufs- und Produktionssperren bleiben.
+
 Aktuelle Integrationsprüfung **06.12.2026**:
 [Ablaufprüfung B-1 bis B-11](ABLAUF-PRUEFUNG-2026-12.md), Merge `cea7d1a`
 mit Frontend `cf6d17e` und Backend `3f78aa5`, PR #11 weiterhin Entwurf.

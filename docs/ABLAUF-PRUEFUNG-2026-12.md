@@ -344,3 +344,62 @@ auf den Freigabestatus begrenzt. Nicht als erledigt markieren und nicht live sch
 
 Keine dieser offenen Voraussetzungen wurde durch Eintragen eines Konfigurationswerts
 oder durch die simulierten Anbieterantworten als live erfüllt erklärt.
+
+## Nachtrag 07.12.2026 · Backend-Absicherung
+
+Dieser Nachtrag ersetzt keine historische Abnahme. Ausgangspunkt `e78c45d`,
+weiterhin Integrationsbranch / PR #11 (Entwurf), kein Merge nach main.
+F01/F02/F04/F05 sind implementiert und offline geprüft, F03 teilweise.
+Öffentliche Angaben zu diesen Befunden bleiben auf Status, Commits und Prüfnachweise
+beschränkt; vertrauliche Diagnoseunterlagen bleiben im ignorierten `outputs/`.
+
+| Befund | Status | Commit | Dauerhafter Test | Prüfart |
+| --- | --- | --- | --- | --- |
+| F01 | offline erledigt | `c8adc25` | `tests/shopify-order-session.test.mjs` | tatsächlicher Import und signierter Webhook, lokale SQLite-Transaktionen; Anbieter simuliert |
+| F02 | offline erledigt | `1e7875b` | `tests/shopify-checkout-input.test.mjs` | tatsächliche Route, SQLite und simulierter Storefront |
+| F03 | teilweise; keine vollständige Freigabe | `1e7875b` | `tests/shopify-checkout-input.test.mjs` | Bestätigungsfälle offline; vollständiger Cart-/Wiederaufnahmevertrag offen |
+| F04 | offline erledigt | `1e7875b` | `tests/ai-request-boundaries.test.mjs`, `tests/shopify-checkout-input.test.mjs` | tatsächliche Routen mit lokalen Fixtures |
+| F05 | offline erledigt | `10bc071` | `tests/worker-images.test.mjs` | tatsächlicher Worker und installierter Vinext-Optimizer; ASSETS/IMAGES simuliert |
+
+### Abschliessende Prüfung
+
+- Node **24.22.3**, gepinntes pnpm **11.9.0**, vorhandenes Lockfile; keine neuen Abhängigkeiten.
+- `pnpm dlx pnpm@11.9.0 check`: TypeScript, ESLint und Produktionsbuild erfolgreich;
+  **1127/1127 Tests, 0 fehlgeschlagen, 0 übersprungen**. Gegenüber 1061 sind 66 Tests hinzugekommen.
+- Ein erster kompletter Lauf hatte 1123/1124 erfolgreiche Tests: eine vorhandene
+  D1-Testnachbildung meldete erfolgreiche Speicherung ohne das reale `success`-Feld.
+  Fixture in `tests/cappatex-request-limits.test.mjs` korrigiert; keine Assertion entfernt
+  oder abgeschwächt. Nach weiteren Regressionen vollständigen Check erneut ausgeführt.
+- Je vollständigem Check ein Build; zwei komplette Check-Läufe in diesem Arbeitsschritt.
+  Bestehende Chunk-Grössenwarnung des Builds bleibt, kein Buildfehler.
+- Netzwerk-Guard aktiv; keine echte Generierung, Mail, Zahlung, Bestellung oder Produktion.
+- Lokale Secretprüfung gegen vorhandene Secretwerte ohne Werteausgabe: 0 Treffer.
+  `git diff --check` erfolgreich; Umgebungsdateien und vertrauliche Diagnoseprogramme nicht versioniert.
+- Browser **nicht geprüft**: gespeicherte lokale Zugriffssperre unverändert.
+  Hosting und externe Anbieter **nicht verifiziert**. ASSETS-Bindung vor Bereitstellung
+  tatsächlich prüfen; ohne Bindung bleibt die Bildauslieferung gesperrt.
+- Keine UI-, Migration-, Schlüssel-, Guthaben- oder Gate-Änderung. Keine Produktionsmigration
+  oder Bereitstellung. Bestehende Versand-Schätzwerte sind weiterhin keine genehmigten Tarife.
+
+### Einordnung des neu eingegangenen Claude-Auftrags
+
+Beim letzten Fetch wurde `eb68e36` sichtbar (gegenüber `c407a5f` nur Auftrag/Übergabe).
+`docs/CODEX-AUFTRAG-2026-12-07.md` dort vollständig gelesen. Diese Commits sind noch
+nicht im hier geprüften Integrationsstand enthalten. Keine Übernahme einer fremden
+Browser- oder CI-Aussage als eigene Abnahme.
+
+| Neuer Auftrag | Stand dieses Nachtrags | Noch erforderlich |
+| --- | --- | --- |
+| A: Integration | offen | neuen Claude-Kopf zusammenführen, Übergaben beider Seiten erhalten, gesamten Kopf prüfen |
+| B-1: F01–F05 | teilweise | obige Fixes; F03 abschliessen, Backend-PR-Zuordnung beim nächsten Integrationsschritt abstimmen |
+| B-2: Wiederaufnahme | offen | serverseitiger Vertrag und anschliessend Claude-Zuordnung; keine neuen Wiederholungen freigeben |
+| B-3: CSP | offen | Report-Only-Konzept und getrennte Browser-/Hostingprüfung |
+| B-4: Migration 0016 | offen | lokale Alternativen und Betreiberentscheidung; keine angewendete Migration verändern |
+| B-5: Fertigung | offen | Vertrag nach internem Angebotsentwurf, weiterhin keine automatische Freigabe |
+| B-6: Galerie-Löschen | offen | Aufbewahrungs-/Löschentscheidung und danach koordinierte Umsetzung |
+| B-7: Printify | offen | lesende Erneuerungsprüfung vorbereiten; keine Nachweise oder Fristen verlängert |
+
+Historische Diagnoseprogramme sind keine dauerhaften positiven Regressionstests und
+werden nicht durch Abschwächen ihrer Aussagen auf grün gesetzt. Die oben genannten
+Tests prüfen das erwartete sichere Verhalten. Exact-Head-CI und abschliessender SHA
+werden im Kommentar zu PR #11 nach dem Push dokumentiert.

@@ -78,6 +78,25 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+**Nachtrag 07.12.2026 – Backend-Absicherung auf dem Integrationsbranch:**
+F01, F02, F04 und F05 implementiert und offline geprüft; F03 teilweise,
+noch keine vollständige Freigabe. Abschliessendes `pnpm check` mit Node24.22.3 /
+pnpm11.9.0: TypeScript, ESLint, Produktionsbuild und **1127/1127 Tests**, 0 übersprungen.
+Details zum Prüfstand im Nachtrag von `ABLAUF-PRUEFUNG-2026-12.md`.
+Keine UI-, Migrations-, Schlüssel-, Guthaben- oder Gate-Änderung.
+Der Image-Endpunkt benötigt nun die statische ASSETS-Bindung; deren Hosted-Abnahme
+bleibt vor einer Bereitstellung erforderlich. Kein App-/Netzwerk-Fallback.
+
+**Koordination:** Beim abschliessenden Fetch wurde Claudes neuer Kopf `eb68e36`
+(nur Auftrag/Übergabe gegenüber `c407a5f`) sichtbar. Der neue Auftrag
+`CODEX-AUFTRAG-2026-12-07.md` wurde gelesen, ist in diesem Prüfstand jedoch noch
+nicht integriert oder vollständig ausgeführt. F09/F10 liegen bereits auf Claudes
+Branch; hier kein doppelter UI-Umbau. Nächster Integrationsschritt: diese Commits
+mit beiden Seiten der Übergabe übernehmen und den gemeinsamen Kopf erneut prüfen.
+F03/F10 benötigen weiterhin den abgestimmten Wiederaufnahmevertrag sowie eine
+vollständige Cart-Bestätigung. Bis dahin keine zusätzliche automatische Wiederholung
+in Claudes Oberfläche. Die bisherigen Fehlercodes bleiben unverändert.
+
 **Ablaufprüfung 06.12.2026, Integrationsbranch / PR #11 (weiter Entwurf):**
 Neuer Merge `cea7d1a77a9778326ca10355299a5f62f2664486` mit PR9=`cf6d17e`
 (enthält `f247e2c` und nur zusätzlich den Auftrag), PR10=`3f78aa5` enthalten.
@@ -411,6 +430,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 07.12.2026 – Codex: Backend-Bestätigungsprüfungen und lokale Bildauslieferung abgesichert; F01/F02/F04/F05 offline erledigt, F03 teilweise. 1127/1127 Tests, TypeScript/Lint/Build erfolgreich. Keine UI-/Live-Änderung. Neuer Claude-Auftrag `eb68e36` gelesen und als nächster Integrationsschritt vermerkt; nicht als erledigt dargestellt.
 
 - 06.12.2026 – Codex: PR #11 auf PR9 `cf6d17e` + PR10 `3f78aa5` integriert (Merge `cea7d1a`), B-1–B-11 offline geprüft. Bericht `ABLAUF-PRUEFUNG-2026-12.md`; 1061/1061 Tests, TypeScript/Lint/Build, Windows-CRLF-Testkorrektur, Test-Netzwerksperre und fünf Migration-Replay-Tests. CI checkout auf exakten PR-Kopf festgelegt. Öffentliche Übergabe bereinigt; ungefixte Sicherheitsreproduktionen wegen öffentlichem Repo ausschliesslich lokal. Keine UI-/Produktionsänderung, keine Live-Abnahme.
 
