@@ -78,6 +78,20 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+**Aktueller gemeinsamer Abschlussstand 07.12.2026:** Teil A `517657e` integriert
+exakt Claude `c407a5f`; Teil B auf PR10 `09942d6`, danach Integrations-Merge
+`4603cc5`. Lokal **1175/1175 Tests**, TypeScript/ESLint/Build erfolgreich.
+F01–F05 offline erledigt; F10-Backendvertrag implementiert, UI-Anschluss bleibt
+Claude-Aufgabe: `app/shop-experience.tsx:211` muss eine stabile UUIDv4-requestId
+mitsenden. `app/checkout-feedback.ts:27` und `:51` sowie
+`app/cappatex/vorbereitung/[id]/review.tsx:89` müssen Pending-Antworten aus D.2
+als Kontakt/Abgleich behandeln. **Der AB3D-Kaufknopf ist ohne diesen Anschluss
+noch nicht funktionsfähig; keine Verkaufsfreigabe.** F11 nur Report-Only,
+0016-Entscheidungsvorlage lokal getestet, X-06/B-6 Konzepte und Printify-Prüfliste
+fertig vorbereitet. Keine neuen UI- oder Produktivänderungen.
+Die folgenden datierten Prüfstände bleiben als Historie erhalten; ihr damaliges
+„offen“ ist nicht der aktuelle Status. Finale Exact-Head-CI im Kommentar zu PR11.
+
 **Nachtrag 07.12.2026 – Backend-Absicherung auf dem Integrationsbranch:**
 F01, F02, F04 und F05 implementiert und offline geprüft; F03 teilweise,
 noch keine vollständige Freigabe. Abschliessendes `pnpm check` mit Node24.22.3 /

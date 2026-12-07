@@ -1,5 +1,16 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
+Abschluss des Auftrags **07.12.2026**: Teil A `517657e` (Claude `c407a5f`),
+Teil B aus Backend-PR10 `09942d6` integriert in `4603cc5`.
+**1175/1175 Offline-Tests**, TypeScript, ESLint und Produktionsbuild grün.
+F01–F05 offline erledigt; F10-Serververtrag und F11-Report-Only vorbereitet.
+**Noch keine funktionierende Kaufabnahme:** Claudes AB3D-Checkout-Aufruf muss
+die neue stabile requestId mitsenden; Pending-Antworten brauchen Kontakt/Abgleich
+statt Retry. UI-Dateien nicht verändert. Backup/Restore, Migrationsentscheidung,
+Live-Anbieter und Browserabnahme bleiben offen. Keine Bereitstellung oder Aktivierung.
+Siehe Abschlussnachtrag in [Ablaufprüfung](ABLAUF-PRUEFUNG-2026-12.md).
+Die folgenden Angaben dokumentieren frühere Arbeitsstände desselben Tages.
+
 Nachtrag **07.12.2026**: Backend-Bestätigungsprüfungen ergänzt; F01/F02/F04/F05
 offline erledigt, F03 teilweise. **1127/1127 Tests**, TypeScript, ESLint und
 Produktionsbuild erfolgreich. Siehe Nachtrag der

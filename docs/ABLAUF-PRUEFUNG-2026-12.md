@@ -403,3 +403,85 @@ Historische Diagnoseprogramme sind keine dauerhaften positiven Regressionstests 
 werden nicht durch Abschwächen ihrer Aussagen auf grün gesetzt. Die oben genannten
 Tests prüfen das erwartete sichere Verhalten. Exact-Head-CI und abschliessender SHA
 werden im Kommentar zu PR #11 nach dem Push dokumentiert.
+
+### Abschluss des neuen Auftrags 07.12.2026
+
+Auftrag aus PR9 `eb68e36` vollständig gelesen. Teil A hat ausdrücklich `c407a5f`
+integriert, nicht einen erfundenen neueren Frontendstand. Teil B wurde danach auf
+`codex/backend-launch-2026-12` umgesetzt, Kopf `09942d6981f4df63da8770bf29d1bc7e192deddf`,
+und per Merge `4603cc5` in PR11 übernommen. Beide Übergabeseiten bleiben erhalten.
+Backend-Konflikte stammen teilweise aus den bereits vorher übernommenen Fixes;
+der vollständig geprüfte neue Backendstand ersetzt dort den alten Stand.
+Die vorherige Tabelle „Neuer Auftrag“ ist damit historisch, aktueller Status folgt:
+
+| Auftrag | Stand | Commit / Nachweis | Prüfart |
+| --- | --- | --- | --- |
+| A | erledigt | Merge `517657e289c2f3dd44345937558f8043dc84cd06`, [CI](https://github.com/ermisalper/ab3d/actions/runs/47825972659) | lokales pnpm check und exakte GitHub-Kopfprüfung,1148Tests |
+| B-1 F01–F05 | offline erledigt; keine Live-Freigabe | `21d1713`, `231be2c`, `f44bc59`, `5172f16`; positive Regressionen in bestehenden Backendtests | tatsächliche Handler/Worker, SQLite, simulierte Anbieter; vertrauliche Details nur lokal |
+| B-2 F10 | Server implementiert; UI-Anschluss offen | `5172f16`, D.2 der Übergabe; Checkout-Routen und `app/checkout-pending.ts:2` | Routen-/DB-Tests, kein echter Shopify-Cart |
+| B-3 F11 | Report-Only implementiert; Durchsetzung nicht freigegeben | `01b61af`, `worker/index.ts:78`, `tests/worker-images.test.mjs` | echter Worker mit nachgebildetem App-Handler; keine Browser-/Hosted-Prüfung |
+| B-4 F08/X-02 | Entscheidungsvorlage fertig; Ausführung blockiert | `bf9be5c`, `scripts/migration-0016-candidate.mjs:4`, `docs/MIGRATION-0016-RISIKOARM.md` | echte SQLite-Altbestände, Null-Token-Inserts, Rollback, Replay und Metadatenkonsistenz |
+| B-5 F06 | Konzept/API-Vertrag fertig, keine Implementierung oder Migration beansprucht | `bc0e534`, Übergabe X-06 | bestehende Routen/Angebote gelesen; noch keine Tests für nur vorgeschlagene APIs |
+| B-6 F07 | drei Entscheidungsoptionen vorbereitet, nichts gelöscht | `bc0e534`, Übergabe X-06 / B-6 | bestehende Galerie-/Dateigrenzen und Auftragsreferenzen berücksichtigt; kein Löschlauf |
+| B-7 | nur lesende Prüfliste fertig, Ausführung wartet auf B-03 | `bc0e534`, `docs/PRINTIFY-REVALIDIERUNG-2026-12.md:1` | Profile und vorhandenen Auditor gelesen; tatsächliche Registerwerte offline abgeglichen, Anbieter nicht gelesen |
+
+#### Wiederaufnahme und verbleibender UI-Vertrag
+
+`app/api/shopify/checkout/route.ts:75` verlangt eine UUIDv4-requestId;
+`app/api/cappatex/checkout/route.ts:109` behandelt einen bereits begonnenen
+gespeicherten Stand vorsorglich als Pending. Dieselbe ID/Präparation erzeugt
+keinen zweiten Shopify-Aufruf. Unklare oder alte Versuche werden nicht automatisch
+entsperrt, bezahlt, erstattet oder nochmals erzeugt. Antwort409 trägt weiterhin
+`code="checkout_failed"`, zusätzlich `state="checkout_pending", retryable=false`.
+Das ist eine dokumentierte Erweiterung des Frontendvertrags, keine UI-Abnahme.
+
+**Claude muss noch anschliessen:**
+
+- `app/shop-experience.tsx:211`: requestId einmal je bewusst begonnenem Versuch
+  erzeugen und bei Reload/Timeout/Doppelklick behalten; Kontowechsel und gesperrten
+  Speicher berücksichtigen. Keine automatische neue ID zur Fehlerbehebung.
+- `app/checkout-feedback.ts:27` und `:51`: Pending muss Kontakt/Abgleich anbieten;
+  „erneut versuchen“ ist für diesen Zustand nicht der richtige nächste Schritt.
+- `app/cappatex/vorbereitung/[id]/review.tsx:89`: zusätzliche Pending-Felder aus
+  der Antwort erhalten und entsprechend anzeigen. API-Erfolg nicht aus einem
+  Fehlercode oder aus vorher angezeigter Kaufbereitschaft ableiten.
+
+**Folge:** Ohne diese Frontendänderung wird AB3D vor dem Anbieteraufruf mit400
+abgewiesen. CAPPATEX kann einen ersten bestätigten vorbereiteten Checkout erzeugen,
+aber die Anzeige nach Wiederholung braucht Claudes Anpassung. Kein fertiger
+Verkaufsprozess behauptet. Historischer CAPPATEX-Einseitenvertrag bleibt separat;
+vorbereitete Produkte erzwingen bereits den gespeicherten Stand. Keine Freigabe neuer Produkte.
+
+#### Tatsächliche Tests und Grenzen
+
+- Teil A1148Tests = erwartete1082 +66 bereits zuvor ergänzte Regressionen.
+- Backend abschliessend **1102/1102**, gemeinsame Integration **1175/1175**,
+  jeweils0 übersprungen; TypeScript, ESLint und Produktionsbuild erfolgreich.
+  Die Integration enthält73 zusätzliche Frontend-/Integrationsprüfungen gegenüber
+  dem reinen Backendbranch. Gegenüber Teil A kamen27 Tests hinzu.
+- Node24.22.3 und pnpm11.9.0, vorhandenes Lockfile; kein Paketupdate.
+  Jede vollständige Prüfung baut genau einmal. Gezielte Zusatzprüfungen ohne Build.
+- 15 neue gezielte Regressionen gegen den unveränderten Ausgangscode `3f78aa5`
+  geprüft: **15 erwartete Fehler**; danach ursprüngliche Arbeitsdateien wiederhergestellt
+  und die positiven Tests grün. Keine Assertions zur Umgehung abgeschwächt.
+- Vorherige Diagnoseprogramme privat archiviert; aktive lokale Programme an den
+  neuen Vertrag und die sichere Erwartung angepasst (u.a. bestätigter positiver
+  Kontrollfall), beide mit Exit0. Keine Veröffentlichung dieser Programme.
+- Gezielte Tests umfassen Front/Back/beide Seiten, Parallelität, Neuladen,
+  Zeitablauf, fremdes Konto, historische Snapshots, Anbieter-202, Preise/Mengen,
+  unbestätigte Speicherantworten und unveränderte Guthaben.
+- 0016-Varianten im Speicher: keine SQL-/Schema-/Snapshot-/Journaldatei im
+  produktiven `drizzle/` oder `db/schema.ts` geändert. Keine neue Produktionsmigration.
+- B-5/B-6 sind ausdrücklich Entwürfe, keine getesteten zukünftigen Endpunkte.
+  CSP-Beobachtung ist keine durchgesetzte Schutzgarantie; Quellen/Viewer/Embedding
+  muss Claude im Browser und später auf den tatsächlichen Hosts abnehmen.
+- Browser nicht geprüft, bestehende Sperre nicht umgangen. Keine echte Mail, KI,
+  Zahlung, Bestellung, Produktion oder Anbieterkonfiguration. Kein Deployment,
+  kein Merge nach main, keine Auth-/Schlüssel-/Guthaben-/Gate-Änderung.
+- Abschliessende Diff-/Secretprüfung ohne Werteausgabe; vertrauliche Outputs und
+  .env-Dateien ignoriert. Finale Exact-Head-CI mit SHA/Link im PR11-Kommentar.
+
+Weiterhin vom Betreiber abhängig: vollständiges D1/R2-Backup mit unterstütztem
+Restore, Migrationshistorie/Variante, Mail-/Hosting-/Domain-/Rechts-/Preis-/Versand-
+Entscheidungen, Lösch-/Aufbewahrungsregeln und bestätigter Printify-Lesezugang.
+Printify-Frist nicht verlängert. Keine dieser Bedingungen durch grüne Tests ersetzt.
