@@ -51,7 +51,7 @@ class MemoryD1 {
         return row ? column ? row[column] : { ...row } : null;
       },
       all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-      runSync() { return { meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }; },
+      runSync() { return { success: true, meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }; },
       async run() { return this.runSync(); },
     });
     return statement();
