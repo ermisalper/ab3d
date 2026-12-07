@@ -99,6 +99,7 @@ export default function PreparedReview({ id }: { id: string }) {
     switch (action) {
       case "sign_in": return <a className="cappatex-problem-action" href={signInHref(`/cappatex/vorbereitung/${id}`, "cappatex")}>Anmelden</a>;
       case "contact": return <Link className="cappatex-problem-action" href="/cappatex/kontakt">CAPPATEX kontaktieren</Link>;
+      case "saved": return <Link className="cappatex-problem-action" href="/cappatex/gestaltungen">Meine gespeicherten Gestaltungen</Link>;
       case "reload": return <button type="button" className="cappatex-problem-action" onClick={() => window.location.reload()}>Seite neu laden</button>;
       case "terms": return <button type="button" className="cappatex-problem-action" onClick={() => termsRef.current?.focus()}>Zur Zustimmung</button>;
       default: return null; // "retry" and "recheck": "Weiter zu Shopify" / "Stand erneut prüfen" sit right below the message.

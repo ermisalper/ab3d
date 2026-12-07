@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ShopifyCatalogProduct } from "../shopify-catalog";
+import { PRODUCT_IMAGE_SIZES, shopifyImageSrcSet } from "../shop-image";
 
 export default function FinishedCollection({ products, storeDomain }: { products: ShopifyCatalogProduct[]; storeDomain: string }) {
   return <section className="collection section" id="kollektion">
@@ -7,7 +8,7 @@ export default function FinishedCollection({ products, storeDomain }: { products
       <p>Unsere bestehenden Designs – direkt als fertigen Artikel auswählen.</p></div>
     <div className="product-grid">{products.map(product => <article className="product-card" key={product.id}>
       <a className="product-visual" href={`https://${storeDomain}/products/${encodeURIComponent(product.handle)}`}>
-        {product.image && <img className="product-photo" src={product.image} alt={product.imageAlt} loading="lazy" width="800" height="800" />}
+        {product.image && <img className="product-photo" src={product.image} srcSet={shopifyImageSrcSet(product.image)} sizes={shopifyImageSrcSet(product.image) ? PRODUCT_IMAGE_SIZES.grid : undefined} alt={product.imageAlt} loading="lazy" decoding="async" width="800" height="800" />}
       </a>
       <div className="product-info"><div><p>{product.category}</p><h3>{product.name}</h3></div>
         <strong>{new Intl.NumberFormat("de-CH", { style: "currency", currency: product.currency }).format(product.price)}</strong></div>

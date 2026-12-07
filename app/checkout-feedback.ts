@@ -6,7 +6,7 @@
  * This module never decides whether a purchase is allowed – the server does. It only picks wording
  * and the one action that helps the customer next. No prices, no retries on its own.
  */
-export type CheckoutAction = "retry" | "cart" | "reload" | "terms" | "recheck" | "sign_in" | "contact";
+export type CheckoutAction = "retry" | "cart" | "reload" | "terms" | "recheck" | "sign_in" | "contact" | "saved";
 export type CheckoutProblem = { code: string; message: string; action: CheckoutAction };
 
 /** Client-side codes for failures that never reached a server answer. */
@@ -23,7 +23,8 @@ const AB3D: Record<string, { action: CheckoutAction; message?: string }> = {
   request_too_large: { action: "cart", message: "Dein Warenkorb ist zu gross für einen einzelnen Checkout. Bitte reduziere die Anzahl Artikel." },
   invalid_request: { action: "reload", message: `Der Warenkorb konnte nicht gelesen werden. Bitte lade die Seite neu. ${KEEP}` },
   invalid_origin: { action: "reload", message: `Die Anfrage wurde aus Sicherheitsgründen abgelehnt. Bitte lade die Seite neu. ${KEEP}` },
-  checkout_failed: { action: "retry", message: `Der Shopify-Checkout ist gerade nicht erreichbar. ${KEEP} Bitte versuche es gleich noch einmal.` },
+  // No resume contract yet (handoff F10): a new attempt opens a fresh Shopify cart; nothing is paid before the customer pays at Shopify.
+  checkout_failed: { action: "retry", message: `Der Shopify-Checkout ist gerade nicht erreichbar. Es wurde nichts bezahlt. ${KEEP} Bitte versuche es gleich noch einmal.` },
   invalid_checkout_url: { action: "retry", message: "Die Zahlungsseite konnte nicht sicher bestätigt werden. Es wurde nichts bezahlt. Bitte versuche es erneut." },
   network: { action: "retry", message: `Keine Verbindung zum Checkout. Bitte prüfe deine Internetverbindung. ${KEEP}` },
   invalid_response: { action: "retry", message: "Die Antwort des Checkouts war unvollständig. Es wurde nichts bezahlt. Bitte versuche es erneut." },
@@ -46,7 +47,8 @@ export function ab3dCheckoutProblem(code: unknown, serverMessage?: unknown): Che
 const CAPPATEX_ACTIONS: Record<string, CheckoutAction> = {
   sign_in_required: "sign_in",
   terms_required: "terms",
-  checkout_failed: "retry",
+  // The saved state may already have an unclear Shopify cart (F10): read the same saved state again before another attempt.
+  checkout_failed: "recheck",
   invalid_origin: "reload",
   // Releases the operator has to grant first – retrying cannot help, a question can.
   checkout_disabled: "contact",
@@ -55,8 +57,9 @@ const CAPPATEX_ACTIONS: Record<string, CheckoutAction> = {
   side_price_unapproved: "contact",
   sides_unapproved: "contact",
   multiside_checkout_pending: "contact",
-  prepared_checkout_required: "contact",
-  account_changed: "contact",
+  // Only a saved state of this account can be ordered: lead to the customer's own saved states, not to a question.
+  prepared_checkout_required: "saved",
+  account_changed: "saved",
 };
 
 export function cappatexCheckoutAction(code: unknown): CheckoutAction {

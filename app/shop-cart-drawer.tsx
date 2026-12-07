@@ -135,7 +135,7 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
               const quantity = cart[product.id];
               return (
                 <li className="cart-item" key={product.id}>
-                  <div className="cart-thumb"><ProductPhoto product={product} color={choice.color} /></div>
+                  <div className="cart-thumb"><ProductPhoto product={product} color={choice.color} context="thumb" /></div>
                   <div className="cart-item-body">
                     <div className="cart-item-top"><strong>{product.name}</strong><b className="cart-line-total">{formatChf.format(unit * quantity)}</b></div>
                     <small>{choice.size} · {choice.color} · {formatChf.format(unit)} pro Stück</small>

@@ -37,9 +37,12 @@ test("every CAPPATEX checkout code maps to one honest next step", async () => {
   const route = await read("app/api/cappatex/checkout/route.ts"), prepared = await read("app/cappatex-prepared-checkout.ts");
   const codes = [...codesIn(route, /error\(\d+, "([a-z_]+)"/g), ...codesIn(prepared, /rejected\("([a-z_]+)"/g)];
   assert.ok(codes.length >= 25, "route and prepared-checkout codes were found");
-  for (const code of codes) assert.ok(["sign_in", "terms", "retry", "reload", "contact", "recheck"].includes(cappatexCheckoutAction(code)), code);
+  for (const code of codes) assert.ok(["sign_in", "terms", "reload", "contact", "recheck", "saved"].includes(cappatexCheckoutAction(code)), code);
   assert.equal(cappatexCheckoutAction("sign_in_required"), "sign_in");
-  assert.equal(cappatexCheckoutAction("checkout_failed"), "retry");
+  // F10: an unclear Shopify answer never invites a blind second attempt; the same saved state is read again first.
+  assert.equal(cappatexCheckoutAction("checkout_failed"), "recheck");
+  // F10: only a saved state of this account can be ordered, so the way out is the own saved states, not a question.
+  for (const code of ["prepared_checkout_required", "account_changed"]) assert.equal(cappatexCheckoutAction(code), "saved", code);
   // Missing operator releases cannot be fixed by retrying.
   for (const code of ["checkout_disabled", "profile_unapproved", "shipping_unapproved", "side_price_unapproved", "sides_unapproved"]) assert.equal(cappatexCheckoutAction(code), "contact", code);
   // Changed price, stock, files or approvals: check the same saved state again.
@@ -182,4 +185,24 @@ test("CAPPATEX review keeps its safeguards and moves focus to a checkout problem
   assert.match(review, /cappatexCheckoutAction\(caught\.code\)/);
   assert.match(review, /href=\{signInHref\(`\/cappatex\/vorbereitung\/\$\{id\}`, "cappatex"\)\}/);
   assert.match(review, /<dt>Versand<\/dt><dd>im Shopify-Checkout<\/dd>/, "shipping is not estimated in the browser");
+});
+
+test("F10 CAPPATEX review leads an account or saved-state problem to the customer's own saved states and keeps the server sentence", async () => {
+  const { default: PreparedReview } = await import("../app/cappatex/vorbereitung/[id]/review.tsx");
+  const id = "CPP-" + "a".repeat(32), calls = [];
+  const ui = await mount(PreparedReview, { id }, { fetch: async (url, init) => {
+    calls.push([url, init?.method || "GET"]);
+    return json({ error: "Das Konto stimmt nicht mit dem Gestaltungsstand überein.", code: "account_changed" }, 409);
+  } });
+  try {
+    await until(() => assert.match(ui.text(), /Das Konto stimmt nicht mit dem Gestaltungsstand überein\./));
+    const action = ui.container.querySelector(".cappatex-problem-action");
+    assert.equal(action.getAttribute("href"), "/cappatex/gestaltungen");
+    assert.equal(action.textContent, "Meine gespeicherten Gestaltungen");
+    assert.equal(ui.container.querySelector('.cappatex-problem a[href="/cappatex/kontakt"]'), null, "no contact detour for the customer's own state");
+    assert.equal(ui.button("Weiter zu Shopify"), undefined);
+    assert.ok(ui.button("Stand erneut prüfen"));
+    assert.deepEqual(calls, [[`/api/cappatex/preparations/${id}`, "GET"]]);
+    assert.equal(ui.redirects.length, 0);
+  } finally { await ui.close(); }
 });

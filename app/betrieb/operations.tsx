@@ -240,7 +240,7 @@ export default function Operations({ ownerEmail }: { ownerEmail: string }) {
     </form>
     {listError && <p className="ab3d-ops-error" role="alert">{listError} Bereits geladene Daten bleiben sichtbar.</p>}
     <div className="ab3d-ops-workbench">
-      <section className="ab3d-ops-list" aria-label="Anfrageliste" aria-busy={listBusy}>
+      <section id="ab3d-ops-list" className="ab3d-ops-list" aria-label="Anfrageliste" aria-busy={listBusy}>
         <header><h2>Anfragen</h2><span>{loaded.length} geladen{list?.nextCursor ? " · weitere verfügbar" : ""}</span></header>
         {listBusy && !list && <p role="status">Anfragen werden geladen …</p>}
         {list && !loaded.length && <p className="ab3d-ops-empty">{appliedFilters.q || appliedFilters.review !== "all" || appliedFilters.status !== "all" ? "Keine Anfrage passt zu diesen Filtern. Passe die Suche an." : "Noch keine 3D-Anfragen eingegangen. Neue Anfragen erscheinen hier mit den gespeicherten Kundendaten."}</p>}
@@ -258,8 +258,11 @@ export default function Operations({ ownerEmail }: { ownerEmail: string }) {
           {detailBusy && <p role="status">Details werden geladen … Deine Eingaben bleiben erhalten.</p>}
           {detailError && <p className="ab3d-ops-error" role="alert">{detailError}</p>}
           {detail && draft && <>
+            <nav className="ab3d-ops-jump" aria-label="Abschnitte dieser Anfrage">
+              <a href="#ab3d-ops-customer">Kunde</a><a href="#ab3d-ops-model">Modell & Dateien</a><a href="#ab3d-ops-review">Interne Prüfung</a><a href="#ab3d-ops-offer">Angebot</a>
+            </nav>
             <div className="ab3d-ops-order-state"><strong>{AB3D_ORDER_STATUS_LABELS[detail.order.status] || detail.order.status}</strong><span>Gespeicherter Auftragsstatus · diese Ansicht bestätigt keine neue Zahlung.</span></div>
-            <section className="ab3d-ops-detail-section"><h3>Kunde & Anfrage</h3><dl className="ab3d-ops-data">
+            <section id="ab3d-ops-customer" className="ab3d-ops-detail-section"><h3>Kunde & Anfrage</h3><dl className="ab3d-ops-data">
               <div><dt>E-Mail</dt><dd><a href={`mailto:${encodeURIComponent(detail.order.email)}`}>{detail.order.email}</a></dd></div>
               <div><dt>Name</dt><dd>{detail.order.requestDetails?.name || "Nicht hinterlegt"}</dd></div>
               <div><dt>Telefon</dt><dd>{detail.order.requestDetails?.phone || "Nicht hinterlegt"}</dd></div>
@@ -269,7 +272,7 @@ export default function Operations({ ownerEmail }: { ownerEmail: string }) {
             </dl>{detail.order.requestDetails?.customerNote && <div className="ab3d-ops-customer-note"><strong>Kundenwunsch</strong><p>{detail.order.requestDetails.customerNote}</p></div>}
               {!detail.order.requestDetails && <p className="ab3d-ops-note">Bei dieser Anfrage wurden noch keine zusätzlichen Kontaktdaten gespeichert.</p>}
             </section>
-            <section className="ab3d-ops-detail-section"><h3>Modell & Druckwunsch</h3><dl className="ab3d-ops-data">
+            <section id="ab3d-ops-model" className="ab3d-ops-detail-section"><h3>Modell & Druckwunsch</h3><dl className="ab3d-ops-data">
               <div><dt>Modellvorlage</dt><dd>{detail.order.templateName}</dd></div><div><dt>Gewünschte Höhe</dt><dd>{detail.order.heightMm} mm</dd></div>
               <div><dt>Material / Finish</dt><dd>{detail.order.material} · {detail.order.finish}</dd></div><div><dt>Menge</dt><dd>{detail.order.quantity} Stück</dd></div>
               <div className="ab3d-ops-data-wide"><dt>Dateistatus</dt><dd>{taskLabel(detail.order.sourceTaskStatus)}<small>Aufgabe: {detail.order.sourceTaskId}</small></dd></div>
@@ -284,7 +287,7 @@ export default function Operations({ ownerEmail }: { ownerEmail: string }) {
               {previewId === selectedId && inspectionLink(detail, "glb") && <><div className="ab3d-ops-preview"><ModelViewer src={inspectionLink(detail, "glb")!} autoRotate={autoRotate} setAutoRotate={setAutoRotate} /></div><button type="button" className="ab3d-ops-secondary ab3d-ops-close-preview" onClick={() => { setPreviewId(""); setAutoRotate(false); }}>3D-Ansicht schliessen / erneut laden</button></>}
             </section>
             <section className="ab3d-ops-checklist"><h3>Vor einer Fertigung prüfen</h3><ul><li>Geometrie, Wandstärke, Masse und Material im Slicer persönlich prüfen.</li><li>Endpreis und Zahlung separat bestätigen; der Richtpreis reicht dafür nicht aus.</li><li>Vollständige Lieferadresse und Versand mit dem Kunden klären. Die Ortsangabe ist keine Lieferadresse.</li></ul><p>Der Prüfstatus unten dokumentiert deine interne Arbeit. Er gibt keine Zahlung, Produktion oder Lieferung frei.</p></section>
-            <form className="ab3d-ops-review" onSubmit={event => { event.preventDefault(); saveReview(); }}>
+            <form id="ab3d-ops-review" className="ab3d-ops-review" onSubmit={event => { event.preventDefault(); saveReview(); }}>
               <header><h3>Interne Prüfung</h3><span>Version {draft.version} · {date(detail.order.review.updatedAt)}</span></header>
               <label htmlFor="ab3d-review-state">Prüfstatus<select id="ab3d-review-state" value={draft.state} disabled={saving === selectedId || !draftStorageReady} onChange={event => updateDraft({ state: event.target.value as Ab3dReviewState })}>{AB3D_REVIEW_STATES.map(state => <option key={state} value={state}>{AB3D_REVIEW_LABELS[state]}</option>)}</select></label>
               <label htmlFor="ab3d-review-notes">Prüfnotizen<textarea id="ab3d-review-notes" rows={6} maxLength={3000} value={draft.notes} disabled={saving === selectedId || !draftStorageReady} onChange={event => updateDraft({ notes: event.target.value })} placeholder="Zum Beispiel: Wandstärke prüfen, Rückfrage zur Grösse, vereinbarter nächster Schritt." aria-describedby="ab3d-review-notes-help" /></label>
@@ -295,7 +298,8 @@ export default function Operations({ ownerEmail }: { ownerEmail: string }) {
             </form>
             <details className="ab3d-ops-history"><summary>Prüfverlauf ({detail.order.events.length})</summary>{detail.order.events.length ? <ol>{detail.order.events.map(event => <li key={event.version}><strong>{AB3D_REVIEW_LABELS[event.state]}</strong><span>Version {event.version} · {date(event.createdAt)} · {event.actorEmail}</span></li>)}</ol> : <p>Noch keine interne Prüfung gespeichert.</p>}</details>
           </>}
-          <OfferPanel orderId={selectedId} ownerEmail={ownerEmail} />
+          <div id="ab3d-ops-offer"><OfferPanel orderId={selectedId} ownerEmail={ownerEmail} /></div>
+          <a className="ab3d-ops-to-list" href="#ab3d-ops-list">↑ Zur Anfrageliste</a>
         </>}
       </section>
     </div>
