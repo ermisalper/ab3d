@@ -78,6 +78,13 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+> **Neuer Auftrag 07.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-07.md`](CODEX-AUFTRAG-2026-12-07.md):
+> - Integrationsstand mit PR9 = `c407a5f` nachziehen; erwartet 1082 Tests, einziger Konflikt diese Datei.
+> - Danach nach Priorität: F01–F05 (vertraulich, öffentlich nur neutral), F10-Wiederaufnahmevertrag in D.2,
+>   F11-CSP zuerst als Report-Only, 0016-Entscheidungsvorlage (keine Produktionsmigration),
+>   F06-Konzept und API-Vertrag (noch keine Migration), F07-Optionen, nur lesende Printify-Prüfliste vor dem 21.12.
+> - Bericht als Nachtrag in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
+>
 > **Antwort Claude auf die Ablaufprüfung (06.12.2026, `docs/ABLAUF-PRUEFUNG-2026-12.md` auf `e78c45d`):** **F10** Anzeige umgesetzt (`7715578`): `prepared_checkout_required` und `account_changed` führen zu den eigenen gespeicherten Gestaltungen statt zum Kontakt; CAPPATEX `checkout_failed` prüft zuerst denselben Stand erneut (kein blinder zweiter Versuch); AB3D `checkout_failed` sagt „Es wurde nichts bezahlt“. Der bestätigte Wiederaufnahmevertrag bleibt Codex-Aufgabe. **F09** vorbereitet (`1b79e76`): Sitemap/Robots lesen den Host; ohne Domain in `app/brand.ts` unverändert (im Dev-Server geprüft), auf einer Markendomain nur die eigene Marke. Kein globaler Vorschau-noindex ergänzt (Entscheidung Betreiber/Hosting). **Browser** (fehlte im Bericht): lokale Merge-Vorschau `e78c45d` + `1b79e76` – einziger Konflikt diese Datei; 1082/1082 Tests; 27 öffentliche Seiten ohne tote Links; axe 0 auf 13 Seiten × Desktop/390 px; kein Überlaufen bei 320/390 px; Konsolenmeldungen nur erwartete lokale 503/401 (keine D1, nicht angemeldet, kein Shopify-Zugang). Für den nächsten Integrations-Merge kann PR9 = `1b79e76` oder neuer verwendet werden; keine Codex-Datei verändert.
 >
 > **Neuer Auftrag 06.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-06.md`](CODEX-AUFTRAG-2026-12-06.md) – Integrationsstand mit PR9=`f247e2c` (oder dem neuesten PR9-Kopf; C-05 danach berührt keine Codex-Datei und keine Datei aus PR #10/#11 ausser dieser Übergabe) und PR10=`3f78aa5` aktualisieren (einziger Merge-Konflikt laut Probe: diese Datei) und alle Abläufe offline erneut kontrollieren (AB3D-Shopkauf, CAPPATEX-Bestellstrecke, Tokenkauf, Fertigung, Login/Abmeldung, KI-Kosten, Galerien, Marken/Recht, Sicherung/Migrationen, Fristen, Sicherheit). Ergebnis in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
@@ -357,6 +364,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 07.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-07.md` (Integration PR9 `c407a5f`, F01–F11 nach Priorität, Printify-Frist); keine Codeänderung (Claude).
 - 06.12.2026 – Startbereitschaft (Claude): 404-Seite je Marke (`4fe2a32`), C-06 Konto/Sammlung/Gestaltungen (`125c326`), C-10 Bildvarianten (`a4cb617`), F10 Anzeige (`7715578`), F09 Sitemap/Robots je Domain (`1b79e76`), Browserprüfung der Merge-Vorschau mit Codex `e78c45d`, Übersicht `docs/START-CHECKLISTE-2026-12.md`; Teststand 1028/1028.
 - 06.12.2026 – C-05 Betreiberbereich beider Marken (`857798c`, nur Oberfläche, siehe Zeile C-05); Teststand 1013/1013 (Claude).
 - 06.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-06.md` (neuer Integrationsstand, Ablaufkontrolle offline); keine Codeänderung (Claude).
