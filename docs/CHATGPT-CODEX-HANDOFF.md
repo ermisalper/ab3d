@@ -79,6 +79,11 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 ## C. Aufgaben für ChatGPT/Codex
 
 **Auftrag 07.12. – Teil A abgeschlossen, Teil B auf Backend-Branch:**
+Abschliessender Backend-Check: **1102/1102 Tests**, 0 übersprungen, TypeScript,
+ESLint und Produktionsbuild erfolgreich (Node24.22.3, pnpm11.9.0).
+15 gezielte neue Regressionen scheiterten am Ausgangsstand `3f78aa5` und bestehen
+nach den Änderungen. Private Diagnoseprogramme mit unverändertem historischem
+Archiv und aktualisierten positiven Vertragserwartungen: beide Exit0.
 Integrations-Merge `517657e289c2f3dd44345937558f8043dc84cd06` mit PR9 `c407a5f`.
 Beide Übergabeseiten erhalten; lokal und in CI1148/1148 Tests, TypeScript/Lint/Build.
 Die Differenz zu1082 sind66 bereits vorhandene Backend-Regressionen.
