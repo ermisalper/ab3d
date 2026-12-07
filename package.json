@@ -11,7 +11,7 @@
     "build": "vinext build",
     "start": "vinext start",
     "test": "pnpm build && pnpm test:run",
-    "test:run": "node --test tests/*.test.mjs",
+    "test:run": "node --import ./tests/helpers/offline-network-guard.mjs --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
