@@ -96,6 +96,13 @@ function assertNoPaidWork() {
 }
 
 for (const route of routes) {
+  for (const requestOrigin of ["http://ai-input.example.test", "https://ai-input.example.test:444", "null", ""]) {
+    test(`${route.name} rejects a nonmatching or missing origin before paid work (${requestOrigin || "absent"})`, async () => {
+      const req = request(route, "{}", { origin: requestOrigin, "sec-fetch-site": "same-origin" });
+      if (!requestOrigin) req.headers.delete("origin");
+      assert.equal((await route.handler(req)).status, 403); assertNoPaidWork();
+    });
+  }
   for (const declared of [undefined, "1", String(route.limit + 1)]) test(`${route.name} limits actual streamed bytes with Content-Length ${declared ?? "absent"}`, async () => {
     const chunk = new Uint8Array(Math.ceil(route.limit / 2)).fill(32);
     let reads = 0, cancelled = false;

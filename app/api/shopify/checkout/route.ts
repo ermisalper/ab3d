@@ -25,16 +25,14 @@ type CartCreatePayload = {
     cartCreate?: {
       cart?: { id?: string; checkoutUrl?: string };
       userErrors?: Array<{ message?: string }>;
+      warnings?: unknown[];
     };
   };
   errors?: unknown[];
 };
 
 function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin || !host) return request.headers.get("sec-fetch-site") === "same-origin";
-  try { return new URL(origin).host === host; } catch { return false; }
+  return request.headers.get("origin") === new URL(request.url).origin;
 }
 
 function error(status: number, code: string, message: string) {
@@ -59,12 +57,15 @@ export async function POST(request: Request) {
   }
 
   const requested: Array<{ productHandle: string; variantId: string; quantity: number }> = [];
+  const seenVariants = new Set<string>();
   for (const item of body.items) {
     if (!isJsonObject(item) || typeof item.productHandle !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(item.productHandle)
       || typeof item.variantId !== "string" || !/^gid:\/\/shopify\/ProductVariant\/\d+$/.test(item.variantId)
       || typeof item.quantity !== "number" || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) {
       return error(400, "invalid_item", "Ein Warenkorb-Artikel ist ungültig.");
     }
+    if (seenVariants.has(item.variantId)) return error(400, "invalid_item", "Eine Variante darf nur einmal im Warenkorb stehen.");
+    seenVariants.add(item.variantId);
     requested.push({ productHandle: item.productHandle, variantId: item.variantId, quantity: item.quantity });
   }
 
@@ -115,22 +116,23 @@ export async function POST(request: Request) {
       },
     }, 20_000);
     const cart = payload.data?.cartCreate?.cart;
-    if (payload.errors || payload.data?.cartCreate?.userErrors?.length || !cart?.id || !cart.checkoutUrl) {
-      console.error("AB3D Shopify cart creation failed", {
-        userErrors: payload.data?.cartCreate?.userErrors?.map((entry) => entry.message),
-      });
+    const warnings = payload.data?.cartCreate?.warnings;
+    if (payload.errors || payload.data?.cartCreate?.userErrors?.length || !cart?.id || !cart.checkoutUrl
+      || (warnings !== undefined && (!Array.isArray(warnings) || warnings.length))) {
+      console.error("AB3D Shopify cart creation not confirmed");
       return error(502, "checkout_failed", "Der sichere Checkout konnte nicht vorbereitet werden.");
     }
 
     const checkoutUrl = new URL(cart.checkoutUrl);
     const { domain } = shopifyStorefrontConfig();
-    if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname.toLowerCase() !== domain) {
+    if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname.toLowerCase() !== domain
+      || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port || checkoutUrl.hash) {
       return error(502, "invalid_checkout_url", "Der sichere Checkout konnte nicht geöffnet werden.");
     }
 
     const now = Date.now();
     const shippingCents = subtotalCents >= 8_000 ? 0 : 900;
-    await env.DB.prepare(
+    const saved = await env.DB.prepare(
       `INSERT INTO checkout_sessions
         (id, account_email, shopify_cart_id, channel, status, items_json,
          estimated_total_cents, currency, legal_version, created_at, updated_at)
@@ -155,6 +157,7 @@ export async function POST(request: Request) {
       now,
       now,
     ).run();
+    if (saved.success !== true || saved.meta?.changes !== 1) throw new Error("checkout_storage_unconfirmed");
     return Response.json({ checkoutUrl: checkoutUrl.toString(), sessionId }, { headers: { "Cache-Control": "no-store" } });
   } catch (caught) {
     console.error("AB3D Shopify checkout exception", { type: caught instanceof Error ? caught.name : "unknown" });

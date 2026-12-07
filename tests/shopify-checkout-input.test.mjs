@@ -34,7 +34,7 @@ const { LEGAL_VERSION } = await import("../app/legal-version.ts");
 const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture" };
 const previousEnv = Object.fromEntries(Object.keys(configured).map(name => [name, process.env[name]]));
 const originalFetch = globalThis.fetch;
-let sqlite, calls, writes, available;
+let sqlite, calls, writes, available, warnings, checkoutUrl, writeResult;
 beforeEach(() => {
   Object.assign(process.env, configured);
   sqlite = new DatabaseSync(":memory:");
@@ -42,8 +42,9 @@ beforeEach(() => {
   const folder = new URL("../drizzle/", import.meta.url);
   for (const name of readdirSync(folder).filter(name => name.endsWith(".sql")).sort()) sqlite.exec(readFileSync(new URL(name, folder), "utf8"));
   calls = []; writes = 0; available = true;
+  warnings = []; checkoutUrl = `https://${DOMAIN}/checkouts/offline`; writeResult = undefined;
   runtime.env.DB = { prepare(sql) { return { bind(...args) { return { async run() {
-    writes++; return { meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } };
+    writes++; return writeResult ?? { success: true, meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } };
   } }; } }; } };
   globalThis.fetch = async (input, init) => {
     assert.equal(String(input), `https://${DOMAIN}/api/2026-07/graphql.json`, "No live provider network is permitted");
@@ -59,7 +60,7 @@ beforeEach(() => {
       }] },
     } } });
     assert.match(request.query, /Ab3dCartCreate/);
-    return Response.json({ data: { cartCreate: { cart: { id: "gid://shopify/Cart/offline", checkoutUrl: `https://${DOMAIN}/checkouts/offline` }, userErrors: [] } } });
+    return Response.json({ data: { cartCreate: { cart: { id: "gid://shopify/Cart/offline", checkoutUrl }, userErrors: [], warnings } } });
   };
 });
 afterEach(() => {
@@ -133,3 +134,35 @@ test("ordinary checkout retains unknown variant and unavailable stock rejection"
   assert.equal((await POST(request(body()))).status, 409); assert.equal(writes, 0);
   assert.ok(calls.every(call => call.query.includes("Ab3dCollectionCatalog")));
 });
+
+test("duplicate variants cannot bypass the server quantity limit", async () => {
+  for (const quantity of [1,20]) {
+    const response=await POST(request({termsAccepted:true,items:[{...item(),quantity},{...item(),quantity}]}));
+    assert.equal(response.status,400);assert.equal((await response.json()).code,"invalid_item");
+  }
+  noEffects();
+});
+for (const origin of ["http://checkout.example.test", "https://checkout.example.test:444", "null", ""]) {
+  test(`checkout requires the exact request origin (${origin || "absent"})`,async()=>{
+    const req=request(body(),{Origin:origin,"sec-fetch-site":"same-origin"});if(!origin)req.headers.delete("origin");
+    assert.equal((await POST(req)).status,403);noEffects();
+  });
+}
+for (const url of [`http://${DOMAIN}/checkout`,`https://outside.example.test/checkout`,`https://${DOMAIN}:444/checkout`,
+  `https://fixture@${DOMAIN}/checkout`,`https://${DOMAIN}/checkout#fragment`]) {
+  test(`untrusted checkout target is not persisted: ${url}`,async()=>{
+    checkoutUrl=url;const response=await POST(request(body()));
+    assert.equal(response.status,502);assert.equal((await response.json()).code,"invalid_checkout_url");assert.equal(writes,0);
+  });
+}
+test("provider warnings cannot confirm a checkout or leak the provider message",async()=>{
+  warnings=[{code:"OFFLINE",message:"synthetic provider internals"}];
+  const response=await POST(request(body()));assert.equal(response.status,502);assert.equal(writes,0);
+  assert.doesNotMatch(await response.text(),/synthetic provider internals/);
+});
+for(const result of [{success:false,meta:{changes:1}},{success:true,meta:{changes:0}},{meta:{changes:1}}]) {
+  test(`unconfirmed checkout storage never returns a redirect: ${JSON.stringify(result)}`,async()=>{
+    writeResult=result;const response=await POST(request(body()));assert.equal(response.status,502);
+    assert.equal((await response.json()).code,"checkout_failed");assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM checkout_sessions").get().n,0);
+  });
+}
