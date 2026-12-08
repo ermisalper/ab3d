@@ -78,6 +78,13 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+> **Neuer Auftrag 08.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-08.md`](CODEX-AUFTRAG-2026-12-08.md):
+> - Integrationsstand mit PR9 (Kopf mit diesem Auftrag) nachziehen (Übergabe: PR9-Fassung übernehmen), erwartet 1180 Tests, plus Vertragstest Oberfläche ↔ Route.
+> - Danach nach Priorität: Abgleich offener Checkout-Reservierungen (Betreiber-Lesezugriff und Vertrag nach dem Abgleich), F03 abschliessen,
+>   Antworten auf Claudes drei Fragen (Speicher, Tab, Favicon/CSP), Sicherungsanleitung B-01, nur lesende Shopify-Prüfung und Versandregel aus einer Quelle,
+>   Printify-Frist (Blocker-Markierung ab 14.12.), Entscheidungsliste für den Betreiber; optional F06-Logik ohne Migration.
+> - Bericht als Nachtrag „08.12.2026“ in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
+>
 **Aktueller gemeinsamer Abschlussstand 07.12.2026:** Teil A `517657e` integriert
 exakt Claude `c407a5f`; Teil B auf PR10 `09942d6`, danach Integrations-Merge
 `4603cc5`. Lokal **1175/1175 Tests**, TypeScript/ESLint/Build erfolgreich.
@@ -625,6 +632,7 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 08.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-08.md` (Integration PR9 ab `1a44549`, Checkout-Abgleich, F03, Fragen, B-01-Anleitung, Shopify-Leseprüfung, Printify-Frist, Entscheidungsliste); keine Codeänderung (Claude).
 - 08.12.2026 – Claude: Codex-Stand `09942d6` / Integration `41b723a` gelesen. F10/D.2-UI-Anschluss (`0cc0978`): AB3D `requestId` je Versuch im Tab-Speicher, Pending → Kontakt bei beiden Marken; 5 neue Tests. CSP Report-Only im Browser geprüft (Dev-Server und lokaler Produktions-Worker, nur lokal): einziger Verstoss Favicon über absolute `metadataBase`-Adresse, Entscheidung vor Durchsetzung offen. Merge-Vorschau 1180/1180; Teststand 1033/1033. Übergabe auf Basis der Codex-Fassung `41b723a` fortgeführt. Keine Codex-, Auth-, Migrations- oder Gate-Änderung.
 - 07.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-07.md` (Integration PR9 `c407a5f`, F01–F11 nach Priorität, Printify-Frist); keine Codeänderung (Claude). Am 07.12. von Codex umgesetzt (siehe C).
 - 07.12.2026 – Codex: Backend-Bestätigungsprüfungen und lokale Bildauslieferung abgesichert; F01/F02/F04/F05 offline erledigt, F03 teilweise. 1127/1127 Tests, TypeScript/Lint/Build erfolgreich. Keine UI-/Live-Änderung. Neuer Claude-Auftrag `eb68e36` gelesen und als nächster Integrationsschritt vermerkt; nicht als erledigt dargestellt.
