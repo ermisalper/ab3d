@@ -1,0 +1,10 @@
+{%- comment -%} Sichtbarer Hinweis, falls JavaScript und Meta-Refresh nicht greifen. Parameter wie redirect-target. {%- endcomment -%}
+{%- capture target -%}{%- render 'redirect-target', product: product, collection: collection, page: page -%}{%- endcapture -%}
+{%- assign target = target | strip -%}
+<h1>{{ shop.name | escape }}</h1>
+{%- if target != blank -%}
+  <p>{{ 'redirect.message' | t }}</p>
+  <p><a href="{{ target | escape }}">{{ 'redirect.link' | t }}</a></p>
+{%- else -%}
+  <p>{{ 'redirect.inactive' | t }}</p>
+{%- endif -%}

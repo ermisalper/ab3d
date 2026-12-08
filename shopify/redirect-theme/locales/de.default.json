@@ -1,0 +1,16 @@
+{
+  "redirect": {
+    "title": "Weiterleitung",
+    "message": "Du wirst zum Shop weitergeleitet.",
+    "link": "Weiter zum Shop",
+    "inactive": "Dieser Shop ist über seine eigene Website erreichbar."
+  },
+  "gift_card": {
+    "title": "Deine Geschenkkarte",
+    "balance": "Guthaben",
+    "code": "Code",
+    "expires": "Gültig bis",
+    "expired": "Diese Geschenkkarte ist abgelaufen.",
+    "disabled": "Diese Geschenkkarte ist deaktiviert."
+  }
+}
