@@ -72,6 +72,7 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
       case "cart": return <button type="button" className="checkout-problem-action" onClick={() => goTo("cart")}>Zum Warenkorb</button>;
       case "reload": return <button type="button" className="checkout-problem-action" onClick={onReload}>Seite neu laden</button>;
       case "terms": return <button type="button" className="checkout-problem-action" onClick={() => termsRef.current?.focus()}>Zur Zustimmung</button>;
+      case "contact": return <Link className="checkout-problem-action" href="/kontakt">AB3D kontaktieren</Link>;
       default: return null; // "retry": the payment button sits right below the message.
     }
   };

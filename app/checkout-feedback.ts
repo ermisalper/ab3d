@@ -10,7 +10,10 @@ export type CheckoutAction = "retry" | "cart" | "reload" | "terms" | "recheck" |
 export type CheckoutProblem = { code: string; message: string; action: CheckoutAction };
 
 /** Client-side codes for failures that never reached a server answer. */
-export const CLIENT_CHECKOUT_CODES = { network: "network", invalidResponse: "invalid_response" } as const;
+export const CLIENT_CHECKOUT_CODES = { network: "network", invalidResponse: "invalid_response", unsupported: "unsupported_browser" } as const;
+
+/** D.2 (07.12.): a checkout for the same attempt or saved state was already started. Never answered with a retry. */
+export const CHECKOUT_PENDING_STATE = "checkout_pending";
 
 const KEEP = "Deine Auswahl bleibt erhalten.";
 
@@ -23,16 +26,21 @@ const AB3D: Record<string, { action: CheckoutAction; message?: string }> = {
   request_too_large: { action: "cart", message: "Dein Warenkorb ist zu gross für einen einzelnen Checkout. Bitte reduziere die Anzahl Artikel." },
   invalid_request: { action: "reload", message: `Der Warenkorb konnte nicht gelesen werden. Bitte lade die Seite neu. ${KEEP}` },
   invalid_origin: { action: "reload", message: `Die Anfrage wurde aus Sicherheitsgründen abgelehnt. Bitte lade die Seite neu. ${KEEP}` },
-  // No resume contract yet (handoff F10): a new attempt opens a fresh Shopify cart; nothing is paid before the customer pays at Shopify.
-  checkout_failed: { action: "retry", message: `Der Shopify-Checkout ist gerade nicht erreichbar. Es wurde nichts bezahlt. ${KEEP} Bitte versuche es gleich noch einmal.` },
+  // D.2 (07.12.): the same requestId is sent again, so the server either continues an unreserved attempt or answers "pending".
+  checkout_failed: { action: "retry", message: `Der Shopify-Checkout konnte nicht bestätigt werden. Es wurde nichts bezahlt. ${KEEP} Ein neuer Versuch prüft zuerst, ob bereits ein Checkout begonnen wurde.` },
   invalid_checkout_url: { action: "retry", message: "Die Zahlungsseite konnte nicht sicher bestätigt werden. Es wurde nichts bezahlt. Bitte versuche es erneut." },
   network: { action: "retry", message: `Keine Verbindung zum Checkout. Bitte prüfe deine Internetverbindung. ${KEEP}` },
   invalid_response: { action: "retry", message: "Die Antwort des Checkouts war unvollständig. Es wurde nichts bezahlt. Bitte versuche es erneut." },
+  unsupported_browser: { action: "contact", message: "Dein Browser kann den sicheren Checkout nicht vorbereiten. Es wurde nichts bezahlt. Bitte aktualisiere den Browser oder kontaktiere uns." },
 };
+
+const AB3D_PENDING = "Für diesen Warenkorb wurde bereits ein Checkout begonnen; ein zweiter wurde nicht angelegt. Bitte prüfe, ob du die Zahlung bei Shopify schon abgeschlossen hast, oder kontaktiere uns, bevor du erneut bestellst.";
 
 const AB3D_FALLBACK = "Der sichere Checkout konnte nicht vorbereitet werden.";
 
-export function ab3dCheckoutProblem(code: unknown, serverMessage?: unknown): CheckoutProblem {
+export function ab3dCheckoutProblem(code: unknown, serverMessage?: unknown, state?: unknown): CheckoutProblem {
+  // Pending first: it arrives with code "checkout_failed", but trying again cannot help – reconciling can.
+  if (state === CHECKOUT_PENDING_STATE) return { code: CHECKOUT_PENDING_STATE, action: "contact", message: AB3D_PENDING };
   const key = typeof code === "string" ? code : "";
   const known = Object.hasOwn(AB3D, key) ? AB3D[key] : undefined;
   const server = typeof serverMessage === "string" && serverMessage.trim() ? serverMessage.trim() : "";
@@ -62,7 +70,9 @@ const CAPPATEX_ACTIONS: Record<string, CheckoutAction> = {
   account_changed: "saved",
 };
 
-export function cappatexCheckoutAction(code: unknown): CheckoutAction {
+export function cappatexCheckoutAction(code: unknown, state?: unknown): CheckoutAction {
+  // D.2 (07.12.): a checkout for this saved state was already started – check it or ask, never start another.
+  if (state === CHECKOUT_PENDING_STATE) return "contact";
   const key = typeof code === "string" ? code : "";
   // Everything else means the saved state, price, stock or a file changed: check the same saved state again.
   return Object.hasOwn(CAPPATEX_ACTIONS, key) ? CAPPATEX_ACTIONS[key] : "recheck";
