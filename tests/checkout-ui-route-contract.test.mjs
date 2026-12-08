@@ -121,4 +121,3 @@ test("actual storefront request is accepted by the route and the retained attemp
     assert.equal(ui.container.querySelector(".checkout-problem-action").getAttribute("href"),"/kontakt");assert.equal(ui.redirects.length,0);
   }finally{await ui.close();delete window.localStorage;}
 });
-

@@ -485,3 +485,75 @@ Weiterhin vom Betreiber abhängig: vollständiges D1/R2-Backup mit unterstützte
 Restore, Migrationshistorie/Variante, Mail-/Hosting-/Domain-/Rechts-/Preis-/Versand-
 Entscheidungen, Lösch-/Aufbewahrungsregeln und bestätigter Printify-Lesezugang.
 Printify-Frist nicht verlängert. Keine dieser Bedingungen durch grüne Tests ersetzt.
+
+## Nachtrag 08.12.2026 – Integration und verbleibende Startvorbereitung
+
+**Aktueller Auftrag:** `CODEX-AUFTRAG-2026-12-08.md` vollständig gelesen, PR9 exakt
+`3267229`, kein neuer UI-Auftrag für Codex. Teil A per Merge `56f9a93`, Vertragstest
+`e17d5f6`; Teil B auf Backendbranch bis `2755710fd54db166d25c6b053d25f5adbaf2f527`,
+über `6f6b728` und `d9a5e26` integriert. Testpräzisierung `3f7d78c` prüft zusätzlich
+den gespeicherten Zustimmungsstand und genau eine Reservierung. Die Übergabe enthält
+alle PR9-Zeilen sowie die neuen Backend-Ergänzungen, keine Seite wurde verworfen.
+PR #11 bleibt Entwurf. Kein Merge nach main, keine Bereitstellung.
+
+| Punkt | Stand und konkrete Umsetzung | Commit / Datei:Zeile | Test vorhanden / Prüfart |
+| --- | --- | --- | --- |
+| A | erledigt: PR9 nachgezogen; echte Oberfläche und Route gemeinsam geprüft | `56f9a93`, `e17d5f6`, `3f7d78c`; `tests/checkout-ui-route-contract.test.mjs:87` | ja, montiertes unverändertes ShopExperience, echte POST-Route, lokale SQLite; Shopify nur nachgebildet. Erster Aufruf200, gleicher Versuch409, genau ein Cart-Aufruf |
+| B-1 | teilweise: Betreiber-GET fertig; schreibende Auflösung ausdrücklich noch Entwurf | `032e33a`, `2755710`; `app/api/checkout-reservations/route.ts:6`, `db/checkout-reservations.ts:45`; Vertrag `460b464` | ja, 6 Tests `tests/checkout-reservations.test.mjs`: beide Marken, Rollen, Maskierung, Pagination, bestehende Zuordnungen, ungültige/fehlende Daten, keine Writes; echte lokale DB, keine Shopify-Abfrage |
+| B-2 F03 | offline erledigt; früherer Zwischenstatus berichtigt, keine Live-Freigabe | `f44bc59`, `5172f16`, zusätzlich Vertragstest `e17d5f6`/`3f7d78c` | ja, bestehende `tests/shopify-checkout-input.test.mjs`, `tests/cappatex-routes.test.mjs`, neuer Vertragstest. Tatsächliche Routen/DB und simulierte Anbieter; vertrauliche Details nur in outputs |
+| B-3 | Antworten und spätere CSP-Abnahme dokumentiert; UI-Korrekturen durch Claude offen | `460b464`; `docs/CHATGPT-CODEX-HANDOFF.md:81`, `worker/index.ts:78` unverändert | Code gelesen, vorhandener Report-Only-Workertest erneut bestanden; keine neue Browser-/Hosted-Prüfung. Favicon relativ empfohlen, CSP nicht umgeschaltet |
+| B-4 | teilweise: einfache Anleitung fertig, vorhandenen Integritätsprüfer erneut getestet; vollständiges Produktionsbackup/Restore weiterhin offen | `460b464`; `docs/NEXT-MANUAL-STEPS.md:55`, `scripts/verify-backup.mjs` | ja, 4 bestehende Tests `tests/backup-verification.test.mjs`, synthetischer Export und echte lokale SQLite-Rückspielung/Objektbytes; kein D1-/R2-Produktionszugriff |
+| B-5 | vorbereitet: fester lesender Auditor und gemeinsame, unbestätigte Versandquelle; Live-Ausführung wartet auf B-04 | `e9aa838`; `scripts/audit-shopify-readiness.mjs:17`, `:52`, `app/shop-shipping-estimate.ts:2`, `app/api/shopify/catalog/route.ts:17`, `app/api/shopify/checkout/route.ts:107` | ja, 4 Auditor- und 2 Versandtests; tatsächliche Katalogroute, simulierte Storefront. Kein Checkout, keine Anbieteränderung. Admin-Märkte/Versand bleiben ausdrücklich ungeprüft |
+| B-6 | offen/blockiert durch fehlende neue B-03-Bestätigung; Frist unverändert | `460b464`; `docs/NEXT-MANUAL-STEPS.md:20`, `docs/PRINTIFY-REVALIDIERUNG-2026-12.md` | vorhandene Prüfliste/Register gelesen; keine neue Printify-Abfrage und kein neuer Nachweis. Bei fehlendem Zugang am14.12. ausdrücklicher Terminblocker, Ablauf21.12.23:26UTC |
+| B-7 | erledigt: verständliche Betreiberliste mit Empfehlungen und Planungsterminen | `460b464`; `docs/NEXT-MANUAL-STEPS.md:20` | Dokumentationsprüfung; 0016/F06/F07/B-01/B-03/B-04/B-09 nicht eigenmächtig entschieden |
+| B-8 | erledigt im angeforderten Umfang: reine unverbundene Zustandslogik | `b2fac6c`; `app/production-lifecycle-proposal.ts:30` | ja, 4 Tests `tests/production-lifecycle-proposal.test.mjs`: bestätigte Übergänge, fehlende Belege, Versionskonflikt, Akteure, QS/Nacharbeit; keine Route/DB/Migration |
+
+### Tests und Nachweisgrenzen
+
+- **Teil A:** 1181/1181 statt erwarteter1180 = ein neuer Vertragstest, null
+  übersprungen. Lokales `pnpm check` grün. GitHub-CI auf genau
+  `e17d5f68cb13a98407b284316bdcb3cd4c37fe5f`:
+  [Lauf48138528529](https://github.com/ermisalper/ab3d/actions/runs/48138528529),
+  Job147733475476; Checkout-SHA und1181/1181 im Joblog bestätigt.
+- **Backend:** vollständiges `pnpm check` auf `460b464`:1118/1118, TypeScript,
+  ESLint und Produktionsbuild erfolgreich; nachfolgend `2755710` ergänzt innerhalb
+  derselben6 Betreiber-Tests die unbestätigte Leseantwort (6/6 gezielt erneut grün).
+- **Gemeinsamer Stand:** vollständiges `pnpm check` auf `d9a5e26`:1197/1197,
+  null Fehler/übersprungen. 1181 +16 neue Backendtests =1197. TypeScript und Build
+  erfolgreich; zwei unbenutzte Testvariablen wurden danach durch sinnvolle zusätzliche
+  Vertragsassertionen in `3f7d78c` verwendet. Gezielter Test erneut grün, ESLint
+  danach ohne Fehler oder Warnungen. Keine Prüfassertion abgeschwächt.
+- Node24.22.3, pnpm11.9.0, unverändertes Lockfile. Keine neue Abhängigkeit.
+  Vorhandene Buildwarnung zu Bundlegrösse nicht durch geänderte Warnschwelle versteckt.
+- Abschliessende GitHub-CI muss den **exakten Berichtskopf** prüfen; SHA, Ergebnis,
+  Lauf-/Joblink und Testzahl werden im PR11-Abschlusskommentar festgehalten. Der
+  ältere Teil-A-Lauf ist kein Ersatznachweis für den erweiterten Kopf.
+- Neue Route nur lesend, Betreiberrolle wie bestehende Verwaltung. Kundenzugriff
+  abgewiesen, keine ausgegebenen Roh-E-Mails, Motive, Adressen, Speicherkeys oder
+  privaten Cart-Keys. Unlesbare Zusammenfassung wird null, unbestätigte DB-Antwort503.
+  Lesender Status ist keine Feststellung „bezahlt“ oder „freigegeben“.
+- B-1-Schreibvertrag braucht erst abgestimmte Audit-Datenhaltung; keine Migration
+  erzeugt. B-8 ist nicht angebunden und beweist keine fertige Angebots-/Zahlungsstrecke.
+- **Im Browser geprüft:** in diesem Auftrag nichts. Claudes separater lokaler CSP-
+  Befund ist in der Übergabe als fremder Prüfbeleg benannt; bestehende Zugriffssperre
+  nicht umgangen. DOM-Komponententest ist kein Sichttest.
+- **Extern verifiziert:** GitHub-Branches/Commits und Teil-A-CI; zusätzliche exakte
+  Schluss-CI siehe PR11. Shopify-/Printify-/Mail-/Hosting-Funktionsabnahme **nicht**
+  erfolgt. Offizielle Storefront-Dokumentation für die Länderliste gelesen;
+  Dokumentation ist kein Nachweis einer tatsächlich funktionierenden Verbindung.
+- Vollständige Sicherung/Restore, Produktionsmigrationen0014–0018, echte Anbieter-
+  und Checkout-/Versandabnahme, bestätigte Geschäftsregeln und neue UI-Anschlüsse
+  bleiben offen. EMAIL_CODE_LOGIN_LIVE=false, CSP nur Report-Only; Verkaufs-,
+  Tokenkauf- und Produktionssperren unverändert. Keine Mail, KI, Zahlung oder Order.
+- Diff-/Secretprüfung ohne Werteausgabe; keine Secrets gefunden. Ignorierte lokale
+  Diagnosen/Exports und `.env.local` nicht hochgeladen, keine Kundendaten verwendet.
+
+### Konkrete Übergabe an Claude
+
+Alle neuen technischen Verträge in C/D.2/D.3 der Übergabe; Datei-/Zeilenbezug dort.
+Bitte bestehende Betreiberseiten mit der GET-Übersicht ergänzen, unbekannte Details
+als offen anzeigen. Versandanzeige aus `shippingEstimates.ab3d` beziehen, weiterhin
+unbestätigt markieren. Speicher-/Tab-Verhalten und relative Icons gemäss den drei
+Serverantworten abstimmen. Den zukünftigen `checkout_resolved`-Vertrag noch nicht
+als verfügbare Backendfunktion behandeln. Keine Startfreigabe aus diesem Bericht.
+
