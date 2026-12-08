@@ -126,6 +126,20 @@ Projektregel (`CLAUDE.md`).
   vorbereitet (`DOMAIN-TRENNUNG.md`, Sitemap/Robots je Domain).
 - Die gleiche Domain dient auch als Absender für die Login-Mails (K-5).
 
+### 5a. Shopify unsichtbar: Kundinnen und Kunden sehen nur unsere Frontends
+
+Vorbereitet am 08.12. (Claude, `d6c3b10`), nichts in Shopify geändert. Anleitung: `shopify/README.md`.
+
+| Schritt | Wer | Stand |
+|---|---|---|
+| CAPPATEX-Kollektion führt nicht mehr in den Shopify-Onlineshop, sondern auf die eigene Produktseite `/cappatex/kollektion/<artikel>` | Claude | ✅ |
+| AB3D-Produkte direkt verlinkbar: `/?produkt=<artikel>` | Claude | ✅ |
+| Weiterleitungs-Theme für beide Marken (aus, keine Domain im Code, Shopify Theme Check 0 Befunde) | Claude | ✅ vorbereitet, nicht hochgeladen |
+| Checkout-Prüfung akzeptiert die eigene Checkout-Domain (K-9) | Codex | ❌ Pflicht, bevor die Domain in Shopify primär wird |
+| Checkout-Subdomain `checkout.<domain>` in Shopify verbinden, Ziel „Online Store“, primär | Du 🔒 | ⏳ nach B-05 und K-9 |
+| Theme hochladen, Adressen eintragen, in der Vorschau prüfen, veröffentlichen | Du 🔒 | ⏳ nach Domain und öffentlicher Website |
+| Fertige CAPPATEX-Artikel verkaufen? Printify-Produkte gehen nach Zahlung automatisch in Produktion | Du entscheidest, dann Codex K-10 | ⏳ |
+
 ## 6. Shop bereit und `main`
 
 Der Shop ist bereit, wenn alle diese Punkte erledigt sind:

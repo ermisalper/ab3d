@@ -24,8 +24,10 @@ Beispiel: `ab3d.example` und `cappatex.example` (Platzhalter, keine echten Domai
 - `cappatex.example/designs` zeigt die Designgalerie (intern `/cappatex/designs`).
 - `cappatex.example/cappatex/designs` leitet dauerhaft (308) auf `cappatex.example/designs` um.
 - `ab3d.example/cappatex/...` leitet auf die CAPPATEX-Domain um.
-- Gemeinsame Pfade bleiben auf beiden Domains unverändert: `/api/`, `/konto`, `/recht`,
-  `/signin-with-chatgpt`, Schriften, Modelle, Produktbilder und alle Dateien mit Endung.
+- Gemeinsame Pfade bleiben auf beiden Domains unverändert: `/api/`, `/konto`,
+  `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, Schriften, Modelle,
+  Produktbilder und alle Dateien mit Endung, auch unter `/cappatex/…` (korrigiert am
+  08.12.2026). `/recht` ist seit 03.12. markenspezifisch.
 
 Lokal am 02.12.2026 geprüft: CAPPATEX-Host testweise auf `127.0.0.1` gesetzt, danach
 zurückgesetzt. Ergebnis: Startseite, `/designs`, Redirect, Rechtsseiten, Schriften und
@@ -44,7 +46,9 @@ Das ist eine **lokale Entwicklerprüfung, keine Live-Abnahme**.
    auf jeder Marke einmal an. Konto, Tokens und Abo bleiben gemeinsam, weil dieselbe
    Datenbank genutzt wird.
 4. **Shopify:** Checkout-Domain, Rechtstexte und Absenderangaben je Marke prüfen.
-   Gleichzeitig steht der geplante Shopify-Tarifwechsel an.
+   Gleichzeitig steht der geplante Shopify-Tarifwechsel an. Seit 08.12.2026: ein Shop für beide
+   Marken. Der Shopify-Onlineshop wird über ein Weiterleitungs-Theme unsichtbar
+   (`shopify/README.md`), der Checkout läuft auf einer Checkout-Subdomain (Codex K-9).
 5. **Interne CAPPATEX-Links** zeigen noch auf `/cappatex/...`. Auf der eigenen Domain
    funktionieren sie über einen Redirect. Später sollten sie direkt die kurzen Pfade nutzen
    (`brandUrl` bzw. eine Link-Hilfsfunktion), um den Zwischenschritt zu sparen.
