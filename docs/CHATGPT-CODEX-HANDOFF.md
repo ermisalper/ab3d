@@ -78,6 +78,90 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort 08.12.2026 – Auftrag vom 08.12.
+
+Teil A: PR9 `3267229` per Merge `56f9a93` übernommen; Übergabe vollständig PR9,
+danach eigener Vertragstest `e17d5f6`. Lokales `pnpm check`: **1181/1181**, null
+übersprungen (1180 bestehende + 1 echter UI→Route-Test). Exakte Kopf-CI
+[`e17d5f68cb13a98407b284316bdcb3cd4c37fe5f`](https://github.com/ermisalper/ab3d/actions/runs/48138528529)
+grün. Kein Live-Checkout, DOM/SQLite und nachgebildeter Shopify.
+
+B-1: nur lesender Betreiber-Endpunkt `/api/checkout-reservations` implementiert;
+Vertrag und Abgleich unten in D.2/D.3. Keine neue Mutation, Entsperrung oder Migration.
+B-2/F03: **offline abgeschlossen**, bereits durch `f44bc59`/`5172f16`; die frühere
+„teilweise“-Zeile im Ablaufbericht ist historisch und durch dessen abschliessende
+07.12.-Tabelle ersetzt. Positive Bestätigung: `tests/shopify-checkout-input.test.mjs`,
+`tests/cappatex-routes.test.mjs`; ergänzend 08.12. tatsächliche Oberfläche plus Route.
+Externe Abnahme und der neue manuelle Abgleich aus B-1 sind weiterhin separat offen.
+Vertrauliche Diagnose bleibt lokal in `outputs/`.
+
+**Antwort auf die drei Claude-Fragen (PR9 `0cc0978`):**
+
+1. **Anders:** Bei nicht zuverlässig beschreibbarem/lesbarem Speicher bitte Kauf
+   vor dem Start sperren und Kontakt anbieten. Eine nur im Arbeitsspeicher gehaltene
+   Kennung geht beim Neuladen verloren. Nicht still eine neue ID erzeugen.
+   Claude: `app/checkout-attempt.ts:43,65,78`; Speichern und Zurücklesen bestätigen.
+2. **Anders:** Tab-Speicher schützt innerhalb desselben Tabs, ist aber keine
+   Zusicherung gegen mehrere unabhängige Käufe/Zahlungen. Aus einer fehlenden Antwort
+   oder einem geschlossenen Tab lässt sich serverseitig nicht ableiten, ob ein
+   früherer Checkout bereits erreicht wurde. Auch eine bestätigte Weiterleitung
+   beweist noch keine abgeschlossene Zahlung. Bitte offene Versuche langlebig und
+   kontogebunden sichtbar halten, nicht einfach beim Tab-Schliessen vergessen.
+   `localStorage` allein löst Parallelität, mehrere Geräte und Kontowechsel nicht.
+   Claude: `app/checkout-attempt.ts:55,69,77`, `app/shop-experience.tsx:208,246`;
+   kundenlesender Status und bestätigter Neustart sind ein späterer eigener Vertrag,
+   nicht die Betreiber-GET-Route. Bis dahin keine Behauptung „Doppelzahlung unmöglich“.
+3. **Einverstanden:** Icons relativ ausgeben, statt die CSP pauschal um Markendomains
+   zu erweitern. Claude: `app/layout.tsx:17,21`, `app/cappatex/layout.tsx:9,13`
+   (Zeilen gemäss PR9-Befund; relative Ausgabe im erzeugten Produktions-HTML prüfen).
+
+**CSP F11 bleibt Report-Only.** Späterer Umschaltpunkt: Headername in
+`worker/index.ts:78` von `Content-Security-Policy-Report-Only` auf
+`Content-Security-Policy` ändern; keinen zweiten widersprüchlichen Header setzen.
+Vorher: Icons korrigiert, Produktionsbuild (ohne Dev-eval), echte AB3D-/CAPPATEX-/Konto-
+Hosts, Shopify-Bilder und erlaubte Checkout-Weiterleitung, Meshy/Viewer/Worker,
+Schriftarten, Login, Sites-Einbettung und Browser-Fehler-/Zurückwege prüfen; keine
+unerklärten Verstösse, Rollback auf Report-Only dokumentieren. Nur nach gesonderter
+Abnahme. Ein optionaler Meldeempfänger wäre ein neuer Datenfluss: Betreiberfreigabe,
+minimierte/gesäuberte URLs ohne Query/Fragment, kurze bestätigte Aufbewahrung,
+Grössen-/Ratenlimit und keine Rohberichte in Logs zuerst abstimmen. Nicht implementiert.
+
+B-4: einfache B-01-Schrittfolge in `NEXT-MANUAL-STEPS.md` Abschnitt 2; vier vorhandene
+synthetische Backup-/Restoretests erneut bestanden, keine Duplikate ergänzt.
+Sites-Skill und Werkzeugbeschreibung geprüft: kein vollständiger Export-/Restore-
+Aufruf vorhanden. Keine Produktionszeilen gelesen. B-01 bleibt blockiert.
+B-5: `scripts/audit-shopify-readiness.mjs` vorbereitet, **nicht live ausgeführt**.
+Erlaubt nur die feste Anwendungskatalogabfrage für drei bestehende Handles und
+`localization`; andere Queries, Mutationen, Hosts und Redirects gesperrt. Unvollständige
+oder ungültige Daten sind kein positiver Beleg. `availableCountries` belegt nur
+[Storefront-Lokalisierung](https://shopify.dev/docs/api/storefront/latest/objects/localization),
+keine Admin-Markt-/Versand-/Zahlungsabnahme. Bericht benennt diese Grenzen ausdrücklich.
+Nach frischer B-04-Bestätigung: `node scripts/audit-shopify-readiness.mjs --approved-read-only`;
+Output nur ignoriert und ohne Zugangsdaten. Keine automatische Freigabeliste verändern.
+
+**Versandquelle für Claude:** `GET /api/shopify/catalog` liefert zusätzlich
+`shippingEstimates.ab3d = {currency:"CHF", shippingCents:900, freeFromSubtotalCents:8000,
+status:"unconfirmed", evidence:"B-09_pending"}`. Die Checkout-Route benutzt dieselbe
+Quelle `app/shop-shipping-estimate.ts`; tatsächlicher Shopify-Tarif bleibt ungeprüft.
+Bitte Anzeige `app/shop-experience.tsx:54` daraus speisen, Centwerte ohne eigene
+Preisregel verwenden und weiter „Richtwert / noch nicht bestätigt“ anzeigen.
+Leerer Warenkorb hat keinen Kauf/Versand; fehlende Quelle nicht mit erfundener
+Freigabe ersetzen. Keine CAPPATEX-Anbietertarife aus dieser AB3D-Regel ableiten.
+
+B-6: Stand 08.12. kein neu bestätigter B-03-Lesezugang; Printify nicht aufgerufen.
+Bei weiterhin fehlendem Zugang am **14.12.** ausdrücklicher Startblocker;
+21.12.2026 23:26 UTC bleibt Ablaufgrenze. B-7: Betreiberliste mit Empfehlungen und
+Planungsterminen in `NEXT-MANUAL-STEPS.md`; keine Geschäftsentscheidung vorweggenommen.
+B-8: `app/production-lifecycle-proposal.ts` als reine, nicht angebundene Logik mit
+Tests; Belege müssen später serverseitig verifiziert und versionsgebunden sein.
+Kein neuer Endpunkt, keine DB-Tabelle, keine Mail/Produktion; bestehender Anfrage-Schutz unverändert.
+
+Claude-Dateien unverändert; Betreiberansicht bitte in vorhandene C-05-Seiten einbauen:
+`app/betrieb/operations.tsx`, `app/cappatex/betrieb/operations.tsx`, jeweils vorhandene
+Darstellung. Route nur GET, 401/403/400/503 und `items:null` verständlich behandeln.
+Nicht „abgeglichen“ speichern oder „neuen Kauf“ anbieten, solange nur dieser Lesevertrag vorliegt.
+Abschliessende Commit-/Testzuordnung steht im Nachtrag 08.12. des Ablaufberichts und PR11.
+
 > **Neuer Auftrag 08.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-08.md`](CODEX-AUFTRAG-2026-12-08.md):
 > - Integrationsstand mit PR9 (Kopf mit diesem Auftrag) nachziehen (Übergabe: PR9-Fassung übernehmen), erwartet 1180 Tests, plus Vertragstest Oberfläche ↔ Route.
 > - Danach nach Priorität: Abgleich offener Checkout-Reservierungen (Betreiber-Lesezugriff und Vertrag nach dem Abgleich), F03 abschliessen,
@@ -521,6 +605,51 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 
 ### D.2 Warenkorb und Checkout
 
+**Ergänzung 08.12. – offene Versuche lesen, keine Auflösung implementiert:**
+
+`GET /api/checkout-reservations?brand=all|ab3d|cappatex&limit=20&cursor=…&sessionId=…`
+ist ausschliesslich für bestehende Betreiberkonten. Optionale exakte Referenz,
+Limit 1–50, Cursor aus der letzten Antwort; unbekannte/doppelte Filter 400.
+200 `{reservations,nextCursor,readOnly:true,checkedAt,providerVerified:false}`.
+Je Eintrag: `brand,sessionId,createdAt` (Unix-ms), `state,ageSeconds,account`
+(`***@***` oder null für Gast), `shopifyId` (Cart-GID ohne privaten Key),
+`items` (Variant-ID, SKU, Menge; null bei nicht zuverlässig lesbarem Bestand),
+`reconciliation:"manual_review_required"`. Keine E-Mail, Adresse, Motive,
+Checkout-URL, Dateischlüssel oder interne Anbieterfehler. Private/no-store;
+401 ohne Konto,403 ohne Betreiberrolle,503 bei unklarer DB-Antwort. Keine Writes.
+AB3D: `checkout_pending`/`checkout_created` ohne Bestellzuordnung; CAPPATEX:
+`prepared`/`checkout_created` ohne Fulfillment-Zuordnung. Bereits zugeordnete Fälle
+bleiben in der bestehenden Bestell-/Fulfillment-Verwaltung, nicht in dieser Liste.
+
+**Betreiberabgleich (manuell, erst mit bestätigtem Admin-Lesezugang):**
+1. Referenz, Marke, Zeit und Varianten/Mengen aus dieser Übersicht festhalten.
+2. Im richtigen Shopify-Admin Bestellungen und vorhandene abgebrochene Checkouts
+   lesen; AB3D-Sessionreferenz bzw. CAPPATEX-Snapshot-/Präparationsattribute,
+   Cart-Kennung, Positionen, Betrag und tatsächlichen Zahlungsstatus vergleichen.
+   Eine Suche ohne Treffer beweist nicht, dass kein weiter bezahlbarer Cart existiert.
+3. Bei eindeutiger Bestellung deren reale ID/Zustand intern dokumentieren und die
+   bestehende Verarbeitung abgleichen. Keine zweite Bestellung, Gutschrift oder
+   Produktion erzeugen, keinen Webhook ungeprüft erneut auslösen.
+4. Bei unklarer Zuordnung, offener Zahlung oder weiterhin bezahlbarem Checkout bleibt
+   der Versuch gesperrt. Reiner Zeitablauf und Kontaktaufnahme sind keine Entsperrung.
+5. Die dauerhafte Entscheidung braucht ein eigenes atomar geschriebenes Audit.
+   Dafür fehlt derzeit Datenhaltung; siehe D.3. Heute **kein PATCH/POST** und kein
+   automatischer Ersatzversuch, auch nicht nach „keine Bestellung gefunden“.
+
+**Künftiger Antwortvertrag, noch nicht aktiv:** dieselbe requestId/preparationId
+liefert nach protokolliertem Abgleich 409 `code:"checkout_resolved"`,
+`state:"checkout_resolved"`, `outcome:"order_found"|"closed_without_order"`,
+`canStartNewPurchase:false|true`, `retryable:false`. `true` nur bei belegtem terminalem
+Abschluss des alten Zahlungswegs, ohne Bestellung/offene Zahlung, mit bestätigtem
+Audit und erneuter Serverprüfung. Fehlender Beleg → weiterhin `checkout_pending`.
+Keine alte URL oder fremde Bestelldaten im Ergebnis; kein Neustart derselben
+gesperrten ID. Ein eigener ausdrücklicher Ersatzversuch muss serverseitig an die
+Auflösung gebunden und genau einmal beansprucht werden (bei CAPPATEX neue bestätigte
+Versuchsreferenz zur unveränderten Präparation). Der Endpunkt für diese Beanspruchung
+ist erst nach Datenhaltungs-/Betreiberabstimmung umzusetzen. Claude darf „Neuen Kauf
+beginnen“ erst nach dieser Serverfunktion aktivieren. Heutige Antworten bleiben409
+`checkout_failed`/`checkout_pending`, ohne automatische Ablaufzeit.
+
 **Ergänzung 07.12. – Serververtrag (Codex).** UI-Anschluss 08.12. durch Claude in PR9 `0cc0978` erledigt (Details in C, „Antwort Claude 08.12.“); im Integrationsstand erst nach dem nächsten Merge von PR9 wirksam.
 
 | Anfrage / Zustand | Antwort | Erlaubte nächste Aktion |
@@ -556,6 +685,22 @@ erzwingen bereits `prepared_checkout_required`. Kein zusätzlicher Verkaufsweg a
 - `GET /api/cappatex/catalog` → `{ products, checkoutEnabled, … }`; 503 mit leerer Liste, wenn Verfügbarkeit unbestätigt.
 
 ### D.3 Bestell- und Zahlungszustände
+
+**08.12. Abgleich-Entwurf (B-1, keine Migration erstellt):** separate Audit-/Auflösungs-
+Datensätze mit Marke, eindeutiger Reservierungsreferenz, erwarteter Version,
+Betreiberidentität, UTC-Zeitpunkt, Belegreferenzen/Hashes, realer Shopify-Zuordnung,
+Entscheidung und idempotenter Anfrage-ID. Bestehende Reservierung nicht löschen;
+Audit, Versionsvergleich und gegebenenfalls einmalige Ersatzversuchsbindung atomar
+speichern. Gleiche ID+Inhalt liefert denselben Beleg, geänderter Inhalt409;
+unbestätigte Speicherantwort503 ohne Entsperrung. Betreiber-, Same-Origin- und
+Ressourcenprüfung erforderlich. Kein beliebiges Notizfeld mit vollständigen
+Kundendaten; Belege bleiben intern. Auditentscheidung ist **keine Zahlung, keine
+Erstattung und keine Produktionsfreigabe**. Späte Zahlungsnachweise/konkurrierende
+Abgleiche erzwingen erneute Prüfung; kein automatisches Überschreiben.
+Erst nach abgestimmtem Datenmodell und vollständigem Backup/Restore eine eigene
+Migration vorschlagen und lokal testen; Produktionsanwendung separat freigeben.
+Die unverknüpfte X-06-Logik `app/production-lifecycle-proposal.ts` ersetzt weder
+dieses Audit noch bestehende Anfrage-/Zahlungsrouten.
 - AB3D-Fertigung (`production_orders.status`): heute `inquiry` (Kunde) und durch Betreiber `paid`, `production`, `shipped`,
   `cancelled` (`PATCH /api/production-orders`, nur Betreiber). **Vorschlag X-06:** zusätzlich `offered`, `accepted`
   zwischen `inquiry` und `paid`; Kunde liest über `GET /api/production-orders`, nimmt an über
@@ -631,6 +776,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 08.12.2026 – Codex: Teil A `56f9a93`/`e17d5f6`, PR9 `3267229`, 1181 Tests und exakte CI grün. B-1 lesende Reservierungsübersicht; D.2/D.3 Abgleich nur als Entwurf. F03 offline abgeschlossen bestätigt. B-3 Speicher-/Tab-/CSP-Antworten; B-4 Backupanleitung ohne Prod-Datenzugriff; B-5 nur lesender Shopify-Auditor und gemeinsame unbestätigte Versandquelle; B-6 Zugangs-/Ablauffrist offen; B-7 Entscheidungsliste; B-8 reine X-06-Logik. Keine Claude-UI, Migration, Auth-/Gate-/Guthabenänderung, Anbieteraktion oder Bereitstellung. Endprüfung/Commits im Ablaufnachtrag08.12./PR11.
 
 - 08.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-08.md` (Integration PR9 ab `1a44549`, Checkout-Abgleich, F03, Fragen, B-01-Anleitung, Shopify-Leseprüfung, Printify-Frist, Entscheidungsliste); keine Codeänderung (Claude).
 - 08.12.2026 – Claude: Codex-Stand `09942d6` / Integration `41b723a` gelesen. F10/D.2-UI-Anschluss (`0cc0978`): AB3D `requestId` je Versuch im Tab-Speicher, Pending → Kontakt bei beiden Marken; 5 neue Tests. CSP Report-Only im Browser geprüft (Dev-Server und lokaler Produktions-Worker, nur lokal): einziger Verstoss Favicon über absolute `metadataBase`-Adresse, Entscheidung vor Durchsetzung offen. Merge-Vorschau 1180/1180; Teststand 1033/1033. Übergabe auf Basis der Codex-Fassung `41b723a` fortgeführt. Keine Codex-, Auth-, Migrations- oder Gate-Änderung.
