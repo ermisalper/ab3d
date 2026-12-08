@@ -8,6 +8,7 @@ Diese Liste ist nur eine Übersicht. Die Details stehen in den maßgeblichen Dok
 - Betreiberschritte: [NEXT-MANUAL-STEPS.md](NEXT-MANUAL-STEPS.md)
 - Ablaufprüfung von Codex (06.12., Nachtrag 07.12., auf `codex/integration-review-2026-12`): `docs/ABLAUF-PRUEFUNG-2026-12.md`
 - Aufgabenstand Claude/Codex: [CHATGPT-CODEX-HANDOFF.md](CHATGPT-CODEX-HANDOFF.md)
+- **Weg bis zum fertigen Shop (Shopify, Printify, Zahlung, Domain, `main`):** [SHOP-START-SCHRITTE-2026-12.md](SHOP-START-SCHRITTE-2026-12.md); Prüfauftrag an Codex: [PRUEFBERICHT-CLAUDE-2026-12-08.md](PRUEFBERICHT-CLAUDE-2026-12-08.md)
 
 Zeichen: ✅ erledigt · ⏳ in Arbeit / wartet auf Vorstufe · ❌ fehlt · 🔒 bewusst gesperrt bis zur Freigabe
 

@@ -1,0 +1,135 @@
+# Weg zum fertigen Shop – Schritte ab 08.12.2026
+
+Einfache Reihenfolge für den Betreiber. Grundlage sind der zusammengeführte Code-Stand
+`e15f930` auf `claude/bestandsaufnahme-2026-12` und eine **nur lesende** Prüfung des
+verbundenen Shopify-Shops am 08.12.2026 über den Shopify-Connector. In Shopify wurde
+nichts geändert.
+
+Zeichen: ✅ erledigt · ⏳ vorbereitet, wartet · ❌ fehlt · 🔒 nur mit deiner Freigabe
+
+## 0. Alle Stände zusammen (✅ erledigt)
+
+- Codex' Integration `85de1e0` (enthält PR10, die Basis `codex/cappatex-production` und
+  `main`) und Claudes PR9 sind in `e15f930` zusammengeführt.
+- **Prüfung:** TypeScript, ESLint, Build und 1209/1209 Offline-Tests grün.
+- Die zweite Claude-Sitzung „shop stand vorschau“ hat nur eine Vorschau gemacht und
+  nichts gepusht. Ihre offene Frage (`CLAUDE.md` ändern, `main` übernehmen) ist durch
+  diesen Stand überholt. Bitte dort nichts zusätzlich pushen lassen.
+
+## 1. Veröffentlichen (🔒, blockiert durch die Sicherung)
+
+| Schritt | Wer | Stand |
+|---|---|---|
+| Vollständige Sicherung von Datenbank (D1) und Dateien (R2) mit geprüftem Rückspielweg (B-01) | Du, mit der Sites-/Hosting-Verwaltung | ❌ Sites bietet laut Codex keinen nachgewiesenen Export-/Restoreweg. Anleitung und Text für die Verwaltung: `NEXT-MANUAL-STEPS.md`, Abschnitt 2 |
+| Neuen Stand auf die bestehende private Site bringen | Codex (hat die Sites-Werkzeuge) | ⏳ erst nach B-01 und deiner Freigabe |
+| Website für Gäste öffnen (ohne ChatGPT-Konto) | Du entscheidest, Codex bereitet vor | ⏳ Entscheidungsvorlage K-4 (`CODEX-AUFTRAG-2026-12-08-2.md`) |
+| Neue Optik auf der echten Website ansehen | Du, danach Claude im Browser | ⏳ nach der Bereitstellung. Bis dahin: lokale Vorschaubilder vom 08.12. |
+
+Ohne B-01 gibt es keine Bereitstellung und keine Migration. Das ist eine feste
+Projektregel (`CLAUDE.md`).
+
+## 2. Shopify und Printify: Katalog abgleichen und erweitern
+
+**Gelesen am 08.12.2026 (Shopify-Admin, nur lesend):**
+
+- 24 Produkte: 16 aktiv, 8 Entwürfe. 4 Kollektionen.
+- **AB3D** (`ab3d-3d-produkte`): 10 aktive 3D-Produkte, alle im Kanal Online Store.
+- **CAPPATEX** (`cappatex`): 6 aktive Printify-Produkte aus 2025 (Hoodies, Cap,
+  Bademode, T-Shirt, Handyhülle) und eine Entwurfskopie des T-Shirts.
+- **CAPPATEX Selbst gestalten** (`cappatex-selbst-gestalten`): die von Codex im Oktober
+  angelegten Blanko-Produkte, alle als Entwurf:
+  - Printify-Produkte: B&C King Hoodie, Gildan 18000, Bella+Canvas 3480, B&C WUI23,
+    Gildan 2400 und Poster EU;
+  - das Pilotprodukt Gildan 64000.
+  - Die Kollektion ist in keinem Verkaufskanal veröffentlicht.
+- **Abweichungen für Codex:**
+  - Der B&C King Hoodie hat in Shopify **26 Varianten**. In
+    `CAPPATEX-CATALOG-EXPANSION.md` sind 10 ausgewählte Varianten dokumentiert.
+  - Der Gildan-64000-Pilot ist **kein Printify-Produkt** (Anbieter „AB3D & CAPPATEX“) und
+    hat Preis 0.00. Er darf so nicht verkauft werden.
+  - Die Preise in den Blanko-Entwürfen kommen von Printify und sind nicht freigegeben (B-08).
+- **Abgleich mit Printify:** von hier aus **nicht möglich**. Der Lesezugang B-03 fehlt,
+  und dieser Container darf Printify und Shopify nicht direkt erreichen.
+
+**Nächste Schritte:**
+
+1. **Du:** Printify-Lesezugang bestätigen (B-03). Frist: Die Prüfbelege laufen ab dem
+   **21.12.2026 23:26 UTC** ab.
+2. **Codex:** Die nur lesende Printify-Prüfung ausführen (`PRINTIFY-REVALIDIERUNG-2026-12.md`)
+   und das Ergebnis mit den Shopify-Entwürfen oben vergleichen. Dazu gehören Varianten,
+   SKU, Druckflächen und der Hoodie-Unterschied.
+3. **Sortiment vergrössern** wie im Oktober: neue Blanko-Produkte **in Printify** anlegen
+   und als Entwurf nach Shopify übertragen. Nicht direkt in Shopify anlegen, sonst fehlt
+   die Printify-Verknüpfung für die Produktion.
+   - 🔒 Das sind Schreibvorgänge. Sie brauchen deine Freigabe mit einer Liste der
+     gewünschten Produkte und mit von dir bestätigten Verkaufspreisen.
+   - Claude legt dafür keine Produkte oder Preise an.
+4. **Claude:** Neue, geprüfte Produkte im Gestaltungskatalog und in den Shop-Seiten anzeigen,
+   sobald Codex sie mit Nachweis freigibt.
+
+## 3. Zahlung einrichten
+
+**Gelesen am 08.12.2026:**
+
+- Der Shopify-Tarif steht auf **„Paused“** („Pause and Build“).
+- Die Admin-Schnittstelle meldet `checkoutApiSupported: false`. **Kundinnen und Kunden
+  können derzeit nicht bezahlen.**
+- Es sind keine digitalen Wallets aktiv.
+- Den Stand von Shopify Payments kann der Connector nicht lesen (fehlende Berechtigung).
+
+**Deine Schritte im Shopify-Admin** (🔒 kostenpflichtig, nur du):
+
+1. **Tarif wählen und Pause beenden (B-06).** Einstellungen → Tarif. Erst danach ist ein
+   Checkout möglich. Kosten und Tarif entscheidest du. Claude und Codex ändern keinen Tarif.
+2. **Zahlungsanbieter einrichten.** Einstellungen → Zahlungen.
+   - Prüfe, welche Anbieter Shopify dir für die Schweiz anbietet (z. B. Shopify Payments).
+   - Hinterlege Inhaber- und Bankangaben direkt bei Shopify, nie im Chat.
+   - Wähle die Zahlungsarten, die du willst.
+3. **Rechtliche Angaben (B-07).** Die Richtlinien sind in Shopify angelegt (Impressum,
+   Datenschutz, Widerruf, Versand, AGB, Kontakt). Ihr Inhalt muss zu den Angaben der
+   verkaufenden Person bzw. Firma passen.
+4. **Testbestellung (B-11).** Erst danach und nur mit deiner ausdrücklichen Zustimmung,
+   weil sie echt und kostenpflichtig ist.
+
+## 4. Versand prüfen (B-09)
+
+**Gelesen am 08.12.2026:**
+
+- **Schweiz (Standardprofil, für AB3D):** CHF 9.00 bei 0–79.99, kostenlos über 80.00. Das
+  passt zur Website (CHF 9, ab CHF 80 kostenlos).
+- **Lücke:** Bei einem Warenkorb von genau **CHF 80.00** passt keine der beiden Regeln.
+  Shopify würde dann keine Versandart anbieten. Die Website zeigt ab 80.00 „kostenlos“.
+  - Empfehlung: Gratisregel in Shopify auf „ab 80.00“ stellen. Das ist deine
+    Entscheidung im Admin.
+- **Liechtenstein:** Der Markt steht auf Entwurf. Die Zone im Standardprofil hat **keine
+  Versandart**, AB3D-Produkte können also nicht nach Liechtenstein geliefert werden. Die
+  Printify-Profile enthalten Liechtenstein mit Printify-Tarifen in USD.
+
+## 5. Domain
+
+- Heute gibt es nur die Shopify-Adresse und die private Sites-Adresse. Keine eigene
+  Domain ist verbunden.
+- **Du (B-05, 🔒 kostenpflichtig):** Domain je Marke wählen und kaufen.
+- **Danach Codex:** Domains am gewählten Hosting verbinden. Die Website ist dafür
+  vorbereitet (`DOMAIN-TRENNUNG.md`, Sitemap/Robots je Domain).
+- Die gleiche Domain dient auch als Absender für die Login-Mails (K-5).
+
+## 6. Shop bereit und `main`
+
+Der Shop ist bereit, wenn alle diese Punkte erledigt sind:
+
+- B-01 Sicherung;
+- Bereitstellung;
+- Tarif und Zahlung;
+- Versand CH/LI bestätigt;
+- Preise B-08;
+- Printify-Abgleich;
+- Rechtstexte B-07;
+- Domain;
+- Testbestellung;
+- deine Veröffentlichungsfreigabe B-13.
+
+**`main`:** Claude bringt den geprüften Code-Stand nach `main`, sobald Codex den
+Prüfbericht (`PRUEFBERICHT-CLAUDE-2026-12-08.md`) bestätigt hat **und** du es ausdrücklich
+freigibst. Ein Merge nach `main` veröffentlicht nichts. Die Site wird separat durch Codex
+bereitgestellt.
