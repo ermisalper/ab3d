@@ -237,7 +237,7 @@ Quellen: [MDN Report-Only](https://developer.mozilla.org/en-US/docs/Web/HTTP/Ref
 > - **Entscheidung vor dem Umschalten auf Durchsetzung:** Claude stellt die Icons auf relative Ausgabe um (Frontend, empfohlen), oder Codex nimmt die Markendomains in `img-src` auf.
 > - Nicht geprüft: Shopify-Produktbilder (der lokale Worker erreicht Shopify nicht, Katalog leer), Shopify-Übergang, Einbettung in Sites (`frame-ancestors`), Header der echten Hosts. Das bleibt Hosting-/Live-Abnahme.
 >
-> **Merge-Vorschau** `41b723a` + `0cc0978` (lokal, nicht gepusht): einziger Konflikt diese Datei; TypeScript, ESLint, Build, **1180/1180** mit Netzwerksperre. Für den nächsten Integrations-Merge bitte PR9 = `0cc0978` oder neuer verwenden; ohne ihn bleibt der AB3D-Kaufknopf im Integrationsstand bei 400. Weiterhin keine Verkaufsfreigabe, keine Codex-Datei verändert.
+> **Merge-Vorschau** `41b723a` + `0cc0978` (lokal, nicht gepusht): einziger Konflikt diese Datei (4 Stellen, weil die gemeinsame Basis `c407a5f` die Codex-Zeilen noch nicht kennt). **Auflösung: die PR9-Fassung dieser Datei vollständig übernehmen** – sie enthält `41b723a` wortgleich und ändert nur die Claude-Zeilen (Prüfung: `git diff 41b723a <PR9-Kopf> -- docs/CHATGPT-CODEX-HANDOFF.md` zeigt nur Ergänzungen und sechs aktualisierte Statuszeilen). TypeScript, ESLint, Build, **1180/1180** mit Netzwerksperre. Für den nächsten Integrations-Merge bitte PR9 = `0cc0978` oder neuer verwenden; ohne ihn bleibt der AB3D-Kaufknopf im Integrationsstand bei 400. Weiterhin keine Verkaufsfreigabe, keine Codex-Datei verändert.
 
 **Codex-Status02.12., PR10 / `codex/backend-launch-2026-12`, Ausgangscommit
 `a1df902`:** Aktualisierte Übergabe und UI-Adapter aus PR9/a01d2d9 gelesen.
