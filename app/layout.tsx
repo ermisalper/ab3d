@@ -12,13 +12,14 @@ import "./cappatex/cappatex-home.css";
 import "./login/login.css";
 import { BRANDS } from "./brand";
 import { brandOrigin } from "./brand-routing";
+import { brandIconDataUri } from "./brand-icons";
 
 export const metadata: Metadata = {
   metadataBase: new URL(brandOrigin("ab3d")),
   title: "AB3D Swiss | Individuelle 3D-Objekte – gestaltet mit KI, gefertigt in der Schweiz",
   description: BRANDS.ab3d.description,
   applicationName: BRANDS.ab3d.name,
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: brandIconDataUri("ab3d"), shortcut: brandIconDataUri("ab3d") },
   openGraph: {
     siteName: BRANDS.ab3d.name,
     title: `${BRANDS.ab3d.name} | ${BRANDS.ab3d.claim}`,

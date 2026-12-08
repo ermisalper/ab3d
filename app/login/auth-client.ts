@@ -73,3 +73,9 @@ export async function verifyEmailCode(input: { challengeId: string; code: string
   if (data.error === "login_unavailable" || unavailableStatus(response.status)) return { kind: "unavailable" };
   return { kind: "error" };
 }
+
+/** Ends an e-mail-code (or later Shopify) session (D.4: `POST /api/auth/logout {}` → 204). ChatGPT sessions keep their own sign-out link. */
+export async function signOutCustomer(signal?: AbortSignal): Promise<boolean> {
+  try { const response = await post(AUTH_ENDPOINTS.logout, {}, signal); return response.status === 204 || response.ok; }
+  catch { return false; }
+}

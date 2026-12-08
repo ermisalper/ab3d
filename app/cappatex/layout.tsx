@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { BRANDS } from "../brand";
 import { brandOrigin } from "../brand-routing";
+import { brandIconDataUri } from "../brand-icons";
 
 const brand = BRANDS.cappatex;
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: `${brand.name} – Gestalte dein eigenes Motiv`,
   description: brand.description,
   applicationName: brand.name,
-  icons: { icon: brand.favicon, shortcut: brand.favicon },
+  icons: { icon: brandIconDataUri("cappatex"), shortcut: brandIconDataUri("cappatex") },
   openGraph: {
     siteName: brand.name,
     title: `${brand.name} – ${brand.claim}`,

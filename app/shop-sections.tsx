@@ -3,6 +3,7 @@ import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
 import { signInHref } from "./sign-in-link";
+import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 
 /** Phones show a still image first and load the 3D viewer only on request (B-15); desktop keeps the live model. */
 export const HERO_POSTER_QUERY = "(max-width: 760px)";
@@ -49,7 +50,7 @@ export function TrustBar() {
       <li><b>Gefertigt in der Schweiz</b><span>auf eigenen 3D-Druckern</span></li>
       <li><b>Jedes Modell geprüft</b><span>vor der Fertigung, persönlich</span></li>
       <li><b>Sicher bezahlen</b><span>über den Shopify-Checkout</span></li>
-      <li><b>Gratis Versand</b><span>ab CHF 80 in CH &amp; LI</span></li>
+      <li><b>Gratis Versand</b><span>ab CHF {AB3D_SHIPPING_ESTIMATE.freeFromSubtotalCents / 100} in CH &amp; LI</span></li>
     </ul>
   );
 }

@@ -441,6 +441,11 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .checkout-problem p { margin: 0; font-size: 14px; line-height: 1.5; }
 .brand-ab3d .checkout-problem-action { justify-self: start; min-height: 40px; padding: 0 16px; border: 1px solid #7a1610; border-radius: 999px; background: #fff; color: #7a1610; font: 600 13px/1 var(--font-body); cursor: pointer; }
 .brand-ab3d .checkout-problem-action:hover:not(:disabled) { background: #7a1610; color: #fff; }
+/* D.2 · Früherer Checkout-Versuch mit unklarem Ausgang: Hinweis statt Fehler, Kontakt als nächster Schritt. */
+.brand-ab3d .checkout-attempt-note { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid #e3c98a; border-left: 4px solid #b7791f; border-radius: 12px; background: #fff8e8; color: #5c3d07; }
+.brand-ab3d .checkout-attempt-note p { margin: 0; font-size: 14px; line-height: 1.5; }
+.brand-ab3d .checkout-attempt-contact { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid #5c3d07; border-radius: 999px; background: #fff; color: #5c3d07; font: 600 13px/1 var(--font-body); text-decoration: none; }
+.brand-ab3d .checkout-attempt-contact:hover { background: #5c3d07; color: #fff; }
 
 .brand-ab3d .checkout-pay[aria-disabled="true"] { opacity: .55; }
 .brand-ab3d .checkout-pay[aria-disabled="true"]:hover { background: var(--brand-graphite); border-color: var(--brand-graphite); }

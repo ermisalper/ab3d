@@ -9,6 +9,7 @@ import GalleryConsent from "./gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
 import { productionQuote } from "./production-quote";
 import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
+import { signInHref } from "./sign-in-link";
 
 type InputMode = "text" | "image";
 type GenerationMode = "fast" | "quality";
@@ -457,7 +458,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     if (pendingRunRef.current !== null) return;
     if(!galleryChoiceValid(galleryChoice,"ab3d")){setError("Bitte entscheide vor der Erstellung, ob dein Ergebnis privat bleiben oder in der Galerie erscheinen soll.");return;}
     if (!signedIn) {
-      window.location.href = "/signin-with-chatgpt?return_to=%2Fstudio";
+      window.location.href = signInHref("/studio", "ab3d");
       return;
     }
     if (mode === "image" && !imageData) {

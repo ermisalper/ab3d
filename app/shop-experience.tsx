@@ -6,8 +6,9 @@ import CartDrawer from "./shop-cart-drawer";
 import { ProductCollection, QuickProductModal } from "./shop-product-ui";
 import { FaqSection, HERO_POSTER_QUERY, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
 import { AB3D_CART_STORAGE_KEY, MAX_CART_QUANTITY, restoreCart, serializeCart } from "./shop-cart-storage";
-import { ab3dCheckoutProblem, CLIENT_CHECKOUT_CODES, type CheckoutProblem } from "./checkout-feedback";
-import { checkoutOwnerKey, createCheckoutAttempts, tabStorage } from "./checkout-attempt";
+import { ab3dCheckoutProblem, CHECKOUT_PENDING_STATE, CLIENT_CHECKOUT_CODES, type CheckoutProblem } from "./checkout-feedback";
+import { checkoutOwnerKey, CheckoutStorageUnavailable, createCheckoutAttempts, durableStorage } from "./checkout-attempt";
+import { estimateAb3dShippingCents } from "./shop-shipping-estimate";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -40,6 +41,8 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const progressRef = useRef<HTMLDivElement>(null);
   const [cartRestored, setCartRestored] = useState(false);
   const checkoutAttempts = useRef<ReturnType<typeof createCheckoutAttempts> | null>(null);
+  const [openAttemptSince, setOpenAttemptSince] = useState<number | null>(null);
+  const owner = checkoutOwnerKey(user?.email);
 
   const categories = useMemo(() => ["Alle", ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const shownProducts = filter === "Alle" ? products : products.filter((product) => product.category === filter);
@@ -51,7 +54,8 @@ export default function ShopExperience({ user, products }: { user: { displayName
     }, 0),
     [cart, selections, products],
   );
-  const shipping = subtotal >= 80 || subtotal === 0 ? 0 : 9;
+  // One source with the checkout route (app/shop-shipping-estimate.ts). Still a guide value: B-09 is not confirmed.
+  const shipping = subtotal === 0 ? 0 : estimateAb3dShippingCents(Math.round(subtotal * 100)) / 100;
   const total = subtotal + shipping;
 
   useEffect(() => {
@@ -71,6 +75,12 @@ export default function ShopExperience({ user, products }: { user: { displayName
     if (!cartRestored) return;
     try { window.localStorage.setItem(AB3D_CART_STORAGE_KEY, serializeCart({ cart, selections })); } catch { /* Speicher nicht verfügbar: Warenkorb bleibt nur in diesem Tab. */ }
   }, [cart, selections, cartRestored]);
+
+  useEffect(() => {
+    // An earlier attempt with an unclear outcome stays visible after reloads, new tabs and restarts (handoff D.2).
+    checkoutAttempts.current ??= createCheckoutAttempts(durableStorage());
+    setOpenAttemptSince(checkoutAttempts.current.unclear(owner)?.startedAt ?? null);
+  }, [owner]);
 
   useEffect(() => {
     // Ältere Links auf das frühere Studio der Startseite führen zur eigenen Studio-Seite.
@@ -205,15 +215,22 @@ export default function ShopExperience({ user, products }: { user: { displayName
         quantity: cart[product.id],
       };
     });
-    // One requestId per deliberate attempt (handoff D.2): kept on errors and reloads, replaced only after a confirmed redirect.
-    checkoutAttempts.current ??= createCheckoutAttempts(tabStorage());
+    // One requestId per deliberate attempt (handoff D.2): stored per account, kept on errors, reloads and restarts,
+    // replaced only after a confirmed redirect. Without reliable storage no checkout starts (Codex answer 08.12.).
+    checkoutAttempts.current ??= createCheckoutAttempts(durableStorage());
+    const attempts = checkoutAttempts.current;
     let requestId: string;
     try {
-      requestId = checkoutAttempts.current.current(checkoutOwnerKey(user?.email));
-    } catch {
-      fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.unsupported));
+      requestId = attempts.current(owner);
+    } catch (error) {
+      fail(ab3dCheckoutProblem(error instanceof CheckoutStorageUnavailable ? CLIENT_CHECKOUT_CODES.storage : CLIENT_CHECKOUT_CODES.unsupported));
       return;
     }
+    // The outcome is unclear: keep the attempt visible until a confirmed handoff ends it.
+    const keepVisible = () => {
+      try { attempts.markUnclear(owner); } catch { /* the stored id stays; only the note is missing */ }
+      setOpenAttemptSince(attempts.unclear(owner)?.startedAt ?? null);
+    };
     let response: Response;
     try {
       response = await fetch("/api/shopify/checkout", {
@@ -222,11 +239,14 @@ export default function ShopExperience({ user, products }: { user: { displayName
         body: JSON.stringify({ items, termsAccepted, requestId }),
       });
     } catch {
+      keepVisible();
       fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.network));
       return;
     }
     const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown; state?: unknown } | null = await response.json().catch(() => null);
     if (!response.ok) {
+      // Validation errors happen before any reservation; pending, server errors and unreadable answers may follow one.
+      if (!data || data.state === CHECKOUT_PENDING_STATE || response.status >= 500) keepVisible();
       // Codes and messages come from the checkout route (handoff D.2); the UI only adds the matching next step.
       fail(data ? ab3dCheckoutProblem(data.code, data.error, data.state) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
       return;
@@ -235,15 +255,19 @@ export default function ShopExperience({ user, products }: { user: { displayName
     try {
       checkoutUrl = new URL(String(data?.checkoutUrl ?? ""));
     } catch {
+      keepVisible();
       fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
       return;
     }
     if (checkoutUrl.protocol !== "https:") {
+      keepVisible();
       fail(ab3dCheckoutProblem("invalid_checkout_url"));
       return;
     }
-    // Confirmed handoff: this attempt is done, the next checkout is a new one.
-    checkoutAttempts.current.complete();
+    // Confirmed handoff (not a payment proof): this attempt is done, the next deliberate checkout is a new one.
+    // If storage fails now, the old id stays and the next attempt is checked against it – the safe side.
+    try { attempts.complete(owner); } catch { /* keep the old id */ }
+    setOpenAttemptSince(null);
     window.location.assign(checkoutUrl.toString());
   };
 
@@ -273,7 +297,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
       <FaqSection />
       <ShopFooter />
 
-      <CartDrawer open={cartOpen} step={cartStep} cart={cart} products={products} subtotal={subtotal} shipping={shipping} total={total} termsAccepted={termsAccepted} checkoutBusy={checkoutBusy} checkoutProblem={checkoutProblem} selectionFor={selectionFor} onClose={() => setCartOpen(false)} onStep={setCheckoutStep} onQuantity={changeQuantity} onRemove={removeFromCart} onTerms={setTermsAccepted} onCheckout={startShopifyCheckout} onReload={() => window.location.reload()} />
+      <CartDrawer open={cartOpen} step={cartStep} cart={cart} products={products} subtotal={subtotal} shipping={shipping} total={total} openAttemptSince={openAttemptSince} termsAccepted={termsAccepted} checkoutBusy={checkoutBusy} checkoutProblem={checkoutProblem} selectionFor={selectionFor} onClose={() => setCartOpen(false)} onStep={setCheckoutStep} onQuantity={changeQuantity} onRemove={removeFromCart} onTerms={setTermsAccepted} onCheckout={startShopifyCheckout} onReload={() => window.location.reload()} />
       {quickProduct && <QuickProductModal product={quickProduct} selection={selectionFor(quickProduct)} onClose={() => setQuickProduct(null)} onSelect={(patch) => updateSelection(quickProduct, patch)} onAdd={() => addToCart(quickProduct)} />}
       {(cartOpen || quickProduct) && <button type="button" className="overlay" onClick={closeOverlays} aria-label="Dialog schliessen" />}
       <AssistantChat signedIn={Boolean(user)} />

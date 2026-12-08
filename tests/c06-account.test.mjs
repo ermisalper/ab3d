@@ -17,8 +17,9 @@ test("C-06 Konto keeps the login gate, the document sign-out and operator-only l
   assert.match(page, /<nav className="account-tabs" aria-label="Mein Konto">/);
   assert.match(page, /<Link href="\/konto" aria-current="page">Übersicht<\/Link>/);
   for (const href of ["/sammlung", "/cappatex/sammlung", "/cappatex/gestaltungen"]) assert.match(page, new RegExp(`<Link href="${href}">`));
-  // Sign-out stays a plain document request to the existing endpoint (no client fetch, no new logout route).
-  assert.match(page, /<a className="account-tabs-signout" href=\{chatGPTSignOutPath\("\/"\)\}>Abmelden<\/a>/);
+  // ChatGPT sessions keep the plain document request to the existing endpoint; an own customer session (X-07/D.4)
+  // signs out via POST. The behaviour of both paths is tested in tests/x07-customer-session-ui.test.mjs.
+  assert.match(page, /<SignOutControl className="account-tabs-signout" provider=\{typeof provider === "string" \? provider : null\} legacyHref=\{chatGPTSignOutPath\("\/"\)\} \/>/);
   assert.doesNotMatch(page, /<Link[^>]*chatGPTSignOutPath/);
   assert.match(page, /const isOperator = isOwnerEmail\(user\.email\);/);
   assert.match(page, /const isCappatexOperator = generationAccess\(user\.email, "owner", process\.env\.CAPPATEX_GENERATION_ALLOWED_EMAILS\)\.allowed;/);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { closeHarness, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
-const { AB3D_CHECKOUT_ATTEMPT_KEY, checkoutOwnerKey, createCheckoutAttempts, randomUuidV4 } = await import("../app/checkout-attempt.ts");
+const { AB3D_CHECKOUT_ATTEMPT_KEY, CheckoutStorageUnavailable, checkoutOwnerKey, createCheckoutAttempts, randomUuidV4 } = await import("../app/checkout-attempt.ts");
 const { ab3dCheckoutProblem, cappatexCheckoutAction } = await import("../app/checkout-feedback.ts");
 after(closeHarness);
 
@@ -14,13 +14,14 @@ const sequentialIds = () => `00000000-0000-4000-8000-${String(++counter).padStar
 const pending = { code: "checkout_failed", state: "checkout_pending", retryable: false,
   error: "Für diesen Stand wurde bereits ein Checkout begonnen. Bitte prüfe den vorhandenen Checkout oder kontaktiere uns vor einem neuen Versuch." };
 
-test("F10 one requestId per attempt: kept across calls and reloads, replaced only after completion or an account change", () => {
+test("F10 one requestId per attempt: durable per account, kept across reloads and account changes, ended only by a confirmed handoff", () => {
   const storage = new MemoryStorage();
-  const first = createCheckoutAttempts(storage, sequentialIds);
+  let clock = 1_000;
+  const first = createCheckoutAttempts(storage, sequentialIds, () => clock++);
   const id = first.current("guest");
   assert.match(id, UUID_V4);
   assert.equal(first.current("guest"), id, "double click / retry keeps the id");
-  assert.equal(createCheckoutAttempts(storage, sequentialIds).current("guest"), id, "a reload in the same tab keeps the id");
+  assert.equal(createCheckoutAttempts(storage, sequentialIds).current("guest"), id, "a reload, a new tab or a restart keeps the id");
   assert.doesNotMatch(storage.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), /@/, "no e-mail address is stored");
   const account = checkoutOwnerKey("Kunde@Example.test");
   assert.equal(account, checkoutOwnerKey(" kunde@example.test "));
@@ -28,22 +29,41 @@ test("F10 one requestId per attempt: kept across calls and reloads, replaced onl
   assert.equal(checkoutOwnerKey(null), "guest");
   const switched = first.current(account);
   assert.notEqual(switched, id, "an account change never continues the old attempt");
-  first.complete();
-  assert.equal(storage.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), null);
-  const next = first.current(account);
-  assert.notEqual(next, switched, "a confirmed handoff ends the attempt");
+  assert.equal(first.current("guest"), id, "switching back finds the guest attempt again – it is not forgotten");
+
+  assert.equal(first.unclear("guest"), null, "a fresh attempt is not reported as unclear");
+  first.markUnclear("guest");
+  assert.deepEqual(createCheckoutAttempts(storage).unclear("guest"), { requestId: id, startedAt: 1_000, unclear: true });
+  assert.equal(first.unclear(account), null, "unclear state stays with its own identity");
+
+  first.complete("guest");
+  assert.equal(first.unclear("guest"), null);
+  assert.equal(first.current(account), switched, "completing one identity leaves the other attempt untouched");
+  assert.notEqual(first.current("guest"), id, "a confirmed handoff ends the attempt; the next deliberate checkout is new");
+  first.complete(account); first.complete("guest");
+  assert.equal(storage.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), null, "nothing is left behind");
 });
 
-test("F10 blocked or damaged storage still keeps the id for the page and never invents a non-v4 id", () => {
+test("F10 unreliable storage stops the checkout before it starts and never invents a replacement id", () => {
   const blocked = new MemoryStorage(); blocked.blocked = true;
-  const attempts = createCheckoutAttempts(blocked, sequentialIds);
-  const id = attempts.current("guest");
-  assert.equal(attempts.current("guest"), id);
-  const damaged = new MemoryStorage(); damaged.setItem(AB3D_CHECKOUT_ATTEMPT_KEY, JSON.stringify({ requestId: "not-a-uuid", owner: "guest" }));
+  assert.throws(() => createCheckoutAttempts(blocked, sequentialIds).current("guest"), CheckoutStorageUnavailable);
+  assert.throws(() => createCheckoutAttempts(null, sequentialIds).current("guest"), CheckoutStorageUnavailable);
+  assert.equal(createCheckoutAttempts(blocked).unclear("guest"), null, "reading a blocked store reports nothing instead of failing");
+  // A store that accepts the write but does not return it (quota, privacy mode) is not trusted either.
+  const forgetful = new MemoryStorage(); forgetful.setItem = () => {};
+  assert.throws(() => createCheckoutAttempts(forgetful, sequentialIds).current("guest"), CheckoutStorageUnavailable);
+  const damaged = new MemoryStorage();
+  damaged.setItem(AB3D_CHECKOUT_ATTEMPT_KEY, JSON.stringify({ guest: { requestId: "not-a-uuid", startedAt: 1, unclear: false }, "evil@example.test": { requestId: sequentialIds(), startedAt: 1, unclear: false } }));
+  const repaired = createCheckoutAttempts(damaged, sequentialIds).current("guest");
+  assert.match(repaired, UUID_V4);
+  assert.doesNotMatch(damaged.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), /evil|not-a-uuid/, "damaged and unknown entries are dropped");
+  damaged.setItem(AB3D_CHECKOUT_ATTEMPT_KEY, "{broken");
   assert.match(createCheckoutAttempts(damaged, sequentialIds).current("guest"), UUID_V4);
-  assert.throws(() => createCheckoutAttempts(null, () => "1234").current("guest"), /checkout_request_id_invalid/);
+  assert.throws(() => createCheckoutAttempts(new MemoryStorage(), () => "1234").current("guest"), /checkout_request_id_invalid/);
   const fallback = randomUuidV4({ getRandomValues: bytes => bytes.fill(255) });
   assert.match(fallback, UUID_V4, "getRandomValues fallback sets version and variant bits");
+  assert.equal(ab3dCheckoutProblem("checkout_storage_unavailable").action, "contact");
+  assert.match(ab3dCheckoutProblem("checkout_storage_unavailable").message, /starten wir keinen Checkout.*Es wurde nichts bezahlt/);
 });
 
 test("F10 pending answers lead to contact for both brands and never to a retry", () => {
@@ -70,17 +90,18 @@ async function openCheckout(ui) {
   await ui.check(ui.container.querySelector('.checkout-consent input[type="checkbox"]'));
 }
 
-test("F10 AB3D storefront sends the same requestId until Shopify is confirmed and shows contact for a pending attempt", async () => {
+test("F10 AB3D storefront keeps one requestId across reloads, shows the open attempt and offers contact for a pending one", async () => {
   const { default: ShopExperience } = await import("../app/shop-experience.tsx");
   window.requestIdleCallback = () => 1; window.cancelIdleCallback = () => {};
   globalThis.IntersectionObserver = window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
-  window.localStorage = new MemoryStorage();
-  const tab = new MemoryStorage(), posts = [];
+  const durable = new MemoryStorage(), posts = [];
+  window.localStorage = durable;
   let answer = () => json({ error: "Der Checkout ist gerade nicht erreichbar.", code: "checkout_failed" }, 502);
   const fetch = async (url, init) => { assert.equal(url, "/api/shopify/checkout"); posts.push(JSON.parse(init.body)); return answer(); };
-  let ui = await mount(ShopExperience, { user: null, products }, { storage: tab, fetch });
+  let ui = await mount(ShopExperience, { user: null, products }, { fetch });
   try {
     await openCheckout(ui);
+    assert.equal(ui.container.querySelector(".checkout-attempt-note"), null, "no note before any attempt");
     await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
     await until(() => assert.match(ui.text(), /Ein neuer Versuch prüft zuerst/));
     const id = posts[0].requestId;
@@ -92,11 +113,13 @@ test("F10 AB3D storefront sends the same requestId until Shopify is confirmed an
     assert.equal(posts[1].requestId, id, "a lost connection keeps the id");
   } finally { await ui.close(); }
 
-  // Reload of the same tab: the attempt continues with the same id; the server answers pending.
+  // A new page load (reload, new tab or restart): the open attempt is shown and continues with the same id.
   answer = () => json(pending, 409);
-  ui = await mount(ShopExperience, { user: null, products }, { storage: tab, fetch });
+  ui = await mount(ShopExperience, { user: null, products }, { fetch });
   try {
     await openCheckout(ui);
+    await until(() => assert.match(ui.text(), /Ein früherer Checkout-Versuch vom .+ wurde nicht bestätigt/));
+    assert.equal(ui.container.querySelector(".checkout-attempt-note a").getAttribute("href"), "/kontakt");
     await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
     await until(() => assert.match(ui.text(), /ein zweiter wurde nicht angelegt/));
     assert.equal(posts.at(-1).requestId, posts[0].requestId, "no new id as an error fix");
@@ -110,8 +133,26 @@ test("F10 AB3D storefront sends the same requestId until Shopify is confirmed an
     await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
     await until(() => assert.deepEqual(ui.redirects, ["https://synthetic-shop.myshopify.com/cart/c/synthetic"]));
     assert.equal(posts.at(-1).requestId, posts[0].requestId);
-    assert.equal(tab.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), null, "the next checkout starts a new attempt");
+    assert.equal(durable.getItem(AB3D_CHECKOUT_ATTEMPT_KEY), null, "the next checkout starts a new attempt");
     assert.ok(posts.every(body => body.termsAccepted === true && body.items.length === 1));
+  } finally { await ui.close(); delete window.localStorage; }
+});
+
+test("F10 AB3D storefront does not start a checkout when the browser cannot keep the attempt", async () => {
+  const { default: ShopExperience } = await import("../app/shop-experience.tsx");
+  window.requestIdleCallback = () => 1; window.cancelIdleCallback = () => {};
+  globalThis.IntersectionObserver = window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+  const blocked = new MemoryStorage(); blocked.blocked = true;
+  window.localStorage = blocked;
+  let calls = 0;
+  const ui = await mount(ShopExperience, { user: null, products }, { fetch: async () => { calls++; return json({}, 500); } });
+  try {
+    await openCheckout(ui);
+    await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
+    await until(() => assert.match(ui.text(), /starten wir keinen Checkout/));
+    assert.equal(calls, 0, "no request reaches the server without a durable attempt id");
+    assert.equal(ui.container.querySelector(".checkout-problem a.checkout-problem-action").getAttribute("href"), "/kontakt");
+    assert.equal(ui.redirects.length, 0);
   } finally { await ui.close(); delete window.localStorage; }
 });
 

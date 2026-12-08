@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { CheckoutProblem } from "./checkout-feedback";
 import { productPrice, type Product } from "./products";
 import { MAX_CART_QUANTITY } from "./shop-cart-storage";
+import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 import { ProductPhoto } from "./shop-product-ui";
 import { formatChf, type ProductSelection } from "./shop-types";
 import useDialogFocus from "./use-dialog-focus";
@@ -17,6 +18,10 @@ type CartDrawerProps = {
   subtotal: number;
   shipping: number;
   total: number;
+  /** Same source as the checkout route (app/shop-shipping-estimate.ts); still a guide value until B-09 is confirmed. */
+  shippingEstimate?: { freeFrom: number; confirmed: boolean };
+  /** Start of an earlier attempt whose outcome is unclear (handoff D.2); null if none. */
+  openAttemptSince?: number | null;
   termsAccepted: boolean;
   checkoutBusy: boolean;
   checkoutProblem: CheckoutProblem | null;
@@ -30,27 +35,34 @@ type CartDrawerProps = {
   onReload: () => void;
 };
 
+/** Default = the shared source itself, so callers without the prop show the same values. */
+const DEFAULT_SHIPPING_ESTIMATE = {
+  freeFrom: AB3D_SHIPPING_ESTIMATE.freeFromSubtotalCents / 100,
+  confirmed: AB3D_SHIPPING_ESTIMATE.status !== "unconfirmed",
+};
+
 const STEPS = ["Warenkorb", "Prüfen", "Bezahlen bei Shopify"] as const;
 const NEW_TAB = <span className="sr-only"> (öffnet in neuem Tab)</span>;
 
 /** Display only: amounts come from the Shopify catalogue; the binding total is shown by Shopify before payment. */
-function Summary({ subtotal, shipping, total }: { subtotal: number; shipping: number; total: number }) {
+function Summary({ subtotal, shipping, total, confirmed }: { subtotal: number; shipping: number; total: number; confirmed: boolean }) {
   return (
     <dl className="cart-summary">
       <div><dt>Zwischensumme</dt><dd>{formatChf.format(subtotal)}</dd></div>
-      <div><dt>Versand (Richtwert)</dt><dd>{shipping ? formatChf.format(shipping) : "Kostenlos"}</dd></div>
+      <div><dt>{confirmed ? "Versand (Richtwert)" : "Versand (Richtwert, noch nicht bestätigt)"}</dt><dd>{shipping ? formatChf.format(shipping) : "Kostenlos"}</dd></div>
       <div className="cart-summary-total"><dt>Gesamt (Richtwert)</dt><dd>{formatChf.format(total)}</dd></div>
     </dl>
   );
 }
 
-export default function CartDrawer({ open, step, cart, products, subtotal, shipping, total, termsAccepted, checkoutBusy, checkoutProblem, selectionFor, onClose, onStep, onQuantity, onRemove, onTerms, onCheckout, onReload }: CartDrawerProps) {
+export default function CartDrawer({ open, step, cart, products, subtotal, shipping, total, shippingEstimate = DEFAULT_SHIPPING_ESTIMATE, openAttemptSince = null, termsAccepted, checkoutBusy, checkoutProblem, selectionFor, onClose, onStep, onQuantity, onRemove, onTerms, onCheckout, onReload }: CartDrawerProps) {
   const dialogRef = useDialogFocus<HTMLDivElement>(open);
   const termsRef = useRef<HTMLInputElement>(null);
   const [termsHint, setTermsHint] = useState(false);
   const cartProducts = products.filter((product) => cart[product.id]);
   const count = cartProducts.reduce((sum, product) => sum + cart[product.id], 0);
-  const freeShippingProgress = Math.min(100, subtotal / 80 * 100);
+  const freeFrom = shippingEstimate.freeFrom;
+  const freeShippingProgress = Math.min(100, subtotal / freeFrom * 100);
   const reviewing = step === "checkout" && count > 0;
   const current = checkoutBusy ? 2 : reviewing ? 1 : 0;
 
@@ -100,7 +112,7 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
                 return <li key={product.id}><span>{cart[product.id]}× {product.name}<small>{choice.size} · {choice.color}</small></span><b>{formatChf.format(productPrice(product, choice.size, choice.color) * cart[product.id])}</b></li>;
               })}
             </ul>
-            <Summary subtotal={subtotal} shipping={shipping} total={total} />
+            <Summary subtotal={subtotal} shipping={shipping} total={total} confirmed={shippingEstimate.confirmed} />
           </section>
           <ul className="checkout-next" aria-label="So geht es weiter">
             <li>Adresse und Zahlungsart gibst du im sicheren Shopify-Checkout ein.</li>
@@ -115,6 +127,12 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
             {termsHint && !termsAccepted && <p id="checkout-terms-hint" className="checkout-terms-hint" role="alert">Bitte bestätige zuerst die AGB und die Datenschutzerklärung.</p>}
             <p className="checkout-legal-links">Vor dem Kauf: <Link href="/recht/versand-rueckgabe" target="_blank" rel="noopener noreferrer">Versand und Rückgabe{NEW_TAB}</Link></p>
           </div>
+          {openAttemptSince && !checkoutProblem && (
+            <div className="checkout-attempt-note" role="note">
+              <p>Ein früherer Checkout-Versuch vom {new Date(openAttemptSince).toLocaleString("de-CH", { dateStyle: "medium", timeStyle: "short" })} wurde nicht bestätigt. Falls du bei Shopify schon bezahlt hast, kontaktiere uns bitte, bevor du erneut bestellst. Ein neuer Klick prüft zuerst diesen Versuch und legt keinen zweiten an.</p>
+              <Link className="checkout-attempt-contact" href="/kontakt">AB3D kontaktieren</Link>
+            </div>
+          )}
           {checkoutProblem && (
             <div className="checkout-problem" role="alert">
               <p>{checkoutProblem.message}</p>
@@ -128,7 +146,7 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
         <div className="empty-cart"><span aria-hidden="true">◯</span><p>Dein Warenkorb ist noch leer.</p><button type="button" onClick={onClose}>Kollektion ansehen</button></div>
       ) : (
         <>
-          <div className="shipping-progress"><div><span>{subtotal >= 80 ? "Kostenloser Versand freigeschaltet" : `Noch ${formatChf.format(80 - subtotal)} bis kostenloser Versand`}</span><b>{freeShippingProgress.toFixed(0)}%</b></div><i><b style={{ width: `${freeShippingProgress}%` }} /></i></div>
+          <div className="shipping-progress"><div><span>{subtotal >= freeFrom ? "Kostenloser Versand freigeschaltet" : `Noch ${formatChf.format(freeFrom - subtotal)} bis kostenloser Versand`}</span><b>{freeShippingProgress.toFixed(0)}%</b></div><i><b style={{ width: `${freeShippingProgress}%` }} /></i></div>
           <ul className="cart-items">
             {cartProducts.map((product) => {
               const choice = selectionFor(product);
@@ -150,7 +168,7 @@ export default function CartDrawer({ open, step, cart, products, subtotal, shipp
               );
             })}
           </ul>
-          <Summary subtotal={subtotal} shipping={shipping} total={total} />
+          <Summary subtotal={subtotal} shipping={shipping} total={total} confirmed={shippingEstimate.confirmed} />
           <button type="button" className="button primary full" onClick={() => goTo("checkout")}>Sicher zum Checkout</button>
           <p className="cart-note">Du bleibst bis zum Bezahlen bei AB3D. Adresse und Zahlung folgen sicher im Shopify-Checkout.</p>
         </>

@@ -4,12 +4,15 @@ import Link from "next/link";
 import { generationAccess } from "../cappatex-generation-access";
 import { isOwnerEmail } from "../../db/account";
 import SiteHeader from "../site-header";
+import SignOutControl from "../sign-out-control";
 
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const user = await requireChatGPTUser("/konto");
 
+  // Session type from the server (X-07); older auth adapters without `provider` are ChatGPT sessions.
+  const provider = (user as { provider?: unknown }).provider;
   const isOperator = isOwnerEmail(user.email);
   const isCappatexOperator = generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed;
 
@@ -23,8 +26,8 @@ export default async function AccountPage() {
         <Link href="/cappatex/gestaltungen">Meine CAPPATEX-Gestaltungen</Link>
         {isOperator && <Link href="/betrieb">AB3D Auftragsverwaltung</Link>}
         {isCappatexOperator && <Link href="/cappatex/betrieb">CAPPATEX Betriebsprüfung</Link>}
-        {/* The sign-out endpoint must be a full document request. */}
-        <a className="account-tabs-signout" href={chatGPTSignOutPath("/")}>Abmelden</a>
+        {/* ChatGPT sign-out stays a full document request; an own customer session signs out via POST (D.4). */}
+        <SignOutControl className="account-tabs-signout" provider={typeof provider === "string" ? provider : null} legacyHref={chatGPTSignOutPath("/")} />
       </nav>
       <AccountDashboard user={{ displayName: user.displayName, email: user.email }} />
     </main>

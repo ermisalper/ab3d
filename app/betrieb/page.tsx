@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { isOwnerEmail } from "../../db/account";
 import { requireChatGPTUser } from "../chatgpt-auth";
 import Operations from "./operations";
+import CheckoutReservationsPanel from "../checkout-reservations-panel";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -19,5 +20,6 @@ export default async function OperationsPage() {
       <p>Anfragen prüfen, Kundendaten ansehen und die nächsten Schritte festhalten.</p>
     </header>
     <Operations key={user.email} ownerEmail={user.email} />
+    <CheckoutReservationsPanel brand="ab3d" />
   </main>;
 }

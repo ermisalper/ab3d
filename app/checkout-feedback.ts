@@ -10,7 +10,7 @@ export type CheckoutAction = "retry" | "cart" | "reload" | "terms" | "recheck" |
 export type CheckoutProblem = { code: string; message: string; action: CheckoutAction };
 
 /** Client-side codes for failures that never reached a server answer. */
-export const CLIENT_CHECKOUT_CODES = { network: "network", invalidResponse: "invalid_response", unsupported: "unsupported_browser" } as const;
+export const CLIENT_CHECKOUT_CODES = { network: "network", invalidResponse: "invalid_response", unsupported: "unsupported_browser", storage: "checkout_storage_unavailable" } as const;
 
 /** D.2 (07.12.): a checkout for the same attempt or saved state was already started. Never answered with a retry. */
 export const CHECKOUT_PENDING_STATE = "checkout_pending";
@@ -32,6 +32,8 @@ const AB3D: Record<string, { action: CheckoutAction; message?: string }> = {
   network: { action: "retry", message: `Keine Verbindung zum Checkout. Bitte prüfe deine Internetverbindung. ${KEEP}` },
   invalid_response: { action: "retry", message: "Die Antwort des Checkouts war unvollständig. Es wurde nichts bezahlt. Bitte versuche es erneut." },
   unsupported_browser: { action: "contact", message: "Dein Browser kann den sicheren Checkout nicht vorbereiten. Es wurde nichts bezahlt. Bitte aktualisiere den Browser oder kontaktiere uns." },
+  // Codex-Antwort 08.12.: without reliable storage no checkout starts – a lost requestId could create a second checkout.
+  checkout_storage_unavailable: { action: "contact", message: `Dein Browser erlaubt dieser Seite gerade kein dauerhaftes Speichern (zum Beispiel wegen gesperrter Website-Daten). Ohne diesen Schutz starten wir keinen Checkout, damit keine doppelte Bestellung entsteht. Es wurde nichts bezahlt. ${KEEP} Erlaube Website-Daten für diese Seite oder kontaktiere uns.` },
 };
 
 const AB3D_PENDING = "Für diesen Warenkorb wurde bereits ein Checkout begonnen; ein zweiter wurde nicht angelegt. Bitte prüfe, ob du die Zahlung bei Shopify schon abgeschlossen hast, oder kontaktiere uns, bevor du erneut bestellst.";

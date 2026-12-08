@@ -399,6 +399,8 @@ footer { background: var(--ink); }
 .brand-ab3d .account-tabs a:hover { border-color: var(--ink); }
 .brand-ab3d .account-tabs a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 .brand-ab3d .account-tabs .account-tabs-signout { margin-left: auto; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.brand-ab3d .account-tabs button.account-tabs-signout { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.brand-ab3d .account-tabs .account-signout-error { flex-basis: 100%; font-size: 13px; color: #7a1610; text-align: right; }
 .brand-ab3d .account-wrap { padding-top: clamp(40px, 6vw, 72px); }
 .brand-ab3d .account-hero h1 { line-height: 1.02; margin-bottom: 14px; }
 .brand-ab3d .account-page .eyebrow, .brand-ab3d .account-hero > p, .brand-ab3d .production-order-main > span,
@@ -422,3 +424,25 @@ footer { background: var(--ink); }
 /* C-06 · CAPPATEX Sammlung/Gestaltungen: die enge Displayschrift braucht Luft bis zum Lead-Text und zum Kartentext. */
 .brand-cappatex .gallery-intro h1 { margin-bottom: 18px; }
 .brand-cappatex .cappatex-saved-card h2 { margin-bottom: 8px; }
+/* D.2 · Offene Kaufversuche (Betreiber, nur lesen) – auf beiden Betreiberseiten gleich aufgebaut. */
+.ops-reservations { margin: 40px 0 24px; padding: 24px; border: 1px solid var(--line, #d9d6cf); border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.ops-reservations h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+.ops-reservations header p { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.6; }
+.ops-reservations-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 12px; font-size: 13px; }
+.ops-reservations button { min-height: 44px; padding: 0 18px; border: 1px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font-weight: 600; cursor: pointer; }
+.ops-reservations button:disabled { opacity: .55; cursor: progress; }
+.ops-reservations button:focus-visible, .ops-reservations summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ops-reservations-error { margin: 12px 0; padding: 12px 14px; border-left: 4px solid #b42318; background: #fdf0ee; color: #7a1610; }
+.ops-reservations-empty { margin: 12px 0; color: #4d4a44; }
+.ops-reservations-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ops-reservations-list > li { padding: 16px; border: 1px solid var(--line, #d9d6cf); border-left: 4px solid #b7791f; border-radius: 12px; }
+.ops-reservations-state { margin: 0 0 10px; font-weight: 700; }
+.ops-reservations dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 20px; margin: 0; }
+.ops-reservations dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5f5b53; }
+.ops-reservations dd { margin: 2px 0 0; font-size: 14px; }
+.ops-reservations dd ul { margin: 0; padding-left: 18px; }
+.ops-reservations code { font-size: 12px; word-break: break-all; }
+.ops-reservations-more { margin-top: 14px; }
+.ops-reservations-help { margin-top: 18px; font-size: 14px; line-height: 1.6; }
+.ops-reservations-help summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.ops-reservations-help ol { margin: 4px 0 0; padding-left: 20px; }

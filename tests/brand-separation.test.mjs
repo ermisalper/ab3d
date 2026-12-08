@@ -27,7 +27,7 @@ test("CAPPATEX has its own layout, metadata, favicon and preview image", async (
     read("public/cappatex/favicon.svg"), readFile(new URL("public/cappatex/og.png", root)),
   ]);
   assert.match(layout, /className="brand-scope brand-cappatex"/);
-  assert.match(layout, /icons: \{ icon: brand\.favicon/);
+  assert.match(layout, /icons: \{ icon: brandIconDataUri\("cappatex"\), shortcut: brandIconDataUri\("cappatex"\) \}/);
   assert.match(layout, /siteName: brand\.name/);
   assert.doesNotMatch(page, /\| AB3D/);
   assert.match(favicon, /^<svg/);

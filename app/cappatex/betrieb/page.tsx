@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireChatGPTUser } from "../../chatgpt-auth";
 import { generationAccess } from "../../cappatex-generation-access";
 import Operations from "./operations";
+import CheckoutReservationsPanel from "../../checkout-reservations-panel";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Betriebsprüfung | CAPPATEX", robots: { index: false, follow: false } };
@@ -16,5 +17,6 @@ export default async function OperationsPage() {
       <p>Prüfe Freigaben und Aufträge, die deine Aufmerksamkeit brauchen. Hier werden keine Bestellungen oder Produktionsaufträge ausgelöst.</p>
     </header>
     <Operations />
+    <CheckoutReservationsPanel brand="cappatex" />
   </main>;
 }

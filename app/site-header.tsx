@@ -7,6 +7,7 @@ import { contactPageHref } from "./contact-details";
 import BrandLogo from "./brand-logo";
 import { BRANDS } from "./brand";
 import { signInHref } from "./sign-in-link";
+import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 
 type SiteHeaderProps = {
   area: "objects" | "cappatex";
@@ -46,7 +47,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
     <>
       <div className={`announcement ${isObjects ? "" : "cappatex-announcement"}`} role="region" aria-label="Hinweise">
         {isObjects ? (
-          <><span>Swiss made</span><b>Kostenloser Versand ab CHF 80</b><span>Auf Bestellung gefertigt</span></>
+          <><span>Swiss made</span><b>Kostenloser Versand ab CHF {AB3D_SHIPPING_ESTIMATE.freeFromSubtotalCents / 100}</b><span>Auf Bestellung gefertigt</span></>
         ) : (
           <><span>Einzeln für dich gedruckt</span><b>Dein Motiv. Dein Produkt.</b><span>Gestalten mit KI</span></>
         )}
