@@ -115,6 +115,9 @@ test("actual storefront request is accepted by the route and the retained attemp
     assert.equal(answers[1].status,409);assert.equal(answers[1].body.state,"checkout_pending");
     assert.equal(bodies[0].requestId,bodies[1].requestId);
     assert.equal(calls.filter(c=>c.query.includes("mutation Ab3dCartCreate")).length,1);
+    assert.equal(writes,3,'initial reservation, confirmation and conflict-only repeat');
+    assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM checkout_sessions').get().count,1);
+    assert.equal(sqlite.prepare('SELECT legal_version FROM checkout_sessions').get().legal_version,LEGAL_VERSION);
     assert.equal(ui.container.querySelector(".checkout-problem-action").getAttribute("href"),"/kontakt");assert.equal(ui.redirects.length,0);
   }finally{await ui.close();delete window.localStorage;}
 });
