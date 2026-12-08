@@ -14,7 +14,11 @@ const money = (cents: number) => new Intl.NumberFormat("de-CH", { style: "curren
 /** Server answer with its D.2 code, so the page can offer the matching next step (the message stays the server's). */
 class ReviewProblem extends Error {
   code: string;
-  constructor(message: string, code: unknown) { super(message); this.code = typeof code === "string" ? code : ""; }
+  /** D.2 (07.12.): "checkout_pending" when a checkout for this saved state was already started. */
+  state: string;
+  constructor(message: string, code: unknown, state?: unknown) {
+    super(message); this.code = typeof code === "string" ? code : ""; this.state = typeof state === "string" ? state : "";
+  }
 }
 const reviewError = (caught: unknown, fallback: string) => caught instanceof TypeError
   ? "Die Verbindung ist unterbrochen. Bitte prüfe denselben gespeicherten Stand erneut."
@@ -42,12 +46,12 @@ export default function PreparedReview({ id }: { id: string }) {
     fetch(`/api/cappatex/preparations/${encodeURIComponent(id)}`, { cache: "no-store", signal: AbortSignal.timeout(30_000) }).then(async response => {
       if (response.status === 202) throw new Error("Der gespeicherte Stand ist noch nicht bestätigt. Bitte prüfe ihn später erneut.");
       const data = await response.json().catch(() => { throw new Error("Die Antwort konnte nicht sicher gelesen werden. Bitte prüfe deinen gespeicherten Stand erneut."); });
-      if (!response.ok) throw new ReviewProblem(typeof data?.error === "string" ? data.error : "Stand nicht verfügbar.", data?.code);
+      if (!response.ok) throw new ReviewProblem(typeof data?.error === "string" ? data.error : "Stand nicht verfügbar.", data?.code, data?.state);
       if (response.status !== 200) throw new Error("Der gespeicherte Stand konnte noch nicht bestätigt werden. Bitte prüfe ihn erneut.");
       const receipt = parsePreparationResponse(data, id);
       if (active) { setReceipt(receipt); setTerms(false); setBusy(""); }
     }).catch(caught => {
-      if (active) { setError(reviewError(caught, "Stand nicht verfügbar.")); setErrorAction(caught instanceof ReviewProblem ? cappatexCheckoutAction(caught.code) : "recheck"); setBusy(""); }
+      if (active) { setError(reviewError(caught, "Stand nicht verfügbar.")); setErrorAction(caught instanceof ReviewProblem ? cappatexCheckoutAction(caught.code, caught.state) : "recheck"); setBusy(""); }
     });
     return () => { active = false; checkoutRequest.current?.abort(); checkoutRequest.current = null; };
   }, [id, refresh]);
@@ -77,7 +81,7 @@ export default function PreparedReview({ id }: { id: string }) {
       if (response.status === 202) throw new Error("Der Shopify-Checkout ist noch nicht bestätigt. Bitte prüfe denselben gespeicherten Stand erneut.");
       const data = await response.json().catch(() => { throw new Error("Die Checkout-Antwort ist nicht lesbar. Bitte prüfe denselben gespeicherten Stand erneut."); });
       if (controller.signal.aborted) return;
-      if (!response.ok) throw new ReviewProblem(typeof data?.error === "string" ? data.error : "Der Shopify-Checkout konnte nicht vorbereitet werden.", data?.code);
+      if (!response.ok) throw new ReviewProblem(typeof data?.error === "string" ? data.error : "Der Shopify-Checkout konnte nicht vorbereitet werden.", data?.code, data?.state);
       if (response.status !== 200) throw new Error("Der Shopify-Checkout konnte noch nicht bestätigt werden.");
       if (typeof data.checkoutUrl !== "string") throw new Error("Der Shopify-Checkout hat keine gültige Adresse zurückgegeben.");
       const url = new URL(data.checkoutUrl);
@@ -86,7 +90,7 @@ export default function PreparedReview({ id }: { id: string }) {
     } catch (caught) {
       if (!controller.signal.aborted) {
         setError(reviewError(caught, "Der Shopify-Checkout ist gerade nicht erreichbar."));
-        setErrorAction(caught instanceof ReviewProblem ? cappatexCheckoutAction(caught.code) : "recheck"); setBusy("");
+        setErrorAction(caught instanceof ReviewProblem ? cappatexCheckoutAction(caught.code, caught.state) : "recheck"); setBusy("");
         // The button was disabled while checking, so focus would fall back to the page start: move it to the message.
         window.requestAnimationFrame(() => problemRef.current?.focus());
       }

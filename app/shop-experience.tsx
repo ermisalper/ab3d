@@ -7,6 +7,7 @@ import { ProductCollection, QuickProductModal } from "./shop-product-ui";
 import { FaqSection, HERO_POSTER_QUERY, MaterialsSection, PlansSection, ShopFooter, ShopHero, StudioTeaser, TrustBar } from "./shop-sections";
 import { AB3D_CART_STORAGE_KEY, MAX_CART_QUANTITY, restoreCart, serializeCart } from "./shop-cart-storage";
 import { ab3dCheckoutProblem, CLIENT_CHECKOUT_CODES, type CheckoutProblem } from "./checkout-feedback";
+import { checkoutOwnerKey, createCheckoutAttempts, tabStorage } from "./checkout-attempt";
 import { defaultProductSelection, type ProductSelection } from "./shop-types";
 import SiteHeader from "./site-header";
 import { productPrice, productVariant, type Product } from "./products";
@@ -38,6 +39,7 @@ export default function ShopExperience({ user, products }: { user: { displayName
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const [cartRestored, setCartRestored] = useState(false);
+  const checkoutAttempts = useRef<ReturnType<typeof createCheckoutAttempts> | null>(null);
 
   const categories = useMemo(() => ["Alle", ...Array.from(new Set(products.map((product) => product.category)))], [products]);
   const shownProducts = filter === "Alle" ? products : products.filter((product) => product.category === filter);
@@ -203,21 +205,30 @@ export default function ShopExperience({ user, products }: { user: { displayName
         quantity: cart[product.id],
       };
     });
+    // One requestId per deliberate attempt (handoff D.2): kept on errors and reloads, replaced only after a confirmed redirect.
+    checkoutAttempts.current ??= createCheckoutAttempts(tabStorage());
+    let requestId: string;
+    try {
+      requestId = checkoutAttempts.current.current(checkoutOwnerKey(user?.email));
+    } catch {
+      fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.unsupported));
+      return;
+    }
     let response: Response;
     try {
       response = await fetch("/api/shopify/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items, termsAccepted }),
+        body: JSON.stringify({ items, termsAccepted, requestId }),
       });
     } catch {
       fail(ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.network));
       return;
     }
-    const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown } | null = await response.json().catch(() => null);
+    const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown; state?: unknown } | null = await response.json().catch(() => null);
     if (!response.ok) {
       // Codes and messages come from the checkout route (handoff D.2); the UI only adds the matching next step.
-      fail(data ? ab3dCheckoutProblem(data.code, data.error) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
+      fail(data ? ab3dCheckoutProblem(data.code, data.error, data.state) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
       return;
     }
     let checkoutUrl: URL;
@@ -231,6 +242,8 @@ export default function ShopExperience({ user, products }: { user: { displayName
       fail(ab3dCheckoutProblem("invalid_checkout_url"));
       return;
     }
+    // Confirmed handoff: this attempt is done, the next checkout is a new one.
+    checkoutAttempts.current.complete();
     window.location.assign(checkoutUrl.toString());
   };
 
