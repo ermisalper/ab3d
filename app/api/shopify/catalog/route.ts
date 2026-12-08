@@ -1,4 +1,5 @@
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "../../../shopify-catalog";
+import { AB3D_SHIPPING_ESTIMATE } from "../../../shop-shipping-estimate";
 
 export async function GET(request: Request) {
   const requested = new URL(request.url).searchParams.get("collection") || "all";
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
         await fetchShopifyCollection(SHOPIFY_COLLECTIONS[key as "ab3d" | "cappatex"]),
       ] as const),
     );
-    return Response.json({ configured: true, collections: Object.fromEntries(entries) }, {
+    return Response.json({ configured: true, collections: Object.fromEntries(entries), shippingEstimates: { ab3d: AB3D_SHIPPING_ESTIMATE } }, {
       headers: { "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300" },
     });
   } catch (caught) {

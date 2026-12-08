@@ -4,6 +4,7 @@ import { getChatGPTUser } from "../../../chatgpt-auth";
 import { LEGAL_VERSION } from "../../../legal-version";
 import { sha256 } from "../../../cappatex-artwork";
 import { checkoutPending } from "../../../checkout-pending";
+import { estimateAb3dShippingCents } from "../../../shop-shipping-estimate";
 import { CONFIRMED_CART_FIELDS, confirmedStorefrontCart, type StorefrontCart } from "../../../shopify-checkout-confirmation";
 import { isJsonObject, readRequestJson, RequestJsonError } from "../../../request-json";
 import {
@@ -103,7 +104,7 @@ export async function POST(request: Request) {
 
     const sessionId = `CHK-${(await sha256(JSON.stringify([user?.email || null, body.requestId.toLowerCase()]))).slice(0, 16).toUpperCase()}`;
     const now = Date.now();
-    const shippingCents = subtotalCents >= 8_000 ? 0 : 900;
+    const shippingCents = estimateAb3dShippingCents(subtotalCents);
     const itemsJson = JSON.stringify(normalized.map(item => ({ productHandle: item.product.handle,
       productId: item.product.shopifyId, name: item.product.name, variantId: item.variant.id, sku: item.variant.sku,
       quantity: item.quantity, size: item.variant.size, color: item.variant.color, unitPriceCents: item.unitPriceCents })));
