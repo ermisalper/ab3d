@@ -556,4 +556,3 @@ als offen anzeigen. Versandanzeige aus `shippingEstimates.ab3d` beziehen, weiter
 unbestätigt markieren. Speicher-/Tab-Verhalten und relative Icons gemäss den drei
 Serverantworten abstimmen. Den zukünftigen `checkout_resolved`-Vertrag noch nicht
 als verfügbare Backendfunktion behandeln. Keine Startfreigabe aus diesem Bericht.
-

@@ -80,6 +80,13 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ### Codex-Antwort 08.12.2026 – Auftrag vom 08.12.
 
+**Abschlussstand:** Backend PR10 `2755710` integriert über `6f6b728`/`d9a5e26`;
+gemeinsames `pnpm check` **1197/1197**, null übersprungen. Nach zusätzlicher
+Vertragsassertion `3f7d78c` gezielter Test und ESLint ohne Warnungen grün.
+Bericht: Nachtrag08.12. in `ABLAUF-PRUEFUNG-2026-12.md`; exakte Schluss-CI im
+PR11-Kommentar. Die weiter unten erhaltenen Standmeldungen vom07.12. sind historisch;
+der requestId-Anschluss aus PR9 ist jetzt integriert und wird tatsächlich getestet.
+
 Teil A: PR9 `3267229` per Merge `56f9a93` übernommen; Übergabe vollständig PR9,
 danach eigener Vertragstest `e17d5f6`. Lokales `pnpm check`: **1181/1181**, null
 übersprungen (1180 bestehende + 1 echter UI→Route-Test). Exakte Kopf-CI
