@@ -17,12 +17,87 @@ Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
 ## 1. Browserabnahme und Kontozugang
 
+### Entscheidungen für den geplanten Start (Stand 08.12.2026)
+
+Die Termine unten sind empfohlene späteste Planungstermine, keine zugesagten
+Lieferfristen. Ein verpasster Termin hebt keine Sperre auf. Die Printify-Ablauffrist
+stammt dagegen aus den vorhandenen Nachweisen und bleibt verbindlich.
+
+| Was du noch entscheiden oder bereitstellen musst | Wo / Empfehlung | Spätestens | Daran ist es erledigt |
+| --- | --- | --- | --- |
+| B-01: vollständige D1-/R2-Sicherung und Rückspielweg | Sites-/Hosting-Verwaltung, Schrittfolge in Abschnitt 2; zuerst sichern und isoliert wiederherstellen | 10.12. Sicherungsweg klären; vor jeder Migration/Bereitstellung Restore belegen | Kennung, Zeit, Zahlen/Hashes und erfolgreicher isolierter Restore bestätigt |
+| B-03: bestehenden Printify-Lesezugang neu bestätigen | Richtiger Shop über vorhandenen Zugang; keine neuen Schlüssel nötig | 10.12.; **ohne Zugang am 14.12. als Terminblocker eskalieren** | Datierte Varianten-/Druckflächen-/Foto-/Etiketten-/Versandnachweise nach Prüfliste; alte Frist nicht bloss verlängern |
+| B-04: bestehenden Shopify-Lesezugang bestätigen | Bestehender Shopify-Admin/Storefront; zunächst ausschliesslich lesen | 10.12. | Kataloge/Varianten/Preise/Verfügbarkeit und CH-/LI-Märkte datiert geprüft, offene Rechte ausdrücklich genannt |
+| Migration 0016: A oder B entscheiden | `MIGRATION-0016-RISIKOARM.md`; bedingt B empfohlen, **nur wenn 0016–0018 nirgends angewendet wurden**. Sonst Historie erhalten und Alternative abstimmen | 12.12., immer vor Ausführung | Historie jeder Umgebung, Variante, konsistenter Kandidat und separate Ausführungsfreigabe vorhanden |
+| F06: verbindlicher Fertigungsablauf | Bestehender Bereich `/betrieb`: Angebotsgültigkeit, Zahlungsweg/-frist, CHF-Endpreis/steuerliche Behandlung, Lieferzusage, Dateiarchivierung, QS und externe Fertigung festlegen; empfohlen versioniertes Angebot vor Zahlung, gesonderte Fertigungsfreigabe danach | 12.12. | Schriftliche Regeln und Pflichtangaben aus X-06 bestätigt; unbekannte Kosten/Fristen bleiben bis dahin offen |
+| F07: Umgang mit gelöschten Werken | A = nur privat verbergen, B = gestuft löschen, C = Konto-Löschauftrag; B als Ziel empfohlen, bis zur bestätigten Aufbewahrungsregel nur vorhandene Rücknahme nutzen | 12.12. | Umfang und tatsächliche Aufbewahrungs-/Backupfristen sowie Bestell-/Streitfall-Ausnahmen bestätigt; noch kein Löschlauf |
+| B-09: Versandregeln bestätigen | Shopify-Versandprofile/Märkte und Anbieterbelege. CHF 9 / frei ab CHF 80 ist nur der bestehende AB3D-Richtwert, kein abgenommener Tarif | 14.12. | Tatsächliche CH- und LI-Tarife je zulässigem Warenkorb datiert geprüft; Checkout-Test nur separat freigeben |
+| Offene Kaufversuche verbindlich abgleichen dürfen | D.2/D.3 der Übergabe: vorgeschlagenen Audit-/Auflösungsvertrag und nötige Datenhaltung abstimmen; Empfehlung kein automatisches Entsperren | 14.12., vor Verkaufsstart | Auditentwurf beschlossen, danach Migration nur mit Backup/Freigabe und Umsetzung separat abgenommen |
+
+**Printify:** erster dokumentierter Ablauf am **21.12.2026 um 23:26 UTC**
+(22.12., 00:26 Uhr Schweiz). Stand 08.12. ist der neue Lesezugang nicht bestätigt;
+die Prüfung bleibt offen. Falls B-03 am 14.12. weiterhin fehlt, ist dies ein
+ausdrücklicher Startblocker. Kein Datum ohne vollständigen neuen Beleg verlängern.
+
+Nach deiner ausdrücklichen B-04-Bestätigung kann Codex das vorbereitete
+`scripts/audit-shopify-readiness.mjs --approved-read-only` ausführen. Das liest nur
+die drei bestehenden Kollektionen und die Storefront-Länderliste; der datierte
+Bericht bleibt unter `outputs/`. Es bestätigt keine Admin-Versandtarife oder Zahlung.
+Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst starten.
+
 - **Fehlt:** Aktuelle Sicht- und Bedienungsprüfung auf Desktop sowie 320/390 Pixeln und aktuelle Kontoabnahme.
 - **Wo:** Gespeicherte Browserberechtigungen für die lokale Vorschau und Shopify, anschliessend bestehender Shopify-/Printify-Shop.
 - **Benötigt:** Die gespeicherten Sperren ausdrücklich korrigieren und bei Bedarf im vorhandenen Konto anmelden. Keine zusätzlichen Konten oder Dienste anlegen.
 - **Erfolgreich:** Beide Studios, Konto und Betreiberansichten sind ohne abgeschnittene Bedienelemente geprüft; Wiederaufnahme, Zurücknavigation und Fehlerzustände im echten Browser bestätigt. Die jetzigen DOM-Tests ersetzen diese Sichtprüfung nicht.
 
 ## 2. Sicherung bereitstellen und private Bereitstellung fortsetzen
+
+### Einfacher Ablauf für die vollständige Sicherung (08.12.2026, B-01)
+
+1. **Bestehende Site öffnen:** In ChatGPT unter Sites „AB3D Swiss Design“ auswählen,
+   dann „Weitere Aktionen / More actions → Einstellungen / Settings“. Keine neue Site
+   anlegen, keine Version bereitstellen und keine SQL-Datei ausführen.
+2. **Unterstützten Sicherungsweg beschaffen:** Ein vollständiger Export-/Restoreknopf
+   für diese Site ist bislang nicht nachgewiesen. Die verfügbaren Sites-Werkzeuge
+   können Tabellen auflisten und begrenzte Zeilen lesen, aber keinen vollständigen
+   D1-/R2-Export starten. Deshalb nicht nach einem erfundenen „Backup“-Knopf suchen:
+   den unten vorbereiteten Text an die zuständige Sites-/Hosting-Verwaltung geben.
+   Benötigt werden **D1 `DB` und sämtliche gebundenen R2-Dateien**, ein gemeinsamer
+   konsistenter Sicherungszeitpunkt und ein ausdrücklich unterstützter Rückspielweg.
+   Zugang zu einem eigenen Cloudflare-Konto nicht voraussetzen.
+3. **Erst nach deren Antwort sichern lassen:** Die Verwaltung soll den unterstützten
+   Export im bestehenden Hosting anstossen oder dir den tatsächlich verfügbaren Weg
+   zeigen. Vorher Umfang und lesenden Zugriff bestätigen. D1 enthält alle Tabellen,
+   Schema, Migrationshistorie, vollständige lange JSON-/BLOB-Werte; R2 enthält die
+   Originalbytes aller referenzierten Objekte samt notwendiger Metadaten. Keine
+   tabellarische Vorschau und keine gespeicherte Site-Version als Ersatz akzeptieren.
+4. **Privat aufbewahren:** Exportdateien, Objektliste und Vergleichsmanifest getrennt
+   geschützt ablegen. Nicht in Git, Chat, Screenshots oder eine öffentliche Galerie
+   hochladen. Das Referenzmanifest muss unabhängig aus der vollständigen Quelle
+   zum selben Sicherungszeitpunkt stammen, nicht erst aus dem Rückspielergebnis.
+5. **Nur Metadaten zurückmelden:** Sicherungskennung, UTC-Zeitpunkt, betroffene
+   Bindings, Tabellenanzahl und Zeilenzahlen je Tabelle, Objektanzahl/Gesamtgrösse,
+   Datei-/Manifest-Prüfsummen (SHA-256), Migrationsstand und Anleitung der Verwaltung.
+   Keine Zeileninhalte, E-Mails, Dateischlüssel mit Kundennamen, Zugangsdaten oder Secrets.
+6. **Rückspielung zuerst isoliert prüfen:** Die Verwaltung muss eine Testdatenbank
+   und einen getrennten Test-Dateispeicher im unterstützten Verfahren zurückspielen;
+   niemals versuchsweise die Produktion überschreiben. Ziel, Zeitpunkt und Ergebnis
+   dokumentieren. Tabellen/Zeilen/Hashes, Fremdschlüssel, lange Felder, bestehende
+   Guthaben und die Zuordnung jeder Druck-/Modelldatei vergleichen. Neue kostenpflichtige
+   Ressourcen benötigen zuerst deine gesonderte Freigabe.
+7. **Lokale Zusatzprüfung durch Codex:** Sobald ein erlaubter vollständiger Export
+   lokal vorhanden ist, kann `scripts/verify-backup.mjs` mit Datenbank, Objektordner
+   und unabhängigem Manifest vergleichen (Befehl in `BACKUP-RESTORE-VERIFICATION.md`).
+   Der Prüfer ist mit synthetischem Export/Rückspielung getestet; er ersetzt keinen
+   unterstützten Hosting-Restore. Bei Abweichungen stoppen, keine Daten automatisch korrigieren.
+
+**Erfolgreich abgeschlossen:** vollständige D1- UND R2-Sicherung samt unabhängigem
+Vergleichsstand, erfolgreicher isolierter Restore und bestätigter Rückspielweg zur
+bestehenden Site. Bis dahin bleiben Migrationen und Bereitstellung blockiert.
+Aktueller Kandidat: Integrationsbranch `codex/integration-review-2026-12`, PR #11;
+Migrationen 0014–0018 nur nach Prüfung der tatsächlichen Historie und der 0016-Entscheidung.
+Die nachfolgenden älteren Angaben zu Version 68 und zum Produktionsbranch sind Historie,
+keine Anweisung, diesen alten Stand bereitzustellen.
 
 - **Fehlt:** Vollständige Hosting-Datenbanksicherung samt nutzbarem Wiederherstellungsweg, anschliessend unterstützte Produktionsanwendung der vorbereiteten Migrationen `0014_third_expediter.sql`, `0015_brief_onslaught.sql` und `0016_powerful_tenebrous.sql` sowie ein neuer geprüfter privater Bereitstellungskandidat aus dem aktuellen Entwicklungsbranch. Gespeicherte Version68 (`0cd2edd`) ist historisch und enthält die späteren CI-/Katalogkorrekturen nicht; nicht als neuesten Quellstand bereitstellen.
 - **Wo:** Bestehende D1-/Sites-Verwaltung, nach Prüfung des Branches `codex/cappatex-production`.
@@ -32,6 +107,13 @@ Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 Vorbereiteter Klärungstext für die Sites-/Hosting-Verwaltung, **nicht versandt**:
 
 > Für meine bestehende Site „AB3D Swiss Design“ benötige ich vor einem privaten Update eine vollständige Sicherung der D1-Datenbank mit Binding `DB`, einschliesslich aller Tabellen und ungekürzter langer JSON-Felder. Der verfügbare Tabellenleser kürzt bereits `cappatex_preparations.payload_json` und reicht nicht als Export. Bitte nennen Sie den unterstützten Sicherungsweg, Sicherungskennung und Zeitpunkt sowie das Verfahren zur Wiederherstellung in dieselbe Site. Zusätzlich ist zu klären, ob eine einzelne Migration als vollständige atomare Transaktion ausgeführt wird: Die vorbereitete Migration 0016 kopiert eine bestehende Guthabenspalte vor DROP/RENAME; vorhandene Guthaben müssen erhalten bleiben. Bitte keine Daten löschen, Zugriffsfreigaben erweitern oder kostenpflichtigen Vorgänge auslösen.
+
+> Ergänzung 08.12.: Bitte auch sämtliche R2-Bindings mit vollständigen Datei-Bytes
+> und Metadaten konsistent zu D1 sichern; vollständiges Schema und Migrationsjournal
+> einschliessen. Wir benötigen einen unterstützten Restore in eine getrennte Testumgebung
+> sowie den dokumentierten Rückweg zur bestehenden Site. Bitte nur Sicherungskennung,
+> UTC-Zeitpunkt, Zeilen-/Objektzahlen, Grössen, Prüfsummen und Testergebnis zurückmelden,
+> keine Kundendaten oder Schlüssel. Noch keine Migration oder Bereitstellung ausführen.
 
 Eine gespeicherte oder zurückgesetzte Site-Version ist kein belegter Ersatz für
 eine vollständige Datenbanksicherung. Die aktuellen offiziellen Hinweise trennen
@@ -93,3 +175,10 @@ ein konkreter vollständiger Export-/Rückspielweg ist damit noch nicht nachgewi
 - **Wo:** Bestehendes privates Testsystem mit Shopify/Printify und anschliessend tatsächlicher Druckkontrolle.
 - **Benötigt:** Separate Freigaben für jede kostenpflichtige KI-Generierung, Testzahlung/-bestellung, Druck und Produktion; vorher alle offenen Produkt-, Preis-, Versand-, Etiketten- und Webhook-Nachweise abschliessen. Für eine als unbestätigt gemeldete KI-Annahme zuerst Status im vorhandenen Anbieterkonto und Kontoguthaben abgleichen; bei unbestätigter Tokenbuchung zusätzlich Saldo und Ledger prüfen. Keine erneute kostenpflichtige Neuanlage oder Guthabenkorrektur aus einem unbekannten Ausgang ableiten. Öffentlicher Verkauf und Produktion bleiben eigenständige spätere Entscheidungen.
 - **Erfolgreich:** Vorderseite, Rückseite und beide Seiten stimmen von Vorschau bis unveränderter Produktionsdatei und realem Artikel überein; Preis, Versand und eindeutige Bestellzuordnung bestätigt. Ein unklarer KI-Auftrag ist vor einem erneuten Start eindeutig abgeglichen. Keine Sperre allein aufgrund bestandener Offline-Tests aufheben.
+
+## 11. E-Mail-Code-Login: Anbieter, Absender und Live-Abnahme bestätigen
+
+- **Fehlt:** Gesonderte Anbieterfreigabe B-10a, authentifizierte Absender je Marke, sichere Serverkonfiguration, reale Zustellung und unterstützte Erreichbarkeit ohne vorgeschaltete ChatGPT-Pflicht. Der direkte D.4-Vertrag ist vorbereitet; die bestehende Shopify-Entscheidung wird dadurch nicht rückwirkend widerrufen.
+- **Wo:** Genehmigte Mail-/Domainverwaltung und bestehendes Sites-Hosting. Vertrag und begründeter Vorschlag Brevo Free: [EMAIL-CODE-LOGIN-CONTRACT.md](EMAIL-CODE-LOGIN-CONTRACT.md).
+- **Benötigt:** Mailanbieter, Datenschutz/Aufbewahrung und eigene Absenderdomains bestätigen; Gmail kann nicht als eigene authentifizierte Domain verwendet werden. Anschliessend DNS-/Absenderprüfung und geschützte Serverkonfiguration separat autorisieren. Die aktuelle private Sites-Sperre muss über einen unterstützten, ausdrücklich genehmigten Hostingweg geklärt werden. Migrationen0017–0018 erst nach vollständiger Sicherung, Restoreweg und konkreter Freigabe; keine automatische öffentliche Freigabe. Betreiber-Verknüpfungsweg/MFA separat entscheiden. Optionaler Shopify-OAuth benötigt zusätzlich Client-ID, Callback-Registrierung und echten signierten E-Mail-Nachweis; er ist keine Voraussetzung für den direkten Codeweg.
+- **Erfolgreich:** Codes beider Marken treffen beim vorgesehenen Empfänger ein; gültiger Code öffnet exakt das bestehende Konto mit unverändertem Guthaben/Abo/Designs. Neue Konten0Tokens, getrennte Sitzungen auf beiden Hosts, Ablauf/Widerruf/Logout und Betreibertrennung im echten Browser belegt. Bis dahin alle Auth-/Mailfreigabeschalter false; Claude schaltet `EMAIL_CODE_LOGIN_LIVE` erst nach Backendabnahme und Betreiberfreigabe. Offline-Tests ersetzen diese Nachweise nicht.

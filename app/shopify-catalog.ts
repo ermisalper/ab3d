@@ -200,7 +200,7 @@ export async function shopifyStorefrontRequest<T>(query: string, variables: Reco
     signal: AbortSignal.timeout(timeoutMs),
   });
   const payload = await response.json().catch(() => null) as T | null;
-  if (!response.ok || !payload) throw new Error(`shopify_http_${response.status}`);
+  if (response.status !== 200 || !payload) throw new Error(`shopify_http_${response.status}`);
   return payload;
 }
 

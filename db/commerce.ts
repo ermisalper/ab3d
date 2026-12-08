@@ -1,5 +1,6 @@
 import { env } from "cloudflare:workers";
 import { ensureAccount } from "./account";
+import { paidAb3dSession, paidSessionGuard } from "./shopify-session";
 
 export type ShopifyOrderPayload = {
   id?: number;
@@ -28,6 +29,7 @@ export type ShopifyOrderPayload = {
     phone?: string;
   };
   line_items?: Array<{
+    variant_id?: number | string;
     title?: string;
     sku?: string;
     quantity?: number;
@@ -89,7 +91,10 @@ export async function recordPaidShopifyOrder(order: ShopifyOrderPayload) {
   const sessionId = text(note(order, "AB3D_CHECKOUT_SESSION"), 80);
   const legalVersion = text(note(order, "LEGAL_TERMS_VERSION"), 40);
 
-  if (email) await ensureAccount(email, customerName);
+  const session = await paidAb3dSession(order, email);
+  const guard = session ? paidSessionGuard(session, String(order.id)) : null;
+
+  if (email) await ensureAccount(session?.account_email || email, customerName);
 
   const statements = [env.DB.prepare(
     `INSERT INTO shopify_orders
@@ -97,7 +102,7 @@ export async function recordPaidShopifyOrder(order: ShopifyOrderPayload) {
        postal_code, city, region, country, financial_status, fulfillment_status, channel,
        subtotal_cents, shipping_cents, total_cents, currency, items_json, legal_version,
        created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard?.sql || "1"}
      ON CONFLICT(order_id) DO UPDATE SET
        order_name = excluded.order_name, customer_email = excluded.customer_email,
        customer_name = excluded.customer_name, phone = excluded.phone,
@@ -107,21 +112,33 @@ export async function recordPaidShopifyOrder(order: ShopifyOrderPayload) {
        channel = excluded.channel, subtotal_cents = excluded.subtotal_cents,
        shipping_cents = excluded.shipping_cents, total_cents = excluded.total_cents,
        currency = excluded.currency, items_json = excluded.items_json,
-       legal_version = excluded.legal_version, updated_at = excluded.updated_at`,
+       legal_version = excluded.legal_version, updated_at = excluded.updated_at
+     WHERE ${session ? `shopify_orders.customer_email IS excluded.customer_email
+       AND shopify_orders.customer_name=excluded.customer_name AND shopify_orders.phone IS excluded.phone
+       AND shopify_orders.address1=excluded.address1 AND shopify_orders.address2 IS excluded.address2
+       AND shopify_orders.postal_code=excluded.postal_code AND shopify_orders.city=excluded.city
+       AND shopify_orders.region IS excluded.region AND shopify_orders.country=excluded.country
+       AND shopify_orders.currency=excluded.currency AND shopify_orders.items_json=excluded.items_json
+       AND shopify_orders.subtotal_cents=excluded.subtotal_cents AND shopify_orders.shipping_cents=excluded.shipping_cents
+       AND shopify_orders.total_cents=excluded.total_cents AND shopify_orders.legal_version IS excluded.legal_version`
+       : "NOT EXISTS(SELECT 1 FROM checkout_sessions WHERE shopify_order_id=excluded.order_id)"}`,
   ).bind(
     String(order.id), text(order.name, 80) || null, email || null, customerName,
     text(address.phone || order.phone, 40) || null, address1, text(address.address2, 160) || null,
     postalCode, city, text(address.province_code, 40) || null, country,
     "paid", text(order.fulfillment_status, 40) || null, channel,
     subtotalCents, shippingCents, totalCents, currency, JSON.stringify(items), legalVersion || null,
-    createdAt, now,
+    createdAt, now, ...(guard?.values || []),
   )];
 
-  if (sessionId && /^CHK-[A-Z0-9]{16}$/.test(sessionId)) {
+  if (session && guard) {
     statements.push(env.DB.prepare(
-      "UPDATE checkout_sessions SET status = 'paid', shopify_order_id = ?, updated_at = ? WHERE id = ?",
-    ).bind(String(order.id), now, sessionId));
+      `UPDATE checkout_sessions SET status = 'paid', shopify_order_id = ?, updated_at = ? WHERE id = ?
+       AND changes()=1 AND ${guard.sql}`,
+    ).bind(String(order.id), now, sessionId, ...guard.values));
   }
-  await env.DB.batch(statements);
+  const results = await env.DB.batch(statements);
+  if (results.length !== statements.length || results.some(result => result.success !== true || result.meta?.changes !== 1))
+    throw new Error("paid_session_unconfirmed");
   return { channel, sessionId, email };
 }

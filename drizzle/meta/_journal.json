@@ -120,6 +120,20 @@
       "when": 1792686971234,
       "tag": "0016_powerful_tenebrous",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796249117002,
+      "tag": "0017_brief_thing",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796250570960,
+      "tag": "0018_supreme_supreme_intelligence",
+      "breakpoints": true
     }
   ]
 }
