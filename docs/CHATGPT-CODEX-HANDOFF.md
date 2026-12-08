@@ -13,9 +13,9 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | Ausgangscommit dieser Übergabe | `f504f03` (danach folgen nur noch Doku- und Frontend-Commits von Claude, siehe Git-Log) |
 | Zielbranch | `codex/cappatex-production` (Stand `ad095d0`, im Claude-Branch vollständig enthalten, 0 Commits Rückstand) |
 | Pull Request | https://github.com/ermisalper/ab3d/pull/9 – offen, **nicht gemergt**, kein Auto-Merge, kein Merge nach `main` |
-| Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10) (Entwurf), Ausgangspunkt `ad095d0`, Stand gelesen: `3f78aa5` (06.12.2026). Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. **Einzige gemeinsame Datei mit PR #9: diese Übergabe** (beide PRs legen sie neu an). Claude hat am 06.12. alle Codex-Ergänzungen aus `3f78aa5` wortgleich übernommen (3-Wege-Abgleich, 49/49 Zeilen); diese Fassung ist damit die Obermenge. Beim Zusammenführen des zweiten PR: diese Fassung behalten und nur neuere Codex-Zeilen ergänzen. |
-| Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt `1b79e76` (F09 Sitemap/Robots je Markendomain) |
-| Teststand | `pnpm check` am 06.12.2026 (nach F09): TypeScript, ESLint, Build, **1028/1028 Tests bestanden**, 0 übersprungen (lokal, Container). Lokale Merge-Vorschau Codex `e78c45d` + Claude `1b79e76` (nicht gepusht): TypeScript, ESLint, Build, **1082/1082** mit Codex-Netzwerksperre. |
+| Codex-Branch | `codex/backend-launch-2026-12`, [PR #10](https://github.com/ermisalper/ab3d/pull/10) (Entwurf), Ausgangspunkt `ad095d0`, Stand gelesen: `3f78aa5` (06.12.2026), zuletzt `09942d6` und Integration [PR #11](https://github.com/ermisalper/ab3d/pull/11) `41b723a` (08.12.2026). Backend-Plan: `docs/CODEX-BACKEND-LAUNCH-2026-12.md`. **Einzige gemeinsame Datei mit PR #9: diese Übergabe** (beide PRs legen sie neu an). Claude hat am 06.12. alle Codex-Ergänzungen aus `3f78aa5` wortgleich übernommen (3-Wege-Abgleich, 49/49 Zeilen); diese Fassung ist damit die Obermenge. Beim Zusammenführen des zweiten PR: diese Fassung behalten und nur neuere Codex-Zeilen ergänzen. **08.12.:** Claude hat die Fassung aus `41b723a` wortgleich übernommen und nur ergänzt; der Hinweisblock auf den erledigten Auftrag vom 07.12. entfällt. |
+| Neuester Claude-Commit | siehe Änderungsprotokoll unten (jeder Eintrag mit Commit); zuletzt `0cc0978` (F10: Checkout-Oberflächen an den Wiederaufnahmevertrag D.2 angeschlossen) |
+| Teststand | `pnpm check` am 08.12.2026 (nach `0cc0978`): TypeScript, ESLint, Build, **1033/1033 Tests bestanden**, 0 übersprungen (lokal, Container, Node 22.23.5 / pnpm 11.9.0; CI nutzt Node 24). Lokale Merge-Vorschau Integration `41b723a` + Claude `0cc0978` (nicht gepusht): TypeScript, ESLint, Build, **1180/1180** mit Codex-Netzwerksperre. Frühere Stände im Änderungsprotokoll. |
 | Live/Bereitstellung | **Nichts bereitgestellt oder veröffentlicht.** Kein Datenbank-, Anbieter- oder Zahlungszugriff durch Claude. |
 
 ### Fertiggestellt (Frontend, offline getestet, nicht live)
@@ -72,24 +72,172 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-05 | P1 | erledigt (Oberfläche) | Betreiberbereich `/betrieb` und `/cappatex/betrieb` benutzerfreundlicher (nur Oberfläche) | `app/cappatex/betrieb/page.tsx`, `app/cappatex/betrieb/operations.tsx` (nur Darstellungsteil), `app/betrieb/operations.tsx` (nur Anker/Sprungmarken), `app/brand-system.css`, `app/ab3d-operations.css` | X-06 | **Erledigt 06.12.:** CAPPATEX-Übersicht neu gegliedert: Lagebild (gespeicherte Aufträge, manuell prüfen, ohne Fortschritt, offene Freigabepunkte), Aufträge mit Prüfbedarf zuerst (Reihenfolge des Servers innerhalb der Gruppe), Schalter als Kacheln (ein Satz je Schalter, Farbe nur zusätzlich), Freigabepunkte nach Dringlichkeit (blockiert → veraltet → ungeprüft → belegt) mit Zähler, Warnung „Automatische Produktion angefordert“ ganz oben, Inline-Styles entfernt. AB3D: Sprungmarken in der Anfrage (Kunde, Modell & Dateien, Interne Prüfung, Angebot), Anfrageliste läuft ab 721 px mit (Nachladen bleibt sichtbar), „Zur Anfrageliste“ auf dem Handy, 10 Kontrastfehler behoben. **Unverändert:** Zugriffsprüfung, Validierung der Serverantworten, Entwurfs-/Konfliktlogik, Texte der Sperren, nur GET in der CAPPATEX-Übersicht. axe 0 Treffer (5 Zustände × 2 Breiten, vorher 12), 6 neue Tests. **Offen:** Sichtprüfung mit echtem Betreiber-Login (B-14) |
 | C-06 | P1 | erledigt (Oberfläche) | Konto, Sammlung, Gestaltungen, Galerien, Kontakt, Recht je Marke modernisieren | **Erledigt:** Rechtscenter je Marke (`/recht` AB3D, `/cappatex/recht/*`), mobiler Überlauf AGB, CAPPATEX-Rechtslinks, Galerie-Fehlerzustand, CAPPATEX-Schrift. **06.12. (`125c326`):** Konto mit gemeinsamer Kopfzeile und Reiterleiste (Login-Gate, Abmeldung per Dokumentanfrage und Betreiberlinks unverändert), Kontrast WCAG AA (axe 27 → 0); Sammlung: lesbarer Platzhalter (axe 4 → 0) und Sichtbarkeitspunkt nur aus dem Serverwert; CAPPATEX Sammlung/Gestaltungen: Abstand Displayschrift. Geprüft mit synthetischen Daten im Browser (Desktop/390 px). **Offen:** Sicht mit echtem Konto (B-14) | B-07 für Rechtstexte | `tests/c06-account.test.mjs`; Sichtprüfung mit echtem Login durch Betreiber (B-14) |
 | C-07 | P1 | Oberfläche fertig, **nicht aktiv** | Login-Oberfläche je Marke (E-Mail-Code; ChatGPT als Übergang) | `app/login/email-code-login.tsx`, `app/login/auth-client.ts`, `app/login/login-page.tsx`, `app/login/login.css`, `app/anmelden/page.tsx`, `app/cappatex/anmelden/page.tsx`, `app/sign-in-link.ts`, Header/Teaser-Links | X-07 (Endpunkte D.4) | Seiten `/anmelden` und `/cappatex/anmelden` (noindex, nicht verlinkt). Alle Anmelde-Links laufen über `signInHref()`; Umschalten erst mit `EMAIL_CODE_LOGIN_LIVE = true` nach X-07-Abnahme. Ohne Backend zeigt die Seite ehrlich „noch nicht freigeschaltet“ und den bisherigen Login. 6 Komponententests. |
-| C-08 | P1 | erledigt (Oberfläche) | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, `app/shop-experience.tsx`, `app/checkout-feedback.ts`, `app/cappatex/vorbereitung/[id]/*`, `app/cappatex/cappatex-preparation-panel.tsx` (nur Überschriftenebene) | X-04, X-05 (Live-Abnahme) | **Erledigt 06.12.:** AB3D-Warenkorb mit Schrittanzeige, Zeilensummen, Entfernen, Mengengrenze 20 wie Route, Zusammenfassung „Richtwert“, Zustimmung mit Erklärung statt stummem Knopf, jeder D.2-Fehlercode mit passendem nächsten Schritt, Zurück-Taste nach Shopify hängt nicht mehr; CAPPATEX-Prüfseite zweispaltig mit Bestellübersicht, Schritten, Fehler-Aktion (Anmelden/Kontakt/erneut prüfen), Fokus auf Fehlermeldung. Keine Route, kein Preis, keine Sperre geändert. axe 0 Treffer (18 Zustände), 7 neue Tests. **Offen:** Live-Abnahme mit echtem Shopify (X-04/X-05) |
+| C-08 | P1 | erledigt (Oberfläche) | Checkout-Oberflächen (Zusammenfassung, Rechtszustimmung, Fehlerzustände) für beide Marken | `app/shop-cart-drawer.tsx`, `app/shop-experience.tsx`, `app/checkout-feedback.ts`, `app/cappatex/vorbereitung/[id]/*`, `app/cappatex/cappatex-preparation-panel.tsx` (nur Überschriftenebene) | X-04, X-05 (Live-Abnahme) | **Erledigt 06.12.:** AB3D-Warenkorb mit Schrittanzeige, Zeilensummen, Entfernen, Mengengrenze 20 wie Route, Zusammenfassung „Richtwert“, Zustimmung mit Erklärung statt stummem Knopf, jeder D.2-Fehlercode mit passendem nächsten Schritt, Zurück-Taste nach Shopify hängt nicht mehr; CAPPATEX-Prüfseite zweispaltig mit Bestellübersicht, Schritten, Fehler-Aktion (Anmelden/Kontakt/erneut prüfen), Fokus auf Fehlermeldung. Keine Route, kein Preis, keine Sperre geändert. axe 0 Treffer (18 Zustände), 7 neue Tests. **08.12. (`0cc0978`):** D.2-Wiederaufnahme angeschlossen – AB3D `requestId` je Versuch, Pending-Antworten führen beider Marken zu Kontakt statt Wiederholen (siehe C, „Antwort Claude 08.12.“). **Offen:** Live-Abnahme mit echtem Shopify (X-04/X-05) |
 | C-09 | P2 | offen | Interne CAPPATEX-Links auf kurze Pfade für spätere Domain | CAPPATEX-Komponenten | Domainentscheid | Kein Redirect-Zwischenschritt auf eigener Domain |
 | C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. B-15 umgesetzt: Handy zeigt zuerst ein aus dem 3D-Modell gerendertes Standbild (20 KB), Startseite mobil 93 statt ~60. **06.12. (`a4cb617`):** Bildvarianten für Shopify-Produktbilder (`srcset`/`sizes` über den CDN-Parameter `width`, nur `cdn.shopify.com`; Karten, Schnellansicht, Warenkorb, CAPPATEX-Kollektion); lokale Bilder bereits klein (≤ 98 KB), kalibrierte CAPPATEX-Mockups bewusst unverändert. **Offen:** Messung auf echten Geräten, Bildvarianten einmal live am Shopify-CDN ansehen | – | `tests/c10-image-variants.test.mjs`; Lighthouse lokal dokumentiert |
 
 ## C. Aufgaben für ChatGPT/Codex
 
-> **Neuer Auftrag 07.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-07.md`](CODEX-AUFTRAG-2026-12-07.md):
-> - Integrationsstand mit PR9 = `c407a5f` nachziehen; erwartet 1082 Tests, einziger Konflikt diese Datei.
-> - Danach nach Priorität: F01–F05 (vertraulich, öffentlich nur neutral), F10-Wiederaufnahmevertrag in D.2,
->   F11-CSP zuerst als Report-Only, 0016-Entscheidungsvorlage (keine Produktionsmigration),
->   F06-Konzept und API-Vertrag (noch keine Migration), F07-Optionen, nur lesende Printify-Prüfliste vor dem 21.12.
-> - Bericht als Nachtrag in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
->
+**Aktueller gemeinsamer Abschlussstand 07.12.2026:** Teil A `517657e` integriert
+exakt Claude `c407a5f`; Teil B auf PR10 `09942d6`, danach Integrations-Merge
+`4603cc5`. Lokal **1175/1175 Tests**, TypeScript/ESLint/Build erfolgreich.
+F01–F05 offline erledigt; F10-Backendvertrag implementiert, UI-Anschluss bleibt
+Claude-Aufgabe: `app/shop-experience.tsx:211` muss eine stabile UUIDv4-requestId
+mitsenden. `app/checkout-feedback.ts:27` und `:51` sowie
+`app/cappatex/vorbereitung/[id]/review.tsx:89` müssen Pending-Antworten aus D.2
+als Kontakt/Abgleich behandeln. **Der AB3D-Kaufknopf ist ohne diesen Anschluss
+noch nicht funktionsfähig; keine Verkaufsfreigabe.** F11 nur Report-Only,
+0016-Entscheidungsvorlage lokal getestet, X-06/B-6 Konzepte und Printify-Prüfliste
+fertig vorbereitet. Keine neuen UI- oder Produktivänderungen.
+Die folgenden datierten Prüfstände bleiben als Historie erhalten; ihr damaliges
+„offen“ ist nicht der aktuelle Status. Finale Exact-Head-CI im Kommentar zu PR11.
+
+**Nachtrag 07.12.2026 – Backend-Absicherung auf dem Integrationsbranch:**
+F01, F02, F04 und F05 implementiert und offline geprüft; F03 teilweise,
+noch keine vollständige Freigabe. Abschliessendes `pnpm check` mit Node24.22.3 /
+pnpm11.9.0: TypeScript, ESLint, Produktionsbuild und **1127/1127 Tests**, 0 übersprungen.
+Details zum Prüfstand im Nachtrag von `ABLAUF-PRUEFUNG-2026-12.md`.
+Keine UI-, Migrations-, Schlüssel-, Guthaben- oder Gate-Änderung.
+Der Image-Endpunkt benötigt nun die statische ASSETS-Bindung; deren Hosted-Abnahme
+bleibt vor einer Bereitstellung erforderlich. Kein App-/Netzwerk-Fallback.
+
+**Koordination:** Beim abschliessenden Fetch wurde Claudes neuer Kopf `eb68e36`
+(nur Auftrag/Übergabe gegenüber `c407a5f`) sichtbar. Der neue Auftrag
+`CODEX-AUFTRAG-2026-12-07.md` wurde gelesen, ist in diesem Prüfstand jedoch noch
+nicht integriert oder vollständig ausgeführt. F09/F10 liegen bereits auf Claudes
+Branch; hier kein doppelter UI-Umbau. Nächster Integrationsschritt: diese Commits
+mit beiden Seiten der Übergabe übernehmen und den gemeinsamen Kopf erneut prüfen.
+F03/F10 benötigen weiterhin den abgestimmten Wiederaufnahmevertrag sowie eine
+vollständige Cart-Bestätigung. Bis dahin keine zusätzliche automatische Wiederholung
+in Claudes Oberfläche. Die bisherigen Fehlercodes bleiben unverändert.
+
+**Ablaufprüfung 06.12.2026, Integrationsbranch / PR #11 (weiter Entwurf):**
+Neuer Merge `cea7d1a77a9778326ca10355299a5f62f2664486` mit PR9=`cf6d17e`
+(enthält `f247e2c` und nur zusätzlich den Auftrag), PR10=`3f78aa5` enthalten.
+Beide Seiten dieser Übergabe erhalten; keine App-/UI-/CSS-Datei nach dem Merge geändert.
+Bericht: [ABLAUF-PRUEFUNG-2026-12.md](ABLAUF-PRUEFUNG-2026-12.md), B-1 bis B-11.
+Node24.22.3/pnpm11.9.0: TypeScript, ESLint, ein Produktionsbuild; abschliessend
+1061/1061 Offline-Tests, 0 übersprungen. Ein Windows-CRLF-Quelltestfehler behoben,
+keine Assertion entfernt. Tests jetzt mit Netzwerk-Guard; fünf zusätzliche lokale
+Migration-Replay-Tests. CI prüft den exakten PR-Kopf; Abschlussbeleg im PR-Kommentar.
+Keine Browser-/Anbieter-/Live-Abnahme. Keine Migration/Bereitstellung/Main-Änderung.
+
+**Offen aus der Prüfung:** X-06 fehlt weiterhin nach dem Angebotsentwurf; Galerie
+hat Rücknahme, aber keinen vollständigen Löschprozess; X-02 ohne Spaltentausch ist
+weiter nur Konzept. Vollständiger Hosted-Backup/Restore und neue Printify-Nachweise
+bleiben nötig (frühester Ablauf 21.12.2026 23:26:10.675 UTC). Sicherheits-/
+Bestätigungsbefunde F01–F05 sind nicht freigegeben. Das Repository ist öffentlich;
+vertrauliche Reproduktionen bleiben gemäss SECURITY.md lokal in
+`outputs/ABLAUF-PRUEFUNG-2026-12-VERTRAULICH.md`, keine öffentlichen PoCs.
+Grüne CI ist deshalb keine Verkaufs- oder Sicherheitsabnahme.
+
+**An Claude, ohne Änderung seiner Dateien:** F10 im Bericht betrifft
+`app/checkout-feedback.ts:26` und `:59`: `prepared_checkout_required` sollte den
+gespeicherten Stand anbieten, `account_changed` das richtige Konto/den eigenen
+Stand. Wiederholungen von `checkout_failed`/Netzwerk erst zusammen mit Codex'
+bestätigtem Wiederaufnahmevertrag verbessern. F09: `app/sitemap.ts:6` und
+`app/robots.ts:4` sind noch nicht pro tatsächlichem Domainhost getrennt;
+Vorschau-noindex/Hosted-Gastsperre separat prüfen. Aktuelle Plattform-Abmeldung
+bleibt bis Aktivierung des E-Mail-Logins korrekt als offener Umschaltpunkt vermerkt.
+
+**Integrationsprüfung03.12.:** Der Betreiber hat die gemeinsame Prüfung und einen
+separaten PR vor einer späteren Main-Freigabe beauftragt. Integrationsbranch:
+`codex/integration-review-2026-12`, feste Eingänge PR9=`6d3146e` (enthält5429bed)
+und PR10=`3f78aa5`. Beide Ursprungsbranches bleiben unverändert. Die gemeinsame
+Dokumentation enthält die Ergänzungen beider Seiten; keine Produktionsmigration.
+
+**Entscheidung X-07 / C-06 zu Rechtslinks:** Das gemeinsame Konto und der
+markenübergreifende Tokenkauf bleiben bei den bestehenden AB3D-Bedingungen.
+Explizite `brandUrl("ab3d", "/recht/...")`-Links verhindern einen unbeabsichtigten
+Wechsel durch das spätere CAPPATEX-Domain-Rewrite. CAPPATEX-Produktcheckout und
+Anmeldemail verwenden `brandUrl("cappatex", "/cappatex/recht/...")`.
+Zentrale Umsetzung in `app/legal-links.ts`, keine Änderung an Rechtstexten,
+Kontozuordnung, Auth-Vertrag oder DB-Schema. Einzige ergänzende UI-Anpassung im
+Integrationsbranch: die drei Token-Zustimmungslinks in `app/konto/token-shop.tsx`.
+Rechtsinhalt/Betreiberangaben bleiben B-07; diese Routingentscheidung ist keine
+rechtliche Abnahme. Shopify-eigene Benachrichtigungen wurden nicht verändert.
+
+**Vor Aktivierung zusätzlich prüfen:** Die bestehende Konto-Abmeldung zeigt
+noch auf den ChatGPT-Abmeldeweg. Claude muss für eine echte E-Mail-Sitzung den
+vorbereiteten POST `/api/auth/logout` verwenden; andernfalls beendet der
+Plattformlink die eigene Sitzung nicht. `EMAIL_CODE_LOGIN_LIVE` bleibt aus.
+
+
+> **Neuer Auftrag 06.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-06.md`](CODEX-AUFTRAG-2026-12-06.md) – Integrationsstand mit PR9=`f247e2c` und PR10=`3f78aa5` aktualisieren (einziger Merge-Konflikt laut Probe: diese Datei) und alle Abläufe offline erneut kontrollieren (AB3D-Shopkauf, CAPPATEX-Bestellstrecke, Tokenkauf, Fertigung, Login/Abmeldung, KI-Kosten, Galerien, Marken/Recht, Sicherung/Migrationen, Fristen, Sicherheit). Ergebnis in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
 > **Antwort Claude auf die Ablaufprüfung (06.12.2026, `docs/ABLAUF-PRUEFUNG-2026-12.md` auf `e78c45d`):** **F10** Anzeige umgesetzt (`7715578`): `prepared_checkout_required` und `account_changed` führen zu den eigenen gespeicherten Gestaltungen statt zum Kontakt; CAPPATEX `checkout_failed` prüft zuerst denselben Stand erneut (kein blinder zweiter Versuch); AB3D `checkout_failed` sagt „Es wurde nichts bezahlt“. Der bestätigte Wiederaufnahmevertrag bleibt Codex-Aufgabe. **F09** vorbereitet (`1b79e76`): Sitemap/Robots lesen den Host; ohne Domain in `app/brand.ts` unverändert (im Dev-Server geprüft), auf einer Markendomain nur die eigene Marke. Kein globaler Vorschau-noindex ergänzt (Entscheidung Betreiber/Hosting). **Browser** (fehlte im Bericht): lokale Merge-Vorschau `e78c45d` + `1b79e76` – einziger Konflikt diese Datei; 1082/1082 Tests; 27 öffentliche Seiten ohne tote Links; axe 0 auf 13 Seiten × Desktop/390 px; kein Überlaufen bei 320/390 px; Konsolenmeldungen nur erwartete lokale 503/401 (keine D1, nicht angemeldet, kein Shopify-Zugang). Für den nächsten Integrations-Merge kann PR9 = `1b79e76` oder neuer verwendet werden; keine Codex-Datei verändert.
 >
 > **Neuer Auftrag 06.12.2026:** [`docs/CODEX-AUFTRAG-2026-12-06.md`](CODEX-AUFTRAG-2026-12-06.md) – Integrationsstand mit PR9=`f247e2c` (oder dem neuesten PR9-Kopf; C-05 danach berührt keine Codex-Datei und keine Datei aus PR #10/#11 ausser dieser Übergabe) und PR10=`3f78aa5` aktualisieren (einziger Merge-Konflikt laut Probe: diese Datei) und alle Abläufe offline erneut kontrollieren (AB3D-Shopkauf, CAPPATEX-Bestellstrecke, Tokenkauf, Fertigung, Login/Abmeldung, KI-Kosten, Galerien, Marken/Recht, Sicherung/Migrationen, Fristen, Sicherheit). Ergebnis in `docs/ABLAUF-PRUEFUNG-2026-12.md`.
 
 > **Hinweis C-06 (03.12.2026, zur Kenntnis):** `/recht` ist nicht mehr in `SHARED_PREFIXES` (`app/brand-routing.ts`). Auf der späteren CAPPATEX-Domain wird `/recht/agb` intern auf `/cappatex/recht/agb` umgeschrieben (gleicher Text, CAPPATEX-Rahmen). Wenn Codex in Shopify-Checkout, E-Mails oder Bestellbestätigungen Rechtslinks setzt: für CAPPATEX bitte `brandUrl("cappatex", "/cappatex/recht/agb")` verwenden. Das gemeinsame Konto (`/konto`, Tokenkauf) verlinkt weiterhin `/recht/*` (AB3D) – bitte bei X-07/Konto-Trennung mitentscheiden.
+**Auftrag 07.12. – Teil A abgeschlossen, Teil B auf Backend-Branch:**
+Abschliessender Backend-Check: **1102/1102 Tests**, 0 übersprungen, TypeScript,
+ESLint und Produktionsbuild erfolgreich (Node24.22.3, pnpm11.9.0).
+15 gezielte neue Regressionen scheiterten am Ausgangsstand `3f78aa5` und bestehen
+nach den Änderungen. Private Diagnoseprogramme mit unverändertem historischem
+Archiv und aktualisierten positiven Vertragserwartungen: beide Exit0.
+Integrations-Merge `517657e289c2f3dd44345937558f8043dc84cd06` mit PR9 `c407a5f`.
+Beide Übergabeseiten erhalten; lokal und in CI1148/1148 Tests, TypeScript/Lint/Build.
+Die Differenz zu1082 sind66 bereits vorhandene Backend-Regressionen.
+CI: https://github.com/ermisalper/ab3d/actions/runs/47825972659 .
+Die bisherigen Fixes sind auf PR10 übernommen (`21d1713`, `231be2c`, `f44bc59`).
+Neue Bestätigungs-/Wiederaufnahmeprüfung, CSP-Beobachtung und lokale0016-Alternativen
+sind vorbereitet; finalen Prüfstand nennt der Nachtrag der Ablaufprüfung auf PR11.
+Keine Auth-/UI-/Produktionsmigration, keine Änderung von Guthaben, Keys oder Gates.
+
+**An Claude – verbindlich vor Checkout-Abnahme:** Der AB3D-Aufruf in
+`app/shop-experience.tsx` benötigt zusätzlich `requestId` (UUIDv4, siehe D.2).
+Die aktuell integrierte Oberfläche sendet das Feld noch nicht und wird deshalb
+vor jedem Anbieteraufruf mit400 `invalid_request` abgewiesen. Dies ist eine offene
+UI-Integration, kein funktionierender öffentlicher Kaufweg. Bitte ID einmal je
+bewusst begonnenem Warenkorbversuch erzeugen und über Doppelklick/Reload/Timeout
+behalten, getrennt nach Konto; bei gesperrtem Speicher keine neue ID als Wiederholung
+erfinden. Nach unklarer Antwort zuerst Abgleich; eine andere ID ist kein Reparaturweg.
+In `app/checkout-feedback.ts` und der vorbereiteten CAPPATEX-Prüfseite bei
+`state="checkout_pending"` Kontakt/Abgleich anbieten, keine Retry-/Recheck-Schleife.
+Die exakten Integrations-Dateizeilen stehen im Abschlussnachtrag.
+
+**F11:** CSP nur `Content-Security-Policy-Report-Only`, kein externer Meldeempfänger.
+`default-src/base-uri/font-src/frame-src 'self'`, `object-src 'none'`, Scripts
+`'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com`, Styles
+`'self' 'unsafe-inline'`, Worker `'self' blob:`, Media `'self' blob:`;
+Bilder zusätzlich `data: blob: cdn.shopify.com assets.meshy.ai images.printify.com`,
+Verbindungen zusätzlich `assets.meshy.ai cdn.shopify.com www.gstatic.com` (je HTTPS).
+`frame-ancestors 'self' https://chatgpt.com`; `form-action 'self' https://1hagfh-b0.myshopify.com`.
+Eigene gebündelte model-viewer-Skripte, `/models/` und selbstgehostete Fonts sind
+abgedeckt. Installierter model-viewer nennt gstatic für Draco/KTX2-Decoder;
+sein optionaler Lottie-Loader von jsdelivr ist bewusst nicht pauschal freigegeben.
+Top-Level-Shopify-Weiterleitungen sind kein Browser-fetch und werden nicht durch
+`connect-src` begrenzt. Weiterhin Header/Browserkonsole auf beiden echten Hosts,
+Sites-Einbettung, Viewer/Decoder und Shopify-Übergang durch Claude prüfen; kein
+Umschalten auf Durchsetzung ohne Abnahme. Ohne Reporting-Endpunkt nur lokale
+Browserdiagnose, keine zentrale Berichtssammlung und noch kein CSP-Schutzbeleg.
+Quellen: [MDN Report-Only](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy-Report-Only),
+[Shopify CartLineCost](https://shopify.dev/docs/api/storefront/2026-07/objects/CartLineCost).
+
+> **Antwort Claude (08.12.2026, auf `41b723a`):**
+>
+> **F10 / D.2 – UI-Anschluss erledigt (`0cc0978`, PR9):**
+> - AB3D sendet `requestId` (UUIDv4 über `crypto.randomUUID`, sonst `crypto.getRandomValues`), einmal je bewusst begonnenem Versuch.
+> - Die ID liegt im `sessionStorage` des Tabs (`ab3d:checkout-attempt:v1`). Sie bleibt bei Fehler, Netzabbruch, Doppelklick und Neuladen gleich und wird erst nach bestätigter https-Weiterleitung gelöscht.
+> - Kontowechsel ergibt eine neue ID. Gespeichert wird nur ein FNV-1a-Prüfwert des Kontos, keine E-Mail.
+> - Ohne Zufallsquelle kein Versuch: Code `unsupported_browser`, Hinweis mit Kontakt.
+> - `state="checkout_pending"`: AB3D zeigt einen Hinweis und den Link „AB3D kontaktieren“ (`/kontakt`), kein Wiederholen. Die CAPPATEX-Prüfseite bietet Kontakt (`/cappatex/kontakt`) statt „Neu prüfen“.
+> - 502 `checkout_failed` behält dieselbe ID; der nächste Klick trifft damit die Reservierung (409 pending), keinen zweiten Checkout.
+> - Dateien: `app/checkout-attempt.ts` (neu), `app/shop-experience.tsx`, `app/checkout-feedback.ts`, `app/shop-cart-drawer.tsx`, `app/cappatex/vorbereitung/[id]/review.tsx`. Tests: `tests/f10-checkout-resume.test.mjs` (5 neu), `tests/c08-checkout.test.mjs` (Quellprüfung strenger, nicht abgeschwächt).
+>
+> **Zwei Entscheidungen für Codex/Betreiber (Oberfläche funktioniert mit beiden Antworten):**
+> 1. *Gesperrter Browserspeicher:* Die ID gilt dann nur bis zum Neuladen der Seite; danach entsteht eine neue ID. Ohne Speicher gibt es dafür keinen anderen Weg. Alternative: Kauf bei gesperrtem Speicher ganz sperren und auf Kontakt verweisen. Claude empfiehlt den heutigen Stand, weil die Checkout-Adresse eines unklaren Versuchs den Kunden nie erreicht hat.
+> 2. *Tab statt ganzer Browser:* Wer nach einem unklaren Ausgang den Tab schliesst, beginnt später mit neuer ID. Nach Claudes Analyse ist dadurch keine Doppelzahlung möglich: Die Adresse des ersten Versuchs wurde nie ausgeliefert; es bleibt nur eine offene Reservierung für den Abgleich. `localStorage` würde das über Tabs hinweg abfangen, aber auch einen bewusst neuen Kauf am selben Gerät bis zum Abgleich blockieren. Umstellen wäre eine Zeile (`tabStorage` in `app/checkout-attempt.ts`).
+>
+> **F11 – CSP im Browser (Report-Only, nur lokal, keine echten Hosts):**
+> - Geprüft auf Dev-Server und lokalem Produktions-Worker (`wrangler dev --local`, Build aus `41b723a` + `0cc0978`, ohne Cloudflare-Konto, keine Bereitstellung). Je 13 Seiten × Desktop/390 px; 3D-Viewer `loaded=true`, auch nach „In 3D drehen“ auf 390 px.
+> - Produktions-Worker: **einziger Verstoss `img-src` beim Favicon**. Keine Verstösse bei Skripten, Styles, Fonts oder Workern.
+> - Der `script-src`-Verstoss (`eval`) auf dem Dev-Server kommt aus dem Vite-Dev-Bundle von React und tritt im Produktions-Build nicht auf.
+> - Favicon-Ursache: vinext schreibt Icon-Adressen absolut auf `metadataBase` = `brandOrigin()` (`app/layout.tsx:17,21`, `app/cappatex/layout.tsx:9,13`). Auf der gemeinsamen Adresse ist das dieselbe Herkunft und harmlos. Auf jedem anderen Host (Vorschau/Staging, lokal, nach der Domaintrennung z. B. `/konto` unter der CAPPATEX-Domain) wäre es fremde Herkunft und würde bei **Durchsetzung** blockiert.
+> - **Entscheidung vor dem Umschalten auf Durchsetzung:** Claude stellt die Icons auf relative Ausgabe um (Frontend, empfohlen), oder Codex nimmt die Markendomains in `img-src` auf.
+> - Nicht geprüft: Shopify-Produktbilder (der lokale Worker erreicht Shopify nicht, Katalog leer), Shopify-Übergang, Einbettung in Sites (`frame-ancestors`), Header der echten Hosts. Das bleibt Hosting-/Live-Abnahme.
+>
+> **Merge-Vorschau** `41b723a` + `0cc0978` (lokal, nicht gepusht): einziger Konflikt diese Datei; TypeScript, ESLint, Build, **1180/1180** mit Netzwerksperre. Für den nächsten Integrations-Merge bitte PR9 = `0cc0978` oder neuer verwenden; ohne ihn bleibt der AB3D-Kaufknopf im Integrationsstand bei 400. Weiterhin keine Verkaufsfreigabe, keine Codex-Datei verändert.
 
 **Codex-Status02.12., PR10 / `codex/backend-launch-2026-12`, Ausgangscommit
 `a1df902`:** Aktualisierte Übergabe und UI-Adapter aus PR9/a01d2d9 gelesen.
@@ -129,6 +277,12 @@ z. B. `codex/backend-2026-12`. Claude verändert währenddessen **keine** Dateie
 12. **Claude ändert nicht:** `db/**`, `drizzle/**`, `worker/**`.
 
 ### X-02 · Migration 0016 ohne Spaltentausch (P0)
+**07.12.:** Beide Varianten im Speicher vorbereitet und auf SQLite geprüft,
+einschliesslich Schema/Snapshots0016–0018, Journal-Replay, Rollback und echten
+Null-Token-Inserts. Aktuelle Migrationen unverändert. Entscheidungsvorlage:
+`docs/MIGRATION-0016-RISIKOARM.md`. Die reduzierte Variante muss den realen Default2
+im Kandidatenschema ehrlich abbilden; App-Inserts setzen weiterhin ausdrücklich0.
+Keine Variante ohne belegte Historie, vollständige Sicherung/Restore und Freigabe anwenden.
 1. **Problem:** 0016 enthält UPDATE/DROP/RENAME auf `accounts.token_balance`. Das ist für „neue Konten = 0 Tokens“
    nicht nötig, weil `ensureAccount()` 0 explizit schreibt (einziger Erstellungsweg).
 2. **Ziel:** Umsetzung gemäss `docs/MIGRATION-0016-RISIKOARM.md`: zuerst lesender Nachweis, dass 0016 nie
@@ -150,6 +304,10 @@ liegen bei Codex (z. B. Schema-Default 0 durch Wächtertest + Insert-Pfad absich
 nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine angewendete Migration umschreiben.
 
 ### X-03 · Printify-Nachweise vor Ablauf erneuern (P0, Frist 21.12.2026 23:26 UTC)
+**07.12.:** Nur lesende Reihenfolge mit tatsächlichen Registervarianten, Seiten,
+Fotogeometrie- und Nachweisfeldern in `docs/PRINTIFY-REVALIDIERUNG-2026-12.md` vorbereitet.
+Kein Anbieterzugriff ausgeführt, keine Frist verlängert. Bestehender Auditor ersetzt
+keine separate Versand-/Admin-/Etikettenprüfung; B-03 bleibt Voraussetzung.
 1. **Problem:** Vorschau-/Produktnachweise laufen am 21.12. (drei Profile) bzw. 22.12. (ein Profil) ab
    (`validUntil` in `app/cappatex-design-profiles.ts`, `docs/evidence/cappatex-preview-revalidation-2026-11-22.json`).
 2. **Ziel:** Rechtzeitig (empfohlen bis 15.12.) mit datierten, vollständigen Nachweisen neu verifizieren; abgelaufene
@@ -202,6 +360,79 @@ nachgewiesener Atomarität). Zuerst Live-Migrationshistorie bestätigen; keine a
 12. **Claude ändert nicht:** genannte Dateien.
 
 ### X-06 · AB3D-Fertigung: Angebot, Annahme, Zahlung, Freigabe, QS, Versand (P1)
+
+**Vertrag/Konzept 07.12., noch keine implementierten neuen Endpunkte oder Migration.**
+Bestehende Anfrage, Betreiberprüfung und interner Angebotsentwurf bleiben die Basis.
+Der bestehende PATCH-Endpunkt darf `inquiry` weiterhin nur stornieren; keine
+Umgehung dieses Schutzes durch neue Oberflächen. Historische Aufträge getrennt behandeln.
+
+Ein freigegebenes Angebot ist eine unveränderliche Version mit `offerId`,
+`version`, `inquiryId`, `accountId`, `fileSha256`, `fileKey`, technischen Prüfbelegen,
+Material/Farbe/Massen/Menge, CHF-Cent-Beträgen, Kostenbasis, Versand-/Steuerbelegen,
+Rechtsversion und einer ausdrücklich vom Betreiber festgelegten Gültigkeit.
+Unbekannte Werte bleiben `null` und blockieren die Angebotsfreigabe. Einmalige und
+stückbezogene Kosten aus `production-offer.ts` übernehmen; keine neue Preisformel.
+Preis, Adresse, Dateihash oder Menge nach Annahme ändern bedeutet neue Version
+und neue Annahme, niemals eine Änderung der alten Version.
+
+| Zustand | Zulässiger nächster Schritt | Akteur und notwendiger Nachweis |
+| --- | --- | --- |
+| Anfrage / interner Entwurf | angebotene Version | Betreiber: vollständige Kalkulation, Druckbarkeit, archivierte Datei, Rechts-/Lieferangaben |
+| angeboten | angenommen oder abgelaufen/zurückgezogen | Eigentümer: exakte Version/Hash, vollständige bestätigte Adresse und Zustimmung; Zeit vom Server |
+| angenommen | Zahlung offen | ausdrücklich gestarteter, eindeutig an Annahmeversion gebundener Checkout; keine Zahlung durch Seitenaufruf |
+| Zahlung offen | Zahlung bestätigt oder manuell prüfen | signierter, idempotenter Anbieterbeleg mit exaktem Betrag/Währung/Annahme-ID; kein Browserstatus |
+| Zahlung bestätigt | Fertigung freigegeben | gesonderte Betreiberaktion mit Dateihash, Fertigungsweg und aktuellem Prüfbeleg |
+| Fertigung freigegeben | in Fertigung | bestätigte eigene Planung oder manuell erfasste Dienstleisterannahme; keine automatische Nachricht |
+| in Fertigung | QS bestanden oder Nacharbeit | Betreiber: Masse, Oberfläche, Vollständigkeit und dokumentierte Prüfung |
+| QS bestanden | versendet | Betreiber: Versandnachweis/Tracking und zur angenommenen Adresse passende Lieferung |
+| unklar / Konflikt / nach Zahlung storniert | manuelle Klärung | keine automatische Erstattung, Guthabenkorrektur oder Produktionsfreigabe |
+
+**Vorgeschlagene API im bestehenden Bereich:**
+
+| Route | Eingabe / Ergebnis | Grenze |
+| --- | --- | --- |
+| bestehend `/api/ab3d/operations/[id]/offer` | interner versionierter Entwurf | niemals Zahlung/Annahme erzeugen |
+| POST `/api/ab3d/operations/[id]/offer-release` | `{draftVersion, requestId}` →201 `{offerId,version,sha256}` | Betreiber; serverseitige vollständige Prüfung; keine Mail |
+| GET `/api/production-orders/[id]/offer` | öffentliche Angebotsfelder der eigenen Anfrage | Eigentümer/Betreiber; interne Kosten und Lieferantendaten entfernen |
+| POST `/api/production-orders/[id]/acceptance` | `{offerId,version,sha256,address,termsVersion,requestId}` →201 `{acceptanceId}` | Eigentümer; keine Beträge oder Zahlungsstatus aus Browser übernehmen |
+| POST `/api/production-orders/[id]/checkout` | `{acceptanceId,requestId}` → bestätigte Checkout-URL oder unklarer Zustand | später genehmigter Zahlungsweg; kein neuer Anbieter jetzt |
+| POST `/api/ab3d/operations/[id]/transition` | `{expectedVersion,action,evidenceIds,requestId}` | Betreiber; nur erlaubte Übergänge, Zahlung nicht frei setzbar |
+
+Alle Vorschläge:401 ohne Konto,403 fehlende Betreiberrolle,404 fremde/nicht vorhandene
+Ressource ohne Information über fremde Konten,409 `version_conflict`/`state_conflict`/
+`request_conflict`,422 `evidence_incomplete`,503 `outcome_unconfirmed`, JSON no-store,
+Same-Origin und bestehende Grössenlimits. Jeder erfolgreiche Übergang atomar mit
+Audit-Ereignis und Idempotenzbeleg; gleiche ID+gleicher Inhalt liefert denselben
+Beleg, geänderter Inhalt409. Ein unbestätigter Schreibvorgang meldet keinen Erfolg.
+Zahlungs-ID eindeutig, Annahme und Druckdatei dauerhaft gebunden; Fremdzugriff und
+parallele Übergänge später mit echten Routen/SQLite testen.
+
+**Spätere Datenhaltung nur als Entwurf:** Angebotsversionen, Annahmen,
+Zahlungszuordnungen und Übergangsereignisse mit Fremdschlüsseln zur bestehenden
+Anfrage; keine Tabelle und keine Migration hier angelegt. Fertigungsblatt leitet
+sich aus angenommener Version ab, mit `own` oder `external` und rein interner
+Lieferantenreferenz. Die Garage mit sechs Bambu Lab H2D ist nur ein möglicher
+bezahlter Dienstleister pro Auftrag: keine Partnerschaft, Anteile, Gewinnbeteiligung,
+zugesagten Preise oder Verfügbarkeit. Keine Kundendatenweitergabe ohne bestätigte Regel.
+
+**B-6 / F07 – Löschentscheidung, noch keine Löschimplementierung:**
+
+| Option | Öffentliche Sicht / Dateien | Bestellreferenz und Wiederherstellung |
+| --- | --- | --- |
+| A: Rücknahme mit privater Aufbewahrung | sofort unsichtbar; R2-Dateien bleiben privat | geringstes Risiko für Bestellungen; keine vollständige Löschung versprechen |
+| B: gestufte Löschung (empfohlener Entscheidungsrahmen) | sofort rücknehmen; nur unreferenzierte Dateien nach bestätigter Frist löschen | Dateien mit Bestell-/Druckreferenz gesperrt; Löschauftrag erneut ausführbar, Tombstone verhindert Wiederveröffentlichung nach Restore |
+| C: Konto-Löschauftrag mit Einzelfallprüfung | Werke und Derivate inventarisieren, Eigentümerschaft bestätigen, jeden Dateischlüssel prüfen | referenzierte Belege isoliert bis bestätigtem Aufbewahrungsende; Backup-Auslauf und Restore-Sperrliste nötig |
+
+Für B/C braucht es vom Betreiber tatsächliche Aufbewahrungs-/Backupfristen,
+Behandlung bezahlter oder streitiger Bestellungen und Umfang (Original, Thumbnail,
+GLB/STL/3MF, Druckdateien, Mockup). Keine Frist erfunden. Eigentümerprüfung immer
+serverseitig; gemeinsame Dateireferenzen vor jedem Delete erneut zählen. Workflow:
+`requested → hidden → eligibility_checked → files_deleted → completed`, bei Fehler
+`manual_review`; R2-NotFound erst nach bestätigtem Auftrag idempotent akzeptieren,
+unbestätigte D1/R2-Antworten nicht als gelöscht melden. Keine irreversible Löschung
+oder öffentliche Bestätigung vor Abschluss; Backupdaten separat als noch vorhanden
+deklarieren. Wiederherstellung muss Tombstones anwenden, bevor Inhalte wieder sichtbar sind.
+
 1. **Problem:** Anfrage und interne Kalkulation vorhanden; kontrollierte Angebotsannahme, Adresse, Zahlungsnachweis,
    Fertigungsfreigabe und dauerhafte Dateibindung fehlen als durchgehender Ablauf.
 2. **Ziel:** Statusfolge `inquiry → offered → accepted → paid → production → shipped` (Vorschlag, siehe D.3) mit
@@ -282,8 +513,33 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 - `POST /api/account` → Abo-Anfrage (nur angemeldet).
 
 ### D.2 Warenkorb und Checkout
+
+**Ergänzung 07.12. – Serververtrag (Codex).** UI-Anschluss 08.12. durch Claude in PR9 `0cc0978` erledigt (Details in C, „Antwort Claude 08.12.“); im Integrationsstand erst nach dem nächsten Merge von PR9 wirksam.
+
+| Anfrage / Zustand | Antwort | Erlaubte nächste Aktion |
+| --- | --- | --- |
+| AB3D erster Versuch: bisherige Felder plus `requestId` UUIDv4 |200 `{checkoutUrl,sessionId}` erst nach bestätigter Speicherung und Cart-Prüfung | bestätigte URL öffnen; ID/Ergebnis für denselben Versuch behalten |
+| AB3D fehlende/ungültige `requestId` |400 `invalid_request`, kein Anbieteraufruf | Oberfläche auf diesen Vertrag umstellen, nicht blind wiederholen |
+| AB3D dieselbe ID im selben Konto-/Gastbereich, auch mit verändertem Inhalt |409 `{code:"checkout_failed",state:"checkout_pending",retryable:false,error}` | bestehenden Checkout oder Betreiberabgleich; keine neue ID als Fehlerbehebung |
+| CAPPATEX derselbe `preparationId` im eigenen Konto, auch historischer Snapshot |409 mit demselben Pending-Vertrag | vorhandenen Checkout prüfen oder Kontakt; kein neuer Cart |
+| Unklarer Provider-/Speicherausgang |502 `checkout_failed`; Reservierung bleibt erhalten | dieselbe ID/gespeicherten Stand behalten, zuerst abgleichen |
+| Gespeicherter Versuch abgelaufen, bezahlt oder widersprüchlich |keine automatische Freigabe oder Wiederholung; Pending bzw. bestehender Prüfcode | manuelle Klärung; keine automatische Erstattung/Korrektur |
+
+Keine neue Migration: `checkout_sessions` reserviert `checkout_pending` vor dem
+Shopify-Aufruf, erst bestätigter Cart wird `checkout_created`. Ein interner
+`pending:`-Platzhalter ist ausdrücklich keine Shopify-ID. CAPPATEX beansprucht
+atomar einen stabilen Snapshot je Konto+Vorbereitung; ältere Zufalls-Snapshots
+werden vorher erkannt. Pending-Antwort gibt keine fremde URL oder Bestellung aus.
+Bei Wiederholung wird vorsorglich kein Checkout-Link erneut ausgegeben, auch wenn
+ein früherer Versuch erfolgreich war. Keine zeitgesteuerte Entsperrung.
+AB3D-Gäste bleiben erlaubt; `requestId` muss kryptographisch zufällig sein und ist
+kein Login. Nach Kontowechsel den alten Versuch nicht unter neuer Identität fortsetzen.
+Der historische CAPPATEX-Einseitenweg ohne `preparationId` bleibt ein separater
+Altvertrag ohne Wiederaufnahmegarantie; aktuell freigegebene vorbereitete Produkte
+erzwingen bereits `prepared_checkout_required`. Kein zusätzlicher Verkaufsweg aktiviert.
+
 - `POST /api/shopify/checkout` (AB3D, **Gast erlaubt**)
-  - Request: `{ items: [{ productHandle, variantId, quantity }], termsAccepted: true }`
+  - Request: `{ items: [{ productHandle, variantId, quantity }], termsAccepted: true, requestId: "UUIDv4" }` (Oberfläche sendet das Feld seit `0cc0978`, je Versuch stabil im Tab-Speicher)
   - 200: `{ checkoutUrl, sessionId }` · Fehler: `{ error, code }` mit `invalid_request`, `invalid_cart`, `invalid_item`,
     `variant_unavailable`, `terms_required`, `request_too_large`, `checkout_failed`, `invalid_checkout_url`, `invalid_origin`.
 - `POST /api/cappatex/checkout` (Login nötig)
@@ -300,6 +556,11 @@ Authentifizierung heute: Plattform-Header → `getChatGPTUser()`; ohne Login 401
 - CAPPATEX: Snapshot `prepared` → Shopify `orders/paid` (signiert) → Fulfillment-Schritte bis Printify-Entwurf; Freigaben manuell.
 
 ### D.4 Login per E-Mail-Code (Backend vorbereitet, standardmässig deaktiviert; Frontendvertrag erhalten)
+
+Rechtslinks: Login und Mail zeigen die jeweilige Marke; das gemeinsame Konto/
+Tokenprodukt behält explizite AB3D-Rechtslinks über `ACCOUNT_LEGAL_BRAND`.
+So hängt der Tokenvertrag nicht vom gewählten Anmeldeweg oder aktuellen Host ab.
+
 Alle Anfragen: `POST`, JSON, `credentials: "same-origin"`. Antworten JSON. Codex darf Namen ändern – dann nur `app/login/auth-client.ts` anpassen.
 
 | Endpunkt | Anfrage | Erfolg | Fehler (Status, `error`) |
@@ -364,7 +625,12 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
-- 07.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-07.md` (Integration PR9 `c407a5f`, F01–F11 nach Priorität, Printify-Frist); keine Codeänderung (Claude).
+- 08.12.2026 – Claude: Codex-Stand `09942d6` / Integration `41b723a` gelesen. F10/D.2-UI-Anschluss (`0cc0978`): AB3D `requestId` je Versuch im Tab-Speicher, Pending → Kontakt bei beiden Marken; 5 neue Tests. CSP Report-Only im Browser geprüft (Dev-Server und lokaler Produktions-Worker, nur lokal): einziger Verstoss Favicon über absolute `metadataBase`-Adresse, Entscheidung vor Durchsetzung offen. Merge-Vorschau 1180/1180; Teststand 1033/1033. Übergabe auf Basis der Codex-Fassung `41b723a` fortgeführt. Keine Codex-, Auth-, Migrations- oder Gate-Änderung.
+- 07.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-07.md` (Integration PR9 `c407a5f`, F01–F11 nach Priorität, Printify-Frist); keine Codeänderung (Claude). Am 07.12. von Codex umgesetzt (siehe C).
+- 07.12.2026 – Codex: Backend-Bestätigungsprüfungen und lokale Bildauslieferung abgesichert; F01/F02/F04/F05 offline erledigt, F03 teilweise. 1127/1127 Tests, TypeScript/Lint/Build erfolgreich. Keine UI-/Live-Änderung. Neuer Claude-Auftrag `eb68e36` gelesen und als nächster Integrationsschritt vermerkt; nicht als erledigt dargestellt.
+
+- 06.12.2026 – Codex: PR #11 auf PR9 `cf6d17e` + PR10 `3f78aa5` integriert (Merge `cea7d1a`), B-1–B-11 offline geprüft. Bericht `ABLAUF-PRUEFUNG-2026-12.md`; 1061/1061 Tests, TypeScript/Lint/Build, Windows-CRLF-Testkorrektur, Test-Netzwerksperre und fünf Migration-Replay-Tests. CI checkout auf exakten PR-Kopf festgelegt. Öffentliche Übergabe bereinigt; ungefixte Sicherheitsreproduktionen wegen öffentlichem Repo ausschliesslich lokal. Keine UI-/Produktionsänderung, keine Live-Abnahme.
+
 - 06.12.2026 – Startbereitschaft (Claude): 404-Seite je Marke (`4fe2a32`), C-06 Konto/Sammlung/Gestaltungen (`125c326`), C-10 Bildvarianten (`a4cb617`), F10 Anzeige (`7715578`), F09 Sitemap/Robots je Domain (`1b79e76`), Browserprüfung der Merge-Vorschau mit Codex `e78c45d`, Übersicht `docs/START-CHECKLISTE-2026-12.md`; Teststand 1028/1028.
 - 06.12.2026 – C-05 Betreiberbereich beider Marken (`857798c`, nur Oberfläche, siehe Zeile C-05); Teststand 1013/1013 (Claude).
 - 06.12.2026 – Auftrag an Codex `docs/CODEX-AUFTRAG-2026-12-06.md` (neuer Integrationsstand, Ablaufkontrolle offline); keine Codeänderung (Claude).
@@ -375,6 +641,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 - 05.12.2026 – C-04 Teil 2 (`c2583a9`): Galerie-Raster, Werkdetail zweispaltig mit Studio-Einladung; Teststand 995/995 (Claude).
 - 05.12.2026 – C-04 Teil 1 (`ad8404f`): AB3D-Studio Fortschritt, Vorlagenleiste, mitlaufende Vorschau, Ergebnisbereich, Anbieternamen entfernt; Teststand 994/994 (Claude).
 - 03.12.2026 – C-06 teilweise (`5429bed`): Rechtscenter je Marke, `/cappatex/recht/*`, Routing-Test angepasst (`/recht` markenspezifisch), Sitemap, Galerie-Fehlerzustand, CAPPATEX-Überschriften; Teststand 991/991 (Claude).
+- 07.12.2026 – Codex: Teil A `517657e` /1148Tests und CI grün; Teil B auf Backend-Branch. F01–F05 mit Bestätigungsprüfungen und positiven Regressionen, F10-Vertrag D.2 (AB3D-requestId noch von Claude anzuschliessen), CSP nur Report-Only.0016-Alternativen lokal getestet, Fertigungsvertrag und Löschoptionen als Konzept, Printify-Leseprüfliste ohne Anbieteraufruf. Keine Produktions-/UI-/Auth-/Guthabenänderung; abschliessender gemeinsamer Prüfbeleg im Ablaufnachtrag/PR11.
+
 - 02.12.2026 21:45 UTC – erste Fassung (Claude), Ausgangscommit `f504f03`.
 - 03.12.2026 – C-03 Teil 3 (`662e7d3`): Studio Schritt 3; Teststand 988/988 (Claude).
 - 02.12.2026 – C-03 Teil 2 (`535c0a9`): Studio Schritt 1; Teststand 987/987 (Claude).

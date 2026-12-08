@@ -1,11 +1,12 @@
-# Start-Checkliste AB3D Swiss und CAPPATEX · Stand 06.12.2026
+# Start-Checkliste AB3D Swiss und CAPPATEX · Stand 08.12.2026
 
 **Kurz:** Die Oberflächen beider Marken sind fertig und offline geprüft. **Verkaufsstart ist noch nicht möglich.**
-Es fehlen Sicherheitsfixes und Abläufe im Backend (Codex) sowie Freigaben und Nachweise des Betreibers.
+Codex hat am 07.12. die Sicherheitsfixes offline umgesetzt (noch ohne Live-Nachweis); es fehlen weiter Abläufe im Backend
+(Codex) sowie Freigaben, Sicherung und Nachweise des Betreibers.
 Diese Liste ist nur eine Übersicht. Die Details stehen in den maßgeblichen Dokumenten:
 
 - Betreiberschritte: [NEXT-MANUAL-STEPS.md](NEXT-MANUAL-STEPS.md)
-- Ablaufprüfung von Codex (06.12., auf `codex/integration-review-2026-12`): `docs/ABLAUF-PRUEFUNG-2026-12.md`
+- Ablaufprüfung von Codex (06.12., Nachtrag 07.12., auf `codex/integration-review-2026-12`): `docs/ABLAUF-PRUEFUNG-2026-12.md`
 - Aufgabenstand Claude/Codex: [CHATGPT-CODEX-HANDOFF.md](CHATGPT-CODEX-HANDOFF.md)
 
 Zeichen: ✅ erledigt · ⏳ in Arbeit / wartet auf Vorstufe · ❌ fehlt · 🔒 bewusst gesperrt bis zur Freigabe
@@ -20,6 +21,8 @@ Bestandene Offline- oder Browserprüfungen sind **keine** Live-Abnahme.
 |---|---|---|
 | Startseiten AB3D und CAPPATEX, Navigation, Produktkarten, Warenkorb | ✅ | Offline, Browser |
 | Checkout-Oberflächen beider Marken (C-08), nächste Schritte nach Fehlern (F10) | ✅ | Offline, Browser (C-08) |
+| Checkout-Wiederaufnahme (D.2): AB3D sendet `requestId` je Versuch, „bereits begonnen“ führt zu Kontakt statt Wiederholen (`0cc0978`) | ✅ in PR9 · ⏳ im Integrationsstand erst nach dem nächsten Merge | Offline |
+| Sicherheits-Header (CSP, nur beobachtend): Seiten, 3D-Viewer und Schriften ohne Verstoss; einziger Fund: Favicon-Adresse ist absolut und wäre auf fremden Hosts blockiert | ⏳ Entscheidung vor dem Scharfschalten (siehe Übergabe C, 08.12.) | Browser, nur lokal |
 | AB3D-Studio und CAPPATEX-Studio (Gestalten, Druckseiten, Wiederaufnahme) | ✅ | Offline, Browser |
 | Konto, Sammlung, Gestaltungen (C-06), Betreiberbereiche (C-05) | ✅ Darstellung mit synthetischen Daten | Offline, Browser (axe 0) |
 | Eigene 404-Seite je Marke, keine toten internen Links (27 öffentliche Seiten) | ✅ | Browser |
@@ -29,7 +32,7 @@ Bestandene Offline- oder Browserprüfungen sind **keine** Live-Abnahme.
 | Login per E-Mail-Code | 🔒 Oberfläche fertig, bleibt aus (`EMAIL_CODE_LOGIN_LIVE=false`) | Offline |
 | Abmelden über `POST /api/auth/logout` | ⏳ erst gleichzeitig mit dem Login-Wechsel (mit Codex) | – |
 | Sichtprüfung mit echtem Konto (B-14) und auf echten Handys | ❌ braucht Betreiberzugang | – |
-| Browserprüfung Integrationsstand: lokale Merge-Vorschau Codex `e78c45d` + Claude `1b79e76` (nicht gepusht): 1082/1082 Tests, 27 Seiten ohne tote Links, axe 0 auf 13 Seiten × Desktop/390 px, kein Überlaufen bei 320/390 px | ✅ öffentliche Seiten · ⏳ nach dem echten Integrations-Merge kurz wiederholen | Offline, Browser |
+| Browserprüfung Integrationsstand: lokale Merge-Vorschau Codex `e78c45d` + Claude `1b79e76` (nicht gepusht): 1082/1082 Tests, 27 Seiten ohne tote Links, axe 0 auf 13 Seiten × Desktop/390 px, kein Überlaufen bei 320/390 px. 08.12.: Merge-Vorschau `41b723a` + `0cc0978`: 1180/1180 Tests, CSP-Prüfung auf 13 Seiten × Desktop/390 px | ✅ öffentliche Seiten · ⏳ nach dem echten Integrations-Merge kurz wiederholen | Offline, Browser |
 | Oberfläche für AB3D-Auftragsannahme (F06) und Löschen von Werken (F07) | ⏳ wartet auf Backend-Vertrag bzw. Aufbewahrungsregel | – |
 | Bekannte Kleinigkeit: Titel der 404-Seite zeigt den Standardtitel (vinext übernimmt den Titel der not-found-Seite nicht) | offen, unkritisch | Browser |
 
@@ -37,14 +40,14 @@ Bestandene Offline- oder Browserprüfungen sind **keine** Live-Abnahme.
 
 | Punkt | Stand |
 |---|---|
-| F01–F05: interne Sicherheits-/Bestätigungsbefunde (vertraulich, nicht öffentlich beschrieben) | ❌ vor jeder Freigabe beheben |
-| F06: verbindliche AB3D-Auftragskette (Annahme → Zahlung → Freigabe → QS → Versand) | ❌ |
-| F07: Löschprozess für Galeriewerke samt Dateien | ❌ wartet auf Aufbewahrungsregel |
-| F08 / X-02: Migration 0016 – Variante festlegen und konsistent abschließen | ❌ |
-| F10: bestätigter Wiederaufnahmevertrag für Checkout | ❌ (Anzeige ist vorbereitet) |
-| F11: Sicherheits-Header mit 3D-Viewer verträglich, echte Hosted-Antworten prüfen | ❌ |
+| F01–F05: interne Sicherheits-/Bestätigungsbefunde (vertraulich, nicht öffentlich beschrieben) | ✅ offline (F01, F02, F04, F05) · ⏳ F03 teilweise · Live-Nachweis offen |
+| F06: verbindliche AB3D-Auftragskette (Annahme → Zahlung → Freigabe → QS → Versand) | ⏳ Konzept und API-Vertrag (X-06), noch keine Umsetzung/Migration |
+| F07: Löschprozess für Galeriewerke samt Dateien | ⏳ drei Optionen beschrieben, wartet auf Aufbewahrungsregel |
+| F08 / X-02: Migration 0016 – Variante festlegen und konsistent abschließen | ⏳ Entscheidungsvorlage lokal getestet; braucht Sicherung (B-01) und Freigabe (B-02) |
+| F10: bestätigter Wiederaufnahmevertrag für Checkout | ✅ Server (Codex) und Oberfläche (Claude `0cc0978`), offline · ⏳ Integrations-Merge und Live-Prüfung |
+| F11: Sicherheits-Header mit 3D-Viewer verträglich, echte Hosted-Antworten prüfen | ⏳ CSP nur beobachtend aktiv, lokal geprüft (Claude); echte Hosts offen |
 | E-Mail-Code-Login: Backend vorbereitet und inaktiv | ⏳ wartet auf Mail-Anbieter, Hosting- und Betreiberabnahme |
-| Printify-Nachweise laufen frühestens **21.12.2026** ab | ⏳ neue datierte Belege nötig |
+| Printify-Nachweise laufen frühestens **21.12.2026** ab | ⏳ nur lesende Prüfliste vorbereitet (`docs/PRINTIFY-REVALIDIERUNG-2026-12.md` auf PR #11); neue datierte Belege nötig |
 | Rückerstattung/Stornierung von Tokenkäufen | ❌ Geschäftsregel fehlt |
 
 ## 3. Betreiber (du)
@@ -78,7 +81,7 @@ Angezeigte Beträge, die du bestätigen musst (vorhandener Inhalt, nicht neu erf
 
 ## Reihenfolge bis zum Start
 
-1. B-01 Sicherung → Codex F01–F05 und F08 → B-02 Migration (nur mit Sicherung).
+1. B-01 Sicherung → Codex F03-Rest und F08 → B-02 Migration (nur mit Sicherung). Codex übernimmt PR9 `0cc0978` in den Integrationsstand.
 2. B-03/B-04 Zugänge → Live-Nachweise Shopify/Printify vor dem **21.12.**
 3. B-07/B-08/B-09 Angaben und Preise → Claude/Codex tragen nur bestätigte Werte ein.
 4. Browserprüfung des endgültigen Integrationsstands (Claude) und Sichtprüfung mit echtem Konto (B-14).
