@@ -66,10 +66,11 @@ test('paid and linked fulfillment cases stay in existing order management',async
 test('invalid filters do not query D1 and internal failures stay generic',async()=>{
   for(const query of ['?limit=51','?brand=other','?brand=ab3d&brand=cappatex','?cursor=bad','?sessionId=bad','?email=private'])assert.equal((await get(query)).status,400);
   assert.equal(reads,0);fail=true;const response=await get();assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/private internal/);
+  runtime.env.DB={prepare(){return{bind(){return{async all(){return{success:false,results:[]};}};}};}};
+  assert.equal((await get()).status,503,'An unconfirmed read is not an empty successful list');
 });
 test('incomplete stored summaries remain visible for manual review without invented details',async()=>{
   ab(1);cap(1,{quantity:2});db.prepare("UPDATE checkout_sessions SET items_json='broken',shopify_cart_id='pending:fixture',account_email=NULL WHERE id=?").run(aid(1));
   const rows=(await(await get()).json()).reservations;
   assert.ok(rows.every(r=>r.items===null&&r.shopifyId===null));assert.equal(rows.find(r=>r.brand==='ab3d').account,null);
 });
-
