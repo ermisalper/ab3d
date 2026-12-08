@@ -1,4 +1,5 @@
 import { shopifyStorefrontRequest } from "./shopify-catalog";
+import { ACCOUNT_LEGAL_BRAND, legalCartAttributes, legalLinks } from "./legal-links";
 import { tokenAttributes, tokenMoneyCents, type TokenPurchaseSnapshot } from "./token-purchase";
 
 const VARIANT_QUERY = `#graphql
@@ -72,7 +73,8 @@ export async function createTokenCart(snapshot: TokenPurchaseSnapshot, hash: str
     { country: snapshot.country, input: {
       buyerIdentity: { email: snapshot.email, countryCode: snapshot.country },
       lines: [{ merchandiseId: snapshot.release.variantId, quantity: 1, attributes }],
-      attributes: [...attributes, { key: "LEGAL_TERMS_VERSION", value: snapshot.legalVersion }, { key: "TOKEN_TERMS_VERSION", value: snapshot.tokenTermsVersion }],
+      attributes: [...attributes, { key: "LEGAL_TERMS_VERSION", value: snapshot.legalVersion }, { key: "TOKEN_TERMS_VERSION", value: snapshot.tokenTermsVersion },
+        ...legalCartAttributes(ACCOUNT_LEGAL_BRAND), { key: "TOKEN_TERMS_URL", value: legalLinks(ACCOUNT_LEGAL_BRAND).tokenTerms }],
     } }, 20_000);
   const created = result.data?.cartCreate, cart = created?.cart;
   const url = safeTokenCheckoutUrl(cart?.checkoutUrl, snapshot.release.shopDomain), line = cart?.lines?.nodes?.[0];

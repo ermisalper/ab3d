@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TOKEN_PACKS } from "../token-packs";
+import { ACCOUNT_LEGAL_BRAND, legalLinks } from "../legal-links";
 
 type Purchase = { id: string; requestId: string; packId: string; tokens: number; priceCents: number; currency: string; status: string; createdAt: number };
 type Catalog = { enabled: boolean; message: string; packs: Array<{ id: string; available: boolean }>; purchases: Purchase[] };
@@ -40,6 +41,7 @@ export default function TokenShop({ email, onRefreshBalance }: { email: string; 
 }
 
 function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshBalance: () => Promise<void | boolean> }) {
+  const legal = legalLinks(ACCOUNT_LEGAL_BRAND);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [verified, setVerified] = useState(false);
   const [selected, setSelected] = useState("");
@@ -167,7 +169,7 @@ function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshB
     {pack && <div className="token-purchase-review" aria-label="Tokenkauf prüfen">
       <h3>{pack.tokens} Tokens · {money(pack.priceCents)}</h3><p>Einmalige Zahlung. Kein Abo und keine automatische Verlängerung.</p>
       <label>Rechnungsland<select value={country} disabled={busy || Boolean(pendingSelection)} onChange={event => { setCountry(event.target.value === "LI" ? "LI" : "CH"); setAccepted(false); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
-      <label className="legal-consent"><input type="checkbox" checked={accepted} disabled={busy} onChange={event => setAccepted(event.target.checked)} /><span>Ich habe die <Link href="/recht/agb" target="_blank" rel="noopener noreferrer">AGB</Link>, <Link href="/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</Link> und <Link href="/recht/tokenpakete" target="_blank" rel="noopener noreferrer">Bedingungen für Tokenpakete</Link> gelesen und akzeptiere sie.</span></label>
+      <label className="legal-consent"><input type="checkbox" checked={accepted} disabled={busy} onChange={event => setAccepted(event.target.checked)} /><span>Ich habe die <Link href={legal.terms} target="_blank" rel="noopener noreferrer">AGB</Link>, <Link href={legal.privacy} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</Link> und <Link href={legal.tokenTerms} target="_blank" rel="noopener noreferrer">Bedingungen für Tokenpakete</Link> gelesen und akzeptiere sie.</span></label>
       <button className="button primary" type="button" disabled={!accepted || busy || !verified || !catalog?.enabled || !catalog.packs.some(value => value.id === selected && value.available)} onClick={checkout}>{busy ? "Wird geprüft …" : pendingSelection ? "Denselben Checkout öffnen →" : "Weiter zur Zahlung bei Shopify →"}</button>
       <p>Der Kauf wird erst bei Shopify bezahlt. Nach der bestätigten Zahlung wird das Guthaben deinem angemeldeten Konto gutgeschrieben.</p>
     </div>}

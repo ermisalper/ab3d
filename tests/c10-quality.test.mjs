@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { closeHarness, mount } from "./helpers/component-dom.mjs";
 
-const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+// Git may check out CRLF on Windows; source assertions must retain the same
+// semantics on both platforms without changing the application or assertions.
+const read = async path => (await readFile(new URL(`../${path}`, import.meta.url), "utf8")).replaceAll("\r\n", "\n");
 const { brandStructuredData } = await import("../app/structured-data.tsx");
 after(closeHarness);
 

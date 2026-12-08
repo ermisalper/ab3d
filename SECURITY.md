@@ -84,6 +84,31 @@
 
 ## Konto und Abo-Anfragen
 
+- Der direkte E-Mail-Code-Login bleibt bis zur separaten Anbieter-, Absender-,
+  Hosting- und Sicherheitsabnahme deaktiviert. Codes sind kryptographisch zufällig,
+  HMAC-geschützt, browser-/hostgebunden, kurzlebig und einmalig. Verschlüsselte
+  Empfängerdaten, atomare Versuchslimits und eine bestätigte Mailübergabe sind
+  erforderlich. Eine Anbieterannahme beweist keine Zustellung im Posteingang.
+  Neue Codes verdrängen gültige Vorgänger erst nach bestätigter Übergabe.
+- Der zusätzliche Shopify-Kundenlogin ist standardmässig deaktiviert. Vor einer
+  Aktivierung müssen Hosting, Client/Callbacks und tatsächlicher verifizierter
+  E-Mail-Beleg abgenommen sein. PKCE, einmalige browser-/host-/providergebundene
+  Transaktionen und verifizierte RSA-Signaturen sind erforderlich. Eine decodierte
+  JWT-Payload oder ein Browser-E-Mail-Feld darf kein Konto öffnen.
+- Neue Sitzungen sind opaque, hostgebunden, kurzlebig und serverseitig widerrufbar;
+  Secure-/HttpOnly-/SameSite-Cookies, keine Browser-Storage-Tokens. D1 hält nur
+  gehashte Sitzungskennungen und verschlüsselte transiente Verifier. Provider-
+  Bearer-/Refresh-Tokens werden nicht dauerhaft gespeichert. Altkontoguthaben,
+  Abos, Ledger und Designs werden bei der Anmeldung nicht umgeschrieben.
+- Fall-/Normalisierungskollisionen und geänderte E-Mail einer gebundenen Identität
+  sind keine automatische Kontoverknüpfung. Betreiber-/Unlimited-/Pilotadressen
+  bleiben über den neuen Kundenweg gesperrt, bis ein eigener sicherer Link-/MFA-
+  Nachweis vorliegt. Auf anderem Hosting zuerst vertrauenswürdigen Host und
+  entfernte/geschützte Plattformidentitätsheader nachweisen.
+- Siehe `docs/EMAIL-CODE-LOGIN-CONTRACT.md` und die inaktive OAuth-Alternative
+  `docs/CUSTOMER-AUTH-CONTRACT.md`. Migrationen0017–0018 bleiben ausschliesslich
+  lokal vorbereitet; keine Produktionsausführung ohne vollständiges Backup/Restore.
+
 - Eine Abo-Anfrage ist keine Zahlung oder Abo-Aktivierung. Bestehende aktive,
   laufende Test- und andere bereits gesetzte Abostatus bleiben bei einer Anfrage
   erhalten. Derselbe noch offene Wunsch desselben Kontos wird nicht doppelt angelegt.

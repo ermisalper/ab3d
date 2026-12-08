@@ -34,7 +34,7 @@ const { LEGAL_VERSION } = await import("../app/legal-version.ts");
 const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture" };
 const previousEnv = Object.fromEntries(Object.keys(configured).map(name => [name, process.env[name]]));
 const originalFetch = globalThis.fetch;
-let sqlite, calls, writes, available;
+let sqlite, calls, writes, available, warnings, checkoutUrl, writeResult, changeCart, cartTimeout, cartStatus, uncertainCommit;
 beforeEach(() => {
   Object.assign(process.env, configured);
   sqlite = new DatabaseSync(":memory:");
@@ -42,8 +42,12 @@ beforeEach(() => {
   const folder = new URL("../drizzle/", import.meta.url);
   for (const name of readdirSync(folder).filter(name => name.endsWith(".sql")).sort()) sqlite.exec(readFileSync(new URL(name, folder), "utf8"));
   calls = []; writes = 0; available = true;
+  warnings = []; checkoutUrl = `https://${DOMAIN}/checkouts/offline`; writeResult = undefined;
+  changeCart = undefined; cartTimeout = false; cartStatus = 200; uncertainCommit = false;
   runtime.env.DB = { prepare(sql) { return { bind(...args) { return { async run() {
-    writes++; return { meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } };
+    writes++; if(writeResult) return writeResult;
+    const changes=Number(sqlite.prepare(sql).run(...args).changes);
+    return { success: !(uncertainCommit && sql.startsWith("UPDATE checkout_sessions")), meta: { changes } };
   } }; } }; } };
   globalThis.fetch = async (input, init) => {
     assert.equal(String(input), `https://${DOMAIN}/api/2026-07/graphql.json`, "No live provider network is permitted");
@@ -59,7 +63,16 @@ beforeEach(() => {
       }] },
     } } });
     assert.match(request.query, /Ab3dCartCreate/);
-    return Response.json({ data: { cartCreate: { cart: { id: "gid://shopify/Cart/offline", checkoutUrl: `https://${DOMAIN}/checkouts/offline` }, userErrors: [] } } });
+    if (cartTimeout) throw new Error("Offline timeout");
+    const cartInput = request.variables.input;
+    const cart = { id: "gid://shopify/Cart/offline", checkoutUrl, attributes: cartInput.attributes,
+      totalQuantity: cartInput.lines.reduce((sum, line) => sum + line.quantity, 0),
+      lines: { pageInfo: { hasNextPage: false }, nodes: cartInput.lines.map(line => ({quantity: line.quantity,
+        merchandise: { id: line.merchandiseId }, cost: { amountPerQuantity: { amount: "20.00", currencyCode: "CHF" },
+          subtotalAmount: {amount: (20 * line.quantity).toFixed(2), currencyCode: "CHF"},
+          totalAmount: {amount: (20 * line.quantity).toFixed(2), currencyCode: "CHF"} } })) } };
+    changeCart?.(cart);
+    return Response.json({ data: { cartCreate: { cart, userErrors: [], warnings } } },{status:cartStatus});
   };
 });
 afterEach(() => {
@@ -71,7 +84,7 @@ afterEach(() => {
 after(() => { hooks.deregister(); delete globalThis[runtimeKey]; });
 
 const item = () => ({ productHandle: "offline-object", variantId: "gid://shopify/ProductVariant/20", quantity: 2 });
-const body = () => ({ termsAccepted: true, items: [item()] });
+const body = () => ({ termsAccepted: true, items: [item()], requestId: crypto.randomUUID() });
 function request(value, extraHeaders = {}) {
   return new Request(`${ORIGIN}/api/shopify/checkout`, { method: "POST", body: typeof value === "string" ? value : JSON.stringify(value),
     headers: { Origin: ORIGIN, Host: "checkout.example.test", "Content-Type": "application/json", ...extraHeaders } });
@@ -116,7 +129,7 @@ test("ordinary checkout still binds SKU, variant, quantities and versioned conse
   const response = await POST(request({ ...body(), priceCents: 1, email: "untrusted@example.test" }));
   assert.equal(response.status, 200); const receipt = await response.json();
   assert.equal(receipt.checkoutUrl, `https://${DOMAIN}/checkouts/offline`); assert.match(receipt.sessionId, /^CHK-[A-Z0-9]{16}$/);
-  assert.equal(calls.length, 2); assert.equal(writes, 1);
+  assert.equal(calls.length, 2); assert.equal(writes, 2);
   const cart = calls[1].variables.input;
   assert.deepEqual(cart.lines[0].merchandiseId, item().variantId); assert.equal(cart.lines[0].quantity, 2);
   assert.ok(cart.attributes.some(value => value.key === "LEGAL_TERMS_VERSION" && value.value === LEGAL_VERSION));
@@ -132,4 +145,88 @@ test("ordinary checkout retains unknown variant and unavailable stock rejection"
   available = false;
   assert.equal((await POST(request(body()))).status, 409); assert.equal(writes, 0);
   assert.ok(calls.every(call => call.query.includes("Ab3dCollectionCatalog")));
+});
+
+test("duplicate variants cannot bypass the server quantity limit", async () => {
+  for (const quantity of [1,20]) {
+    const response=await POST(request({termsAccepted:true,items:[{...item(),quantity},{...item(),quantity}]}));
+    assert.equal(response.status,400);assert.equal((await response.json()).code,"invalid_item");
+  }
+  noEffects();
+});
+for (const origin of ["http://checkout.example.test", "https://checkout.example.test:444", "null", ""]) {
+  test(`checkout requires the exact request origin (${origin || "absent"})`,async()=>{
+    const req=request(body(),{Origin:origin,"sec-fetch-site":"same-origin"});if(!origin)req.headers.delete("origin");
+    assert.equal((await POST(req)).status,403);noEffects();
+  });
+}
+for (const url of [`http://${DOMAIN}/checkout`,`https://outside.example.test/checkout`,`https://${DOMAIN}:444/checkout`,
+  `https://fixture@${DOMAIN}/checkout`,`https://${DOMAIN}/checkout#fragment`]) {
+  test(`untrusted checkout target is not persisted: ${url}`,async()=>{
+    checkoutUrl=url;const response=await POST(request(body()));
+    assert.equal(response.status,502);assert.equal((await response.json()).code,"invalid_checkout_url");assert.equal(writes,1);
+    assert.equal(sqlite.prepare("SELECT status FROM checkout_sessions").get().status,"checkout_pending");
+  });
+}
+test("provider warnings cannot confirm a checkout or leak the provider message",async()=>{
+  warnings=[{code:"OFFLINE",message:"synthetic provider internals"}];
+  const response=await POST(request(body()));assert.equal(response.status,502);assert.equal(writes,1);
+  assert.equal(sqlite.prepare("SELECT status FROM checkout_sessions").get().status,"checkout_pending");
+  assert.doesNotMatch(await response.text(),/synthetic provider internals/);
+});
+for(const result of [{success:false,meta:{changes:1}},{meta:{changes:1}}]) {
+  test(`unconfirmed checkout storage never returns a redirect: ${JSON.stringify(result)}`,async()=>{
+    writeResult=result;const response=await POST(request(body()));assert.equal(response.status,502);
+    assert.equal((await response.json()).code,"checkout_failed");assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM checkout_sessions").get().n,0);
+  });
+}
+
+test("an existing attempt is returned as pending before another provider mutation", async()=>{
+  writeResult={success:true,meta:{changes:0}};
+  const response=await POST(request(body()));assert.equal(response.status,409);
+  assert.equal((await response.json()).state,"checkout_pending");assert.equal(calls.length,1);
+});
+
+const requestId="01234567-0123-4123-8123-0123456789ab";
+test("an unconfirmed final database acknowledgement cannot repeat the handoff",async()=>{
+  uncertainCommit=true;
+  assert.equal((await POST(request({...body(),requestId}))).status,502);
+  assert.equal((await POST(request({...body(),requestId}))).status,409);
+  assert.equal(calls.filter(c=>c.query.includes("mutation Ab3dCartCreate")).length,1);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM checkout_sessions").get().n,1);
+});
+test("an accepted but unfinished provider response does not confirm a checkout",async()=>{
+  cartStatus=202;
+  assert.equal((await POST(request({...body(),requestId}))).status,502);
+  assert.equal((await POST(request({...body(),requestId:requestId.toUpperCase()}))).status,409);
+  assert.equal(calls.filter(c=>c.query.includes("mutation Ab3dCartCreate")).length,1);
+});
+test("checkout requires a stable caller reference before reading providers",async()=>{
+  for(const value of [undefined,null,"invalid",7]) {
+    const response=await POST(request({...body(),requestId:value}));assert.equal(response.status,400);noEffects();
+  }
+});
+for(const timeout of [false,true]) test(`a stable checkout reference permits one provider handoff (timeout=${timeout})`,async()=>{
+  cartTimeout=timeout;
+  const value={...body(),requestId};
+  const responses=await Promise.all([POST(request(value)),POST(request(value))]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),timeout?[409,502]:[200,409]);
+  for(const retry of [value,{...value,items:[{...item(),quantity:3}]}]) {
+    const response=await POST(request(retry));assert.equal(response.status,409);
+    const json=await response.json();assert.equal(json.state,"checkout_pending");assert.equal(json.retryable,false);assert.equal(json.checkoutUrl,undefined);
+  }
+  assert.equal(calls.filter(c=>c.query.includes("mutation Ab3dCartCreate")).length,1);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM checkout_sessions").get().n,1);
+});
+for(const [label,change] of Object.entries({
+  quantity:c=>c.lines.nodes[0].quantity++, variant:c=>c.lines.nodes[0].merchandise.id="gid://shopify/ProductVariant/999",
+  price:c=>c.lines.nodes[0].cost.amountPerQuantity.amount="19.00", subtotal:c=>c.lines.nodes[0].cost.subtotalAmount.amount="39.00",
+  total:c=>c.lines.nodes[0].cost.totalAmount.amount="0", currency:c=>c.lines.nodes[0].cost.totalAmount.currencyCode="USD",
+  missing:c=>delete c.lines, pagination:c=>c.lines.pageInfo.hasNextPage=true,
+  reference:c=>c.attributes.pop(), duplicate:c=>c.lines.nodes.push(c.lines.nodes[0]),
+})) test(`checkout requires confirmed ${label}`,async()=>{
+  changeCart=change;const response=await POST(request({...body(),requestId}));assert.equal(response.status,502);
+  assert.equal(sqlite.prepare("SELECT status FROM checkout_sessions").get().status,"checkout_pending");
+  assert.equal((await POST(request({...body(),requestId}))).status,409);
+  assert.equal(calls.filter(c=>c.query.includes("mutation Ab3dCartCreate")).length,1);
 });

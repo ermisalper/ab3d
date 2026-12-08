@@ -209,7 +209,7 @@ function offlineFetch(fixture) {
         const uploaded = { id: `local-upload-${fixture.uploads.length + 1}`, width: header.getUint32(16), height: header.getUint32(20),
           preview_url: "https://example.test/low-resolution-preview-must-not-be-used.png" };
         fixture.uploads.push({ ...uploaded, bytes, fileName: body.file_name });
-        return json(uploaded);
+        return Response.json(uploaded, { status: fixture.acceptedStep === "upload" ? 202 : fixture.completedStatus || 200 });
       }
       if (method === "POST" && url.pathname === `${root}/products.json`) {
         const id = `local-draft-${fixture.drafts.length + 1}`;
@@ -219,12 +219,12 @@ function offlineFetch(fixture) {
             placeholders: printArea.placeholders.map(placeholder => ({ ...placeholder, decoration_method: area.decorationMethod })) })) };
         fixture.changeDraft?.(draft);
         fixture.drafts.push(draft);
-        return json(draft);
+        return Response.json(draft, { status: fixture.acceptedStep === "product" ? 202 : fixture.completedStatus || 200 });
       }
       if (method === "POST" && url.pathname === `${root}/orders.json`) {
         fixture.orders.push(structuredClone(body));
         if (fixture.orderTimeout) throw new Error("Synthetic timeout after remote acceptance");
-        return json({ id: `local-order-${fixture.orders.length}` });
+        return Response.json({ id: `local-order-${fixture.orders.length}` }, { status: fixture.acceptedStep === "order" ? 202 : fixture.completedStatus || 200 });
       }
     }
     fixture.unexpected.push(`${method} ${url.href}`);
@@ -1264,6 +1264,24 @@ describe("offline real CAPPATEX checkout and paid-webhook routes", { concurrency
     assert.equal(fixture.requests.some(request => /send_to_production|publish|openai|meshy|preview-must-not/.test(request.url)), false);
   });
 
+  test("an unconfirmed final D1 write never reports a ready draft or retries remote order creation", async () => {
+    const snapshot = await checkedSnapshot(await seedDesign()), order = paidOrder(snapshot);
+    const prepare = fixture.db.prepare.bind(fixture.db);
+    fixture.db.prepare = sql => {
+      const statement = prepare(sql);
+      if (!sql.startsWith("UPDATE cappatex_fulfillments SET state = 'draft_ready'")) return statement;
+      return { bind: () => ({ run: async () => ({ success: true, meta: { changes: 0 } }) }) };
+    };
+    const response = await callWebhook(order);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, "creation_uncertain");
+    assert.equal(fulfillment().state, "creating");
+    assert.equal(fixture.orders.length, 1);
+    const repeat = await callWebhook(order, "offline-unconfirmed-finish-repeat");
+    assert.equal((await repeat.json()).status, "creating");
+    assert.equal(fixture.orders.length, 1);
+  });
+
   test("two snapshots of the same blank keep different original images, placements and draft IDs", async () => {
     const firstDesign = await seedDesign("A", 31), secondDesign = await seedDesign("B", 211);
     const first = await checkedSnapshot(firstDesign);
@@ -1884,8 +1902,11 @@ describe("offline immutable multi-side print preparations", { concurrency: false
   });
 
   test("multiple prepared line items share only this request's fresh catalog reads", async () => {
-    const { candidate, id } = await readyPrepared(); approvePrepared(candidate);
-    const first = await preparedSnapshot(id), second = await preparedSnapshot(id);
+    const { candidate, id, front, back } = await readyPrepared(); approvePrepared(candidate);
+    const another = input(front, back); another.requestId = crypto.randomUUID(); another.sides[0].placement.x = .51;
+    const created = await post(another); assert.equal(created.status, 201);
+    const secondId = (await created.json()).id;
+    const first = await preparedSnapshot(id), second = await preparedSnapshot(secondId);
     fixture.requests.splice(0);
     const response = await callWebhook(paidOrder([first, second])); assert.equal(response.status, 200);
     assert.equal((await response.json()).status, "draft_ready"); assert.equal(fixture.orders.length, 1); assert.equal(fixture.uploads.length, 4);
@@ -1893,8 +1914,52 @@ describe("offline immutable multi-side print preparations", { concurrency: false
       "One fresh pair of sales/design provider reads plus the legacy availability guard, independent of line count");
   });
 
+  for (const mode of ["front", "back", "both"]) test(`saved ${mode} checkout permits one handoff across concurrent and later requests`, async () => {
+    const {candidate,id,saved}=await readyPrepared(mode);approvePrepared(candidate,[saved.sides.map(s=>s.position)]);
+    const responses=await Promise.all([preparedCheckout(id),preparedCheckout(id)]);
+    assert.deepEqual(responses.map(r=>r.status).sort(),[200,409]);
+    const retry=await preparedCheckout(id);assert.equal(retry.status,409);
+    const body=await retry.json();assert.equal(body.state,"checkout_pending");assert.equal(body.retryable,false);assert.equal(body.checkoutUrl,undefined);
+    assert.equal(fixture.carts.length,1);assert.equal(fixture.orders.length,0);
+  });
+
+  test("an uncertain prepared handoff remains reserved on reload and after time passes",async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);
+    fixture.changeCart=()=>{throw new Error("Offline provider timeout");};
+    assert.equal((await preparedCheckout(id)).status,502);
+    fixture.changeCart=undefined;
+    fixture.db.sqlite.prepare("UPDATE cappatex_snapshots SET created_at=1").run();
+    assert.equal((await preparedCheckout(id)).status,409);assert.equal(fixture.carts.length,1);
+    runtime.actor="other@example.test";assert.notEqual((await preparedCheckout(id)).status,200);
+    assert.equal(fixture.carts.length,1);
+  });
+
+  test("historical prepared receipts also prevent another provider handoff",async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);await preparedSnapshot(id);
+    fixture.db.sqlite.prepare("UPDATE cappatex_snapshots SET id=?").run(`CPS-${"b".repeat(32)}`);
+    assert.equal((await preparedCheckout(id)).status,409);assert.equal(fixture.carts.length,1);
+  });
+
+  for(const phase of ["INSERT INTO cappatex_snapshots","UPDATE cappatex_snapshots SET cart_id"]) test(`prepared checkout requires confirmed storage at ${phase}`,async()=>{
+    const {candidate,id}=await readyPrepared();approvePrepared(candidate);
+    const prepare=fixture.db.prepare.bind(fixture.db);
+    fixture.db.prepare=sql=>{
+      const initial=prepare(sql);
+      if(!sql.startsWith(phase))return initial;
+      const bind=initial.bind;
+      initial.bind=(...args)=>{const statement=bind(...args),run=statement.run.bind(statement);
+        statement.run=async()=>({...await run(),success:false});return statement;};return initial;
+    };
+    assert.equal((await preparedCheckout(id)).status,502);
+    fixture.db.prepare=prepare;
+    assert.equal((await preparedCheckout(id)).status,409);
+    assert.equal(fixture.carts.length,phase.startsWith("INSERT")?0:1);
+    assert.equal(fixture.orders.length,0);
+  });
+
   for (const mode of ["front", "back", "both"]) test(`approved ${mode} preparation reaches exactly one order with exact full-canvas files and centred placement`, async () => {
     const { candidate, id, saved, front, back } = await readyPrepared(mode);
+    if (mode === "both") fixture.completedStatus = 201; // Exercise Created as well as completed200, never Accepted202.
     approvePrepared(candidate, [saved.sides.map(s => s.position)]);
     const ready = await (await get(id)).json();
     assert.equal(ready.checkout.enabled, true, JSON.stringify(ready.checkout));
@@ -1904,6 +1969,9 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(snapshot.preparationSha256, await sha256(JSON.stringify(saved)));
     assert.equal(snapshot.quantity, saved.quantity); assert.equal(snapshot.country, saved.country);
     assert.ok(fixture.carts[0].lines[0].attributes.some(a => a.key === "CAPPATEX_PREPARATION_ID" && a.value === id));
+    for (const [key, page] of [["LEGAL_TERMS_URL", "agb"], ["LEGAL_PRIVACY_URL", "datenschutz"]]) {
+      assert.ok(fixture.carts[0].attributes.some(a => a.key === key && a.value === `https://ab3d-swiss-design.berk-ermis.chatgpt.site/cappatex/recht/${page}`));
+    }
     // The approved full-canvas print survives changes to source-object bytes: no post-payment rendering or fresh AI generation.
     fixture.bucket.objects.get(front.key).bytes = imageBytes(11); fixture.bucket.objects.get(back.key).bytes = imageBytes(12);
     const order = paidOrder(snapshot);
@@ -1986,6 +2054,20 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal((await response.json()).status, "manual_review"); assert.equal(fulfillment().state, "manual_review"); assert.equal(fixture.orders.length, 0);
     if (issue !== "changed prepared draft") assert.equal(fixture.uploads.length, 0);
     assert.equal((await callWebhook(order, "local-prepared-hold-repeat")).status, 200); assert.equal(fixture.orders.length, 0);
+  });
+
+  for (const step of ["upload", "product", "order"]) test(`HTTP202 ${step} acceptance never confirms a two-sided Printify draft or repeats provider writes`, async () => {
+    const { candidate, id } = await readyPrepared(); approvePrepared(candidate); const snapshot = await preparedSnapshot(id);
+    fixture.acceptedStep = step;
+    const order = paidOrder(snapshot), response = await callWebhook(order);
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).status, step === "order" ? "creation_uncertain" : "manual_review");
+    assert.notEqual(fulfillment().state, "draft_ready");
+    assert.equal(fixture.orders.length, step === "order" ? 1 : 0);
+    const counts = [fixture.uploads.length, fixture.drafts.length, fixture.orders.length];
+    await callWebhook(order, `offline-accepted-${step}-repeat`);
+    assert.deepEqual([fixture.uploads.length, fixture.drafts.length, fixture.orders.length], counts);
+    assert.equal(fixture.requests.some(r => /send_to_production|publish/.test(r.url)), false);
   });
 
   test("ambiguous prepared order creation is locked and never retries either side upload or order", async () => {
