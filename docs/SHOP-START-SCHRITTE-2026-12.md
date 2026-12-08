@@ -7,6 +7,18 @@ nichts geändert.
 
 Zeichen: ✅ erledigt · ⏳ vorbereitet, wartet · ❌ fehlt · 🔒 nur mit deiner Freigabe
 
+## Entscheidung des Betreibers (08.12.2026)
+
+**Ein Shopify-Shop für beide Marken, zwei Domains.**
+
+- **Für Kundinnen und Kunden:** zwei getrennte Shops, jeder auf eigener Domain, mit
+  eigenem Design, eigener Navigation, eigenem Warenkorb und eigenen Rechtsseiten.
+- **Gemeinsam bleiben:** die Shopify-Kasse (Shop-Name, Logo, Adresse der Kasse),
+  Bestellmails, Zahlungskonto, Bestellliste und Printify-Anbindung.
+- **Bedingung:** Beide Marken werden von derselben Person bzw. Firma verkauft. Ein
+  späterer Wechsel auf zwei Shops ist möglich, braucht aber einen zweiten Tarif und einen
+  Umbau.
+
 ## 0. Alle Stände zusammen (✅ erledigt)
 
 - Codex' Integration `85de1e0` (enthält PR10, die Basis `codex/cappatex-production` und
