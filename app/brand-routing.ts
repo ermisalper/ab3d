@@ -20,7 +20,7 @@ const CAPPATEX_PREFIX = "/cappatex";
 
 /** Pfade, die beide Marken gemeinsam nutzen und nie markenspezifisch umgeschrieben werden. */
 const SHARED_PREFIXES = [
-  "/api/", "/konto", "/signin-with-chatgpt", "/signout", "/_next/", "/assets/", "/fonts/",
+  "/api/", "/konto", "/signin-with-chatgpt", "/signout-with-chatgpt", "/callback", "/signout", "/_next/", "/assets/", "/fonts/",
   "/models/", "/products/", "/creations/", "/robots.txt", "/sitemap.xml", "/__vinext",
 ] as const;
 
@@ -62,6 +62,9 @@ export type BrandRoutingDecision =
 export function resolveBrandRouting(host: string | null | undefined, pathname: string, search = ""): BrandRoutingDecision {
   const hostBrand = brandIdForHost(host);
   if (!hostBrand) return { type: "next" };
+  // Files are served exactly as requested on every brand domain. Brand files live in public/cappatex/
+  // (social image, mockups); redirecting them would turn /cappatex/og.png into the AB3D /og.png.
+  if (FILE_EXTENSION.test(pathname)) return { type: "next" };
   const isCappatexPath = pathname === CAPPATEX_PREFIX || pathname.startsWith(`${CAPPATEX_PREFIX}/`);
 
   if (hostBrand === "cappatex") {

@@ -74,3 +74,22 @@ test("proxy, sitemap and robots use the central brand configuration", () => {
     assert.doesNotMatch(source, /chatgpt\.site/, `${file} should not hardcode the shared address`);
   }
 });
+
+test("brand files under /cappatex and platform auth paths keep working on both brand domains", () => {
+  withHosts(["ab3d.example.test"], ["cappatex.example.test"], () => {
+    // CAPPATEX files live in public/cappatex/: the social image and mockups must be served as they are,
+    // otherwise /cappatex/og.png would be redirected to /og.png (the AB3D image) and mockups would 404.
+    for (const file of ["/cappatex/og.png", "/cappatex/favicon.svg", "/cappatex/mockups/gildan-64000-white.webp"]) {
+      assert.deepEqual(resolveBrandRouting("cappatex.example.test", file), { type: "next" }, `cappatex host ${file}`);
+      assert.deepEqual(resolveBrandRouting("ab3d.example.test", file), { type: "next" }, `ab3d host ${file}`);
+    }
+    // Platform sign-in, sign-out and callback must never be rewritten into /cappatex/….
+    for (const path of ["/signin-with-chatgpt", "/signout-with-chatgpt", "/callback"]) {
+      assert.equal(isSharedPath(path), true, path);
+      assert.deepEqual(resolveBrandRouting("cappatex.example.test", path, "?return_to=%2F"), { type: "next" }, path);
+    }
+    // Brand pages are unaffected by the file rule.
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/designs"), { type: "redirect", location: "https://cappatex.example.test/designs", status: 308 });
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/anmelden"), { type: "rewrite", pathname: "/cappatex/anmelden" });
+  });
+});
