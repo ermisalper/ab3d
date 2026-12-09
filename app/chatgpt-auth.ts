@@ -1,5 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { brandIdForHost } from "./brand";
+import { customerSessionConfig, safeAuthReturn } from "./customer-auth";
+import { emailDeliveryConfig } from "./email-code-delivery";
+import { signInHref } from "./sign-in-link";
 
 export type ChatGPTUser = {
   displayName: string;
@@ -16,6 +20,7 @@ const PERCENT_ENCODED_UTF8 = "percent-encoded-utf-8";
 const SIGN_IN_PATH = "/signin-with-chatgpt";
 const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
+const CUSTOMER_PAGES = new Set(["/konto", "/sammlung", "/cappatex/sammlung", "/cappatex/gestaltungen"]);
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
@@ -56,6 +61,25 @@ export async function requireChatGPTUser(
   const user = await getChatGPTUser();
   if (user) return user;
 
+  if (process.env.CUSTOMER_LOGIN_REDIRECT_ENABLED === "true" && process.env.EMAIL_CODE_LOGIN_ENABLED === "true"
+    && process.env.CUSTOMER_AUTH_ENABLED === "true") {
+    const target = safeAuthReturn(returnTo);
+    const { pathname } = new URL(target, "https://app.local");
+    // New protected pages stay on platform sign-in until explicitly classified.
+    if (CUSTOMER_PAGES.has(pathname)) {
+      const host = (await headers()).get("host");
+      const brand = pathname.startsWith("/cappatex/") || brandIdForHost(host) === "cappatex" ? "cappatex" : "ab3d";
+      let customerLoginReady = false;
+      try {
+        if (!host || !/^[a-z0-9.-]+$/i.test(host)) throw new Error("login_unavailable");
+        customerSessionConfig(`https://${host.toLowerCase()}`, process.env);
+        emailDeliveryConfig(brand);
+        customerLoginReady = true;
+      } catch { /* Missing configuration keeps the platform sign-in path. */ }
+      if (customerLoginReady) redirect(signInHref(target, brand, true));
+    }
+    redirect(chatGPTSignInPath(target));
+  }
   redirect(chatGPTSignInPath(returnTo));
 }
 

@@ -28,7 +28,7 @@ const hooks = registerHooks({
 });
 const auth = await import("../app/customer-auth.ts");
 const store = await import("../db/customer-auth.ts");
-const { getCurrentUser, getChatGPTUser } = await import("../app/chatgpt-auth.ts");
+const { getCurrentUser, getChatGPTUser, requireChatGPTUser } = await import("../app/chatgpt-auth.ts");
 const { POST: start } = await import("../app/api/auth/start/route.ts");
 const { POST: verifyCode } = await import("../app/api/auth/verify/route.ts");
 const { GET: callback } = await import("../app/api/auth/callback/shopify/route.ts");
@@ -84,6 +84,7 @@ async function begin(cookie = "") {
 const complete = flow => callback(request(`/api/auth/callback/shopify?state=${flow.state}&code=offline-code`, undefined, flow.cookie));
 beforeEach(() => {
   process.env.CUSTOMER_AUTH_ENABLED = "true"; process.env.CUSTOMER_AUTH_ALLOWED_ORIGINS = origin;
+  delete process.env.CUSTOMER_LOGIN_REDIRECT_ENABLED;
   process.env.SHOPIFY_CUSTOMER_CLIENT_ID = "offline-client"; process.env.SHOPIFY_CUSTOMER_ISSUER = issuer;
   process.env.SHOPIFY_CUSTOMER_ENDPOINT_ORIGINS = "https://shopify.com";
   process.env.SHOPIFY_STORE_DOMAIN = shop; process.env.CUSTOMER_AUTH_ENCRYPTION_KEY = "ab".repeat(32);
@@ -110,6 +111,73 @@ beforeEach(() => {
     throw Error("Unexpected external URL");
   };
 });
+test("customer page redirect is opt-in, host-bound and keeps platform login for operator pages", async () => {
+  runtime.headers = new Headers({ host: new URL(origin).host });
+  const expectRedirect = (path, page, target = path) => assert.rejects(requireChatGPTUser(path), {
+    message: `redirect:${page}?return_to=${encodeURIComponent(target)}`,
+  });
+  enableEmail();
+  await expectRedirect("/konto", "/signin-with-chatgpt");
+  process.env.CUSTOMER_LOGIN_REDIRECT_ENABLED = "true";
+  await expectRedirect("/konto", "/anmelden");
+  await expectRedirect("/sammlung", "/anmelden");
+  await expectRedirect("/cappatex/sammlung", "/cappatex/anmelden");
+  await expectRedirect("/cappatex/gestaltungen?filter=1", "/cappatex/anmelden");
+  for (const page of ["/betrieb", "/cappatex/betrieb", "/galerie/pruefung", "/cappatex/galerie/pruefung", "/new-page"]) {
+    await expectRedirect(page, "/signin-with-chatgpt");
+  }
+  for (const target of ["https://outside.example.test", "//outside.example.test", "/\\outside.example.test"]) {
+    await expectRedirect(target, "/signin-with-chatgpt", "/");
+  }
+  runtime.headers = new Headers({ host: "other.example.test", "x-forwarded-host": new URL(origin).host });
+  await expectRedirect("/konto", "/signin-with-chatgpt");
+  runtime.headers = new Headers({ host: new URL(origin).host });
+  delete process.env.EMAIL_CODE_PROVIDER_APPROVED;
+  await expectRedirect("/konto", "/signin-with-chatgpt");
+  enableEmail(); delete process.env.CAPPATEX_LOGIN_FROM_EMAIL;
+  await expectRedirect("/cappatex/gestaltungen", "/signin-with-chatgpt");
+  await expectRedirect("/konto", "/anmelden");
+  delete process.env.EMAIL_CODE_LOGIN_ENABLED;
+  await expectRedirect("/konto", "/signin-with-chatgpt");
+  enableEmail(); delete process.env.CUSTOMER_AUTH_ENABLED;
+  await expectRedirect("/konto", "/signin-with-chatgpt");
+  assert.deepEqual(calls, []);
+});
+
+test("guest entry to protected routes does not access D1 or providers", async () => {
+  const resources = { params: Promise.resolve({ id: "offline-id" }) };
+  const original = runtime.env.DB;
+  let storageAccesses = 0;
+  runtime.env.DB = new Proxy({}, { get() { storageAccesses++; throw Error("unexpected storage access"); } });
+  runtime.headers = new Headers({ host: new URL(origin).host });
+  process.env.CAPPATEX_CHECKOUT_ENABLED = "true";
+  const routes = [
+    ["account", "GET", 401], ["account", "POST", 401], ["orders", "GET", 401],
+    ["production-orders", "GET", 401], ["production-orders", "POST", 401], ["production-orders", "PATCH", 401],
+    ["ab3d/operations", "GET", 401], ["ab3d/operations/[id]", "GET", 401], ["ab3d/operations/[id]", "PATCH", 401],
+    ["ab3d/operations/[id]/offer", "GET", 401], ["ab3d/operations/[id]/offer", "PUT", 401],
+    ["ab3d/operations/[id]/file", "GET", 401], ["checkout-reservations", "GET", 401],
+    ["cappatex/operations", "GET", 403], ["cappatex/audit", "GET", 403],
+    ["cappatex", "POST", 401], ["cappatex/upload", "POST", 401], ["cappatex/checkout", "POST", 401],
+    ["cappatex/preparations", "GET", 401], ["cappatex/preparations", "POST", 401],
+    ["cappatex/preparations/[id]", "GET", 401], ["cappatex/designs/[id]", "GET", 401], ["cappatex/artwork/[id]", "GET", 401],
+    ["meshy", "POST", 401], ["meshy", "GET", 401], ["token-purchases", "GET", 401], ["token-purchases/checkout", "POST", 401],
+    ["creations?scope=mine", "GET", 401], ["creations?scope=review", "GET", 401], ["creations/[id]", "POST", 401],
+  ];
+  try {
+    for (const [path, method, status] of routes) {
+      const [modulePath] = path.split("?");
+      const handler = (await import(`../app/api/${modulePath}/route.ts`))[method];
+      const req = new Request(`${origin}/api/${path.replace("[id]", "offline-id")}`, {
+        method, headers: { Origin: origin, "Content-Type": "application/json" }, ...(method === "GET" ? {} : { body: "{}" }),
+      });
+      assert.equal((await handler(req, resources)).status, status, `${method} /api/${path}`);
+    }
+    assert.equal(storageAccesses, 0);
+    assert.deepEqual(calls, []);
+  } finally { runtime.env.DB = original; }
+});
+
 function enableEmail() {
   process.env.EMAIL_CODE_LOGIN_ENABLED = "true"; process.env.EMAIL_CODE_PROVIDER_APPROVED = "true";
   process.env.EMAIL_CODE_MAIL_PROVIDER = "brevo"; process.env.BREVO_LOGIN_API_KEY = "OFFLINE_BREVO_CREDENTIAL";
@@ -461,9 +529,17 @@ if (process.env.AB3D_FRONTEND_AUTH_CLIENT || existsSync(new URL("../app/login/au
   globalThis.fetch = async (url, init) => {
     if (!String(url).startsWith("/api/auth/")) return providerFetch(url, init);
     assert.equal(init.credentials, "same-origin");
+    assert.equal(init.headers["Content-Type"], "application/json");
     const call = request(String(url), JSON.parse(init.body), [...cookies].map(([k, v]) => `${k}=${v}`).join("; "));
-    const response = String(url).endsWith("/verify") ? await verifyCode(call) : await start(call);
-    for (const value of response.headers.getSetCookie()) { const pair = value.split(";")[0], at = pair.indexOf("="); cookies.set(pair.slice(0, at), pair.slice(at + 1)); }
+    const isLogout = String(url).endsWith("/logout");
+    if (isLogout) assert.equal(init.body, "{}");
+    const response = isLogout ? await logout(call) : String(url).endsWith("/verify") ? await verifyCode(call) : await start(call);
+    if (isLogout) assert.equal(response.status, 204);
+    for (const value of response.headers.getSetCookie()) {
+      const pair = value.split(";")[0], at = pair.indexOf("=");
+      if (/Max-Age=0(?:;|$)/i.test(value)) cookies.delete(pair.slice(0, at));
+      else cookies.set(pair.slice(0, at), pair.slice(at + 1));
+    }
     return response;
   };
   const sent = await client.startEmailLogin({ email: "customer@example.test", brand: "cappatex", returnTo: "/cappatex/sammlung" });
@@ -475,4 +551,12 @@ if (process.env.AB3D_FRONTEND_AUTH_CLIENT || existsSync(new URL("../app/login/au
   assert.deepEqual(accepted, { kind: "verified", returnTo: "/cappatex/sammlung" });
   runtime.headers = new Headers({ host: new URL(origin).host, cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join("; ") });
   assert.equal((await getCurrentUser()).provider, "email-code");
+  const priorCookie = runtime.headers.get("cookie");
+  assert.equal(await client.signOutCustomer(), true);
+  assert.equal(cookies.size, 0);
+  assert.equal(await getCurrentUser(), null, "the old customer cookie has been revoked server-side");
+  runtime.headers = new Headers({ host: new URL(origin).host, cookie: priorCookie, "oai-authenticated-user-email": "customer@example.test" });
+  assert.equal(await getCurrentUser(), null);
+  runtime.headers.delete("cookie");
+  assert.equal((await getCurrentUser()).provider, "chatgpt", "customer logout does not end the platform session");
 });
