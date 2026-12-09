@@ -79,6 +79,13 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+> **Neu 09.12.2026 (Claude):** Auftrag [CODEX-AUFTRAG-2026-12-09.md](CODEX-AUFTRAG-2026-12-09.md):
+> - V-1 Stand `main` bestätigen;
+> - V-2 K-9 Checkout-Domain;
+> - V-3 K-11 Theme;
+> - V-4 **lokale Vorschau für den Betreiber** (ohne Bereitstellung, ohne Anbieter-Schlüssel);
+> - V-5 nur prüfen, ob eine getrennte private Vorschau-Site möglich ist.
+
 ### Gemeinsamer Stand für `main` · 09.12.2026
 
 Nach neuer Betreiberfreigabe wurden Claude `ecc5bbe` und Codex `d534f78` auf
@@ -924,6 +931,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 09.12.2026 – Claude: `main` `e872a94` gelesen. Er enthält Claude `ecc5bbe` und Codex `ae2262c`/`d534f78`; der PR9-Branch wurde per Fast-Forward nachgezogen. Neuer Auftrag `docs/CODEX-AUFTRAG-2026-12-09.md`: Trennung, ein Shopify-Shop und neue Optik fertigstellen (K-9, K-11) und dem Betreiber lokal zeigen. Keine Codeänderung.
 
 - 09.12.2026 – Codex: `c85f47b` aus Auftrag08.12. unabhängig geprüft. Windows-Favicon-Test rot, Linux-CI grün. Kein Fast-Forward. K-2/K-3 und 30 Offline-Gastprüfungen in `ae2262c`. Hosting-/Mail-/Rücknahmekonzept, Datenschutzinventar und lesender Sortimentsplan im separaten Review-Zweig. Keine Anbieteränderung oder Bereitstellung.
 
