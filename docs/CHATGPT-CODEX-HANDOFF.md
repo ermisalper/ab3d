@@ -78,6 +78,57 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Gesamtprüfung des Auftrags vom 08.12.2026
+
+Geprüfter Snapshot `c85f47b3692f183695dd6b0be3b71577cd2601b5`. Der aktuelle PR9-Kopf
+bei Abruf war bereits `ecc5bbe` und hat vier weitere Commits. Die unabhängige
+Prüfung gilt allein `c85f47b`. `85de1e0` ist Vorfahre, doch `pnpm check` meldet im
+normalen Windows-Checkout 1208/1209 (null übersprungen). GitHub-CI ist auf dem
+angeforderten Linux-Kopf grün. PR11 bleibt auf `85de1e0`. Der bisherige Branchhinweis
+in `CLAUDE.md` bleibt bis zum erfolgreichen K-1-Schritt bestehen. Die Vorarbeiten
+liegen im Review-Zweig `codex/overall-review-2026-12` auf Basis `c85f47b`.
+
+- **K-2, Backend `ae2262c`:** Vier bestehende Kundenseiten leiten Gasteinstiege nur
+  mit `CUSTOMER_LOGIN_REDIRECT_ENABLED=true`, aktivem Kunden- und Code-Login,
+  bestätigtem HTTPS-Host und passend konfiguriertem Mailversand zur Marken-Anmeldung.
+  Operator- und Moderationsseiten nutzen den Plattformweg. Keine Änderung an den
+  Login-Oberflächen oder am Standardwert von `EMAIL_CODE_LOGIN_LIVE`.
+- **K-3:** `POST /api/auth/logout {}` über Claudes echten Client, JSON und Same-Origin
+  liefert 204, räumt beide Cookies ab und widerruft die Kundensitzung in SQLite.
+  Eine daneben bestehende ChatGPT-Sitzung bleibt erforderlich separat abzumelden.
+- **K-4 bis K-6:** Wege und API-Zugriffsprüfung in
+  `GASTZUGANG-ENTSCHEIDUNG-2026-12.md`. Mail-/Abnahme-/Rücknahmeschritte in
+  `NEXT-MANUAL-STEPS.md`, Abschnitt 11. Das Hosting bleibt privat und alle Schalter
+  aus. Die Voraussetzungen zur Prüfung der Plattformidentität und zum Gast-Checkout
+  von AB3D sind Teil der späteren Hostingabnahme.
+- **K-8:** Technisches Dateninventar unten in D.4. Datenschutztexte sind die
+  spätere Aufgabe nach bestätigten Anbieter-, Aufbewahrungs- und Betreiberangaben.
+- **Shopify/Printify:** der Admin-Leseversuch scheiterte an der gespeicherten Sperre
+  für `accounts.shopify.com`. Tarif, Variantenumfang, Pilot und CH-/LI-Tarife wurden
+  nicht unabhängig live bestätigt. Befunde bleiben Prüfaufträge, keine Freigaben.
+  B-03 ist offen. Sortiment und Entwurfsweg in `CAPPATEX-SORTIMENT-VORSCHLAG-2026-12.md`.
+  B-01 benötigt weiterhin den unterstützten vollständigen Export und den getesteten Restore.
+
+**Für Claude, mit Bezug zu `c85f47b`:**
+
+- `tests/f11-favicon-csp.test.mjs:34`, `app/brand-icons.ts:16`, `public/cappatex/favicon.svg:1`:
+  Windows macht aus dem Git-LF ein CRLF. Das erzeugt einen Fehler im tatsächlichen
+  Bytevergleich. Bitte den Checkout der SVG-Datei über `eol=lf` stabilisieren, damit
+  der strenge Bytevergleich erhalten bleibt. Node24 lokal und Linux-CI erneut prüfen.
+- `app/checkout-attempt.ts:74,97`, `app/shop-experience.tsx:269`: Der dauerhafte Versuch
+  kann bei sehr vielen Besitzern aus dem Browserregister verdrängt werden. Bei bereits
+  gelesener ID wird die Schreibfähigkeit nicht erneut geprüft. Die Route sichert
+  nur dieselbe an das Konto gebundene ID ab. Vor Verkaufsstart beim Wechsel von v1
+  zu v2, bei fehlgeschlagener Persistenz und bei parallelen Tabs den Status über den
+  Serververtrag absichern. Das Deckeln des lokalen Registers darf offene Fälle nicht
+  automatisch als erledigt behandeln.
+- `app/login/auth-client.ts:78`, `app/sign-out-control.tsx:19`, `app/konto/page.tsx:12`:
+  Kunden-Logout nur bei 204 als Erfolg werten. Wenn parallel eine Plattform-Sitzung
+  besteht, nach 204 die separate ChatGPT-Abmeldung anbieten und klar benennen,
+  welche Sitzung noch aktiv ist. Die UI braucht dafür einen vertrauenswürdigen
+  serverseitigen Sitzungsnachweis oder eine bestätigte Folgeabfrage. Kein automatischer
+  Logout der anderen Sitzung und kein erfundener Status.
+
 ### Codex-Antwort 08.12.2026 – Auftrag vom 08.12.
 
 **Abschlussstand:** Backend PR10 `2755710` integriert über `6f6b728`/`d9a5e26`;
@@ -769,6 +820,23 @@ dieses Audit noch bestehende Anfrage-/Zahlungsrouten.
 
 ### D.4 Login per E-Mail-Code (Backend vorbereitet, standardmässig deaktiviert; Frontendvertrag erhalten)
 
+**Technisches Dateninventar für B-07 (K-8, Stand 09.12.2026).** Gültigkeit einer
+Sitzung ist nicht gleich Aufbewahrungsdauer. Die unten genannten Löschwege sind
+Planungsgrundlage, sofern sie nicht bereits implementiert sind.
+
+| Zweck und Daten | Speicherort und Beteiligte | Gültigkeit, Aufbewahrung, Löschweg |
+| --- | --- | --- |
+| E-Mail-Code, Missbrauchsschutz: HMACs von Code/E-Mail, Browserhash, verschlüsselte E-Mail, Rückkehrpfad und Marke, Ablauf, Versuchszähler und Übergabestatus | `customer_email_codes`, D1 bei gewähltem Hosting. Browser hält opaque `__Host-ab3d-auth-browser` | Code/Browserkennung 10 Minuten, Zähler für UTC-Tageslimit. Kein automatischer D1-Löschlauf im Code belegt. Nach Ablauf der abgestimmten Missbrauchs-/Auditfrist gezielt abgelaufene Datensätze entfernen. Betreiber muss Frist samt Sicherungen festlegen. |
+| Eigene Anmeldung und Kontozuordnung: E-Mail, Provider-ID, Herkunft, Zeit und Widerruf. Zufälliger Sitzungscookie, in D1 nur dessen Hash | `customer_auth_sessions`, `customer_auth_identities`, `accounts` in D1. Shopify-OAuth alternativ mit transient verschlüsseltem Verifier und gehashtem Status in `customer_auth_challenges` | Sitzung bis 30 Minuten, Shopify-Transaktion bis 10 Minuten. Logout widerruft Sitzung und löscht Cookies. Kein automatisches Löschen von Sitzungshistorie, Konto und Identitätsbindung belegt. Konto-/Identitätslöschung nach bestätigter Aufbewahrungsregel und Referenzprüfung; keine Guthabenbereinigung beim Logout. |
+| Mailzustellung: Empfänger, Markenabsender, Code im Nachrichtentext, Rechtslinks und mögliche Zustellmetadaten | Freizugebender Mailanbieter (vorbereiteter Adapter Brevo) und Mailbox des Empfängers. API-Schlüssel im Hosting-Secret-Speicher. Keine Empfängerliste im Adapter | Code 10 Minuten nutzbar. Tatsächliche Provider-Logs, Speicherort und Löschfrist sind offen. Vertrag und unterstützten Löschweg bei Anbieterwahl belegen. Empfänger verwaltet sein Postfach selbst. Keine echten Nachrichten versandt. |
+| Wiederaufnahme und Abgleich: Zufalls-ID, Startzeit, unklarer Zustand, Gast-/Pseudonymschlüssel im Browser. D1 speichert Session, Konto falls vorhanden, Positionen, Preise und Cart-/Bestellzuordnung. CAPPATEX bindet zusätzlich Präparation und Druckdateireferenzen | `localStorage`, `checkout_sessions`, `cappatex_snapshots`, geschützte Druckdateien in R2, Shopify-Warenkorb/Bestellung, Printify erst nach freigegebener Zuordnung/Fulfillment | Browser-ID wird bei bestätigter Weiterleitung lokal entfernt, kann bei Speicherbereinigung verloren gehen. D1-Reservierungen verfallen nicht automatisch, Löschfristen und manuelle Auflösung sind offen. Vor einer manuellen Löschung Bestell-/Dateireferenzen und aufbewahrungspflichtige Belege prüfen. Keine Erstattung oder Produktion aus einer Löschung ableiten. |
+| Nach tatsächlich bestätigter Bestellung: Positionen, Zahlungsstatus, Liefername/-adresse und ggf. Kontakt für Versand | Shopify und geschützte Bestelltabellen. Printify nur für den vorgesehenen Produktionsweg mit erforderlichen Versand-/Druckdaten. Vollständige Exporte nur in geschützter Sicherung | Bestell-/Versand- und Backupfristen beim Betreiber entscheiden. Dienstleisterverträge, Löschung auf allen Speicherebenen und Restore-Folgen einzeln belegen. Zahlungsdaten des Zahlungsmittels bleiben beim Zahlungsanbieter. |
+
+Quellen im Code: `app/customer-auth.ts:1`, `app/email-code-auth.ts:18`,
+`app/email-code-delivery.ts:14`, `db/customer-auth.ts:6,52,61`,
+`db/customer-email-codes.ts:4`, `app/checkout-attempt.ts:17`,
+`app/api/shopify/checkout/route.ts:105`, `app/api/cappatex/checkout/route.ts:111`.
+
 Rechtslinks: Login und Mail zeigen die jeweilige Marke; das gemeinsame Konto/
 Tokenprodukt behält explizite AB3D-Rechtslinks über `ACCOUNT_LEGAL_BRAND`.
 So hängt der Tokenvertrag nicht vom gewählten Anmeldeweg oder aktuellen Host ab.
@@ -836,6 +904,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 09.12.2026 – Codex: `c85f47b` aus Auftrag08.12. unabhängig geprüft. Windows-Favicon-Test rot, Linux-CI grün. Kein Fast-Forward. K-2/K-3 und 30 Offline-Gastprüfungen in `ae2262c`. Hosting-/Mail-/Rücknahmekonzept, Datenschutzinventar und lesender Sortimentsplan im separaten Review-Zweig. Keine Anbieteränderung oder Bereitstellung.
 
 - 08.12.2026 – Claude: Integration `85de1e0` in PR9 gemergt (`e15f930`, nur Übergabe-Konflikt, Claude-Fassung = Integration + Claude-Zeilen); 1209/1209 mit Netzwerkwächter. Shopify nur lesend über den Connector geprüft (Tarif „Paused“, kein Checkout; Hoodie 26 statt 10 Varianten; Pilot ohne Printify mit Preis 0.00; Versandlücke bei genau CHF 80.00; LI ohne AB3D-Versand). Neu: `docs/SHOP-START-SCHRITTE-2026-12.md` (Betreiberweg bis zum fertigen Shop) und `docs/PRUEFBERICHT-CLAUDE-2026-12-08.md` (Prüfauftrag an Codex vor `main`). Keine Änderung in Shopify, Printify, Hosting oder Datenbank.
 - 08.12.2026 – Claude (`f26cf4b`): Antworten Codex umgesetzt (Speicher sperrt Kauf, dauerhafter Versuch je Konto mit Hinweis, Favicons als `data:`-URI, Versand aus `app/shop-shipping-estimate.ts`), Betreiberansicht „Offene Kaufversuche“ (nur lesen), Abmelden je Sitzungsart, letzter fester Anmeldelink über `signInHref()`. Aussage „keine Doppelzahlung möglich“ zurückgenommen. 16 neue/angepasste Tests; `pnpm check` 1045/1045; Merge-Vorschau mit `85de1e0`: 1209/1209, konfliktfrei, 0 CSP-Verstösse im lokalen Produktions-Worker. Neuer Auftrag `docs/CODEX-AUFTRAG-2026-12-08-2.md` (Kunden ohne ChatGPT-Konto). Keine Auth-Logik, Migration, Anbieter- oder Live-Änderung.

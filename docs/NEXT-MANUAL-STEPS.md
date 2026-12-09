@@ -182,3 +182,48 @@ ein konkreter vollständiger Export-/Rückspielweg ist damit noch nicht nachgewi
 - **Wo:** Genehmigte Mail-/Domainverwaltung und bestehendes Sites-Hosting. Vertrag und begründeter Vorschlag Brevo Free: [EMAIL-CODE-LOGIN-CONTRACT.md](EMAIL-CODE-LOGIN-CONTRACT.md).
 - **Benötigt:** Mailanbieter, Datenschutz/Aufbewahrung und eigene Absenderdomains bestätigen; Gmail kann nicht als eigene authentifizierte Domain verwendet werden. Anschliessend DNS-/Absenderprüfung und geschützte Serverkonfiguration separat autorisieren. Die aktuelle private Sites-Sperre muss über einen unterstützten, ausdrücklich genehmigten Hostingweg geklärt werden. Migrationen0017–0018 erst nach vollständiger Sicherung, Restoreweg und konkreter Freigabe; keine automatische öffentliche Freigabe. Betreiber-Verknüpfungsweg/MFA separat entscheiden. Optionaler Shopify-OAuth benötigt zusätzlich Client-ID, Callback-Registrierung und echten signierten E-Mail-Nachweis; er ist keine Voraussetzung für den direkten Codeweg.
 - **Erfolgreich:** Codes beider Marken treffen beim vorgesehenen Empfänger ein; gültiger Code öffnet exakt das bestehende Konto mit unverändertem Guthaben/Abo/Designs. Neue Konten0Tokens, getrennte Sitzungen auf beiden Hosts, Ablauf/Widerruf/Logout und Betreibertrennung im echten Browser belegt. Bis dahin alle Auth-/Mailfreigabeschalter false; Claude schaltet `EMAIL_CODE_LOGIN_LIVE` erst nach Backendabnahme und Betreiberfreigabe. Offline-Tests ersetzen diese Nachweise nicht.
+
+### Was du für den Mailversand bereitstellen musst (K-5)
+
+1. **Anbieter und Kosten bestätigen.** Brevo Free ist der vorbereitete Weg. Laut
+   Anbieter umfasst der Tarif 300 Sendungen pro Tag. Empfehlung für den Start
+   ist CHF 0 für den Mailtarif und kein Upgrade ohne deine ausdrückliche Freigabe.
+   Die App begrenzt Codeanfragen zusätzlich auf insgesamt 100 pro UTC-Tag.
+   Domainkosten bleiben getrennt. [Brevo-Tarifgrenzen](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan).
+2. **Je Marke eine Absenderadresse auf einer bestätigten eigenen Domain wählen.**
+   Betreiber bestätigt Domain und Mailbox. Codex trägt Adressen erst nach Freigabe
+   in `AB3D_LOGIN_FROM_EMAIL` und `CAPPATEX_LOGIN_FROM_EMAIL` ein.
+3. **DNS bestätigen.** Werte ausschliesslich aus dem gewählten Anbieter übernehmen.
+   Brevo nennt Verifizierungs-TXT, DKIM (TXT oder CNAME) und DMARC (TXT). SPF mit
+   der bereits vorhandenen Versandkonfiguration prüfen. Für die normale Brevo-
+   Domainauthentifizierung fordert Brevo keinen zusätzlichen SPF- oder MX-Eintrag.
+   Vorhandene DNS-Regeln kontrollieren und keine zweite SPF-/DMARC-Regel blind hinzufügen.
+   [Brevo-Domainauthentifizierung](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC).
+4. **Secrets und Datenschutz.** Freigeben, wer `BREVO_LOGIN_API_KEY` und den
+   Sitzungsschlüssel `CUSTOMER_AUTH_ENCRYPTION_KEY` im Secret-Speicher des Hostings
+   setzt. Keine Werte in Git oder Chat. Für B-07 Auftragsverarbeitung, Speicherorte,
+   Unterauftragnehmer sowie Löschfristen von Maildaten, Logs und Sicherungen
+   bestätigen. Das technische Inventar steht in der Übergabe D.4.
+
+### Reihenfolge für die spätere Abnahme und Rücknahme (K-6)
+
+| Schritt | Wer | Nachweis vor dem nächsten Schritt |
+| --- | --- | --- |
+| 1. B-01, Abschnitt 2 vollständig durchführen | Betreiber und Hosting-Verwaltung, Codex prüft | D1- und R2-Umfang, Sicherungskennung, UTC-Zeit, Hashes und isolierter Restore bestätigt |
+| 2. Hostingweg aus `GASTZUGANG-ENTSCHEIDUNG-2026-12.md` wählen | Betreiber entscheidet, Codex bereitet vor | Schutz der Plattformidentität bzw. eigener Betreiberzugang, Domains/Hosts und Rückkehrplan geklärt |
+| 3. Anbieter, Absender, Datenschutz und Secrets vorbereiten | Betreiber gibt frei, Codex richtet mit Freigabe ein | Verifizierte Absender beider Marken, dokumentierter Kostenrahmen, explizite HTTPS-Origins und bestätigte Host-Konfiguration |
+| 4. Ausstehende Migrationen in Journal-Reihenfolge anwenden | Betreiber genehmigt, Codex führt nach Sicherung aus | 0014–0016 soweit tatsächlich ausstehend und 0016-Variante entschieden, dann 0017 und 0018. Restore, Tabellen, alte Konten/Guthaben und Integrität geprüft |
+| 5. Server und Oberfläche gemeinsam abnehmen | Codex und Claude nach Betreiberfreigabe | In isolierter Abnahme `CUSTOMER_AUTH_ENABLED`, `EMAIL_CODE_LOGIN_ENABLED`, `EMAIL_CODE_PROVIDER_APPROVED` und `CUSTOMER_LOGIN_REDIRECT_ENABLED` bewusst setzen. Claude prüft einen separaten Commit für `EMAIL_CODE_LOGIN_LIVE=true`. Beide Änderungen zusammen abnehmen, bevor ein Kundenlink umschaltet |
+| 6. Gast- und Zustellprüfung je Marke | Betreiber gibt Testadressen, Zustellprobe und Zielgruppe getrennt frei. Codex prüft Backend, Claude Oberfläche | Anonyme Seite, Empfang der erlaubten Mail, Konto/Logout, gemischte Sitzung, Operatorrolle, Ablauf/Widerruf und private Dateien geprüft. Shopify-/Printify-Kaufbereitschaft bleibt eine getrennte Abnahme |
+| 7. Rücknahme bei Fehlschlag | Codex und Claude nach abgestimmtem Rücknahmeplan | Zuerst Kundenweiterleitung und UI-Schalter zurück. E-Mail-Code und Anbieterfreigabe ausschalten. `CUSTOMER_AUTH_ENABLED` ausschalten, wenn alle eigenen Sitzungen sofort abgewiesen werden sollen. Tabellen bleiben erhalten. Vor erneutem Einschalten Ablauf oder Widerruf noch vorhandener Sitzungen prüfen. Bei Hostingproblem private Zielgruppe wiederherstellen und ChatGPT-Anmeldung prüfen |
+
+### Lesender Shopify-Abgleich zum Shopstart
+
+Der Browserzugriff auf `accounts.shopify.com` ist in diesem Chat gesperrt.
+Claudes Admin-Befunde vom 08.12. bleiben als datierte Beobachtungen im
+`SHOP-START-SCHRITTE-2026-12.md`. Für den unabhängigen Abgleich bitte den
+bestehenden Admin-Lesezugang bestätigen und die Browserberechtigung korrigieren,
+oder bereinigte Lesebelege aus Tarif, Produktvarianten, Märkten und Versandprofil
+bereitstellen. Keine Zahlungs-, Login- oder Kundendaten mitsenden. Die bestätigten
+Printify- und Shopify-Quellen getrennt belegen. Früheste Printify-Frist bleibt
+21.12.2026, 23:26 UTC (22.12., 00:26 Uhr in der Schweiz).

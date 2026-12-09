@@ -556,3 +556,66 @@ als offen anzeigen. Versandanzeige aus `shippingEstimates.ab3d` beziehen, weiter
 unbestätigt markieren. Speicher-/Tab-Verhalten und relative Icons gemäss den drei
 Serverantworten abstimmen. Den zukünftigen `checkout_resolved`-Vertrag noch nicht
 als verfügbare Backendfunktion behandeln. Keine Startfreigabe aus diesem Bericht.
+
+## Nachtrag 08.12.2026 – Prüfung Gesamtstand
+
+Geprüft am 09.12.2026. Angeforderter Snapshot `c85f47b3692f183695dd6b0be3b71577cd2601b5`.
+Der bei Abruf aktuelle PR9-Kopf `ecc5bbe` enthält vier weitere Commits. Diese sind
+von der Prüfung nicht erfasst. Der Integrationsbranch von PR11 steht weiter auf
+`85de1e05e2b7dce361a7b4f7b7645c4ba2c21ba7`. Die vorbereiteten Folgeschritte liegen
+auf `codex/overall-review-2026-12` und setzen diesen Snapshot als Ausgangspunkt voraus.
+
+| Punkt aus Claudes Prüfbericht, Abschnitt 4 | Ergebnis | Nachweis und Fundstelle |
+| --- | --- | --- |
+| 1. Stand und Vorfahren | **OK** für den vorgegebenen Snapshot | `git merge-base --is-ancestor 85de1e0 c85f47b` erfolgreich. PR10 `2755710`, Basis `ad095d0` und `main` `f64d13a` sind ebenfalls enthalten. Neben neueren PR9- und Dependabot-Commits kein weiterer benötigter veröffentlichter Projektstand festgestellt. Andere nicht gepushte Arbeitsstände bleiben unbekannt. `docs/PRUEFBERICHT-CLAUDE-2026-12-08.md:9`. |
+| 2. Vollständige Suite | **Nicht OK** im üblichen Windows-Checkout | Node24.22.3/pnpm11.9.0. TypeScript, ESLint, Build: bestanden. 1208/1209 Tests, null übersprungen. `tests/f11-favicon-csp.test.mjs:34` vergleicht die exakten SVG-Bytes. `public/cappatex/favicon.svg:1` liegt im Git-Index mit LF, beim vorhandenen `core.autocrlf=true` im Arbeitsordner mit CRLF. Mit isoliertem LF-Checkout **1209/1209 lokal**, auch GitHub-CI auf exakt `c85f47b` 1209/1209, jeweils null übersprungen. Die portable Repository-Korrektur bleibt offen. |
+| 3. Oberfläche/Server | **Nicht OK** ohne Vorbehalt | Checkout und Panel erfüllen den heutigen Request-/Response-Vertrag (`app/shop-experience.tsx:239`, `app/api/shopify/checkout/route.ts:76,105`, `app/checkout-reservations-panel.tsx:46,81`, `app/api/checkout-reservations/route.ts:6`). Aktuelle Grenzen für sichere Wiederaufnahme bei Speicherverlust, älteren Versuchen und parallelen Tabs in `app/checkout-attempt.ts:74,97`. Logout `{}` funktioniert (`app/api/auth/logout/route.ts:3`, `app/customer-auth-runtime.ts:105`); Client akzeptiert daneben beliebige 2xx (`app/login/auth-client.ts:78`) und bietet keinen zweiten Logout bei gemischter Sitzung. Wünsche an Claude stehen in C der Übergabe. |
+| 4. Sicherheit und Sperren | **OK** im geprüften Diff | Keine Änderung an Auth-Backend, Migrationen, Gates oder Worker beim Wechsel von `85de1e0` auf `c85f47b`. `app/sign-in-link.ts:10` bleibt false, `worker/index.ts:78` Report-Only, `img-src` erlaubt `data:` für `app/brand-icons.ts:16`. Quellscan ohne Treffer für bekannte lokale Secrets, kein Geheimniswert ausgegeben. Prüfung betrifft den Review-Stand, keine Live-Headerabnahme. |
+| 5. Anpassungen der Tests | **OK** | `tests/c06-account.test.mjs:21` ersetzt die Quellprüfung sinnvoll durch den Komponentenvertrag, beide Wege werden in `tests/x07-customer-session-ui.test.mjs` geprüft. Iconprüfung (`tests/brand-separation.test.mjs:30`) plus tatsächlicher Metadaten-/Policy-Test (`tests/f11-favicon-csp.test.mjs:30`). F10-Prüfungen decken das geänderte Speichermodell, fehlende Persistenz und Wiederaufnahme ab (`tests/f10-checkout-resume.test.mjs:17,146`). Keine übersprungenen Tests, kein ersatzlos entferntes Szenario im betrachteten Diff. |
+| 6. Übergabe | **OK** | Diff `85de1e0..c85f47b`: Ergänzungen und aktualisierte historische Zeilen. Codex-Abschnitte und Verträge blieben erhalten. Die Aussage „keine Doppelzahlung möglich“ wurde ausdrücklich korrigiert. `docs/CHATGPT-CODEX-HANDOFF.md:432` (in dieser erweiterten Übergabe). |
+| 7. Shopify-Befunde | **Nicht OK für eine unabhängige Bestätigung** | Gespeicherte Browserberechtigung blockiert `accounts.shopify.com`. Kein unabhängiger neuer Admin-Beleg. Abgleich der fünf Aussagen mit dem Repo siehe unten. Quelle Claude am08.12.: `docs/PRUEFBERICHT-CLAUDE-2026-12-08.md:80`, `docs/SHOP-START-SCHRITTE-2026-12.md:46,99`. |
+| 8. Nach `main` geeignet | **Nicht OK, derzeit nein** | Reproduzierbarer Windows-Testfehler und offene Punkte im Checkout-/Abmeldevertrag. Vor einer Freigabe auch den tatsächlich zu mergenden Kopf und dessen CI prüfen. `tests/f11-favicon-csp.test.mjs:34`, `app/checkout-attempt.ts:74,97`, `app/login/auth-client.ts:78`. Bereitstellung separat durch B-01 blockiert. |
+
+CI zum geprüften Kopf: [Lauf 48164594057](https://github.com/ermisalper/ab3d/actions/runs/48164594057/job/147825920418).
+Der Joblog belegt den vollständigen Checkout-SHA und die Testzähler. PR11 behält
+seinen früheren Kopf. Die angeforderten Bedingungen für den Fast-Forward und die
+darauf folgende Änderung in `CLAUDE.md` liegen damit noch nicht vor.
+
+### Shopify und Printify, Belegstatus
+
+| Beobachtung aus Claudes Admin-Lesung am 08.12. | Unabhängiger Stand und Behandlung |
+| --- | --- |
+| Tarif Paused, `checkoutApiSupported:false` | Aktueller Shopwert wegen Browserberechtigung ungeprüft. Shopifys allgemeine Dokumentation bestätigt, dass bei Pause and Build der Checkout deaktiviert ist. B-06 bleibt offen. [Shopify: Store pausieren](https://help.shopify.com/en/manual/your-account/pause-deactivate-store). |
+| King Hoodie 26 statt 10 | Repository bestätigt zehn **ausgewählte** Varianten (`docs/CAPPATEX-CATALOG-EXPANSION.md:17,46`). Das ist kein Beleg für die Shopify-Gesamtzahl. Zusätzliche Varianten benötigen echte SKU-/Druckflächen-/Preis-/Versandnachweise. |
+| Pilot Gildan 64000 ohne native Printify-Verknüpfung, Preis 0.00 | `app/cappatex-design-profiles.ts:56` enthält eine eigene Printify-/Shopify-Zuordnung. Sie bestätigt weder native App-Verknüpfung noch den Shopify-Preis. Vendor allein beweist keine App-Verknüpfung. Live-Abgleich ausstehend. Keine Freigabe zum Preis 0.00. |
+| Versandlücke bei CHF 80.00 | `app/shop-shipping-estimate.ts:2,7` zeigt den unbestätigten Richtwert ab 80.00 kostenlos. Wenn die Admin-Intervalle exakt wie berichtet lauten, entsteht die Lücke. Grenzinklusion bei exakt CHF 80.00 im tatsächlichen Shopify-Profil prüfen. |
+| Kein AB3D-Versand nach LI | Gemeldeter Entwurfsmarkt und Tariflücke sind in diesem Chat nicht unabhängig bestätigt. Printify-Länderverfügbarkeit ist kein Nachweis für Shopify-AB3D-Versand. |
+
+Diese Angaben sind Abnahmeaufgaben und bleiben ausserhalb produktiver Freigabelisten.
+Printify-Revalidierung wartet auf B-03. Früheste bestehende Ablauffrist:
+21.12.2026, 23:26 UTC. Sortimentsvorschläge und spätere Reihenfolge Printify → Shopify-
+Entwurf stehen in `CAPPATEX-SORTIMENT-VORSCHLAG-2026-12.md`.
+
+### Auftrag 08.12.2026 (2), K-1 bis K-8
+
+| Punkt | Stand | Commit/Prüfart |
+| --- | --- | --- |
+| K-1 | blockiert, PR11 bleibt `85de1e0` | `c85f47b` unabhängig geprüft, Git-Anstammung, lokaler Node24-Lauf und CI-Log |
+| K-2 | implementiert, standardmässig aus | `ae2262c`, `app/chatgpt-auth.ts:58`, Offline-Test aktiv/inaktiv, zwei Marken, falsche Herkunft/Rückkehrpfade, Betreiberpfade, fehlende Absenderfreigabe |
+| K-3 | HTTP204 bestätigt, separate ChatGPT-Abmeldung empfohlen | `ae2262c`, `tests/customer-auth.test.mjs:526`, echter Client, Route und SQLite; keine Plattform-Sitzung live getestet |
+| K-4 | Entscheidungsvorlage fertig, Hostingfreigabe offen | Berichtskommit, `GASTZUGANG-ENTSCHEIDUNG-2026-12.md`; Anbieter-Dokumentation und alle API-Routen gelesen, `ae2262c` 30 lokale Gastaufrufe an echten Handlern ohne Anbieter-/DB-Zugriff getestet |
+| K-5 | Absender-/Mailprüfung vorbereitet, Anbieterfreigabe ausstehend | Berichtskommit, `NEXT-MANUAL-STEPS.md:179`; Brevo-Dokumentation und Code gelesen, bestehende Mailtests simuliert |
+| K-6 | Einschalt- und Rücknahmeplan vorbereitet, wartet auf B-01 | Berichtskommit, `NEXT-MANUAL-STEPS.md:208`; Code und geplante Verantwortung abgeglichen, keine Ausführung |
+| K-7 | Status und Nachweis in PR11 | Berichtskommit und verlinkter CI-Lauf `48164594057` zum geprüften `c85f47b`, Kommentar nennt getrennt den unveränderten PR11-Kopf |
+| K-8 | technisches Dateninventar fertig, Fristen/Verträge offen | Berichtskommit, Übergabe D.4; echte Speicherfelder, Gültigkeit, Empfänger und fehlende automatische Löschung im Code geprüft |
+
+Backend-Vorarbeiten `ae2262c`: 39 gezielte Auth-Tests, volle Suite in einem isolierten
+Git-Checkout mit LF 1211/1211, null übersprungen. TypeScript, ESLint und Build grün.
+Der Unterschied zu 1209 sind zwei zusätzliche Tests, einer davon prüft die 30 Gastaufrufe.
+Die deaktivierte Anmeldung, Rollen und bestehende Testgrenzen bleiben erhalten.
+
+B-01 bleibt vor Produktionsmigration und Bereitstellung zwingend. Abschnitt 2 in
+`NEXT-MANUAL-STEPS.md` beschreibt den konkreten Sicherungsauftrag an die bestehende
+Hosting-Verwaltung samt Nachweis und Restore. Es wurde keine Produktionsdatenbank
+gelesen und keine Bereitstellung, Mail, Zahlung, Bestellung, Tarif-, DNS- oder
+Anbieteränderung durchgeführt. Kein Browser-Sichttest der Anwendung auf echten Hosts.
