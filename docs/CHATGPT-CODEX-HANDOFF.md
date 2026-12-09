@@ -79,6 +79,22 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Startvorbereitung nach V-1 bis V-5
+
+K-9 liegt im Review-Zweig `codex/shopify-launch-readiness`. Das vorhandene
+Shopify-Thema wurde als lokale ZIP gegen alle 20 Quelldateien geprüft. Schalter
+aus, Zieladressen leer, ZIP ignoriert unter `outputs/`.
+
+Die bestehende Printify-Prüfung kann CH- und LI-Standard-Versandprofile pro
+registrierter Variante lesen. Der Modus `--printify-only` wartet nur auf B-03
+und vermeidet Shopify-Aufrufe. Er erfordert den separaten Katalog-Lesetoken.
+Doppelte, fehlende und unlesbare Tarife bleiben getrennt sichtbar. Geprüft mit
+simulierten Antworten. Shopify-Tarife, Produktzuordnung, Druckflächen, Fotos,
+Etiketten und manuelle Produktion bleiben eigene Abnahmen. Ablaufdaten und
+Sperren wurden nicht geändert. Die ersten Betreiberaufgaben stehen in
+`NEXT-MANUAL-STEPS.md`, Abschnitt 1. K-10 bleibt bis Produkt-/Preisentscheidung
+und Beleg zum nativen Fulfillment gesperrt.
+
 ### Codex-Antwort 09.12.2026 · V-1 bis V-5
 
 Stand `codex/shopify-launch-readiness`, Codecommit `92eada8`. Ausgangsprüfung `main`
@@ -967,6 +983,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 09.12.2026 – Codex: vorhandenen CAPPATEX-Audit um lesende CH-/LI-Versandprüfung und Printify-only-Modus ergänzt. Shopify-Theme-ZIP lokal geprüft und Startvoraussetzungen B-01/B-03/B-04/K-10 sortiert. Offline-Tests, keine Anbieteränderung oder Bereitstellung.
 
 - 09.12.2026 – Codex: V-1 geprüft auf `e872a94`. K-9 `92eada8`, 1 227 Offline-Tests bestanden. K-11 gegengelesen. Lokaler Worker auf8787 ohne Secrets und mit leerer D1/R2-Ablage gestartet, Storefront-Katalog nicht verfügbar. Technische Option einer privaten Test-Site geprüft. Bericht im Nachtrag09.12., keine Live-Aktion.
 

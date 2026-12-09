@@ -17,6 +17,30 @@ Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
 ## 1. Browserabnahme und Kontozugang
 
+### Jetzt parallel anstossen
+
+1. **B-01, Sicherung:** Abschn. 2 mit der bestehenden Sites-/Hosting-Verwaltung
+   abarbeiten. Der Text für die Anfrage ist vorbereitet. Zurück benötigt werden
+   nur Sicherungskennung, UTC-Zeitpunkt, Umfang und Nachweis eines isolierten
+   Restores. Produktionsdaten und Schlüssel bleiben in der geschützten Ablage.
+2. **B-03, Printify:** Den Lesezugang für den bestehenden CAPPATEX-Shop bestätigen.
+   Codex kann dann den Katalog- und Versand-Audit ohne Shopify ausführen.
+   Die erste Bestandsprüfung läuft am 21.12.2026, 23:26 UTC ab. Ergebnisse lassen
+   sich auch vor der Shopify-Anmeldung sichern und später mit Shopify abgleichen.
+3. **B-04, Shopify:** Die gespeicherte Browserberechtigung für
+   `accounts.shopify.com` auf lesenden Zugriff korrigieren und beim bestehenden
+   Shop anmelden. Alternativ die bereinigten Admin-Angaben aus Tarif, Produkten,
+   Märkten und Versand bereitstellen. Zuerst die gemeldete CH-Lücke bei genau
+   CHF 80.00 und die AB3D-Versandzone für LI abgleichen. Shopify-Tarife und
+   Printify-Kosten werden als getrennte Belege geführt.
+
+**K-10, fertige CAPPATEX-Artikel:** Für den ersten Start empfehlen wir, diese
+Artikel vorerst zur Ansicht zu belassen. Für einen späteren Kauf werden die
+konkreten Artikel und CHF-Preise bestätigt und die native Printify-Verknüpfung
+sowie manuelle Auftragsfreigabe im richtigen Shop geprüft. Bei dieser Variante
+läuft die Erfüllung über den bestehenden nativen Import, separat vom API-Weg für
+personalisierte Artikel. Die Entscheidung gehört dem Betreiber.
+
 ### Entscheidungen für den geplanten Start (Stand 08.12.2026)
 
 Die Termine unten sind empfohlene späteste Planungstermine, keine zugesagten

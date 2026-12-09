@@ -663,3 +663,28 @@ Arbeitsbranch `codex/shopify-launch-readiness`. Quellcodebasis `main` = `e872a94
 Shopify- oder Printify-Änderung, keine Zahlung oder Bestellung. Die lokalen
 HTTP-Prüfungen ersetzen keine Desktop-/Mobile-Sichtprüfung. Quellscan ohne Treffer
 für bekannte lokale Secretwerte.
+
+### Weitere Startvorbereitungen · 09.12.2026
+
+- **Printify:** `c278816` ergänzt die vorhandene Leseprüfung um
+  `--printify-only` und `--verify-shipping`. Für registrierte Varianten werden CH
+  und LI getrennt ausgewiesen. Währung und Beträge für den ersten und weiteren
+  Artikel kommen nur aus eindeutig zugeordneten Provider-Zeilen. Fehlende,
+  mehrdeutige, unlesbare und Sammelprofile ergeben keinen Freigabebeleg.
+  Quelle zum API-Vertrag: [Printify API für Versandprofile](https://developers.printify.com/).
+- **Prüfung:** 12/12 gezielte Audit-Tests, inklusive verweigerter Mutationen und
+  fehlender Shopify-Aufrufe im Printify-only-Modus. Vollständiges `pnpm check`
+  mit Node 24.22.3/pnpm 11.9.0: TypeScript, ESLint und Build grün,
+  1 230/1 230 Offline-Tests, 0 übersprungen. Kein Live-Printify- oder Shopify-Abruf.
+- **Shopify-Thema:** Lokales ZIP `outputs/ab3d-cappatex-redirect-theme-review.zip`
+  mit 20 gegen die Quellen geprüften Dateien, SHA-256
+  `7d0db5ca0f37a621324c7a328ed6016948fbf069c98a4c68814fb1ba131d1323`.
+  Weiterleitung aus, Zieladressen leer. Unveränderte Quellen, kein Upload.
+- **Startvoraussetzungen:** Abschnitt 1 von `NEXT-MANUAL-STEPS.md` nennt die drei
+  parallel möglichen Schritte für B-01/B-03/B-04. Der Vorschlag für K-10 hält
+  fertige CAPPATEX-Artikel zunächst bei der Ansicht. Preise, Printify-Freigabe
+  und der getrennte Fulfillment-Weg sind vor einem späteren Kauf zu bestätigen.
+- **Lokal / live:** Vorschau auf8787 weiterhin erreichbar auf dem bisherigen
+  geprüften Anwendungsstand. Speicherschutz, Ablaufzeit der Produktbelege und
+  Verkaufsfreigaben bleiben unverändert. Kein neuer Anbieterzugriff, kein Merge,
+  keine Bereitstellung und keine Aktivierung.
