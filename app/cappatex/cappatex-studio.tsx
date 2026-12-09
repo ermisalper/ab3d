@@ -28,7 +28,7 @@ const heroPrints = [
 ] as const;
 
 
-export default function CappatexStudio({ userName, finishedProducts, storeDomain }: { userName?: string | null; finishedProducts: ShopifyCatalogProduct[]; storeDomain: string }) {
+export default function CappatexStudio({ userName, finishedProducts }: { userName?: string | null; finishedProducts: ShopifyCatalogProduct[] }) {
   const [heroPrintIndex, setHeroPrintIndex] = useState(0);
   const [heroPressActive, setHeroPressActive] = useState(false);
   const heroPrintTimer = useRef<number | null>(null);
@@ -115,7 +115,7 @@ export default function CappatexStudio({ userName, finishedProducts, storeDomain
       </section>
 
       <CappatexDesigner />
-      <FinishedCollection products={finishedProducts} storeDomain={storeDomain} />
+      <FinishedCollection products={finishedProducts} />
 
       <section className="cx-how" id="ablauf" aria-labelledby="cx-how-title">
         <div className="cx-section-head"><p className="cx-kicker">So entsteht dein Einzelstück</p><h2 id="cx-how-title">Gestaltet von dir.<br /><em>Gedruckt für dich.</em></h2></div>

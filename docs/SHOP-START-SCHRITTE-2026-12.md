@@ -7,6 +7,18 @@ nichts geändert.
 
 Zeichen: ✅ erledigt · ⏳ vorbereitet, wartet · ❌ fehlt · 🔒 nur mit deiner Freigabe
 
+## Entscheidung des Betreibers (08.12.2026)
+
+**Ein Shopify-Shop für beide Marken, zwei Domains.**
+
+- **Für Kundinnen und Kunden:** zwei getrennte Shops, jeder auf eigener Domain, mit
+  eigenem Design, eigener Navigation, eigenem Warenkorb und eigenen Rechtsseiten.
+- **Gemeinsam bleiben:** die Shopify-Kasse (Shop-Name, Logo, Adresse der Kasse),
+  Bestellmails, Zahlungskonto, Bestellliste und Printify-Anbindung.
+- **Bedingung:** Beide Marken werden von derselben Person bzw. Firma verkauft. Ein
+  späterer Wechsel auf zwei Shops ist möglich, braucht aber einen zweiten Tarif und einen
+  Umbau.
+
 ## 0. Alle Stände zusammen (✅ erledigt)
 
 - Codex' Integration `85de1e0` (enthält PR10, die Basis `codex/cappatex-production` und
@@ -113,6 +125,20 @@ Projektregel (`CLAUDE.md`).
 - **Danach Codex:** Domains am gewählten Hosting verbinden. Die Website ist dafür
   vorbereitet (`DOMAIN-TRENNUNG.md`, Sitemap/Robots je Domain).
 - Die gleiche Domain dient auch als Absender für die Login-Mails (K-5).
+
+### 5a. Shopify unsichtbar: Kundinnen und Kunden sehen nur unsere Frontends
+
+Vorbereitet am 08.12. (Claude, `d6c3b10`), nichts in Shopify geändert. Anleitung: `shopify/README.md`.
+
+| Schritt | Wer | Stand |
+|---|---|---|
+| CAPPATEX-Kollektion führt nicht mehr in den Shopify-Onlineshop, sondern auf die eigene Produktseite `/cappatex/kollektion/<artikel>` | Claude | ✅ |
+| AB3D-Produkte direkt verlinkbar: `/?produkt=<artikel>` | Claude | ✅ |
+| Weiterleitungs-Theme für beide Marken (aus, keine Domain im Code, Shopify Theme Check 0 Befunde) | Claude | ✅ vorbereitet, nicht hochgeladen |
+| Checkout-Prüfung akzeptiert die eigene Checkout-Domain (K-9) | Codex | ❌ Pflicht, bevor die Domain in Shopify primär wird |
+| Checkout-Subdomain `checkout.<domain>` in Shopify verbinden, Ziel „Online Store“, primär | Du 🔒 | ⏳ nach B-05 und K-9 |
+| Theme hochladen, Adressen eintragen, in der Vorschau prüfen, veröffentlichen | Du 🔒 | ⏳ nach Domain und öffentlicher Website |
+| Fertige CAPPATEX-Artikel verkaufen? Printify-Produkte gehen nach Zahlung automatisch in Produktion | Du entscheidest, dann Codex K-10 | ⏳ |
 
 ## 6. Shop bereit und `main`
 

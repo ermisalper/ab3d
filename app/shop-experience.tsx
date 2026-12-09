@@ -26,13 +26,14 @@ function bootHeroViewer(boot: HeroBoot) {
   void import("@google/model-viewer");
 }
 
-export default function ShopExperience({ user, products }: { user: { displayName: string; email: string } | null; products: Product[] }) {
+export default function ShopExperience({ user, products, initialProductHandle = null }: { user: { displayName: string; email: string } | null; products: Product[]; initialProductHandle?: string | null }) {
   const [filter, setFilter] = useState("Alle");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [selections, setSelections] = useState<Record<string, ProductSelection>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [cartStep, setCartStep] = useState<"cart" | "checkout">("cart");
-  const [quickProduct, setQuickProduct] = useState<Product | null>(null);
+  // Server und Browser erhalten denselben Wert: keine abweichende erste Darstellung.
+  const [quickProduct, setQuickProduct] = useState<Product | null>(() => products.find((product) => product.handle === initialProductHandle) || null);
   const [hero3dLive, setHero3dLive] = useState(false);
   const heroBoot = useRef<HeroBoot>({ booted: false, timers: [] });
   const [checkoutProblem, setCheckoutProblem] = useState<CheckoutProblem | null>(null);

@@ -101,12 +101,26 @@ Vollständige Liste: `git log --no-merges --author=Claude origin/main..HEAD` (53
 
 Betreiberschritte dazu: `docs/SHOP-START-SCHRITTE-2026-12.md`.
 
+## 3a. Nachtrag 08.12.2026 abends: zwei neue Commits (bitte mitprüfen)
+
+| Commit | Inhalt | Tests |
+|---|---|---|
+| `48c46da` | Domain-Trennung: Dateien unter `/cappatex/…` werden auf der CAPPATEX-Domain nicht mehr umgeleitet; `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback` gelten auf beiden Domains (`app/brand-routing.ts`) | neuer Test in `tests/brand-routing.test.mjs`, schlug vorher fehl; bestehende Tests unverändert |
+| `d6c3b10` | Shopify unsichtbar: CAPPATEX-Produktseite statt Link in den Shopify-Onlineshop, AB3D `?produkt=`, Weiterleitungs-Theme `shopify/redirect-theme` (aus) | `tests/shopify-frontend-compat.test.mjs` (5), `tests/shopify-redirect-theme.test.mjs` (5) |
+
+- **Volle Suite** nach `d6c3b10`: **1220/1220** (1209 + 11 neu).
+- **Unverändert:** keine Datei aus deinem Bereich, keine Checkout-Route und kein `app/shopify-catalog.ts`.
+- **Bitte prüfen:** `app/page.tsx` liest jetzt `searchParams.produkt`. Der Wert wird nur als
+  Shopify-Handle `^[a-z0-9][a-z0-9-]{0,254}$` angenommen und nur zum Öffnen der Ansicht
+  genutzt.
+- Neue Aufgaben an dich: `CODEX-AUFTRAG-2026-12-08-3.md` (K-9 Checkout-Domain, K-10, K-11).
+
 ## 4. Bitte prüfen (Ergebnis je Punkt: OK / nicht OK mit Datei:Zeile)
 
 1. **Stand:** Kopf, Vorfahren und Fast-Forward wie in Abschnitt 1. Fehlt ein Commit
    eines anderen Chats?
-2. **Volle Suite:** `pnpm check` auf dem Kopf mit Node 24 / pnpm 11.9.0. Erwartet: 1209
-   bestanden, 0 übersprungen.
+2. **Volle Suite:** `pnpm check` auf dem Kopf mit Node 24 / pnpm 11.9.0. Erwartet: 1220
+   bestanden, 0 übersprungen (Stand nach `d6c3b10`; vorher 1209).
 3. **Vertrag Oberfläche ↔ Server:**
    - `requestId`-Verhalten aus 2.1/1–2 gegen D.2 und deine Route;
    - Logout-Aufruf gegen `app/api/auth/logout/route.ts`;

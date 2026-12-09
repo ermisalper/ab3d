@@ -1,0 +1,47 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "AB3D CAPPATEX Weiterleitung",
+    "theme_version": "1.0.0",
+    "theme_author": "AB3D Swiss",
+    "theme_documentation_url": "https://github.com/ermisalper/ab3d",
+    "theme_support_url": "https://github.com/ermisalper/ab3d"
+  },
+  {
+    "name": "Weiterleitung",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Kundinnen und Kunden sehen nie diesen Shopify-Shop, sondern die eigenen Frontends. Erst einschalten, wenn beide Adressen öffentlich erreichbar sind. Checkout, Bestellstatus und Geschenkkarten werden nie umgeleitet."
+      },
+      {
+        "type": "checkbox",
+        "id": "redirect_enabled",
+        "label": "Weiterleitung aktiv",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "ab3d_url",
+        "label": "AB3D-Adresse",
+        "info": "Vollständige https-Adresse ohne Schrägstrich am Ende, z. B. die eigene AB3D-Domain."
+      },
+      {
+        "type": "text",
+        "id": "cappatex_url",
+        "label": "CAPPATEX-Adresse",
+        "info": "Vollständige https-Adresse ohne Schrägstrich am Ende. Ohne eigene Domain: gemeinsame Adresse plus /cappatex."
+      },
+      {
+        "type": "select",
+        "id": "default_brand",
+        "label": "Ziel, wenn keine Marke erkennbar ist",
+        "options": [
+          { "value": "ab3d", "label": "AB3D" },
+          { "value": "cappatex", "label": "CAPPATEX" }
+        ],
+        "default": "ab3d"
+      }
+    ]
+  }
+]
