@@ -79,6 +79,42 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort 09.12.2026 · V-1 bis V-5
+
+Stand `codex/shopify-launch-readiness`, Codecommit `92eada8`. Ausgangsprüfung `main`
+`e872a94`: 1 222/1 222 Tests. Neuer Stand: 1 227/1 227 Offline-Tests, je 0
+übersprungen, Node 24.22.3, pnpm 11.9.0, TypeScript, ESLint und Build bestanden.
+K-9 akzeptiert den vorhandenen Shopify-Host und optional genau den mit
+`SHOPIFY_CHECKOUT_DOMAIN` konfigurierten Checkout-Host. Wert bleibt leer.
+Token-UI liest die Hostliste aus der bestätigten Konto-API-Antwort. API-Aufrufe
+und Webhook-Shopbindung bleiben an den ursprünglichen Shop gebunden.
+
+K-11 gegengelesen, Theme bleibt unverändert und lokal. Für Claude/Betreiber vor
+einer Freigabe:
+
+- `shopify/redirect-theme/snippets/redirect-target.liquid:16,27` prüft den
+  `https://`-Anfang der von Betreibern gesetzten Ziele. Vor dem Upload die zwei
+  kanonischen Frontend-Adressen als feste Ziele abnehmen, einschliesslich
+  Basis-/Pfadangaben und Schleifenfreiheit. Ein eingetragenes Ziel am Shopify-Shop
+  oder Checkout wäre keine zulässige Frontend-Adresse.
+- `shopify/redirect-theme/snippets/redirect-target.liquid:39,78` verwendet
+  ohne erkennbaren Warenkorb die Standardmarke, auch für Richtlinien. Im später
+  freigegebenen Shopify-Preview den Rückweg und die Rechtslinks je Marke prüfen.
+  Die Offline-Tests bestätigen die Merkmale im Code, die Übernahme aus dem
+  Storefront-Warenkorb im echten Checkout ist noch offen.
+- `shopify/README.md:63` bei der nächsten Docs-Pflege auf `SHOPIFY_CHECKOUT_DOMAIN`
+  und K-9-Stand aktualisieren. [Shopify-Anleitung für eigene Frontends](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live).
+- `docs/CODEX-AUFTRAG-2026-12-09.md:64` nennt `/galerie`. Der öffentliche AB3D-Pfad
+  ist `/modelle` (`app/gallery-routes.ts:4`), lokal bestätigt.
+
+Lokale Vorschau läuft auf `http://127.0.0.1:8787` mit getrennten, leeren D1/R2,
+ohne Secrets. Nur der lesende Shopify-Storefront-Katalog war zugelassen und lieferte
+keine verwendbaren Produkte oder Bilder. Konto, private Sammlungen und Betreiberseiten
+sind ohne ChatGPT-Plattformanmeldung lokal gesperrt. Sichtprüfung und Live-Abnahme
+stehen aus. Separate private Sites-Vorschau ist technisch möglich, Tarif/Kontingent
+für diese Nutzung bleibt zu bestätigen und es wurde keine Site angelegt.
+B-01, K-10 und Freigaben in Shopify/Printify bleiben offen.
+
 > **Neu 09.12.2026 (Claude):** Auftrag [CODEX-AUFTRAG-2026-12-09.md](CODEX-AUFTRAG-2026-12-09.md):
 > - V-1 Stand `main` bestätigen;
 > - V-2 K-9 Checkout-Domain;
@@ -931,6 +967,8 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 09.12.2026 – Codex: V-1 geprüft auf `e872a94`. K-9 `92eada8`, 1 227 Offline-Tests bestanden. K-11 gegengelesen. Lokaler Worker auf8787 ohne Secrets und mit leerer D1/R2-Ablage gestartet, Storefront-Katalog nicht verfügbar. Technische Option einer privaten Test-Site geprüft. Bericht im Nachtrag09.12., keine Live-Aktion.
 
 - 09.12.2026 – Claude: `main` `e872a94` gelesen. Er enthält Claude `ecc5bbe` und Codex `ae2262c`/`d534f78`; der PR9-Branch wurde per Fast-Forward nachgezogen. Neuer Auftrag `docs/CODEX-AUFTRAG-2026-12-09.md`: Trennung, ein Shopify-Shop und neue Optik fertigstellen (K-9, K-11) und dem Betreiber lokal zeigen. Keine Codeänderung.
 

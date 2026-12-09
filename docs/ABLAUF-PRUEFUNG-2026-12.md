@@ -619,3 +619,47 @@ B-01 bleibt vor Produktionsmigration und Bereitstellung zwingend. Abschnitt 2 in
 Hosting-Verwaltung samt Nachweis und Restore. Es wurde keine Produktionsdatenbank
 gelesen und keine Bereitstellung, Mail, Zahlung, Bestellung, Tarif-, DNS- oder
 Anbieteränderung durchgeführt. Kein Browser-Sichttest der Anwendung auf echten Hosts.
+
+## Nachtrag 09.12.2026 – Checkout-Domain, Theme und lokale Vorschau
+
+Arbeitsbranch `codex/shopify-launch-readiness`. Quellcodebasis `main` = `e872a94`.
+`fc70eed` enthält den Auftrag von Claude und den zugehörigen Übergabeeintrag.
+
+| Punkt | Stand und Commit | Prüfnachweis |
+| --- | --- | --- |
+| V-1 | Erledigt auf `e872a94`. Vor dem Wechsel waren Git-Index und Arbeitsbaum sauber. `main` entspricht `origin/main`. | `pnpm check` mit Node 24.22.3 und pnpm 11.9.0. TypeScript, ESLint, Produktionsbuild, **1 222/1 222**, 0 übersprungen. Offline. |
+| V-2 / K-9 | Erledigt in `92eada8`. `SHOPIFY_CHECKOUT_DOMAIN` ist in `.env.example` leer und gilt nur für die Weiterleitung. Originale Shopdomain, API und Webhook-Identität bleiben bestehen. | `tests/checkout-domain.test.mjs`, tatsächliche AB3D-/CAPPATEX-/Token-Routen mit SQLite und simuliertem Shopify, Tokenansicht im DOM-Test. Standardhost, neuer exakter Host, fremde und ähnlich klingende Hosts, Port, Zugangsdaten, Fragment und unpassender Pfad geprüft. Normaler und erneut geöffneter Token-Checkout geprüft. TypeScript, ESLint, Build und zuletzt **1 227/1 227**, 0 übersprungen. Die zwei notwendigen Anpassungen älterer Testverträge wurden nach dem Build separat und mit der ganzen Offline-Suite geprüft. |
+| V-3 / K-11 | Theme und Anleitung auf `e872a94` gegengelesen. Feststellungen in der Übergabe, keine Theme-Datei geändert. | Bestehende Offline-Tests in `tests/shopify-redirect-theme.test.mjs` erneut grün. Checkout, Bestellstatus und Weitergabe des Warenkorbmerkmals sind im echten Shopify noch nicht abgenommen. |
+| V-4 | Vorschau aus `92eada8` am PC gestartet, `http://127.0.0.1:8787`. | Produktionsbuild in ein getrenntes Verzeichnis unter `%LOCALAPPDATA%` kopiert. `wrangler dev --local` mit eigener D1/R2-Ablage. D1 nur mit lokalem Schema initialisiert. Konten, Designs und Checkout-Sessions jeweils 0. `.env`- und Prozessvariablen-Übernahme deaktiviert. Nur die Shopadresse gesetzt. |
+| V-5 | Dokumentation geprüft, keine Site angelegt. | Eine neue private Site mit eigenen D1-/R2-Bindings und ohne Produktionsdaten oder Secrets ist laut Sites-Dokumentation technisch möglich. Hosting ist bei Plus/Pro grundsätzlich im Abo enthalten. Kontingente gelten weiterhin und der konkrete Tarif sowie mögliche Zusatzkosten wurden nicht kontobezogen geprüft. |
+
+### Lokales Prüfergebnis
+
+- Die geladenen Seiten von `/`, `/studio`, `/kontakt`, `/recht`, `/modelle`,
+  `/cappatex`, `/cappatex/designs` und `/cappatex/recht` antworten mit HTTP200.
+  `/galerie` aus dem Auftrag antwortet HTTP404. Die öffentliche AB3D-Galerie ist
+  laut `app/gallery-routes.ts:4` unter `/modelle`. Die beiden Sprungmarken in
+  `/cappatex` zeigen auf Abschnitte der erreichbaren Seite. Scrollverhalten wurde
+  nicht im Browser geprüft.
+- Lesender Shopify-Storefront-Aufruf ohne Token blieb aus diesem Worker ohne
+  verwertbare Antwort. Die beiden Katalog-API-Anfragen lieferten lokal HTTP502.
+  Damit sind keine Shopify-Produkte oder -Bilder belegt. Der AB3D-Direktlink öffnet
+  kein verifiziertes Produkt. Auf der CAPPATEX-Produktseite für
+  `wolf-moon-phone-case` erscheint der Hinweis, dass die Kollektion gerade nicht
+  erreichbar ist. Historischer Shopify-Tarifstatus ist dadurch weder bestätigt
+  noch widerlegt. Es gab keinen Shopify-Adminzugriff und keine Anbieterschreibaktion.
+- `/konto`, `/sammlung`, `/cappatex/gestaltungen`, `/betrieb` und
+  `/cappatex/betrieb` leiten als Gast mit HTTP307 zur Plattformanmeldung. Diese
+  Anmeldung gibt es im lokalen Worker nicht. Die öffentlichen Galerien haben
+  keine Produktionsinhalte. Der Schreibschutz des lokalen Wrappers wurde an einem
+  neutralen Testpfad mit HTTP403 geprüft. Checkout und KI-Routen wurden nicht ausgelöst.
+- Separate Quellen für V-5 sind die [Sites-Hilfe zu Freigabe, Tarif und Grenzen](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
+  und die [Sites-Dokumentation zu Daten und Identität](https://learn.chatgpt.com/docs/sites/data-and-connections).
+  Ein späterer Test braucht eine eigene Projektkennung, privat beschränkten
+  Zugriff, frisch bereitgestellte Bindings und vorher bestätigte Kostenbedingungen.
+  B-01 bleibt für die bestehende Site erforderlich.
+
+**Live und Browser:** keine Bereitstellung, kein Theme-Upload, keine Domain-/DNS-,
+Shopify- oder Printify-Änderung, keine Zahlung oder Bestellung. Die lokalen
+HTTP-Prüfungen ersetzen keine Desktop-/Mobile-Sichtprüfung. Quellscan ohne Treffer
+für bekannte lokale Secretwerte.
