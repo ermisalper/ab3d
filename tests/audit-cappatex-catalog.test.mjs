@@ -69,6 +69,7 @@ test("audit import and environment parsing neither load real credentials nor acc
   assert.throws(() => parseAuditEnvironment(`PRINTIFY_API_TOKEN=${TOKEN}\nSHOPIFY_STORE_DOMAIN=foreign.myshopify.com`), /unexpected_shopify/);
   assert.throws(() => parseAuditEnvironment("PRINTIFY_API_TOKEN='contains whitespace'"), /invalid_read_token/);
   assert.throws(() => parseAuditEnvironment(""), /invalid_read_token/);
+  assert.throws(() => parseAuditEnvironment(`PRINTIFY_API_TOKEN=${TOKEN}`, { requireCatalogToken: true }), /invalid_read_token/);
 });
 
 test("transport blocks mutations, other shops, unregistered photos and non-collection Shopify reads", async () => {
@@ -115,6 +116,58 @@ test("a wrong or malformed Printify shop stops all product/provider/Shopify read
     const report = await auditCatalog({ profiles: [tee()], token: TOKEN, now: NOW, fetchImpl: f.fetchImpl });
     assert.deepEqual(report.products, []); assert.equal(report.shop, undefined);
     assert.deepEqual(report.issues, ["connected_shop_not_verified"]); assert.equal(f.calls.length, 1);
+  }
+});
+
+function providerRate(variantId, countries, first = 1250, additional = 300) {
+  return { variant_ids: [variantId], countries, first_item: { cost: first, currency: "USD" },
+    additional_items: { cost: additional, currency: "USD" } };
+}
+
+test("Printify-only audit observes exact CH rates and leaves ambiguous and catch-all rates open", async () => {
+  const p = tee();
+  const [first, second] = p.variants.map(variant => variant.printifyVariantId);
+  const f = fixture([p], url => url.pathname.endsWith("/shipping.json") ? json({ profiles: [
+    providerRate(first, ["CH"]), providerRate(first, ["REST_OF_THE_WORLD"]),
+    providerRate(second, ["CH", "LI"]), providerRate(second, ["LI"], 1300),
+  ] }) : undefined);
+  const report = await auditCatalog({ profiles: [p], token: TOKEN, verifyShipping: true, readShopify: false, now: NOW, fetchImpl: f.fetchImpl });
+  assert.deepEqual(report.collections, []);
+  assert.ok(f.calls.every(call => call.url.hostname === "api.printify.com" && call.init.method === "GET"));
+  assert.equal(report.products[0].purchaseReady, false);
+  const shipping = report.products[0].providerShipping;
+  assert.equal(shipping.httpStatus, 200);
+  assert.equal(shipping.confirmsShopifyRates, false);
+  assert.equal(shipping.variants.length, p.variants.length, "a variant offered on both sides is listed once");
+  assert.deepEqual(shipping.variants[0].countries, [
+    { country: "CH", status: "observed", currency: "USD", firstMinor: 1250, additionalMinor: 300 },
+    { country: "LI", status: "not_explicitly_listed" },
+  ]);
+  assert.deepEqual(shipping.variants[1].countries[1], { country: "LI", status: "ambiguous" });
+});
+
+test("dispatch permits shipping only for opted-in registered provider GETs", async () => {
+  const p = tee(), requests = [];
+  const shipping = `https://api.printify.com/v1/catalog/blueprints/${p.blueprintId}/print_providers/${p.providerId}/shipping.json`;
+  const transport = options => readOnlyTransport({ profiles: [p], endpoint, requests,
+    fetchImpl: async () => json({}), ...options });
+  await assert.rejects(transport({})(shipping), /non_read_request_blocked/);
+  const read = transport({ verifyShipping: true, readShopify: false });
+  await assert.rejects(read(shipping, { method: "POST", body: "{}" }), /non_read_request_blocked/);
+  await assert.rejects(read(shipping.replace(`/${p.providerId}/shipping`, "/0/shipping")), /non_read_request_blocked/);
+  assert.equal((await read(shipping)).status, 200);
+  assert.deepEqual(requests.map(request => request.method), ["GET"]);
+});
+
+test("unreadable and malformed shipping data do not produce a zero or inferred rate", async () => {
+  const p = tee();
+  for (const [reply, issue] of [[() => new Response(null, { status: 403 }), "http_error"],
+    [() => json({ profiles: [providerRate(p.variants[0].printifyVariantId, ["CH"], -1)] }), "invalid_shipping_response"]]) {
+    const f = fixture([p], url => url.pathname.endsWith("/shipping.json") ? reply() : undefined);
+    const report = await auditCatalog({ profiles: [p], token: TOKEN, verifyShipping: true, readShopify: false, fetchImpl: f.fetchImpl });
+    const shipping = report.products[0].providerShipping;
+    assert.equal(shipping.issue, issue);
+    assert.deepEqual(shipping.variants[0].countries, [{ country: "CH", status: "unavailable" }, { country: "LI", status: "unavailable" }]);
   }
 });
 

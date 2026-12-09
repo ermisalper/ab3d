@@ -23,7 +23,7 @@ const COLLECTION_QUERY_SHA256 = "dc159a768697a0bbf82b0aa505208516ef51e6e0e00ab8d
 const issue = code => new Error(code);
 
 /** Parsing is importable for offline checks; only the explicit CLI reads .env.local. */
-export function parseAuditEnvironment(content) {
+export function parseAuditEnvironment(content, { requireCatalogToken = false, readShopify = true } = {}) {
   const counts = new Map();
   for (const line of content.split(/\r?\n/)) {
     const key = line.match(/^\s*(?:export\s+)?([A-Z][A-Z0-9_]*)\s*=/)?.[1];
@@ -31,35 +31,36 @@ export function parseAuditEnvironment(content) {
   }
   if ([...counts.values()].some(count => count !== 1)) throw issue("ambiguous_local_configuration");
   const settings = parseEnv(content.replace(/^\uFEFF/, ""));
-  const token = (settings.PRINTIFY_CATALOG_API_TOKEN || settings.PRINTIFY_API_TOKEN || "").trim();
+  const token = (settings.PRINTIFY_CATALOG_API_TOKEN || (!requireCatalogToken ? settings.PRINTIFY_API_TOKEN : "") || "").trim();
   if (!token || /[\u0000-\u0020\u007f]/.test(token)) throw issue("missing_or_invalid_read_token");
   if (settings.PRINTIFY_SHOP_ID && settings.PRINTIFY_SHOP_ID.trim() !== AUDIT_TARGET.shopId) throw issue("shop_profile_mismatch");
-  if (settings.SHOPIFY_STORE_DOMAIN && settings.SHOPIFY_STORE_DOMAIN.trim().toLowerCase() !== AUDIT_TARGET.shopifyDomain) throw issue("unexpected_shopify_store");
+  if (readShopify && settings.SHOPIFY_STORE_DOMAIN && settings.SHOPIFY_STORE_DOMAIN.trim().toLowerCase() !== AUDIT_TARGET.shopifyDomain) throw issue("unexpected_shopify_store");
   return { settings, token };
 }
 
-function targets(profiles) {
+function targets(profiles, verifyShipping = false) {
   if (!Array.isArray(profiles) || !profiles.length || profiles.length > 6 || profiles.some(p =>
     p.shopId !== AUDIT_TARGET.shopId || typeof p.printifyProductId !== "string" || !/^[a-zA-Z0-9-]+$/.test(p.printifyProductId)
     || !Number.isSafeInteger(p.blueprintId) || p.blueprintId < 1 || !Number.isSafeInteger(p.providerId) || p.providerId < 1)) throw issue("shop_profile_mismatch");
   return new Set(["https://api.printify.com/v1/shops.json", ...profiles.flatMap(p => [
     `https://api.printify.com/v1/shops/${p.shopId}/products/${p.printifyProductId}.json`,
     `https://api.printify.com/v1/catalog/blueprints/${p.blueprintId}/print_providers/${p.providerId}/variants.json`,
+    ...(verifyShipping ? [`https://api.printify.com/v1/catalog/blueprints/${p.blueprintId}/print_providers/${p.providerId}/shipping.json`] : []),
     ...(p.blueprintId === 457 && p.providerId === 26 ? ["https://api.printify.com/v1/catalog/blueprints/457/print_providers.json"] : []),
   ])]);
 }
 
 /** Restricts the real application collection query as well as this tool's fixed GETs. */
-export function readOnlyTransport({ profiles, endpoint, photoUrls = [], fetchImpl, requests }) {
-  if (!/^https:\/\/1hagfh-b0\.myshopify\.com\/api\/20\d{2}-(01|04|07|10)\/graphql\.json$/.test(endpoint)) throw issue("invalid_read_configuration");
-  const allowed = targets(profiles), photos = new Set(photoUrls);
+export function readOnlyTransport({ profiles, endpoint, photoUrls = [], verifyShipping = false, readShopify = true, fetchImpl, requests }) {
+  if (readShopify && !/^https:\/\/1hagfh-b0\.myshopify\.com\/api\/20\d{2}-(01|04|07|10)\/graphql\.json$/.test(endpoint)) throw issue("invalid_read_configuration");
+  const allowed = targets(profiles, verifyShipping), photos = new Set(photoUrls);
   return async (url, init = {}) => {
     const address = new URL(String(url)), method = (init.method || "GET").toUpperCase();
     if (address.username || address.password || address.hash) throw issue("non_read_request_blocked");
     const printify = allowed.has(address.href) && method === "GET" && init.body === undefined;
     const photo = photos.has(address.href) && address.origin === "https://images.printify.com" && method === "GET" && init.body === undefined;
     let shopify = false;
-    if (address.href === endpoint && method === "POST") {
+    if (readShopify && address.href === endpoint && method === "POST") {
       let body; try { body = JSON.parse(init.body); } catch { throw issue("non_read_request_blocked"); }
       shopify = record(body) && Object.keys(body).every(key => ["query", "variables"].includes(key))
         && typeof body.query === "string" && sha(body.query) === COLLECTION_QUERY_SHA256
@@ -100,6 +101,28 @@ async function getJson(fetch, url, headers) {
     try { return { status: 200, data: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await boundedBytes(response, 8 * 1024 * 1024))) }; }
     catch { return { status: 200, issue: "invalid_response" }; }
   } catch { return { status: null, issue: "read_unavailable" }; }
+}
+
+function observedShipping(profile, result) {
+  const rates = result.data?.profiles;
+  const isMoney = value => record(value) && Number.isSafeInteger(value.cost) && value.cost >= 0
+    && typeof value.currency === "string" && /^[A-Z]{3}$/.test(value.currency);
+  const dataIssue = result.issue || (!Array.isArray(rates) || !rates.every(rate => record(rate)
+    && Array.isArray(rate.variant_ids) && rate.variant_ids.every(id => Number.isSafeInteger(id) && id > 0)
+    && Array.isArray(rate.countries) && rate.countries.every(country => typeof country === "string" && /^(?:[A-Z]{2}|REST_OF_THE_WORLD)$/.test(country))
+    && isMoney(rate.first_item) && isMoney(rate.additional_items) && rate.first_item.currency === rate.additional_items.currency)
+    ? "invalid_shipping_response" : null);
+  const variants = new Set([...profile.variants, ...list(profile.backVariants)].map(variant => variant.printifyVariantId));
+  return { httpStatus: result.status, issue: dataIssue, source: "printify_v1_provider_shipping", confirmsShopifyRates: false,
+    variants: [...variants].map(printifyVariantId => ({ printifyVariantId, countries: ["CH", "LI"].map(country => {
+      if (dataIssue) return { country, status: "unavailable" };
+      const matches = rates.filter(rate => rate.variant_ids.includes(printifyVariantId) && rate.countries.includes(country));
+      // A catch-all rate does not prove delivery to one of the requested countries.
+      if (matches.length !== 1) return { country, status: matches.length ? "ambiguous" : "not_explicitly_listed" };
+      const rate = matches[0];
+      return { country, status: "observed", currency: rate.first_item.currency,
+        firstMinor: rate.first_item.cost, additionalMinor: rate.additional_items.cost };
+    }) })) };
 }
 
 function photoReference(p) {
@@ -182,14 +205,16 @@ export async function verifyReferencePhotos({ references, fetch, readLocalPhoto 
 }
 
 export async function auditCatalog({ token, profiles = CAPPATEX_DESIGN_PROFILES, now = Date.now(), fetchImpl = globalThis.fetch,
-  verifyPhotos = false, photoReferences = [], readLocalPhoto }) {
-  const config = shopifyStorefrontConfig();
-  if (config.domain !== AUDIT_TARGET.shopifyDomain || !token || /[\u0000-\u0020\u007f]/.test(token)) throw issue("invalid_read_configuration");
+  verifyPhotos = false, verifyShipping = false, readShopify = true, photoReferences = [], readLocalPhoto }) {
+  const config = readShopify ? shopifyStorefrontConfig() : null;
+  if ((config && config.domain !== AUDIT_TARGET.shopifyDomain) || !token || /[\u0000-\u0020\u007f]/.test(token)) throw issue("invalid_read_configuration");
   targets(profiles);
   const report = { schemaVersion: 1, checkedAt: new Date(now).toISOString(), requests: [], issues: [], collections: [], products: [], photos: [],
-    scope: { existingProductsOnly: true, readOnly: true, photoByteChecksRequested: verifyPhotos, renewsEvidence: false, confirmsShippingOrLabels: false, confirmsWriteRights: false, grantsCheckout: false } };
+    scope: { existingProductsOnly: true, readOnly: true, photoByteChecksRequested: verifyPhotos, providerShippingReadRequested: verifyShipping,
+      shopifyStorefrontReadRequested: readShopify, renewsEvidence: false, confirmsShippingOrLabels: false, confirmsWriteRights: false, grantsCheckout: false } };
   const photos = verifyPhotos ? photoReferences.filter(p => profiles.some(profile => [...profile.variants, ...list(profile.backVariants)].some(v => v.mockup.url === p.sourceUrl))) : [];
-  const fetch = readOnlyTransport({ profiles, endpoint: config.endpoint, photoUrls: photos.map(p => p.sourceUrl), fetchImpl, requests: report.requests });
+  const fetch = readOnlyTransport({ profiles, endpoint: config?.endpoint, photoUrls: photos.map(p => p.sourceUrl), verifyShipping, readShopify,
+    fetchImpl, requests: report.requests });
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "AB3D-CAPPATEX-ReadOnlyAudit/1.0" };
   const shops = await getJson(fetch, "https://api.printify.com/v1/shops.json", headers);
   const matching = list(shops.data).filter(shop => (typeof shop?.id === "number" || typeof shop?.id === "string") && String(shop.id) === AUDIT_TARGET.shopId);
@@ -199,8 +224,8 @@ export async function auditCatalog({ token, profiles = CAPPATEX_DESIGN_PROFILES,
   report.shop = { id: AUDIT_TARGET.shopId, title: typeof matching[0].title === "string" ? matching[0].title.slice(0, 120).replaceAll(token, "[redacted]") : null, salesChannel: "shopify" };
   const catalogs = new Map(), previousFetch = globalThis.fetch;
   try {
-    globalThis.fetch = fetch;
-    for (const handle of [SHOPIFY_COLLECTIONS.cappatex, SHOPIFY_COLLECTIONS.cappatexBlanks]) {
+    if (readShopify) globalThis.fetch = fetch;
+    for (const handle of readShopify ? [SHOPIFY_COLLECTIONS.cappatex, SHOPIFY_COLLECTIONS.cappatexBlanks] : []) {
       try {
         const catalog = await fetchShopifyCollection(handle); catalogs.set(handle, catalog);
         report.collections.push({ handle, readable: true, products: catalog.products.length, variants: catalog.products.reduce((sum, p) => sum + p.variants.length, 0) });
@@ -220,6 +245,9 @@ export async function auditCatalog({ token, profiles = CAPPATEX_DESIGN_PROFILES,
     const observation = inspectProfile(profile, product.data, provider.data, blankCatalog, duplicateSkus, now);
     observation.productReadStatus = product.status; observation.providerReadStatus = provider.status;
     if (product.issue || provider.issue) observation.issue = product.issue ? "product_read_unavailable" : "provider_read_unavailable";
+    if (verifyShipping) {
+      observation.providerShipping = observedShipping(profile, await getJson(fetch, `${base}/${profile.providerId}/shipping.json`, headers));
+    }
     if (profile.blueprintId === 457 && profile.providerId === 26 && provider.status === 404) {
       const providers = await getJson(fetch, `${base}.json`, headers);
       observation.providerListReadStatus = providers.status;
@@ -242,19 +270,24 @@ export async function auditCatalog({ token, profiles = CAPPATEX_DESIGN_PROFILES,
 }
 
 async function main() {
-  if (process.argv.slice(2).some(arg => arg !== "--verify-photos") || process.argv.slice(2).length > 1) throw issue("unsupported_arguments");
+  const flags = process.argv.slice(2);
+  if (flags.some(arg => !["--verify-photos", "--verify-shipping", "--printify-only"].includes(arg))
+    || new Set(flags).size !== flags.length) throw issue("unsupported_arguments");
   const root = fs.realpathSync(process.cwd()), scriptRoot = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."));
   if (normalized(root) !== normalized(WORKSPACE) || normalized(scriptRoot) !== normalized(root)) throw issue("wrong_workspace");
   execFileSync("git", ["check-ignore", "--quiet", "--", ".env.local"], { stdio: "ignore" });
   const envPath = path.join(root, ".env.local");
   if (normalized(fs.realpathSync(envPath)) !== normalized(envPath) || fs.lstatSync(envPath).isSymbolicLink()) throw issue("redirected_env");
-  const { token, settings } = parseAuditEnvironment(fs.readFileSync(envPath, "utf8"));
-  const oldValues = new Map(storefrontKeys.map(key => [key, process.env[key]]));
+  const readShopify = !flags.includes("--printify-only");
+  const verifyShipping = flags.includes("--verify-shipping");
+  const { token, settings } = parseAuditEnvironment(fs.readFileSync(envPath, "utf8"), { requireCatalogToken: !readShopify || verifyShipping, readShopify });
+  const oldValues = new Map((readShopify ? storefrontKeys : []).map(key => [key, process.env[key]]));
   let report;
   try {
-    for (const key of storefrontKeys) { if (settings[key] === undefined) delete process.env[key]; else process.env[key] = settings[key]; }
+    for (const key of oldValues.keys()) { if (settings[key] === undefined) delete process.env[key]; else process.env[key] = settings[key]; }
     const manifest = JSON.parse(fs.readFileSync(path.join(root, "docs/evidence/cappatex-mockup-assets.json"), "utf8"));
-    report = await auditCatalog({ token, verifyPhotos: process.argv.includes("--verify-photos"), photoReferences: manifest.assets,
+    report = await auditCatalog({ token, readShopify, verifyShipping, verifyPhotos: flags.includes("--verify-photos"),
+      photoReferences: manifest.assets,
       readLocalPhoto: src => {
         const target = path.join(root, "public", src);
         if (normalized(fs.realpathSync(target)) !== normalized(target) || fs.lstatSync(target).isSymbolicLink()) throw issue("redirected_photo");
