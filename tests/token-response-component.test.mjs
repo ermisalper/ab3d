@@ -8,7 +8,7 @@ const { TOKEN_PACKS } = await import("../app/token-packs.ts");
 after(closeHarness);
 const email = "creator@example.test", otherEmail = "other@example.test";
 const pending = { packId: "tokens-5", country: "CH", requestId: "11111111-2222-4333-8444-555555555555" };
-const catalogue = () => ({ enabled: true, message: "Synthetic verified response", packs: [{ ...TOKEN_PACKS[0], available: true }], purchases: [] });
+const catalogue = () => ({ enabled: true, message: "Synthetic verified response", checkoutHosts: ["offline-shop.myshopify.com"], packs: [{ ...TOKEN_PACKS[0], available: true }], purchases: [] });
 const receipt = { purchaseId: `TP-${"a".repeat(32)}`, checkoutUrl: "https://offline-shop.myshopify.com/cart/c/synthetic" };
 const credited = () => ({ ...pending, id: `TP-${"b".repeat(32)}`, tokens: 5, priceCents: 500, currency: "CHF", createdAt: 1, status: "credited" });
 const props = { email, onRefreshBalance: async () => true };
@@ -227,4 +227,23 @@ test("two token checkout clicks in the same event batch send only one request", 
     await act(async () => outstanding.resolve(json(receipt)));
     assert.deepEqual(ui.redirects, [receipt.checkoutUrl]);
   } finally { outstanding.resolve(json(receipt)); await ui.close(); }
+});
+
+test("token UI opens the exact custom checkout host from the catalogue and rejects a lookalike", async () => {
+  const checkoutHost = "checkout.example.test";
+  for (const host of [checkoutHost, `${checkoutHost}.other.test`]) {
+    const checkoutUrl = `https://${host}/cart/c/synthetic`;
+    const ui = await mount(TokenShop, props, { fetch: async (_url, init = {}) => init.method === "POST"
+      ? json({ ...receipt, checkoutUrl })
+      : json({ ...catalogue(), checkoutHosts: [...catalogue().checkoutHosts, checkoutHost] }) });
+    try {
+      await choose(ui);
+      await ui.click(ui.button(/Weiter zur Zahlung/));
+      if (host === checkoutHost) await until(() => assert.deepEqual(ui.redirects, [checkoutUrl]));
+      else {
+        await until(() => assert.ok(ui.container.querySelector('[role="alert"]')));
+        assert.deepEqual(ui.redirects, []);
+      }
+    } finally { await ui.close(); }
+  }
 });

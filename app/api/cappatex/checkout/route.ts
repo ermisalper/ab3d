@@ -9,6 +9,8 @@ import { boundedBody } from "../../../cappatex-upload";
 import type { CheckoutSnapshot } from "../../../cappatex-snapshot";
 import { cartMatchesSnapshot, type CappatexCheckoutCart } from "../../../cappatex-checkout-cart";
 import { shopifyStorefrontConfig, shopifyStorefrontRequest } from "../../../shopify-catalog";
+import { shopifyCheckoutHosts } from "../../../shopify-checkout-config";
+import { validatedShopifyCheckoutUrl } from "../../../shopify-checkout-url";
 import { readPreparation } from "../../../cappatex-preparation-storage";
 import { validatePreparedCheckout } from "../../../cappatex-prepared-checkout";
 import { shippingReleaseBinding, shippingReleaseForBasket } from "../../../cappatex-shipping";
@@ -131,13 +133,12 @@ export async function POST(request: Request) {
     if ((warnings !== undefined && (!Array.isArray(warnings) || warnings.length)) || !cartMatchesSnapshot(cart, snapshot)) {
       return error(409, "cart_changed", "Shopify hat Warenkorb, Preis oder Verfügbarkeit geändert. Bitte kontaktiere uns vor einem neuen Versuch.");
     }
-    const checkoutUrl = new URL(cart.checkoutUrl);
-    if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== shopifyStorefrontConfig().domain
-      || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port || checkoutUrl.hash) throw new Error("checkout_url_invalid");
+    const checkoutUrl = validatedShopifyCheckoutUrl(cart.checkoutUrl, shopifyCheckoutHosts(shopifyStorefrontConfig().domain));
+    if (!checkoutUrl) throw new Error("checkout_url_invalid");
     const committed = await env.DB.prepare("UPDATE cappatex_snapshots SET cart_id = ?, state = 'checkout_created' WHERE id = ? AND state = 'prepared'")
       .bind(cart.id, snapshot.id).run();
     if (committed.success !== true || committed.meta?.changes !== 1) throw new Error("checkout_not_saved");
-    return Response.json({ checkoutUrl: checkoutUrl.toString(), snapshotId: snapshot.id }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ checkoutUrl, snapshotId: snapshot.id }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return error(502, "checkout_failed", "Der Checkout konnte nicht sicher vorbereitet werden. Bitte versuche es später erneut.");
   }

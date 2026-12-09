@@ -31,7 +31,8 @@ const hooks = registerHooks({
 const { POST } = await import("../app/api/shopify/checkout/route.ts");
 const { LEGAL_VERSION } = await import("../app/legal-version.ts");
 
-const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture" };
+const CHECKOUT_HOST = "checkout.example.test";
+const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture", SHOPIFY_CHECKOUT_DOMAIN: CHECKOUT_HOST };
 const previousEnv = Object.fromEntries(Object.keys(configured).map(name => [name, process.env[name]]));
 const originalFetch = globalThis.fetch;
 let sqlite, calls, writes, available, warnings, checkoutUrl, writeResult, changeCart, cartTimeout, cartStatus, uncertainCommit;
@@ -42,7 +43,7 @@ beforeEach(() => {
   const folder = new URL("../drizzle/", import.meta.url);
   for (const name of readdirSync(folder).filter(name => name.endsWith(".sql")).sort()) sqlite.exec(readFileSync(new URL(name, folder), "utf8"));
   calls = []; writes = 0; available = true;
-  warnings = []; checkoutUrl = `https://${DOMAIN}/checkouts/offline`; writeResult = undefined;
+  warnings = []; checkoutUrl = `https://${CHECKOUT_HOST}/checkouts/offline`; writeResult = undefined;
   changeCart = undefined; cartTimeout = false; cartStatus = 200; uncertainCommit = false;
   runtime.env.DB = { prepare(sql) { return { bind(...args) { return { async run() {
     writes++; if(writeResult) return writeResult;
@@ -109,7 +110,7 @@ test("actual storefront request is accepted by the route and the retained attemp
     await ui.check(ui.container.querySelector('.checkout-consent input[type="checkbox"]'));
     await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
     await until(()=>assert.match(ui.text(),/Ein neuer Versuch prüft zuerst/));
-    assert.equal(answers[0].status,200,JSON.stringify(answers[0]));assert.ok(answers[0].body.checkoutUrl);assert.ok(bodies[0].requestId);
+    assert.equal(answers[0].status,200,JSON.stringify(answers[0]));assert.equal(answers[0].body.checkoutUrl,`https://${CHECKOUT_HOST}/checkouts/offline`);assert.ok(bodies[0].requestId);
     await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
     await until(()=>assert.match(ui.text(),/ein zweiter wurde nicht angelegt/));
     assert.equal(answers[1].status,409);assert.equal(answers[1].body.state,"checkout_pending");

@@ -5,6 +5,8 @@ import { LEGAL_VERSION } from "../../../legal-version";
 import { sha256 } from "../../../cappatex-artwork";
 import { checkoutPending } from "../../../checkout-pending";
 import { estimateAb3dShippingCents } from "../../../shop-shipping-estimate";
+import { shopifyCheckoutHosts } from "../../../shopify-checkout-config";
+import { validatedShopifyCheckoutUrl } from "../../../shopify-checkout-url";
 import { CONFIRMED_CART_FIELDS, confirmedStorefrontCart, type StorefrontCart } from "../../../shopify-checkout-confirmation";
 import { isJsonObject, readRequestJson, RequestJsonError } from "../../../request-json";
 import {
@@ -145,10 +147,9 @@ export async function POST(request: Request) {
       quantity: item.quantity, unitPriceCents: item.unitPriceCents })), sessionId, LEGAL_VERSION))
       return error(502, "checkout_failed", "Der Warenkorb konnte nicht vollständig bestätigt werden. Bitte kontaktiere uns vor einem neuen Versuch.");
 
-    const checkoutUrl = new URL(cart.checkoutUrl);
     const { domain } = shopifyStorefrontConfig();
-    if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname.toLowerCase() !== domain
-      || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port || checkoutUrl.hash) {
+    const checkoutUrl = validatedShopifyCheckoutUrl(cart.checkoutUrl, shopifyCheckoutHosts(domain));
+    if (!checkoutUrl) {
       return error(502, "invalid_checkout_url", "Der sichere Checkout konnte nicht geöffnet werden.");
     }
 
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
       "UPDATE checkout_sessions SET shopify_cart_id=?,status='checkout_created',updated_at=? WHERE id=? AND status='checkout_pending' AND shopify_cart_id=?",
     ).bind(cart.id, Date.now(), sessionId, `pending:${sessionId}`).run();
     if (saved.success !== true || saved.meta?.changes !== 1) throw new Error("checkout_storage_unconfirmed");
-    return Response.json({ checkoutUrl: checkoutUrl.toString(), sessionId }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ checkoutUrl, sessionId }, { headers: { "Cache-Control": "no-store" } });
   } catch (caught) {
     console.error("AB3D Shopify checkout exception", { type: caught instanceof Error ? caught.name : "unknown" });
     return error(502, "checkout_failed", "Der Checkout ist gerade nicht erreichbar.");
