@@ -79,6 +79,19 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Gemeinsamer Stand für `main` · 09.12.2026
+
+Nach neuer Betreiberfreigabe wurden Claude `ecc5bbe` und Codex `d534f78` auf
+`codex/integration-review-2026-12` zusammengeführt. Merge `7fcfdf0` löst den einzigen
+Konflikt in dieser Übergabe unter Erhalt beider Beiträge. `.gitattributes` legt LF
+für die bytegeprüften Favicons und die Liquid-Quellen des Shopify-Themas fest.
+Der frühere Prüfbericht zu `c85f47b` bleibt als Prüfstand erhalten.
+
+Die Freigabe betrifft das Zusammenführen des Quellcodes. K-9 bis K-11, die
+Shopify-/Printify-Abnahme, der erweiterte Wiederaufnahmevertrag und eine
+vollständig bestätigte D1-/R2-Sicherung mit getesteter Wiederherstellung
+bleiben Aufgaben vor Bereitstellung beziehungsweise Verkaufsstart.
+
 ### Gesamtprüfung des Auftrags vom 08.12.2026
 
 Geprüfter Snapshot `c85f47b3692f183695dd6b0be3b71577cd2601b5`. Der aktuelle PR9-Kopf
