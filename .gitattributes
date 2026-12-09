@@ -1,0 +1,3 @@
+# Embedded brand icons are checked against these files byte for byte.
+/public/favicon.svg text eol=lf
+/public/cappatex/favicon.svg text eol=lf

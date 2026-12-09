@@ -4,7 +4,7 @@ Gemeinsames bestehendes Projekt, kein Neubau. Zuerst
 `docs/CLAUDE-HANDOFF.md`, `README.md` und `SECURITY.md` lesen.
 
 - Repository: `https://github.com/ermisalper/ab3d.git` (ohne `04`).
-- Aktueller Entwicklungsstand: `codex/cappatex-production`, nicht `main`.
+- Aktueller Entwicklungsstand beider Marken: `main`. Gemeinsame Änderungen werden in `codex/integration-review-2026-12` geprüft.
 - Lokaler Originalordner: `C:\Users\berk1\OneDrive\Desktop\ab3d`.
   Nicht mit dem historischen Ordner „chat gpt codex“ oder einem Hosting-Checkout vermischen.
 - Fremde oder ungesicherte Änderungen erhalten; zuerst Git-Status und Remote prüfen.
