@@ -1,9 +1,39 @@
 # Printify – nur lesende Erneuerungsprüfung
 
-Vorbereitet07.12.2026 aus dem Repository, **nicht gegen Anbieter ausgeführt**.
-Nur nach bestätigtem Lesezugang B-03. Shop23104859 und Shopify
-`1hagfh-b0.myshopify.com` müssen beim Start tatsächlich bestätigt werden.
+Am 10.12.2026 teilweise gegen Anbieter ausgeführt. Vor jeder neuen Prüfung den
+Shop `23104859` und Shopify `1hagfh-b0.myshopify.com` bestätigen.
 Keine Schlüssel anzeigen, keine Produkte, Preise, Profile oder Fristen automatisch ändern.
+
+## Lesende Teilprüfung am 10.12.2026
+
+- Die Printify-App öffnete im Shopify-Shop nach der Anmeldung. Der anschliessende
+  API-Audit um 20:37 UTC bestätigte Shop `23104859`, CAPPATEX, Vertriebskanal
+  Shopify. In Printify ist die Produktionsfreigabe für reguläre und
+  personalisierte Bestellungen auf **Manual** gesetzt. Die Trennung vom
+  nativen Bestellimport bleibt offen.
+- Die Printify-Produktliste enthält sieben Blankos. Der Gildan-64000-Pilot
+  steht mit 10 Varianten auf `Unpublished`. Auf `Hidden` stehen King Hoodie
+  (26), Poster (4), Gildan 2400 (14), B&C WUI23 (0), Tanktop (6) und Gildan
+  18000 (10). Die unveröffentlichte Shopify-Blankokollektion enthält vier
+  Entwürfe: Pilot, Tanktop, King Hoodie und Gildan 18000.
+- Für den Gildan-64000-Piloten stimmen alle zehn SKUs und die Shopify-Varianten-IDs
+  mit der gespeicherten Zuordnung überein. Printify zeigte White und Black in
+  S bis 2XL als vorrätig, mit Produktionskosten von USD 8.90. Shopify zeigt
+  CHF 0.00 als Entwurfsplatzhalter. Produkt- und Varianten-IDs stehen im
+  [Pilotnachweis](CAPPATEX-FIRST-BLANK.md#tatsächlich-gespeicherte-varianten-und-skus).
+- Der API-Abgleich fand 34 Vorderseiten und sechs Tanktop-Rückseiten mit
+  passenden Anbieter-/Variantenwerten und unveränderten Fotoreferenzen.
+  Beim King Hoodie stimmen die abgefragten Varianten- und Flächendaten, die
+  Mockup-Bildbytes haben sich geändert. Die Geometrie für die Fotos ist deshalb
+  erneut zu vermessen. Der WUI23-Anbieter-Endpunkt liefert weiterhin HTTP 404.
+  Gildan 18000 ist bisher kein Profil im geprüften Register.
+- Der Storefront-Audit sieht keine Blankokollektion. Die zehn bestätigten
+  Pilot-SKUs stammen aus dem Shopify-Admin. Aktuelle Anbieter-Versandprofile
+  für CH/LI, Pflichtetiketten und die Importtrennung wurden dabei nicht bestätigt.
+  Produktionsfreigaben und bestehende Ablaufdaten sind unverändert.
+
+Lokaler bereinigter Nachweis `outputs/cappatex-catalog-audit-2026-12-10T20-37-12.311Z.json`.
+SHA-256 `38feaec1b759dc0fbecef869908253b34d9e69b86e44b19a598d05afac6bd1b0`.
 
 ## Reihenfolge nach Ablauf des vorhandenen Vorschau-Belegs
 
@@ -56,8 +86,9 @@ Diese Variante erfordert den vorhandenen separaten Katalog-Lesetoken
 Provider-Varianten, Standard-Versandprofile und Referenzfotos. Erst ein separat
 bestätigter Shopify-Lesezugriff erlaubt es, `--printify-only` wegzulassen und die
 festgelegte Storefront-Kollektionsabfrage einzubeziehen. Der datierte Bericht
-wird unter `outputs/` abgelegt. Der aktuelle Stand wurde ausschliesslich mit
-simulierten Antworten getestet.
+wird unter `outputs/` abgelegt. Für den Versand wurden bislang nur simulierte
+Antworten getestet. Die Teilprüfung oben verwendete den vorhandenen
+Lesezugriff ohne Versandabruf.
 
 `providerShipping` zeigt je registrierter Variante explizite CH-/LI-Einträge,
 Währung und Beträge für den ersten und weiteren Artikel in den kleinsten

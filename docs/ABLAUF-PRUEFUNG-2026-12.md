@@ -709,6 +709,10 @@ für bekannte lokale Secretwerte.
   Shopify verlangt eine erneute Genehmigung für Schreibzugriffe auf Seiten,
   Theme, Dateien, Rechtliches und Navigation. Vor diesem Dialog war kein
   Zugriff auf den Printify-Produktbestand oder die Freigaberegel möglich.
+  Nach der Anmeldung war der Zugriff wieder möglich. Produktionsfreigabe für
+  normale und personalisierte Bestellungen auf `Manual`, sieben Blanko-Produkte
+  sichtbar, zehn Pilot-SKUs mit Shopify abgeglichen. Der Printify-API-Leseaudit
+  hat den Shop bestätigt. [Teilprüfung und verbleibende Nachweise](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-teilprüfung-am-10122026).
 - **Implementiert:** Zentrale fertig sichtbare CAPPATEX-Kollektion für Startseite,
   Produktdetail und Katalog-API. Im bestätigten Shop bleiben die sechs
   nachgewiesenen Artikel auch mit einer unveröffentlichten Blankokollektion
