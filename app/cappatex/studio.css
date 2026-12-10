@@ -33,7 +33,7 @@
 .cappatex-guided .cappatex-controls { padding: 30px; background: var(--studio-paper); border-color: var(--studio-line); }
 .cappatex-guided .cappatex-preview-panel { position: static; }
 .cappatex-guided .cappatex-step-heading { margin-bottom: 22px; }
-.cappatex-guided .cappatex-step-heading h3 { font: 400 29px/1.2 Georgia, serif; }
+.cappatex-guided .cappatex-step-heading h3 { font: 400 29px/1.2 var(--font-accent); }
 .cappatex-guided .cappatex-step-heading p { margin-top: 7px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .cappatex-guided #cappatex-motif,
 .cappatex-guided #cappatex-product,
@@ -41,7 +41,7 @@
 .cappatex-guided .cappatex-source { margin-bottom: 22px; }
 .cappatex-guided .cappatex-styles { gap: 7px; margin-block: 16px; }
 .cappatex-guided .cappatex-styles legend { font-size: 12px; margin-bottom: 8px; }
-.cappatex-guided .cappatex-styles button { min-height: 44px; border-color: var(--studio-line); background: var(--studio-surface); color: var(--studio-ink); font: 700 12px/1.3 Arial, sans-serif; }
+.cappatex-guided .cappatex-styles button { min-height: 44px; border-color: var(--studio-line); background: var(--studio-surface); color: var(--studio-ink); font: 700 12px/1.3 var(--font-body); }
 .cappatex-guided .cappatex-styles button.active { background: var(--studio-ink); color: white; border-color: var(--studio-ink); }
 .cappatex-guided .cappatex-prompt textarea { min-height: 120px; padding: 14px 14px 26px; border-color: var(--studio-line); border-radius: 7px; background: var(--studio-surface); }
 .cappatex-guided .cappatex-prompt small { font-size: 11px; }
@@ -52,7 +52,7 @@
 .cappatex-guided summary { cursor: pointer; }
 .cappatex-guided .cappatex-detail > summary,
 .cappatex-guided .cappatex-prompt-helper > summary,
-.cappatex-guided .gallery-consent-collection > summary { min-height: 44px; padding-block: 13px; font: 700 12px/1.5 Arial, sans-serif; color: var(--muted); }
+.cappatex-guided .gallery-consent-collection > summary { min-height: 44px; padding-block: 13px; font: 700 12px/1.5 var(--font-body); color: var(--muted); }
 .cappatex-guided .cappatex-detail p { font-size: 12px; line-height: 1.7; }
 .cappatex-guided .cappatex-prompt-helper fieldset { min-width: 0; margin: 0; padding: 4px 0 16px; border: 0; }
 .cappatex-guided .cappatex-prompt-helper legend { font-size: 12px; font-weight: 700; }
@@ -61,12 +61,12 @@
 .cappatex-guided .cappatex-brief-proposal label { display: grid; gap: 6px; font-size: 12px; line-height: 1.5; }
 .cappatex-guided .cappatex-brief-fields input,
 .cappatex-guided .cappatex-brief-fields textarea,
-.cappatex-guided .cappatex-brief-proposal textarea { width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid var(--studio-line); border-radius: 6px; font: 14px/1.5 Arial, sans-serif; color: var(--studio-ink); background: var(--studio-surface); resize: vertical; }
+.cappatex-guided .cappatex-brief-proposal textarea { width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid var(--studio-line); border-radius: 6px; font: 14px/1.5 var(--font-body); color: var(--studio-ink); background: var(--studio-surface); resize: vertical; }
 .cappatex-guided .cappatex-brief-help,
 .cappatex-guided .cappatex-brief-count { color: var(--muted); font-size: 12px; line-height: 1.6; }
 .cappatex-guided .cappatex-brief-proposal { margin-block: 16px; }
 .cappatex-guided .cappatex-create-review { margin: 24px 0 0; }
-.cappatex-guided .cappatex-create-review > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 14px 18px; border-radius: 7px; background: var(--studio-copper); color: white; font: 700 14px/1.5 Arial, sans-serif; list-style: none; }
+.cappatex-guided .cappatex-create-review > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 14px 18px; border-radius: 7px; background: var(--studio-copper); color: white; font: 700 14px/1.5 var(--font-body); list-style: none; }
 .cappatex-guided .cappatex-create-review > summary::-webkit-details-marker { display: none; }
 .cappatex-guided .cappatex-create-review[open] > summary { background: var(--studio-soft); color: var(--studio-ink); }
 .cappatex-guided .gallery-consent--compact { margin: 22px 0 12px; padding: 0; border: 0; }
@@ -91,14 +91,14 @@
 .cappatex-guided .cappatex-motif-preview { min-height: 490px; padding: 40px; background: var(--studio-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
 .cappatex-guided .cappatex-motif-preview > img { display: block; max-width: 100%; max-height: 460px; object-fit: contain; }
 .cappatex-guided .cappatex-motif-preview > div { max-width: 300px; }
-.cappatex-guided .cappatex-motif-preview > div > span { color: var(--studio-copper); font: 60px/1 Georgia, serif; }
-.cappatex-guided .cappatex-motif-preview h4 { margin: 24px 0 12px; font: 400 30px/1.2 Georgia, serif; }
+.cappatex-guided .cappatex-motif-preview > div > span { color: var(--studio-copper); font: 60px/1 var(--font-accent); }
+.cappatex-guided .cappatex-motif-preview h4 { margin: 24px 0 12px; font: 400 30px/1.2 var(--font-accent); }
 .cappatex-guided .cappatex-motif-preview p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
 .cappatex-guided .cappatex-comparison { padding: 0; margin: 0 0 18px; background: white; border-color: var(--studio-line); }
 .cappatex-guided .cappatex-comparison > summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 76px; padding: 16px 24px; list-style: none; }
 .cappatex-guided .cappatex-comparison > summary::-webkit-details-marker { display: none; }
 .cappatex-guided .cappatex-comparison summary small { display: block; margin-bottom: 5px; font-size: 11px; color: var(--muted); }
-.cappatex-guided .cappatex-comparison summary b { font: 400 21px/1.3 Georgia, serif; }
+.cappatex-guided .cappatex-comparison summary b { font: 400 21px/1.3 var(--font-accent); }
 .cappatex-guided .cappatex-picker-action { flex: none; font-size: 12px; font-weight: 700; color: var(--studio-copper); }
 .cappatex-guided .cappatex-comparison .cappatex-products { grid-template-columns: repeat(auto-fit,minmax(140px,180px)); padding: 0 20px 20px; gap: 10px; }
 .cappatex-guided .cappatex-comparison .cappatex-product-card { background: white; padding: 8px 8px 12px; }
@@ -111,9 +111,9 @@
 .cappatex-guided .cappatex-blocked-products > h3 { font-size: 16px; }
 .cappatex-guided .cappatex-blocked-products > p { color: var(--muted); font-size: 12px; line-height: 1.6; }
 .cappatex-guided .cappatex-unavailable-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px 12px; border: 1px dashed var(--studio-line); border-radius: 7px; text-align: left; color: var(--muted); background: var(--studio-surface); opacity: 1; cursor: not-allowed; overflow-wrap: anywhere; }
-.cappatex-guided .cappatex-unavailable-card strong { color: var(--studio-ink); font: 700 13px/1.5 Arial,sans-serif; }
+.cappatex-guided .cappatex-unavailable-card strong { color: var(--studio-ink); font: 700 13px/1.5 var(--font-body); }
 .cappatex-guided .cappatex-unavailable-card > span,
-.cappatex-guided .cappatex-unavailable-card small { font: 12px/1.6 Arial,sans-serif; }
+.cappatex-guided .cappatex-unavailable-card small { font: 12px/1.6 var(--font-body); }
 .cappatex-guided .cappatex-blocked-kind { text-transform: uppercase; letter-spacing: .04em; }
 .cappatex-guided .cappatex-variant-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px 24px 0; }
 .cappatex-guided .cappatex-field select { min-height: 46px; font-size: 14px; border-radius: 6px; border-color: var(--studio-line); }
@@ -150,7 +150,7 @@
 .cappatex-guided .cappatex-review-product span { color: var(--muted); font-size: 13px; }
 .cappatex-guided .cappatex-review-product button { margin-left: auto; }
 .cappatex-guided .cappatex-review-product button,
-.cappatex-guided .cappatex-review-edit button { min-height: 44px; border: 1px solid var(--studio-line); border-radius: 7px; padding: 10px 14px; background: white; color: var(--studio-ink); cursor: pointer; font: 13px Arial,sans-serif; }
+.cappatex-guided .cappatex-review-edit button { min-height: 44px; border: 1px solid var(--studio-line); border-radius: 7px; padding: 10px 14px; background: white; color: var(--studio-ink); cursor: pointer; font: 13px var(--font-body); }
 .cappatex-guided .cappatex-review-edit { display: flex; gap: 10px; flex-wrap: wrap; }
 .cappatex-guided .cappatex-order-config { margin-block: 20px; padding: 0; grid-template-columns: 1fr 1fr 1fr; }
 .cappatex-guided .cappatex-order-config select { min-height: 44px; }
@@ -200,4 +200,190 @@
   .cappatex-guided .cappatex-preparation { padding: 18px 12px; }
   .cappatex-guided .cappatex-preparation-sides { gap: 12px; }
   .cappatex-guided .cappatex-preparation > .button { width: 100%; font-size: 12px; padding-inline: 12px; }
+}
+
+/* Stage 2 – Canva-style editor: large sticky canvas left, inspector right; bottom sheet on phones. */
+.cappatex-guided .cappatex-product-tools:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, .72fr); align-items: start; }
+.cappatex-guided .cappatex-canvas { position: sticky; top: 136px; display: grid; gap: 12px; min-width: 0; padding: 16px 20px 20px; background: var(--studio-surface); border-right: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-canvas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode { display: inline-flex; margin: 0; gap: 0; padding: 3px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode legend,
+.cappatex-guided .cappatex-history span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cappatex-guided .cappatex-canvas-bar .cappatex-view-mode button { min-height: 38px; padding: 8px 16px; border: 0; border-radius: 999px; font-weight: 700; }
+.cappatex-guided .cappatex-history { display: inline-flex; gap: 6px; margin-left: auto; }
+.cappatex-guided .cappatex-history button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--studio-line); border-radius: 50%; background: white; color: var(--studio-ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.cappatex-guided .cappatex-history button:disabled { opacity: .4; cursor: not-allowed; }
+.cappatex-guided .cappatex-canvas .cappatex-photo-strip { padding: 0; }
+.cappatex-guided .cappatex-canvas .cappatex-verified-preview { padding: 0; background: transparent; }
+.cappatex-guided .cappatex-canvas .cappatex-blank-photo { width: min(100%, calc(100svh - 380px)); max-width: 760px; min-width: min(100%, 300px); margin-inline: auto; border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 18px 40px rgb(24 49 47 / 9%); }
+.cappatex-guided .cappatex-canvas .cappatex-provider-photo { margin: 0; }
+.cappatex-guided .cappatex-canvas .cappatex-provider-photo img { display: block; width: min(100%, calc(100svh - 400px)); margin-inline: auto; border-radius: 12px; }
+.cappatex-guided .cappatex-verified-area.is-editable { cursor: grab; touch-action: none; }
+.cappatex-guided .cappatex-verified-area.is-editable:active { cursor: grabbing; }
+.cappatex-guided .cappatex-verified-area.is-editable:hover,
+.cappatex-guided .cappatex-verified-area.is-editable:focus-visible { border: 1.5px solid var(--studio-copper); outline: 3px solid rgb(188 98 69 / 22%); outline-offset: 2px; }
+.cappatex-guided .cappatex-verified-area img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.cappatex-guided .cappatex-canvas-hint { margin: 0; text-align: center; color: var(--muted); font-size: 12px; }
+.cappatex-guided .cappatex-quality { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+.cappatex-guided .cappatex-quality p { display: grid; gap: 2px; margin: 0; }
+.cappatex-guided .cappatex-quality b { font-size: 13px; }
+.cappatex-guided .cappatex-quality-meter { display: inline-flex; align-items: flex-end; gap: 3px; flex: none; height: 18px; }
+.cappatex-guided .cappatex-quality-meter i { width: 5px; border-radius: 2px; background: rgb(24 49 47 / 18%); }
+.cappatex-guided .cappatex-quality-meter i:nth-child(1) { height: 7px; }
+.cappatex-guided .cappatex-quality-meter i:nth-child(2) { height: 12px; }
+.cappatex-guided .cappatex-quality-meter i:nth-child(3) { height: 18px; }
+.cappatex-guided .cappatex-quality-meter.is-low i:nth-child(1) { background: var(--studio-copper); }
+.cappatex-guided .cappatex-quality-meter.is-good i:nth-child(-n+2),
+.cappatex-guided .cappatex-quality-meter.is-excellent i { background: #3f7a5c; }
+.cappatex-guided .cappatex-inspector { display: grid; align-content: start; min-width: 0; background: white; }
+.cappatex-guided .cappatex-inspector > * { min-width: 0; }
+.cappatex-guided .cappatex-tool-group { padding-bottom: 6px; border-bottom: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-inspector .cappatex-variant-fields { grid-template-columns: 1fr 1fr; padding: 20px 20px 0; }
+.cappatex-guided .cappatex-inspector .cappatex-print-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-print-sides legend { grid-column: 1 / -1; }
+.cappatex-guided .cappatex-inspector .cappatex-photo-options:not(.cappatex-view-mode) { margin: 14px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-customize { grid-template-columns: 1fr 1fr !important; padding: 18px 20px; border-bottom: 1px solid var(--studio-line); }
+.cappatex-guided .cappatex-scale-buttons { grid-column: 1 / -1; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; border: 1px solid var(--studio-line); border-radius: 10px; overflow: hidden; }
+.cappatex-guided .cappatex-scale-buttons button { height: 46px; border: 0; background: var(--studio-surface); color: var(--studio-ink); font-size: 22px; cursor: pointer; }
+.cappatex-guided .cappatex-scale-buttons button:disabled { opacity: .4; cursor: not-allowed; }
+.cappatex-guided .cappatex-scale-buttons output { text-align: center; font-weight: 700; font-size: 14px; }
+.cappatex-guided .cappatex-inspector .cappatex-precise { grid-column: 1 / -1; }
+.cappatex-guided .cappatex-inspector .cappatex-print-details { margin: 0 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-hint { padding: 12px 20px 0; margin: 0; }
+.cappatex-guided .cappatex-inspector .cappatex-capture-status { padding: 12px 20px; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; padding: 16px 20px 0; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions .button { width: 100%; }
+.cappatex-guided .cappatex-inspector .cappatex-stage-actions > .primary { grid-row: 1; }
+.cappatex-guided .cappatex-inspector .cappatex-subtle-link { margin: 8px 20px 18px; }
+@media (max-width: 1000px) {
+  .cappatex-guided .cappatex-product-tools:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .cappatex-guided .cappatex-canvas { position: sticky; top: 76px; z-index: 2; gap: 8px; padding: 10px 12px; border-right: 0; }
+  .cappatex-guided .cappatex-canvas .cappatex-blank-photo { width: min(100%, 34svh); min-width: 0; }
+  .cappatex-guided .cappatex-canvas .cappatex-provider-photo img { width: min(100%, 32svh); }
+  .cappatex-guided .cappatex-canvas .cappatex-provider-photo figcaption,
+  .cappatex-guided .cappatex-canvas-hint { display: none; }
+  .cappatex-guided .cappatex-quality { padding: 8px 12px; }
+  .cappatex-guided .cappatex-quality p > span { display: none; }
+  .cappatex-guided .cappatex-quality.cappatex-error p > span { display: inline; }
+  .cappatex-guided .cappatex-inspector { position: relative; z-index: 3; margin-top: -14px; padding-top: 14px; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgb(24 49 47 / 10%); }
+  .cappatex-guided .cappatex-inspector::before { content: ""; position: absolute; top: 7px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--studio-line); }
+  .cappatex-guided .cappatex-inspector .cappatex-stage-actions { position: sticky; bottom: 0; z-index: 1; padding-block: 12px; background: white; box-shadow: 0 -8px 18px rgb(255 255 255 / 92%); }
+}
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-canvas .cappatex-photo-strip button { flex-basis: 76px; }
+  .cappatex-guided .cappatex-canvas .cappatex-photo-strip img { height: 52px; }
+  .cappatex-guided .cappatex-inspector .cappatex-variant-fields { padding: 16px 16px 0; gap: 10px; }
+  .cappatex-guided .cappatex-inspector .cappatex-print-sides { margin: 14px 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-customize { padding: 14px 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-print-details { margin-inline: 16px; }
+  .cappatex-guided .cappatex-inspector .cappatex-capture-status,
+  .cappatex-guided .cappatex-inspector .cappatex-stage-actions { padding-inline: 16px; }
+}
+
+/* Stage 1 – start tiles, idea starters, visible format choice, drop zone, format-aware preview. */
+.cappatex-guided .cappatex-source { grid-template-columns: 1fr 1fr; gap: 10px; }
+.cappatex-guided .cappatex-source button { display: grid; justify-items: start; align-content: start; gap: 4px; min-height: 96px; padding: 14px 16px; border-radius: 12px; text-align: left; font-size: 14px; }
+.cappatex-guided .cappatex-source button::before { content: attr(data-icon); display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 4px; border-radius: 50%; background: var(--studio-soft); color: var(--studio-copper); font-size: 15px; }
+.cappatex-guided .cappatex-source button::after { content: attr(data-hint); color: var(--muted); font: 500 12px/1.4 var(--font-body); }
+.cappatex-guided .cappatex-source button.active { background: white; color: var(--studio-ink); border: 2px solid var(--studio-ink); box-shadow: 0 6px 18px rgb(0 0 0 / 7%); }
+.cappatex-guided .cappatex-source button.active::before { background: var(--studio-ink); color: white; }
+.cappatex-guided .cappatex-idea-starters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
+.cappatex-guided .cappatex-idea-starters > span { width: 100%; color: var(--muted); font-size: 12px; }
+.cappatex-guided .cappatex-idea-starters button { min-height: 36px; padding: 7px 12px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; color: var(--studio-ink); font: 600 12px/1.3 var(--font-body); cursor: pointer; }
+.cappatex-guided .cappatex-idea-starters button:hover:not(:disabled) { border-color: var(--studio-ink); }
+.cappatex-guided .cappatex-canvas-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cappatex-guided .cappatex-canvas-options button { display: grid; grid-template-rows: 26px auto; justify-items: center; align-items: center; gap: 6px; min-height: 74px; padding: 10px 6px; }
+.cappatex-guided .cappatex-canvas-options i { display: block; border: 2px solid currentColor; border-radius: 3px; opacity: .8; }
+.cappatex-guided .cappatex-canvas-options [data-canvas="portrait"] i { width: 16px; height: 24px; }
+.cappatex-guided .cappatex-canvas-options [data-canvas="square"] i { width: 20px; height: 20px; }
+.cappatex-guided .cappatex-canvas-options [data-canvas="landscape"] i { width: 24px; height: 16px; }
+.cappatex-guided .cappatex-dropzone { position: relative; display: flex; align-items: center; gap: 14px; min-height: 120px; padding: 18px; border: 2px dashed var(--studio-line); border-radius: 14px; background: white; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.cappatex-guided .cappatex-dropzone:hover,
+.cappatex-guided .cappatex-dropzone.is-active { border-color: var(--studio-copper); background: var(--studio-soft); }
+.cappatex-guided .cappatex-dropzone:focus-within { outline: 3px solid rgb(47 75 255 / 25%); outline-offset: 2px; }
+.cappatex-guided .cappatex-dropzone.has-file { border-style: solid; }
+.cappatex-guided .cappatex-dropzone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cappatex-guided .cappatex-dropzone input[type="file"]:disabled { cursor: not-allowed; }
+.cappatex-guided .cappatex-dropzone-icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--studio-soft); color: var(--studio-copper); font-size: 22px; }
+.cappatex-guided .cappatex-dropzone img { flex: none; width: 72px; height: 72px; border-radius: 8px; object-fit: contain; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.cappatex-guided .cappatex-dropzone-text { display: grid; gap: 4px; min-width: 0; }
+.cappatex-guided .cappatex-dropzone-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.cappatex-guided .cappatex-dropzone-text small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.cappatex-guided .cappatex-upload > p { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+.cappatex-guided .cappatex-motif-preview > .cappatex-motif-frame { display: grid; justify-items: center; align-content: center; gap: 4px; width: min(100%, 340px); max-width: none; padding: 24px; border: 2px dashed var(--studio-line); border-radius: 12px; background: white; transition: aspect-ratio .2s; }
+.cappatex-guided .cappatex-motif-frame[data-canvas="portrait"] { aspect-ratio: 2 / 3; }
+.cappatex-guided .cappatex-motif-frame[data-canvas="square"] { aspect-ratio: 1; }
+.cappatex-guided .cappatex-motif-frame[data-canvas="landscape"] { aspect-ratio: 3 / 2; width: min(100%, 420px); }
+.cappatex-guided .cappatex-motif-frame[data-canvas="upload"] { aspect-ratio: 4 / 5; }
+.cappatex-guided .cappatex-motif-frame h4 { margin: 14px 0 6px; font-size: 24px; }
+.cappatex-guided .cappatex-motif-frame p { overflow-wrap: anywhere; }
+.cappatex-guided .cappatex-motif-frame small { margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: var(--studio-soft); color: var(--studio-ink); font-size: 11px; font-weight: 700; }
+.cappatex-guided[data-stage="1"] .cappatex-motif-preview { min-height: 0; padding-block: 32px; }
+@media (max-width: 1000px) {
+  .cappatex-guided[data-stage="1"] .cappatex-workspace.has-artwork .cappatex-preview-panel { display: block; order: -1; width: 100%; border-bottom: 1px solid var(--studio-line); }
+  .cappatex-guided[data-stage="1"] .cappatex-workspace.has-artwork .cappatex-controls { width: 100%; }
+  .cappatex-guided[data-stage="1"] .cappatex-workspace.has-artwork { display: flex; flex-direction: column; }
+  .cappatex-guided[data-stage="1"] .cappatex-preview-head { display: none; }
+  .cappatex-guided[data-stage="1"] .cappatex-motif-preview { padding: 16px; gap: 14px; }
+  .cappatex-guided[data-stage="1"] .cappatex-motif-preview > img { max-height: 32svh; width: auto; }
+}
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-source { grid-template-columns: 1fr 1fr; }
+  .cappatex-guided .cappatex-source button { min-height: 104px; padding: 12px; font-size: 13px; }
+  .cappatex-guided .cappatex-dropzone { min-height: 104px; padding: 14px; }
+}
+
+/* Stage 3 – checkout-style review: side cards left, sticky order summary right. */
+.cappatex-guided .cappatex-save-step { padding: clamp(20px, 3.5vw, 40px); }
+.cappatex-guided .cappatex-save-step .cappatex-step-heading { margin-bottom: 20px; }
+.cappatex-guided .cappatex-preparation { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr); align-items: start; gap: clamp(20px, 3vw, 40px); margin: 0 0 24px; padding: 0; border: 0; background: transparent; }
+.cappatex-guided .cappatex-preparation-main { min-width: 0; }
+.cappatex-guided .cappatex-preparation-main > h3 { font-size: 18px; }
+.cappatex-guided .cappatex-preparation-main > p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.cappatex-guided .cappatex-preparation .cappatex-side-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cappatex-guided .cappatex-preparation-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; margin: 16px 0; }
+.cappatex-guided .cappatex-preparation-sides article { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--studio-line); border-radius: 14px; background: white; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="captured"] { box-shadow: 0 10px 26px rgb(24 49 47 / 7%); }
+.cappatex-guided .cappatex-preparation-sides article[data-state="empty"] { border-style: dashed; background: var(--studio-surface); }
+.cappatex-guided .cappatex-preparation-sides h4 { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 14px; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓ Übernommen"; color: #3f7a5c; font-size: 11px; font-weight: 700; }
+.cappatex-guided .cappatex-preparation-sides article > p { margin: 0; color: var(--muted); font-size: 11px; }
+.cappatex-guided .cappatex-preparation-photo { max-width: none; width: 100%; border-radius: 10px; }
+.cappatex-guided .cappatex-side-placeholder { display: grid; place-items: center; align-content: center; gap: 6px; aspect-ratio: 1; border-radius: 10px; color: var(--muted); text-align: center; }
+.cappatex-guided .cappatex-side-placeholder span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: white; color: var(--studio-copper); font-size: 22px; }
+.cappatex-guided .cappatex-side-placeholder p { margin: 0; font-size: 13px; }
+.cappatex-guided .cappatex-side-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cappatex-guided .cappatex-preparation-sides button { min-height: 44px; padding: 8px 10px; border: 1px solid var(--studio-line); border-radius: 8px; background: white; color: var(--studio-ink); font: 600 12px/1.3 var(--font-body); cursor: pointer; }
+.cappatex-guided .cappatex-preparation-sides article[data-state="empty"] > button { border-color: var(--studio-ink); }
+.cappatex-guided .cappatex-preparation-sides button:disabled { opacity: .5; cursor: not-allowed; }
+.cappatex-guided .cappatex-capture-current { min-height: 44px; font-size: 11px; }
+.cappatex-guided .cappatex-preparation-summary { position: sticky; top: 140px; display: grid; gap: 14px; padding: 20px; border: 1px solid var(--studio-line); border-radius: 16px; background: white; box-shadow: 0 16px 40px rgb(24 49 47 / 8%); }
+.cappatex-guided .cappatex-preparation-summary > .button { width: 100%; min-height: 52px; }
+.cappatex-guided .cappatex-preparation-summary > p { margin: 0; font-size: 12px; }
+.cappatex-guided .cappatex-preparation-line { color: var(--muted); }
+.cappatex-guided .cappatex-preparation-save-state { padding: 10px 12px; border-radius: 8px; background: var(--studio-surface); }
+.cappatex-guided .cappatex-preparation-save-state[data-state="unsaved"] { background: #fff4e5; color: #6b4300; }
+.cappatex-guided .cappatex-preparation-save-state[data-state="saved"] { background: #edf2ef; }
+.cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt { margin-top: 4px; padding-top: 16px; }
+.cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 8px; }
+.cappatex-guided .cappatex-review-summary { display: grid; gap: 14px; }
+.cappatex-guided .cappatex-review-summary .cappatex-review-product { padding-bottom: 14px; }
+.cappatex-guided .cappatex-review-summary .cappatex-review-product strong { width: 100%; font-size: 17px; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config { grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; padding: 0; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config > div { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 1px solid var(--studio-line); text-align: left; }
+.cappatex-guided .cappatex-review-summary .cappatex-order-config strong { margin: 0; font: 700 17px/1.25 var(--font-body); color: var(--studio-ink); text-align: right; }
+.cappatex-guided .cappatex-review-layout { display: grid; gap: 16px; max-width: 520px; padding: 20px; border: 1px solid var(--studio-line); border-radius: 16px; background: white; }
+.cappatex-guided .cappatex-save-step .cappatex-ready { padding: 16px 18px; border-radius: 12px; }
+@media (max-width: 900px) {
+  .cappatex-guided .cappatex-preparation { grid-template-columns: minmax(0, 1fr); }
+  .cappatex-guided .cappatex-preparation-summary { position: static; }
+  .cappatex-guided .cappatex-preparation-summary > .button { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 8px 20px rgb(0 0 0 / 18%); }
+}
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-save-step { padding: 18px 14px; }
+  .cappatex-guided .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cappatex-guided .cappatex-preparation-sides article { padding: 10px; gap: 8px; }
+  .cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓"; }
+  .cappatex-guided .cappatex-side-actions { grid-template-columns: 1fr; }
+  .cappatex-guided .cappatex-preparation-summary { padding: 16px; }
 }

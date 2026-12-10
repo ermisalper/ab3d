@@ -1,0 +1,103 @@
+{%- comment -%}
+  Ziel-Adresse im eigenen Frontend (AB3D oder CAPPATEX) – oder leer.
+  Leer heisst: keine Weiterleitung (ausgeschaltet, Theme-Editor, Adresse fehlt oder ist kein https).
+  Parameter: product, collection (beide optional).
+  Sammlungs-Handles wie in app/shopify-catalog.ts (SHOPIFY_COLLECTIONS); Pfade wie in app/brand-routing.ts.
+{%- endcomment -%}
+{%- liquid
+  assign enabled = false
+  if settings.redirect_enabled == true
+    assign enabled = true
+  endif
+  if request.design_mode or request.visual_preview_mode
+    assign enabled = false
+  endif
+
+  assign ab3d = settings.ab3d_url | strip
+  assign scheme = ab3d | slice: 0, 8
+  if scheme != 'https://'
+    assign ab3d = ''
+  endif
+  assign last = ab3d | slice: -1, 1
+  if last == '/'
+    assign keep = ab3d.size | minus: 1
+    assign ab3d = ab3d | slice: 0, keep
+  endif
+
+  assign cappatex = settings.cappatex_url | strip
+  assign scheme = cappatex | slice: 0, 8
+  if scheme != 'https://'
+    assign cappatex = ''
+  endif
+  assign last = cappatex | slice: -1, 1
+  if last == '/'
+    assign keep = cappatex.size | minus: 1
+    assign cappatex = cappatex | slice: 0, keep
+  endif
+
+  # Marke, wenn sonst nichts erkennbar ist: Warenkorb-Merkmal unserer Checkout-Routen, sonst Standardmarke.
+  assign brand = settings.default_brand
+  if cart.attributes.CAPPATEX_ORDER == 'true'
+    assign brand = 'cappatex'
+  elsif cart.attributes.AB3D_STOREFRONT == 'true'
+    assign brand = 'ab3d'
+  endif
+
+  assign path = ''
+  case template.name
+    when 'product'
+      assign handles = product.collections | map: 'handle'
+      if handles contains 'cappatex-selbst-gestalten'
+        assign brand = 'cappatex'
+        assign path = '#studio'
+      elsif handles contains 'cappatex'
+        assign brand = 'cappatex'
+        assign path = '/kollektion/' | append: product.handle
+      elsif handles contains 'ab3d-3d-produkte'
+        assign brand = 'ab3d'
+        assign path = '/?produkt=' | append: product.handle
+      endif
+    when 'collection'
+      case collection.handle
+        when 'ab3d-3d-produkte'
+          assign brand = 'ab3d'
+          assign path = '/#kollektion'
+        when 'cappatex'
+          assign brand = 'cappatex'
+          assign path = '#kollektion'
+        when 'cappatex-selbst-gestalten'
+          assign brand = 'cappatex'
+          assign path = '#studio'
+      endcase
+    when 'page'
+      if page.handle == 'kontakt' or page.handle == 'contact'
+        assign path = '/kontakt'
+      endif
+  endcase
+
+  if request.path contains '/policies/'
+    assign policy = request.path | split: '/policies/' | last
+    case policy
+      when 'privacy-policy'
+        assign path = '/recht/datenschutz'
+      when 'terms-of-service'
+        assign path = '/recht/agb'
+      when 'refund-policy', 'shipping-policy'
+        assign path = '/recht/versand-rueckgabe'
+      when 'legal-notice'
+        assign path = '/recht/impressum'
+      when 'contact-information'
+        assign path = '/kontakt'
+      else
+        assign path = '/recht'
+    endcase
+  endif
+
+  assign base = ab3d
+  if brand == 'cappatex'
+    assign base = cappatex
+  endif
+  if enabled and base != blank
+    echo base | append: path
+  endif
+-%}

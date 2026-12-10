@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Markensystem AB3D Swiss & CAPPATEX (Stand 12/2026)
+   Wird als letzte Stylesheet-Datei geladen. Setzt Schriften und Design-Tokens
+   je Marke; bestehende Komponenten lesen weiterhin --ink, --accent usw.
+   Schriften: selbst gehostet, SIL OFL (siehe public/fonts/LICENSES.md).
+   ========================================================================== */
+
+@font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight-latin-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Anton"; src: url("/fonts/anton-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-latin-var.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
+
+/* ---------- AB3D Swiss: Papier, Graphit, Signalrot ---------- */
+:root,
+.brand-ab3d {
+  --brand-paper: #f5f5f2;
+  --brand-graphite: #141619;
+  --brand-aluminium: #c9cdd2;
+  --brand-steel: #6b717a;
+  --brand-signal: #e1251b;
+
+  --font-body: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Abbildung auf bestehende Komponenten-Variablen */
+  --ink: var(--brand-graphite);
+  --canvas: var(--brand-paper);
+  --cream: #ececea;
+  --sand: #dfe1e3;
+  --sage: var(--brand-steel);
+  --muted: #5d636b;
+  --line: #d9dcdf;
+  --terracotta: var(--brand-signal);
+  --accent: var(--brand-graphite);
+  --accent-soft: #e9eaec;
+  --lime: #e9eaec;
+  --danger: #b3261e;
+}
+
+/* ---------- CAPPATEX: Ink, Bone, Cobalt ---------- */
+.brand-cappatex,
+.brand-cappatex .cappatex-page,
+.brand-cappatex .gallery-page-cappatex,
+.brand-cappatex .contact-page,
+.brand-cappatex .cappatex-guided {
+  --brand-ink: #0b0b0c;
+  --brand-bone: #f1eee8;
+  --brand-grey: #8c8a86;
+  --brand-cobalt: #2f4bff;
+
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-accent: "Inter", "Helvetica Neue", Arial, sans-serif;
+
+  --ink: var(--brand-ink);
+  --canvas: var(--brand-bone);
+  --cream: #e8e4dc;
+  --sand: #dcd7cd;
+  --sage: #5f5d59;
+  --muted: #5f5d59;
+  --line: #d6d1c7;
+  --terracotta: var(--brand-cobalt);
+  --accent: var(--brand-cobalt);
+  --accent-soft: #e3e7ff;
+  --lime: #e3e7ff;
+
+  --studio-paper: #ffffff;
+  --studio-surface: var(--brand-bone);
+  --studio-ink: var(--brand-ink);
+  --studio-copper: var(--brand-cobalt);
+  --studio-line: #d6d1c7;
+  --studio-soft: #e3e7ff;
+}
+.brand-cappatex { min-height: 100vh; background: var(--canvas); color: var(--ink); font-family: var(--font-body); }
+
+/* ---------- Grundtypografie ---------- */
+body { font-family: var(--font-body); background: var(--canvas); color: var(--ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.035em; }
+h1 em, h2 em { font-style: normal; }
+.brand-cappatex h1, .brand-cappatex h2 { font-weight: 400; text-transform: uppercase; letter-spacing: .005em; line-height: .96; }
+.brand-cappatex h1 em, .brand-cappatex h2 em { color: var(--accent); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline-color: var(--terracotta); }
+
+/* Technische Werte (Masse, Preise) in Mono – nur AB3D */
+.brand-ab3d .mono, .brand-ab3d .price-mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; letter-spacing: -.01em; }
+
+/* ---------- Logos ---------- */
+.brand-logo { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; line-height: 1; color: var(--ink); letter-spacing: normal; }
+.brand .brand-logo span, .brand .brand-logo b { color: inherit; }
+.brand-logo-ab3d .brand-signet { width: 30px; height: 30px; flex: none; color: var(--brand-graphite); }
+.brand .brand-logo-ab3d .brand-word, .brand-logo-ab3d .brand-word { font: 700 24px/1 var(--font-display); letter-spacing: -.04em; }
+.brand .brand-logo-ab3d .brand-word b { font-family: var(--font-mono); font-weight: 600; font-size: .86em; margin-left: 2px; padding: 3px 5px 2px; border-radius: 5px; background: var(--brand-graphite); color: var(--brand-paper); letter-spacing: -.03em; }
+.brand-logo-ab3d small { align-self: flex-end; margin-bottom: 2px; font: 600 9px/1 var(--font-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--brand-signal); }
+.brand .brand-logo-cappatex .brand-word, .brand-logo-cappatex .brand-word { font: 400 27px/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.brand-logo-cappatex { gap: 3px; }
+.brand .brand-logo-cappatex .brand-frame, .brand-logo-cappatex .brand-frame { font: 800 15px/1 var(--font-body); color: var(--accent); align-self: flex-start; }
+.brand .brand-logo-cappatex .brand-frame-end, .brand-logo-cappatex .brand-frame-end { align-self: flex-end; }
+
+/* ---------- Header beider Marken ---------- */
+.announcement { background: var(--ink); }
+.announcement span { color: color-mix(in srgb, white 66%, transparent); }
+.cappatex-announcement { background: var(--brand-ink, #0b0b0c); }
+.cappatex-announcement span { color: color-mix(in srgb, white 66%, transparent); }
+.site-header .nav-shell { grid-template-columns: auto 1fr auto; background: color-mix(in srgb, var(--canvas) 94%, transparent); }
+.site-header .brand { font-size: inherit; }
+.section-nav { background: var(--canvas); border-bottom-color: var(--line); }
+.section-nav nav { font-weight: 500; }
+.section-nav nav a[aria-current="page"] { background: var(--accent-soft); }
+.header-contact-link { border-radius: 999px; }
+.brand-cappatex .site-header, .brand-cappatex .section-nav { background: var(--canvas); }
+.brand-cappatex .section-nav nav { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 600; }
+
+/* ---------- Buttons ---------- */
+.button { border-radius: 999px; letter-spacing: .04em; font-weight: 600; }
+.button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.brand-ab3d .button.primary:hover { background: var(--brand-signal); border-color: var(--brand-signal); }
+.brand-cappatex .button.primary, .brand-cappatex .button.primary:hover { background: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 720px) {
+  .brand-logo-ab3d .brand-signet { width: 26px; height: 26px; }
+  .brand .brand-logo-ab3d .brand-word { font-size: 21px; }
+  .brand-logo-ab3d small { display: none; }
+  .brand .brand-logo-cappatex .brand-word { font-size: 23px; }
+}
+
+/* ---------- Footer (dunkel) ---------- */
+footer { background: var(--ink); }
+.footer-brand .brand-logo { color: #fff; }
+.footer-brand .brand-logo-ab3d .brand-signet { color: #fff; }
+.footer-brand .brand-logo-ab3d .brand-signet path { stroke: var(--brand-graphite); }
+.footer-brand .brand .brand-logo-ab3d .brand-word b { background: #fff; color: var(--brand-graphite); }
+.footer-brand .brand .brand-logo-ab3d .brand-word { font-size: 30px; }
+.footer-brand .brand .brand-logo-cappatex .brand-word { font-size: 34px; }
+.footer-brand .brand { display: inline-flex; }
+
+/* C-06 · Legal center per brand + mobile overflow fix. Text is shared, frame follows the brand. */
+.legal-hero > div, .legal-draft-notice { min-width: 0; }
+.legal-nav { gap: 0; } /* the global header nav gap (34px) leaked into the legal side nav */
+.legal-hero h1 { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.legal-footer-logo { display: inline-flex; color: inherit; }
+.legal-footer-logo .brand-word { font-size: 30px; }
+.legal-footer-logo .brand-logo-ab3d .brand-signet path { stroke: #fff; }
+@media (max-width: 560px) { .legal-hero h1 { font-size: clamp(34px, 10.5vw, 48px); } }
+
+.brand-cappatex .legal-page { background: var(--brand-bone); color: var(--brand-ink); }
+.brand-cappatex .legal-hero { background: var(--brand-ink); color: var(--brand-bone); border-bottom: 0; }
+.brand-cappatex .legal-hero .eyebrow { color: #9aa6ff; }
+.brand-cappatex .legal-hero h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; } /* Anton umlaut dots (Ä, Ö, Ü) touch the line above below ~1.12 */
+.brand-cappatex .legal-hero > div > p:last-child { color: #c9c5bd; }
+.brand-cappatex .legal-draft-notice { background: #17171a; border-left-color: var(--brand-cobalt); box-shadow: none; }
+.brand-cappatex .legal-draft-notice b { color: #b8c0ff; }
+.brand-cappatex .legal-draft-notice p { color: #c9c5bd; }
+.brand-cappatex .legal-nav, .brand-cappatex .legal-nav a { border-color: var(--line); }
+.brand-cappatex .legal-nav a { color: var(--muted); }
+.brand-cappatex .legal-nav a:hover, .brand-cappatex .legal-nav a:focus-visible { color: var(--brand-cobalt); }
+.brand-cappatex .legal-content section { border-color: var(--line); }
+.brand-cappatex .legal-content h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+.brand-cappatex .legal-content p, .brand-cappatex .legal-content li, .brand-cappatex .legal-content dd { color: #3d3c39; }
+.brand-cappatex .legal-content a { color: var(--brand-cobalt); }
+.brand-cappatex .legal-card-grid > a { border-color: var(--line); border-radius: 0; }
+.brand-cappatex .legal-card-grid > a:hover, .brand-cappatex .legal-card-grid > a:focus-visible { border-color: var(--brand-ink); }
+.brand-cappatex .legal-card-grid b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; }
+.brand-cappatex .legal-card-grid i { color: var(--brand-cobalt); }
+.brand-cappatex .legal-action-box { background: var(--brand-ink); }
+.brand-cappatex .legal-identity > div { border-color: var(--line); }
+.brand-cappatex .legal-identity .is-missing dd { color: #b42318; }
+.brand-cappatex .legal-footer { background: var(--brand-ink); }
+
+/* C-06 · CAPPATEX contact headings in the display face (AB3D keeps its accent serif). */
+.brand-cappatex .contact-page .contact-channel h2,
+.brand-cappatex .contact-page .contact-help h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; }
+
+/* C-06 · Gallery error state: calm card with a retry action instead of a bare red line. */
+.gallery-error-state { display: grid; justify-items: center; gap: 14px; margin: 30px 0; padding: 56px 20px; border-block: 1px solid var(--line); text-align: center; }
+.gallery-error-state > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #fff0ed; color: var(--danger, #b42318); font-weight: 700; font-size: 22px; }
+.gallery-error-state h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); }
+.gallery-error-state .gallery-error { max-width: 520px; margin: 0; padding: 0; background: none; border: 0; color: var(--muted); }
+.brand-cappatex .gallery-error-state h2, .brand-cappatex .gallery-empty h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; }
+
+/* C-04 · Gallery cards and work detail (both brands; brand colours come from the scope tokens). */
+.gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.gallery-work { padding: 10px; transition: border-color .2s, box-shadow .2s; }
+.gallery-work:hover, .gallery-work:focus-within { border-color: var(--ink); box-shadow: 0 14px 34px rgb(0 0 0 / 7%); }
+.gallery-work-image { aspect-ratio: 1 / 1; }
+.gallery-work-image img { object-fit: cover; }
+.gallery-work-image.cappatex img { object-fit: contain; }
+.gallery-work > a > p { margin: 12px 2px 4px; }
+.gallery-work h2 { margin: 0 2px 4px; font-size: 19px; line-height: 1.25; }
+.gallery-work a:hover h2 { color: var(--accent, var(--terracotta)); }
+@media (max-width: 1100px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .gallery-work { padding: 6px; border-radius: 12px; } .gallery-work h2 { font-size: 15px; } .gallery-work-status { font-size: 10.5px; } }
+
+.gallery-detail-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, .75fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 24px; }
+.gallery-detail-media { position: sticky; top: 140px; aspect-ratio: 1 / 1; min-height: 0; border-radius: 16px; overflow: hidden; }
+.gallery-detail-media > img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.gallery-detail-media .model-viewer-shell { height: 100%; min-height: 0; }
+.gallery-detail-info { min-width: 0; }
+.gallery-detail-head { margin: 0 0 8px; }
+.gallery-detail-head h1 { font-size: clamp(32px, 3.6vw, 52px); overflow-wrap: break-word; hyphens: auto; }
+.gallery-detail-status { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; background: #fff; }
+.gallery-detail-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #9aa0a6; }
+.gallery-detail-status[data-visibility="published"]::before { background: #1f7a4d; }
+.gallery-detail-status[data-visibility="pending"]::before { background: #c58a00; }
+.gallery-detail-status[data-visibility="rejected"]::before { background: #b42318; }
+.gallery-owner-controls { margin-top: 24px; padding-top: 22px; }
+.gallery-owner-controls h2, .gallery-detail-cta h2 { font-size: 24px; margin: 0 0 8px; }
+.gallery-detail-cta { margin-top: 24px; padding: 22px; border-radius: 16px; background: var(--ink); color: #fff; }
+.gallery-detail-cta p { color: rgb(255 255 255 / 75%); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+.gallery-detail-cta .button.primary { background: #fff; color: var(--ink); border-color: #fff; }
+.gallery-rights-note { margin-top: 16px; color: var(--muted); font-size: 12.5px; }
+.brand-cappatex .gallery-detail-head h1, .brand-cappatex .gallery-owner-controls h2, .brand-cappatex .gallery-detail-cta h2, .brand-cappatex .gallery-work h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 1.14; }
+.brand-cappatex .gallery-detail-media, .brand-cappatex .gallery-detail-cta { border-radius: 0; }
+@media (max-width: 900px) {
+  .gallery-detail-layout { grid-template-columns: 1fr; }
+  .gallery-detail-media { position: static; }
+}
+
+/* C-10 · Contrast fixes (WCAG AA 4.5:1 for small text), measured with axe-core. Brand hues kept, only lightness adjusted.
+   Prefixed with .brand-scope so they win over later-loaded page stylesheets. */
+.brand-scope .announcement > span { color: #b3b5b9; opacity: 1; }
+.brand-scope .brand-logo-ab3d small { color: #c41b12; }
+.brand-scope .footer-brand .brand-logo-ab3d small, .brand-scope .legal-footer-logo .brand-logo-ab3d small { color: #ff6b61; }
+.brand-scope .ab-step-no { color: #ff6b61; }
+.brand-scope .section-nav > span { color: #5b615d; }
+.brand-scope .ai-mode-tabs > button:not(.active), .brand-scope .selected-creation > div > small, .brand-scope .selected-creation > div > span { color: #545b56; }
+.brand-scope .process-stages span, .brand-scope .progress-note { color: #5b615c; }
+.brand-scope .cappatex-flow-intro > p, .brand-scope .cappatex-guided .cappatex-flow-intro > p:last-child, .brand-scope #faq p, .brand-scope .cappatex-prompt > small, .brand-scope .cappatex-preview-head > div > small { color: #555a56; }
+.brand-cappatex .legal-action-box li, .brand-cappatex .legal-action-box p { color: #dcdad5; }
+.brand-scope .legal-identity dt { color: #575d58; }
+.brand-ab3d .home-plan-grid .featured h3 small, .brand-ab3d .home-plan-grid .featured > span { color: #a9aeb5; }
+.brand-scope .home-token-guide > div > span { color: #565e58; }
+
+/* C-08 · Nur für Screenreader sichtbarer Zusatztext (z. B. „öffnet in neuem Tab“). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* C-08 · CAPPATEX Prüfseite vor dem Bezahlen: Druckseiten links, mitlaufende Bestellübersicht rechts. */
+.brand-cappatex .cappatex-preparation-review { max-width: 1200px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 64px; border: 0; border-radius: 0; background: transparent; }
+.brand-cappatex .cappatex-review-head { display: grid; gap: 10px; margin-bottom: clamp(20px, 3vw, 32px); }
+.brand-cappatex .cappatex-review-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-bottom: 8px; font-size: 14px; }
+.brand-cappatex .cappatex-review-head .eyebrow { margin: 0; }
+.brand-cappatex .cappatex-preparation-review h1 { margin: 0; font-size: clamp(34px, 5vw, 60px); line-height: 1.14; letter-spacing: .005em; }
+.brand-cappatex .cappatex-review-head > p:last-child { margin: 0; max-width: 60ch; color: var(--muted); font-size: 15px; }
+.brand-cappatex .cappatex-review-status:empty { display: none; }
+.brand-cappatex .cappatex-review-status { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+.brand-cappatex .cappatex-review-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, .85fr); align-items: start; gap: clamp(20px, 3vw, 40px); }
+.brand-cappatex .cappatex-review-main { min-width: 0; }
+.brand-cappatex .cappatex-review-main > .cappatex-preparation-receipt { margin-top: 0; padding-top: 0; border-top: 0; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-receipt > h2 { margin: 0 0 10px; font: 600 12px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article h3 { margin: 0; font: 600 15px/1.3 var(--font-body); text-transform: none; letter-spacing: 0; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-sides article > p { margin: 0; color: var(--muted); font-size: 12px; }
+.brand-cappatex .cappatex-review-main .cappatex-preparation-photo { border-radius: 10px; }
+
+.brand-cappatex .cappatex-order-card { position: sticky; top: 24px; display: grid; gap: 14px; margin: 0; padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 18px 44px rgb(11 11 12 / 8%); }
+.brand-cappatex .cappatex-order-card h2 { margin: 0; font-size: 30px; line-height: 1.14; }
+.brand-cappatex .cappatex-order-card p { margin: 0; font-size: 14px; }
+.brand-cappatex .cappatex-order-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0 0 14px; list-style: none; border-bottom: 1px solid var(--line); }
+.brand-cappatex .cappatex-order-steps li { display: grid; justify-items: start; gap: 6px; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.brand-cappatex .cappatex-order-steps li span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #b9b4aa; border-radius: 50%; font-size: 11px; font-weight: 700; }
+.brand-cappatex .cappatex-order-steps li[data-state="current"] { color: var(--ink); font-weight: 700; }
+.brand-cappatex .cappatex-order-steps li[data-state="current"] span { border-color: var(--accent); background: var(--accent); color: #fff; }
+.brand-cappatex .cappatex-order-steps li[data-state="done"] span { border-color: var(--ink); color: var(--ink); }
+.brand-cappatex .cappatex-order-lines { display: grid; gap: 0; margin: 0; }
+.brand-cappatex .cappatex-order-lines > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid #ece8e1; }
+.brand-cappatex .cappatex-order-lines dt { color: var(--muted); font-size: 13px; }
+.brand-cappatex .cappatex-order-lines dd { margin: 0; font-size: 14px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total { padding: 12px 0; border-bottom: 2px solid var(--ink); }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total dt { color: var(--ink); font-size: 15px; font-weight: 700; }
+.brand-cappatex .cappatex-order-lines .cappatex-order-total dd { font-size: 20px; }
+.brand-cappatex .cappatex-order-note { color: var(--muted); font-size: 13px !important; line-height: 1.55; }
+.brand-cappatex .cappatex-order-card .cappatex-consent { margin: 0; padding: 14px; border: 1px solid #bdb7ac; border-radius: 12px; background: #fff; font-size: 13px !important; line-height: 1.55; }
+.brand-cappatex .cappatex-order-card .cappatex-consent input { width: 20px !important; height: 20px; accent-color: var(--accent); }
+.brand-cappatex .cappatex-order-card .cappatex-consent a, .brand-cappatex .cappatex-order-links a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.brand-cappatex .cappatex-order-links { color: var(--muted); font-size: 13px !important; }
+.brand-cappatex .cappatex-order-card .button { width: 100%; min-height: 52px; }
+.brand-cappatex .cappatex-order-card .button.primary:disabled { opacity: .45; cursor: not-allowed; }
+.brand-cappatex .cappatex-problem { display: grid; gap: 10px; }
+.brand-cappatex .cappatex-problem .cappatex-action-error { margin: 0; border-left: 4px solid var(--danger, #b3261e); }
+.brand-cappatex .cappatex-problem-action { justify-self: start; display: inline-grid; place-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1 var(--font-body); text-decoration: none; cursor: pointer; }
+.brand-cappatex .cappatex-problem-action:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.brand-cappatex .cappatex-problem-action:disabled { opacity: .5; cursor: not-allowed; }
+.brand-cappatex .cappatex-preparation-review > .cappatex-problem { max-width: 720px; margin-bottom: 16px; }
+
+@media (max-width: 900px) {
+  .brand-cappatex .cappatex-review-layout { grid-template-columns: minmax(0, 1fr); }
+  .brand-cappatex .cappatex-order-card { position: static; }
+}
+@media (max-width: 600px) {
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { padding: 10px; }
+  .brand-cappatex .cappatex-order-card { padding: 18px 16px; border-radius: 16px; }
+  .brand-cappatex .cappatex-order-steps li { font-size: 11px; }
+}
+
+/* C-05 · CAPPATEX Betreiberübersicht: Lagebild zuerst, Aufträge mit Prüfbedarf oben, Schalter als Kacheln, Freigabepunkte nach Dringlichkeit. Nur Darstellung. */
+.brand-cappatex .cappatex-ops-page { max-width: 1100px; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(16px, 4vw, 40px) 72px; }
+.brand-cappatex .cappatex-ops-head { display: grid; gap: 10px; }
+.brand-cappatex .cappatex-ops-nav { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; font-size: 14px; }
+.brand-cappatex .cappatex-ops-nav a { text-decoration: underline; text-underline-offset: 4px; }
+.brand-cappatex .cappatex-ops-head .eyebrow { margin: 0; }
+.brand-cappatex .cappatex-ops-head h1 { margin: 0; font-size: clamp(34px, 5vw, 60px); line-height: 1.1; }
+.brand-cappatex .cappatex-ops-head > p:last-child { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
+.brand-cappatex .cappatex-ops { display: grid; gap: 0; margin-top: clamp(20px, 3vw, 28px); }
+.brand-cappatex .cappatex-ops-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.brand-cappatex .cappatex-ops-toolbar p { margin: 0; color: var(--muted); font-size: 14px; }
+.brand-cappatex .cappatex-ops-toolbar .button { min-height: 44px; }
+.brand-cappatex .cappatex-ops-error, .brand-cappatex .cappatex-ops-alert { margin: 14px 0 0; padding: 14px 16px; border-left: 4px solid #b3261e; border-radius: 10px; background: #fdecea; color: #6f1710; font-size: 14px; }
+.brand-cappatex .cappatex-ops-alert { font-weight: 600; }
+.brand-cappatex .cappatex-ops-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.brand-cappatex .cappatex-ops-summary > div { display: grid; align-content: start; gap: 4px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.brand-cappatex .cappatex-ops-summary strong { font: 400 34px/1 var(--font-display); letter-spacing: .01em; }
+.brand-cappatex .cappatex-ops-summary span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+.brand-cappatex .cappatex-ops-summary > [data-tone="alert"] { border-color: #b3261e; box-shadow: inset 0 3px 0 #b3261e; }
+.brand-cappatex .cappatex-ops-summary > [data-tone="alert"] strong { color: #9b1c14; }
+.brand-cappatex .cappatex-ops-summary > [data-tone="warn"] { box-shadow: inset 0 3px 0 #b07a00; }
+.brand-cappatex .cappatex-ops-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.brand-cappatex .cappatex-ops-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; text-decoration: none; }
+.brand-cappatex .cappatex-ops-jump a:hover { border-color: var(--ink); }
+.brand-cappatex .cappatex-ops-section { margin-top: clamp(32px, 4vw, 48px); }
+.brand-cappatex .cappatex-ops-section > header { display: grid; gap: 8px; margin-bottom: 14px; }
+.brand-cappatex .cappatex-ops-section h2 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; scroll-margin-top: 16px; }
+.brand-cappatex .cappatex-ops-section > header p { margin: 0; max-width: 70ch; color: var(--muted); font-size: 14px; }
+.brand-cappatex .cappatex-ops-group { margin: 22px 0 10px; font: 600 12px/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.brand-cappatex .cappatex-ops-empty { margin: 0; padding: 18px; border: 1px dashed #bdb7ac; border-radius: 14px; color: var(--muted); font-size: 14px; }
+.brand-cappatex .cappatex-ops-note { max-width: 75ch; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.brand-cappatex .cappatex-ops-orders, .brand-cappatex .cappatex-ops-switches, .brand-cappatex .cappatex-ops-evidence, .brand-cappatex .cappatex-ops-legend { margin: 0; padding: 0; list-style: none; }
+.brand-cappatex .cappatex-ops-orders { display: grid; gap: 10px; }
+.brand-cappatex .cappatex-ops-order { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.brand-cappatex .cappatex-ops-order[data-attention] { border-left: 4px solid #b3261e; }
+.brand-cappatex .cappatex-ops-order-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.brand-cappatex .cappatex-ops-order-head h4 { margin: 0; font: 700 16px/1.3 var(--font-body); letter-spacing: .02em; }
+.brand-cappatex .cappatex-ops-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #eceae5; color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.brand-cappatex .cappatex-ops-order[data-attention] .cappatex-ops-pill { background: #fdecea; color: #7a1a12; }
+.brand-cappatex .cappatex-ops-order p { margin: 8px 0 0; font-size: 14px; }
+.brand-cappatex .cappatex-ops-order .cappatex-ops-order-warn { color: #7a1a12; }
+.brand-cappatex .cappatex-ops-order-meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; }
+.brand-cappatex .cappatex-ops-order-meta dt { color: var(--muted); font-size: 12px; }
+.brand-cappatex .cappatex-ops-order-meta dd { margin: 0; font-size: 14px; }
+.brand-cappatex .cappatex-ops-switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.brand-cappatex .cappatex-ops-switches li { position: relative; min-width: 0; padding: 14px 16px 14px 36px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; overflow-wrap: anywhere; }
+.brand-cappatex .cappatex-ops-switches li::before { content: ""; position: absolute; left: 16px; top: 20px; width: 10px; height: 10px; border-radius: 50%; background: #8a8680; }
+.brand-cappatex .cappatex-ops-switches li[data-tone="on"]::before { background: var(--accent); }
+.brand-cappatex .cappatex-ops-switches li[data-tone="info"]::before { background: var(--ink); }
+.brand-cappatex .cappatex-ops-switches li[data-tone="warn"]::before { background: #b07a00; }
+.brand-cappatex .cappatex-ops-switch-name { display: block; font-weight: 700; }
+.brand-cappatex .cappatex-ops-switch-state { display: block; margin-top: 2px; }
+.brand-cappatex .cappatex-ops-switches small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.brand-cappatex .cappatex-ops-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.brand-cappatex .cappatex-ops-legend li, .brand-cappatex .cappatex-ops-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.brand-cappatex .cappatex-ops-status { padding: 4px 10px; font-size: 12px; }
+.brand-cappatex [data-status="blockiert"].cappatex-ops-status, .brand-cappatex .cappatex-ops-legend [data-status="blockiert"] { background: #fdecea; color: #7a1a12; }
+.brand-cappatex [data-status="veraltet"].cappatex-ops-status, .brand-cappatex .cappatex-ops-legend [data-status="veraltet"] { background: #fff1d1; color: #5f3d00; }
+.brand-cappatex [data-status="ungeprueft"].cappatex-ops-status, .brand-cappatex .cappatex-ops-legend [data-status="ungeprueft"] { background: #eceae5; color: #3a3834; }
+.brand-cappatex [data-status="belegt"].cappatex-ops-status, .brand-cappatex .cappatex-ops-legend [data-status="belegt"] { background: #e2f0e5; color: #1b4f29; }
+.brand-cappatex .cappatex-ops-evidence { display: grid; gap: 10px; margin-top: 14px; }
+.brand-cappatex .cappatex-ops-evidence > li { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.brand-cappatex .cappatex-ops-evidence > li[data-status="blockiert"] { border-left-color: #b3261e; }
+.brand-cappatex .cappatex-ops-evidence > li[data-status="veraltet"] { border-left-color: #b07a00; }
+.brand-cappatex .cappatex-ops-evidence > li[data-status="ungeprueft"] { border-left-color: #8a8680; }
+.brand-cappatex .cappatex-ops-evidence > li[data-status="belegt"] { border-left-color: #2e7d43; }
+.brand-cappatex .cappatex-ops-evidence-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.brand-cappatex .cappatex-ops-evidence-head .eyebrow { margin: 0; }
+.brand-cappatex .cappatex-ops-evidence h3 { margin: 10px 0 6px; font: 700 17px/1.3 var(--font-body); }
+.brand-cappatex .cappatex-ops-evidence p { margin: 0; font-size: 14px; line-height: 1.55; }
+.brand-cappatex .cappatex-ops-evidence details { margin-top: 6px; }
+.brand-cappatex .cappatex-ops-evidence summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.brand-cappatex .cappatex-ops-evidence details ul { margin: 4px 0 10px; padding-left: 18px; font-size: 13px; }
+.brand-cappatex .cappatex-ops-evidence details li { margin: 4px 0; }
+.brand-cappatex .cappatex-ops-evidence details > p { color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) {
+  .brand-cappatex .cappatex-ops-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-cappatex .cappatex-ops-summary strong { font-size: 28px; }
+  .brand-cappatex .cappatex-ops-toolbar .button { width: 100%; }
+}
+
+/* Startbereitschaft · Eigene 404-Seite je Marke mit Wegen zurück. */
+.not-found-page { min-height: 100vh; background: var(--canvas); }
+.not-found-main { max-width: 960px; margin: 0 auto; padding: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 40px) 80px; }
+.not-found-main .eyebrow { margin: 0 0 12px; }
+.not-found-main h1 { margin: 0; font-size: clamp(36px, 6vw, 68px); line-height: 1.05; }
+.brand-cappatex .not-found-main h1 { line-height: 1.02; }
+.not-found-lead { max-width: 52ch; margin: 18px 0 0; color: var(--muted); font-size: 17px; line-height: 1.55; }
+.not-found-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+.not-found-ways a { display: grid; gap: 6px; height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease; }
+.not-found-ways a:hover { border-color: var(--ink); transform: translateY(-1px); }
+.not-found-ways strong { font-size: 16px; }
+.not-found-ways strong::after { content: " →"; color: var(--accent); }
+.not-found-ways span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .not-found-ways a { transition: none; } .not-found-ways a:hover { transform: none; } }
+
+/* C-06 · Konto (AB3D): gemeinsame Kopfzeile, Kontoleiste als Reiter, AB3D-Papier statt altem Beige, Kontrast WCAG AA. Nur Darstellung. */
+.brand-ab3d .account-page { background: var(--canvas); }
+.brand-ab3d .account-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 7vw; border-bottom: 1px solid var(--line); }
+.brand-ab3d .account-tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; text-decoration: none; }
+.brand-ab3d .account-tabs a:hover { border-color: var(--ink); }
+.brand-ab3d .account-tabs a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.brand-ab3d .account-tabs .account-tabs-signout { margin-left: auto; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.brand-ab3d .account-tabs button.account-tabs-signout { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid transparent; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.brand-ab3d .account-tabs .account-signout-error { flex-basis: 100%; font-size: 13px; color: #7a1610; text-align: right; }
+.brand-ab3d .account-wrap { padding-top: clamp(40px, 6vw, 72px); }
+.brand-ab3d .account-hero h1 { line-height: 1.02; margin-bottom: 14px; }
+.brand-ab3d .account-page .eyebrow, .brand-ab3d .account-hero > p, .brand-ab3d .production-order-main > span,
+.brand-ab3d .order-list > article span, .brand-ab3d .order-list > article small, .brand-ab3d .billing-note { color: var(--muted); }
+.brand-ab3d .token-rule-grid article b { color: var(--ink); }
+.brand-ab3d .account-page .no-orders { color: var(--muted); }
+.brand-ab3d .account-page .no-orders a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.brand-ab3d .plan-card > p, .brand-ab3d .plan-card h3 small, .brand-ab3d .plan-card .plan-audience, .brand-ab3d .plan-card li { color: #4d535a; }
+@media (max-width: 720px) {
+  .brand-ab3d .account-tabs { padding: 12px 16px; }
+  .brand-ab3d .account-tabs .account-tabs-signout { margin-left: 0; }
+}
+
+/* C-06 · Sammlung: Platzhaltertext lesbar (WCAG AA auf Beige), Status mit derselben Punktfarbe wie die Detailansicht. Nur Darstellung. */
+.brand-ab3d .gallery-work-image > span { color: var(--muted); }
+.gallery-work-status[data-visibility] { display: flex; align-items: center; gap: 7px; }
+.gallery-work-status[data-visibility]::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: #9aa0a6; }
+.gallery-work-status[data-visibility="published"]::before { background: #1f7a4d; }
+.gallery-work-status[data-visibility="pending"]::before { background: #c58a00; }
+.gallery-work-status[data-visibility="rejected"]::before { background: #b42318; }
+/* C-06 · CAPPATEX Sammlung/Gestaltungen: die enge Displayschrift braucht Luft bis zum Lead-Text und zum Kartentext. */
+.brand-cappatex .gallery-intro h1 { margin-bottom: 18px; }
+.brand-cappatex .cappatex-saved-card h2 { margin-bottom: 8px; }
+/* D.2 · Offene Kaufversuche (Betreiber, nur lesen) – auf beiden Betreiberseiten gleich aufgebaut. */
+.ops-reservations { margin: 40px 0 24px; padding: 24px; border: 1px solid var(--line, #d9d6cf); border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.ops-reservations h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
+.ops-reservations header p { margin: 0; max-width: 72ch; font-size: 14px; line-height: 1.6; }
+.ops-reservations-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 12px; font-size: 13px; }
+.ops-reservations button { min-height: 44px; padding: 0 18px; border: 1px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font-weight: 600; cursor: pointer; }
+.ops-reservations button:disabled { opacity: .55; cursor: progress; }
+.ops-reservations button:focus-visible, .ops-reservations summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ops-reservations-error { margin: 12px 0; padding: 12px 14px; border-left: 4px solid #b42318; background: #fdf0ee; color: #7a1610; }
+.ops-reservations-empty { margin: 12px 0; color: #4d4a44; }
+.ops-reservations-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ops-reservations-list > li { padding: 16px; border: 1px solid var(--line, #d9d6cf); border-left: 4px solid #b7791f; border-radius: 12px; }
+.ops-reservations-state { margin: 0 0 10px; font-weight: 700; }
+.ops-reservations dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 20px; margin: 0; }
+.ops-reservations dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5f5b53; }
+.ops-reservations dd { margin: 2px 0 0; font-size: 14px; }
+.ops-reservations dd ul { margin: 0; padding-left: 18px; }
+.ops-reservations code { font-size: 12px; word-break: break-all; }
+.ops-reservations-more { margin-top: 14px; }
+.ops-reservations-help { margin-top: 18px; font-size: 14px; line-height: 1.6; }
+.ops-reservations-help summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.ops-reservations-help ol { margin: 4px 0 0; padding-left: 20px; }

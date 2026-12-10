@@ -3,6 +3,8 @@ import { after, afterEach, beforeEach, test } from "node:test";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { DatabaseSync } from "node:sqlite";
+import { migration0016Candidate } from "../scripts/migration-0016-candidate.mjs";
+import { createHash } from "node:crypto";
 
 const runtime = { env: {} };
 globalThis.__accountEnrollmentOffline = runtime;
@@ -190,6 +192,61 @@ function legacyDatabase() {
 function tableSnapshots(db) {
   return Object.fromEntries(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all()
     .map(({ name }) => [name, db.prepare(`SELECT * FROM "${name}" ORDER BY rowid`).all().map(row => ({ ...row }))]));
+}
+
+for(const reduced of [false,true]) {
+  test(`0016 decision candidate preserves rows, metadata and zero-token enrollment (reduced=${reduced})`,async()=>{
+    const candidate=migration0016Candidate(reduced),legacy=legacyDatabase();
+    try {
+      const before=tableSnapshots(legacy);
+      legacy.exec("BEGIN IMMEDIATE");legacy.exec(candidate.sql);legacy.exec("COMMIT");
+      const {ai_usage_admissions,...rows}=tableSnapshots(legacy);assert.deepEqual(rows,before);assert.deepEqual(ai_usage_admissions,[]);
+      assert.deepEqual(legacy.prepare("PRAGMA foreign_key_check").all(),[]);
+      assert.equal(legacy.prepare("PRAGMA table_info(accounts)").all().find(c=>c.name==="token_balance").dflt_value,String(candidate.expectedDatabaseDefault));
+      assert.ok(candidate.schema.includes(`tokenBalance: integer("token_balance").notNull().default(${candidate.expectedDatabaseDefault})`));
+      for(const [i,snapshot] of candidate.snapshots.entries()) {
+        assert.equal(snapshot.tables.accounts.columns.token_balance.default,candidate.expectedDatabaseDefault);
+        if(i)assert.equal(snapshot.prevId,candidate.snapshots[i-1].id);
+        const entry=candidate.journal.entries[16+i];assert.equal(entry.idx,16+i);assert.ok(migrations.some(m=>m.name===entry.tag+".sql"));
+      }
+      if(reduced) assert.doesNotMatch(candidate.sql,/ALTER TABLE|UPDATE|DROP COLUMN/);
+      runtime.env.DB={prepare(sql){return{bind(...args){return{
+        async run(){return{success:true,meta:{changes:Number(legacy.prepare(sql).run(...args).changes)}};},
+        async first(){return legacy.prepare(sql).get(...args);}
+      };}};}};
+      assert.equal((await ensureAccount("new-candidate@example.test")).tokenBalance,0);
+      assert.equal((await ensureAccount("paid@example.test")).tokenBalance,73);
+      legacy.prepare("INSERT INTO accounts(email,created_at,updated_at) VALUES('implicit-candidate@example.test',1,1)").run();
+      assert.equal(legacy.prepare("SELECT token_balance FROM accounts WHERE email='implicit-candidate@example.test'").get().token_balance,candidate.expectedDatabaseDefault);
+      for(const migration of migrations.filter(m=>m.name>"0016_powerful_tenebrous.sql")) legacy.exec(migration.sql);
+      assert.deepEqual(legacy.prepare("PRAGMA foreign_key_check").all(),[]);
+    }finally{legacy.close();}
+  });
+  test(`0016 decision candidate rolls back every boundary and detects changed replay (reduced=${reduced})`,()=>{
+    const candidate=migration0016Candidate(reduced),statements=candidate.sql.split("--> statement-breakpoint").filter(s=>s.trim());
+    for(let count=1;count<=statements.length;count++){
+      const legacy=legacyDatabase();try{
+        const before=tableSnapshots(legacy),schema=legacy.prepare("SELECT * FROM sqlite_master ORDER BY name").all();
+        legacy.exec("BEGIN IMMEDIATE");for(const statement of statements.slice(0,count))legacy.exec(statement);legacy.exec("ROLLBACK");
+        assert.deepEqual(tableSnapshots(legacy),before);assert.deepEqual(legacy.prepare("SELECT * FROM sqlite_master ORDER BY name").all(),schema);
+      }finally{legacy.close();}
+    }
+    const legacy=legacyDatabase();try{
+      // Local proof journal only; not a claim about the hosting migration mechanism.
+      legacy.exec("CREATE TABLE local_migration_proof(tag TEXT PRIMARY KEY,sha TEXT NOT NULL)");
+      const apply=sql=>{
+        const hash=createHash("sha256").update(sql).digest("hex"),tag=candidate.journal.entries[16].tag;
+        const previous=legacy.prepare("SELECT sha FROM local_migration_proof WHERE tag=?").get(tag);
+        if(previous){assert.equal(previous.sha,hash,"changed historical SQL requires a decision");return false;}
+        legacy.exec("BEGIN IMMEDIATE");try{legacy.exec(sql);legacy.prepare("INSERT INTO local_migration_proof VALUES(?,?)").run(tag,hash);legacy.exec("COMMIT");}
+        catch(e){legacy.exec("ROLLBACK");throw e;}return true;
+      };
+      assert.equal(apply(candidate.sql),true);const after=tableSnapshots(legacy);
+      assert.equal(apply(candidate.sql),false);assert.deepEqual(tableSnapshots(legacy),after);
+      assert.throws(()=>apply(migration0016Candidate(!reduced).sql),/changed historical SQL/);
+      assert.deepEqual(tableSnapshots(legacy),after);
+    }finally{legacy.close();}
+  });
 }
 
 test("the zero-bonus migration preserves every legacy account and child row with foreign keys enabled", () => {

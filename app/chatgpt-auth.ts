@@ -1,10 +1,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { brandIdForHost } from "./brand";
+import { customerSessionConfig, safeAuthReturn } from "./customer-auth";
+import { emailDeliveryConfig } from "./email-code-delivery";
+import { signInHref } from "./sign-in-link";
 
 export type ChatGPTUser = {
   displayName: string;
   email: string;
   fullName: string | null;
+  provider?: "chatgpt" | "shopify" | "email-code";
 };
 
 const USER_EMAIL_HEADER = "oai-authenticated-user-email";
@@ -15,10 +20,19 @@ const PERCENT_ENCODED_UTF8 = "percent-encoded-utf-8";
 const SIGN_IN_PATH = "/signin-with-chatgpt";
 const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
+const CUSTOMER_PAGES = new Set(["/konto", "/sammlung", "/cappatex/sammlung", "/cappatex/gestaltungen"]);
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
   const email = requestHeaders.get(USER_EMAIL_HEADER);
+  // Keep the established platform path unchanged while customer auth is off.
+  // Lazy loading also keeps offline platform-only consumers independent of D1.
+  if (process.env.CUSTOMER_AUTH_ENABLED === "true" && (requestHeaders.get("cookie") || "").includes("__Host-ab3d-customer=")) {
+    const { customerSessionUser } = await import("./customer-auth-runtime");
+    const customer = await customerSessionUser(requestHeaders);
+    if (!customer || (email && email !== customer.email)) return null;
+    return customer;
+  }
   if (!email) return null;
 
   const encodedFullName = requestHeaders.get(USER_FULL_NAME_HEADER);
@@ -35,12 +49,37 @@ export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   };
 }
 
+/** New provider-neutral entry point; the old export remains compatible for every existing route. */
+export async function getCurrentUser() {
+  const user = await getChatGPTUser();
+  return user ? { ...user, provider: user.provider || "chatgpt" as const } : null;
+}
+
 export async function requireChatGPTUser(
   returnTo: string,
 ): Promise<ChatGPTUser> {
   const user = await getChatGPTUser();
   if (user) return user;
 
+  if (process.env.CUSTOMER_LOGIN_REDIRECT_ENABLED === "true" && process.env.EMAIL_CODE_LOGIN_ENABLED === "true"
+    && process.env.CUSTOMER_AUTH_ENABLED === "true") {
+    const target = safeAuthReturn(returnTo);
+    const { pathname } = new URL(target, "https://app.local");
+    // New protected pages stay on platform sign-in until explicitly classified.
+    if (CUSTOMER_PAGES.has(pathname)) {
+      const host = (await headers()).get("host");
+      const brand = pathname.startsWith("/cappatex/") || brandIdForHost(host) === "cappatex" ? "cappatex" : "ab3d";
+      let customerLoginReady = false;
+      try {
+        if (!host || !/^[a-z0-9.-]+$/i.test(host)) throw new Error("login_unavailable");
+        customerSessionConfig(`https://${host.toLowerCase()}`, process.env);
+        emailDeliveryConfig(brand);
+        customerLoginReady = true;
+      } catch { /* Missing configuration keeps the platform sign-in path. */ }
+      if (customerLoginReady) redirect(signInHref(target, brand, true));
+    }
+    redirect(chatGPTSignInPath(target));
+  }
   redirect(chatGPTSignInPath(returnTo));
 }
 

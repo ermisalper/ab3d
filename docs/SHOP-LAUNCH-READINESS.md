@@ -1,5 +1,39 @@
 # Verkaufsvorbereitung für AB3D und CAPPATEX
 
+Abschluss des Auftrags **07.12.2026**: Teil A `517657e` (Claude `c407a5f`),
+Teil B aus Backend-PR10 `09942d6` integriert in `4603cc5`.
+**1175/1175 Offline-Tests**, TypeScript, ESLint und Produktionsbuild grün.
+F01–F05 offline erledigt; F10-Serververtrag und F11-Report-Only vorbereitet.
+**Noch keine funktionierende Kaufabnahme:** Claudes AB3D-Checkout-Aufruf muss
+die neue stabile requestId mitsenden; Pending-Antworten brauchen Kontakt/Abgleich
+statt Retry. UI-Dateien nicht verändert. Backup/Restore, Migrationsentscheidung,
+Live-Anbieter und Browserabnahme bleiben offen. Keine Bereitstellung oder Aktivierung.
+Siehe Abschlussnachtrag in [Ablaufprüfung](ABLAUF-PRUEFUNG-2026-12.md).
+Die folgenden Angaben dokumentieren frühere Arbeitsstände desselben Tages.
+
+Nachtrag **07.12.2026**: Backend-Bestätigungsprüfungen ergänzt; F01/F02/F04/F05
+offline erledigt, F03 teilweise. **1127/1127 Tests**, TypeScript, ESLint und
+Produktionsbuild erfolgreich. Siehe Nachtrag der
+[Ablaufprüfung](ABLAUF-PRUEFUNG-2026-12.md). Keine Browser-/Anbieterabnahme,
+Migration oder Bereitstellung. Claudes neuer Kopf `eb68e36` ist noch nicht in
+diesem Prüfstand enthalten. Sämtliche Verkaufs- und Produktionssperren bleiben.
+
+Aktuelle Integrationsprüfung **06.12.2026**:
+[Ablaufprüfung B-1 bis B-11](ABLAUF-PRUEFUNG-2026-12.md), Merge `cea7d1a`
+mit Frontend `cf6d17e` und Backend `3f78aa5`, PR #11 weiterhin Entwurf.
+1061/1061 Offline-Tests, TypeScript, ESLint und ein Produktionsbuild erfolgreich.
+**Keine Verkaufsfreigabe:** zusätzliche offene Befunde, Hosted-Backup/Restore,
+Migrationen, Anbieter- und Browserabnahme fehlen. Ungefixte Sicherheitsdetails
+bleiben lokal; keine Veröffentlichung, Migration oder Lockerung der Sperren.
+Die folgenden Angaben sind historische Prüfstände.
+
+Aktuelle gemeinsame Codeprüfung03.12.2026:
+[Integrationsbericht](INTEGRATION-REVIEW-2026-12-03.md), Branch
+`codex/integration-review-2026-12`, Frontend6d3146e + Backend3f78aa5.
+1037/1037Offline-Tests, TypeScript, Lint und Build erfolgreich. Browserprüfung
+durch gespeicherte Berechtigung blockiert; keine Main-, Live- oder Verkaufsfreigabe.
+Die nachstehenden Abschnitte dokumentieren ihre jeweiligen historischen Stände.
+
 Stand 02.12.2026. Ausschliesslich `ermisalper/ab3d`, Branch `codex/cappatex-production`. Die Site bleibt owner-private. Dieser Schritt ist keine Verkaufsfreigabe; ältere Prüfprotokolle behalten ihren damaligen Stand.
 
 ## Quellübergabe und teilweise erneuerte Vorschau · 02.12.2026

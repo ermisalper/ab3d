@@ -55,7 +55,7 @@ export default function AssistantChat({ signedIn }: { signedIn: boolean }) {
           <small className="assistant-disclaimer">KI kann sich irren · Verbindliche Angaben bestätigt AB3D.</small>
         </section>
       )}
-      <button className="assistant-launcher" onClick={() => setOpen((value) => !value)} aria-label={open ? "Design-Guide schliessen" : "Design-Guide öffnen"}><span>{open ? "×" : "✦"}</span><b>{open ? "Schliessen" : "Fragen?"}</b></button>
+      <button className="assistant-launcher" onClick={() => setOpen((value) => !value)} aria-label={open ? "Schliessen: Design-Guide" : "Fragen? Design-Guide öffnen"}><span>{open ? "×" : "✦"}</span><b>{open ? "Schliessen" : "Fragen?"}</b></button>
     </div>
   );
 }

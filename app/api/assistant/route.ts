@@ -20,14 +20,7 @@ Kontakt: ${CONTACT_EMAIL}. WhatsApp: ${CONTACT_PHONE_DISPLAY}. Persönlicher Kon
 `;
 
 function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin || !host) return request.headers.get("sec-fetch-site") === "same-origin";
-  try {
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  return request.headers.get("origin") === new URL(request.url).origin;
 }
 
 function fallbackAnswer(message: string) {
@@ -36,7 +29,7 @@ function fallbackAnswer(message: string) {
   if (/(preis|kost|chf)/.test(text)) return "Im Studio wird der Richtpreis automatisch aus Grösse, Material, Finish, Menge und Komplexität berechnet. Der verbindliche Endpreis folgt nach unserer Druckbarkeitsprüfung.";
   if (/(token|guthaben|abo)/.test(text)) return "Text-zu-3D kostet 1 Token, die optionale Textur 1 weiteren. Bild-zu-3D kostet 2 Tokens; mit kreativer Bildinterpretation insgesamt 3. Die exakte Grössenskalierung kostet 1 Token.";
   if (/(bild|foto|kopie|kreativ)/.test(text)) return "Aktiviere „Kreativ statt 1:1 kopieren“. Dann interpretiert die AB3D Design Engine dein Foto zuerst als eigenständiges Produktdesign und baut daraus das 3D-Modell.";
-  if (/(grös|größe|hoch|cm|skal)/.test(text)) return "Du kannst eine Zielhöhe zwischen 5 und 80 cm wählen. Mit „exakt skalieren“ wird diese Höhe direkt in das herunterladbare GLB geschrieben.";
+  if (/(grös|größe|hoch|cm|skal)/.test(text)) return "Die Zielhöhe wählst du in Zentimetern – der mögliche Bereich hängt von der Vorlage ab (höchstens 50 cm). Mit „exakt skalieren“ wird diese Höhe direkt in das herunterladbare GLB geschrieben.";
   if (/(material|pla|petg)/.test(text)) return "PLA eignet sich sehr gut für dekorative Innenobjekte. PETG ist schlagfester und feuchtigkeitsbeständiger. Für den Ausseneinsatz prüfen wir das Design individuell.";
   if (/(liefer|versand|dauer|zeit)/.test(text)) return "Produktions- und Lieferzeit hängen von Modell, Grösse und Finish ab. Nach deiner Fertigungsanfrage erhältst du eine konkrete Bestätigung von AB3D.";
   if (/(datei|glb|stl|download|modell)/.test(text)) return "Das fertige Modell ist im 360°-Viewer drehbar. Du kannst GLB herunterladen; STL steht beim Ursprungsmodell bereit. Das exakt skalierte Produktionsmodell wird als GLB ausgegeben.";

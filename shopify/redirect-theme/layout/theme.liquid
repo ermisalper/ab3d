@@ -1,0 +1,26 @@
+{%- comment -%}
+  Weiterleitungs-Theme: Der Shopify-Onlineshop bleibt aktiv (Checkout, Bestellstatus), Kundinnen und Kunden
+  werden aber in die eigenen Frontends geleitet. Vorgehen nach shopify.dev „Take your storefront live“.
+  Checkout-Seiten, Bestellstatus und Geschenkkarten nutzen dieses Layout nicht und werden nie umgeleitet.
+{%- endcomment -%}
+{%- capture redirect_target -%}{%- render 'redirect-target', product: product, collection: collection, page: page -%}{%- endcapture -%}
+{%- assign redirect_target = redirect_target | strip -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ shop.name | escape }}</title>
+    {%- if redirect_target != blank %}
+    <link rel="canonical" href="{{ redirect_target | escape }}">
+    <meta http-equiv="refresh" content="0; url={{ redirect_target | escape }}">
+    <script>window.location.replace({{ redirect_target | json }});</script>
+    {%- endif %}
+    {{ content_for_header }}
+    <style>body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff}main{max-width:40rem;margin:15vh auto;padding:0 1.5rem}a{color:inherit}</style>
+  </head>
+  <body>
+    <main>{{ content_for_layout }}</main>
+  </body>
+</html>

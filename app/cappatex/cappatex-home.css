@@ -1,0 +1,145 @@
+/* ==========================================================================
+   CAPPATEX – Startseite (Design 12/2026)
+   Modeshop-Anmutung: grosse Produktbilder, klare Versalien, Cobalt als Akzent.
+   Mobile first. Gilt nur innerhalb von .brand-cappatex.
+   ========================================================================== */
+
+.brand-cappatex .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.cx-kicker { margin: 0 0 16px; font: 600 11px/1.3 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Hero ---------- */
+.cx-hero { display: flex; flex-direction: column-reverse; background: var(--brand-bone); border-bottom: 1px solid var(--line); }
+.cx-hero-copy { padding: 28px 20px 36px; }
+.cx-hero h1 { margin: 0; font-size: clamp(54px, 15vw, 132px); line-height: .9; }
+.cx-lead { max-width: 46ch; margin: 18px 0 22px; font-size: 16px; line-height: 1.55; color: var(--muted); }
+
+.cx-prompt { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 18px; border: 1.5px solid var(--brand-ink); border-radius: 999px; background: #fff; box-shadow: 0 10px 30px rgb(11 11 12 / 8%); }
+.cx-prompt:focus-within { border-color: var(--brand-cobalt); box-shadow: 0 0 0 4px rgb(47 75 255 / 18%); }
+.cx-prompt input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; font: 500 15px/1.2 var(--font-body); color: var(--brand-ink); }
+.cx-prompt input::placeholder { color: #8a877f; }
+.cx-prompt-submit { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--brand-cobalt); color: #fff; font: 700 13px/1 var(--font-body); letter-spacing: .02em; cursor: pointer; transition: background-color .2s; }
+.cx-prompt-submit:hover { background: var(--brand-ink); }
+.cx-hero-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; font-size: 13px; font-weight: 600; }
+.cx-hero-links a, .cx-link-button { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.cx-link-button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+
+.cx-hero-media { position: relative; background: #e9e6e0; }
+.cx-visual { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; background: #fff; cursor: pointer; overflow: hidden; color: inherit; }
+.cx-visual:focus-visible { outline: 3px solid var(--brand-cobalt); outline-offset: -6px; }
+.cx-shirt { position: absolute; inset: 0; display: block; }
+.cx-shirt img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease-out, ease); }
+.cx-visual:hover .cx-shirt img { transform: scale(1.02); }
+.cx-print { position: absolute; left: 50%; top: 40%; translate: -50% -50%; width: 24%; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--brand-cobalt); text-align: center; mix-blend-mode: multiply; pointer-events: none; }
+.cx-print i { font-style: normal; font-size: clamp(16px, 4vw, 30px); line-height: 1; margin-bottom: 4px; }
+.cx-print b, .cx-print strong { font: 400 clamp(18px, 5vw, 40px)/.9 var(--font-display); letter-spacing: .02em; }
+.cx-print.print-orbit { color: #0b0b0c; }
+.cx-print.print-wild { color: #e1462f; transform: rotate(-4deg); }
+.cx-print.print-cappatex { color: #0b0b0c; border: 1.5px solid currentColor; padding: 6% 4%; }
+.cx-visual-chip { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px; border-radius: 999px; background: var(--brand-ink); color: #fff; font-size: 12px; }
+.cx-visual-chip i { font: 400 13px/1 var(--font-display); font-style: normal; letter-spacing: .04em; color: #aab6ff; }
+.cx-visual.is-pressing { animation: cxPressCycle .82s cubic-bezier(.3, .04, .2, 1); }
+.cx-visual.is-pressing .cx-print { animation: cxPrintSwap .82s cubic-bezier(.3, .04, .2, 1); }
+@keyframes cxPressCycle { 0%, 100% { filter: none; } 50% { filter: brightness(1.04); } }
+@keyframes cxPrintSwap { 0%, 30% { opacity: 1; scale: 1; filter: blur(0); } 40% { opacity: 0; scale: .9; filter: blur(4px); } 60% { opacity: 1; scale: 1.06; filter: blur(0); } 100% { opacity: 1; scale: 1; } }
+
+/* ---------- Kategorien ---------- */
+.cx-section-head { margin-bottom: 22px; }
+.cx-section-head h2 { margin: 0; font-size: clamp(34px, 8vw, 72px); }
+.cx-section-head > p:last-child:not(.cx-kicker) { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.cx-categories { padding: 44px 0 40px 20px; background: #fff; }
+.cx-category-row { display: flex; gap: 10px; margin: 0; padding: 0 20px 6px 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cx-category-row::-webkit-scrollbar { display: none; }
+.cx-category-row li { flex: 0 0 62%; scroll-snap-align: start; }
+.cx-category-row a { display: grid; gap: 4px; color: var(--brand-ink); text-decoration: none; }
+.cx-category-media { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: #f4f3f1; margin-bottom: 8px; }
+.cx-category-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out, ease); }
+.cx-category-row a:hover img { transform: scale(1.04); }
+.cx-category-row b { font: 400 22px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.cx-category-row small { font-size: 13px; color: var(--muted); }
+
+/* ---------- Designer-Einbettung ---------- */
+.brand-cappatex .cappatex-guided { border-top: 1px solid var(--line); }
+
+/* ---------- Kollektion ---------- */
+.brand-cappatex .collection { background: var(--brand-bone); }
+.brand-cappatex .collection .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
+.brand-cappatex .collection .product-visual { border-radius: 4px; box-shadow: none; aspect-ratio: 4 / 5; height: auto; overflow: hidden; background: #fff; }
+.brand-cappatex .collection .product-info h3 { font: 600 14px/1.3 var(--font-body); }
+.brand-cappatex .collection .product-meta { display: none; }
+.brand-cappatex .collection .add-button { margin-top: 12px; border-radius: 999px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+
+/* ---------- Ablauf ---------- */
+.cx-how { padding: 56px 20px; background: var(--brand-ink); color: #fff; }
+.cx-how .cx-kicker { color: #a9a6a0; }
+.cx-how h2 { color: #fff; }
+.cx-how h2 em { color: #8f9dff; }
+.cx-steps { display: grid; gap: 0; margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid rgb(255 255 255 / 16%); }
+.cx-steps li { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 20px 0; border-bottom: 1px solid rgb(255 255 255 / 16%); }
+.cx-steps b { grid-row: 1 / 3; font: 400 22px/1 var(--font-display); color: #8f9dff; }
+.cx-steps strong { font-size: 17px; }
+.cx-steps p { margin: 0; font-size: 14px; line-height: 1.55; color: #bdbab3; }
+
+/* ---------- FAQ ---------- */
+.brand-cappatex .cappatex-faq { display: grid; grid-template-columns: 1fr; gap: 24px; padding: 56px 20px; background: #fff; }
+.brand-cappatex .cappatex-faq > div:first-child { position: static; }
+.brand-cappatex .cappatex-faq h2 { font-size: clamp(34px, 8vw, 72px); }
+.brand-cappatex .faq-list details { border-radius: 0; border-left: 0; border-right: 0; background: transparent; padding: 18px 0; }
+.brand-cappatex .faq-list summary { font: 600 16px/1.35 var(--font-body); }
+.brand-cappatex .faq-list summary::after { color: var(--brand-cobalt); }
+
+/* ---------- Breakpoints ---------- */
+@media (min-width: 640px) {
+  .cx-hero-copy { padding: 44px 5vw 48px; }
+  .cx-categories { padding: 64px 5vw; }
+  .cx-category-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0; overflow: visible; }
+  .brand-cappatex .collection .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 14px; }
+  .cx-how, .brand-cappatex .cappatex-faq { padding: 80px 5vw; }
+  .cx-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; border-top: 0; }
+  .cx-steps li { grid-template-columns: 1fr; padding: 24px 0 0; border-bottom: 0; border-top: 1px solid rgb(255 255 255 / 22%); }
+  .cx-steps b { grid-row: auto; margin-bottom: 14px; }
+}
+@media (min-width: 1000px) {
+  .cx-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 140px); }
+  .cx-hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 64px 4vw 64px 5vw; }
+  .cx-hero-media { border-left: 1px solid var(--line); }
+  .cx-visual { height: 100%; aspect-ratio: auto; min-height: 560px; }
+  .cx-prompt { max-width: 560px; }
+  .brand-cappatex .collection .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .brand-cappatex .cappatex-faq { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cx-visual.is-pressing, .cx-visual.is-pressing .cx-print { animation-duration: .01ms; }
+  .cx-shirt img, .cx-category-media img { transition: none; }
+}
+@media (max-width: 639px) {
+  .cx-visual { aspect-ratio: 5 / 4; }
+  .cx-category-row li { flex-basis: 44%; }
+  .cx-category-media { aspect-ratio: 1 / 1; }
+  .cx-category-row b { font-size: 19px; }
+}
+.brand-cappatex .collection { padding: 56px 20px; }
+@media (min-width: 640px) { .brand-cappatex .collection { padding: 80px 5vw; } }
+
+/* ---------- Produktseite fertiger Artikel (/cappatex/kollektion/…) ---------- */
+.cx-product-back { padding: 18px 20px 0; }
+.cx-product { display: grid; gap: 24px; padding: 18px 20px 64px; }
+.cx-product-media { background: #fff; border: 1px solid var(--line); border-radius: 4px; aspect-ratio: 4 / 5; overflow: hidden; display: grid; place-items: center; }
+.cx-product-media img { width: 100%; height: 100%; object-fit: cover; }
+.cx-product-noimage { padding: 24px; color: var(--muted); text-align: center; }
+.cx-product-copy h1 { margin: 0; font-size: clamp(30px, 6vw, 54px); line-height: 1; overflow-wrap: anywhere; }
+.cx-product-price { margin: 14px 0 6px; font: 700 24px/1.2 var(--font-body); }
+.brand-cappatex .cx-product .size-options button { border-radius: 999px; border-color: var(--line); background: #fff; color: var(--brand-ink); }
+.brand-cappatex .cx-product .size-options button.active { background: var(--brand-ink); border-color: var(--brand-ink); color: #fff; }
+.cx-product-fixed { margin: 18px 0 0; font-size: 14px; }
+.cx-product-fixed span { display: inline-block; min-width: 9ch; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; font-weight: 700; color: var(--muted); }
+.cx-product-availability { margin: 18px 0 0; font-size: 14px; color: var(--muted); }
+.cx-product-order { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--brand-bone); }
+.cx-product-order p { margin: 0; line-height: 1.55; }
+.cx-product-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.cx-product-description { margin: 24px 0 0; line-height: 1.65; color: var(--muted); max-width: 62ch; }
+.cx-product-unavailable { padding: 40px 20px 80px; }
+@media (min-width: 860px) {
+  .cx-product-back { padding: 26px 5vw 0; }
+  .cx-product { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 5vw; padding: 26px 5vw 96px; align-items: start; }
+  .cx-product-copy { position: sticky; top: 96px; }
+}
