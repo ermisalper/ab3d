@@ -12,8 +12,15 @@ import { placementGeometry, type ArtworkSize, type Placement, type ProfileVarian
  * - The print area is shown on the calibrated rectangle of the unmodified
  *   blank photo (`mockup.left/top/printWidth/printHeight`, photo pixels).
  * - The server file is the full print area in `area.widthPx × area.heightPx`;
- *   `printRaster` rounds the motif box to whole pixels. The browser keeps the
- *   unrounded box. The difference is at most half a print pixel per edge.
+ *   `printRaster` rounds the motif size to whole pixels and then the left/top
+ *   edge of the re-centred box. The browser keeps the unrounded box. Size and
+ *   centre differ by at most ½ print pixel, each edge by at most ¾ print pixel
+ *   (the print-mark tests allow 1 print pixel).
+ * - Stored placements keep this meaning in every format; nothing is migrated.
+ *   A known older provider photo (`knownLegacyMockup`) uses the same calibrated
+ *   rectangle and is marked as not yet confirmed: designing stays possible,
+ *   selling stays locked. An unknown photo is not shown and placement stays
+ *   locked. The browser never re-measures a photo.
  */
 
 type Area = ProfileVariant["area"];
