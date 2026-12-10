@@ -547,6 +547,29 @@ describe("offline private design catalog without sales approval", { concurrency:
     });
   }
 
+  test("ambiguous Printify back rectangles or profile entries leave only the verified front available", async () => {
+    const candidate = previewOnly(), back = structuredClone(candidate.variants[0]);
+    back.area.position = "back";
+    back.mockup.url = "https://images.printify.com/back.jpg?camera_label=back";
+    candidate.backVariants = [back];
+    const confirmed = { position: "back", decoration_method: back.area.decorationMethod,
+      width: back.area.widthPx, height: back.area.heightPx };
+    fixture.changeTemplate = product => product.images.push({ src: back.mockup.url, position: "back", variant_ids: [back.printifyVariantId] });
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed);
+    async function current() {
+      const result = await (await getDesignCatalog()).json();
+      assert.equal(result.products.length, 1);
+      assert.equal(result.checkoutEnabled, false);
+      return result.products[0].variants[0];
+    }
+    assert.equal((await current()).back.area.position, "back");
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed, { ...confirmed, height: confirmed.height + 1 });
+    assert.equal((await current()).back, undefined);
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed);
+    candidate.backVariants.push(structuredClone(back));
+    assert.equal((await current()).back, undefined);
+  });
+
   test("private catalog reads can use a separate read-only token without replacing the production credential", async () => {
     previewOnly();
     process.env.PRINTIFY_CATALOG_API_TOKEN = "separate-local-read-only-fixture";

@@ -1,5 +1,5 @@
 import { CAPPATEX_PRINT_PROFILES } from "./cappatex-profiles";
-import { profileIsVerified, type PrintProfile } from "./cappatex-print-profile";
+import { profileIsVerified, providerPrintAreaMatches, type PrintProfile } from "./cappatex-print-profile";
 import { duplicateShopifySkus, fetchPrintifyProducts, uniquePrintifySkuIndex } from "./printify-catalog";
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS, shopifyVariantOption } from "./shopify-catalog";
 import { moneyCents } from "./cappatex-snapshot";
@@ -33,9 +33,8 @@ export async function verifiedCatalog() {
     const variants = profile.variants.flatMap(verified => {
       const shopify = product.variants.find(item => item.id === verified.shopifyVariantId && item.sku === verified.sku);
       const printify = index.get(verified.sku);
-      const providerVariant = variantData.variants?.find(item => item.id === verified.printifyVariantId);
-      const area = providerVariant?.placeholders?.find(item => item.position === verified.area.position
-        && item.decoration_method === verified.area.decorationMethod);
+      const providerVariants = variantData.variants?.filter(item => item.id === verified.printifyVariantId);
+      const providerVariant = providerVariants?.length === 1 ? providerVariants[0] : undefined;
       const shippingMatches = verified.shipping.every(rate => shippingData.profiles?.some(live =>
         live.variant_ids.includes(verified.printifyVariantId) && live.countries.includes(rate.country)
         && live.first_item.currency === rate.currency && live.first_item.cost === rate.firstCents
@@ -46,7 +45,7 @@ export async function verifiedCatalog() {
         || printify.product.id !== profile.printifyProductId || printify.product.blueprint_id !== profile.blueprintId
         || printify.product.print_provider_id !== profile.providerId || printify.variant.id !== verified.printifyVariantId
         || printify.variant.is_enabled !== true || printify.variant.is_available !== true
-        || area?.width !== verified.area.widthPx || area?.height !== verified.area.heightPx) return [];
+        || !providerPrintAreaMatches(verified.area, providerVariant?.placeholders)) return [];
       return [{ ...verified, title: shopify.title, available: true, price: { amount: shopify.priceAmount, currencyCode: shopify.currency } }];
     });
     if (variants.length) result.push({ id: profile.id, name: profile.name, kind: profile.kind,

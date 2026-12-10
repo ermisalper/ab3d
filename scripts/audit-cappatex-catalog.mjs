@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { parseEnv } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { CAPPATEX_DESIGN_PROFILES } from "../app/cappatex-design-profiles.ts";
-import { profileGeometryIsVerified } from "../app/cappatex-print-profile.ts";
+import { profileGeometryIsVerified, providerPrintAreaMatches } from "../app/cappatex-print-profile.ts";
 import { duplicateShopifySkus } from "../app/printify-catalog.ts";
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS, shopifyStorefrontConfig, shopifyVariantOption } from "../app/shopify-catalog.ts";
 import { customerImageSize } from "../app/cappatex-upload-client.ts";
@@ -130,10 +130,9 @@ function photoReference(p) {
 }
 
 function sideObservation(profile, variant, options, product, side) {
-  const areas = list(options?.placeholders).filter(a => a?.position === side && a.decoration_method === variant.area.decorationMethod);
   return { position: side, widthPx: variant.area.widthPx, heightPx: variant.area.heightPx,
     widthMm: variant.area.widthMm, heightMm: variant.area.heightMm, minimumDpi: variant.area.minDpi,
-    providerAreaMatches: variant.area.position === side && areas.length === 1 && areas[0].width === variant.area.widthPx && areas[0].height === variant.area.heightPx,
+    providerAreaMatches: variant.area.position === side && providerPrintAreaMatches(variant.area, options?.placeholders),
     photoLinked: list(product.images).some(image => image?.src === variant.mockup.url
       && image.position === (side === "front" ? profile.mockupPosition || "front" : "back") && list(image.variant_ids).includes(variant.printifyVariantId)),
     photo: photoReference(variant) };

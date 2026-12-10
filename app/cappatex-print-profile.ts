@@ -55,6 +55,15 @@ export type ProfileVariant = PrintProfile["variants"][number];
 export type Placement = { x: number; y: number; scale: number };
 export type ArtworkSize = { width: number; height: number };
 
+type ProviderPrintPlaceholder = { position?: string; decoration_method?: string; width?: number; height?: number };
+
+/** A provider must confirm one rectangle for the selected side and decoration method. */
+export function providerPrintAreaMatches(area: ProfileVariant["area"], placeholders?: Array<ProviderPrintPlaceholder | null>) {
+  if (!Array.isArray(placeholders)) return false;
+  const matching = placeholders.filter(item => item?.position === area.position && item.decoration_method === area.decorationMethod);
+  return matching.length === 1 && matching[0]?.width === area.widthPx && matching[0].height === area.heightPx;
+}
+
 /** Geometry approval alone grants no checkout or fulfillment access. */
 export function profileGeometryIsVerified(profile: Omit<PrintProfile, "fulfillment">, shopId: string, now = Date.now()) {
   if (profile.shopId !== shopId || !profile.id || !profile.version || !profile.evidence.length

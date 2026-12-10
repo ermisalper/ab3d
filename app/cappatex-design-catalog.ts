@@ -1,6 +1,6 @@
 import { CAPPATEX_DESIGN_PROFILES } from "./cappatex-design-profiles";
 import { generationAccess } from "./cappatex-generation-access";
-import { profileGeometryIsVerified, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
+import { profileGeometryIsVerified, providerPrintAreaMatches, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
 
 export type DesignProfile = Omit<PrintProfile, "fulfillment"> & {
   backVariants?: Array<ProfileVariant>;
@@ -87,22 +87,20 @@ export async function designCatalog(email: string): Promise<CappatexDesignProduc
       const variants = profile.variants.flatMap(variant => {
         const matches = product.variants?.filter(item => item.id === variant.printifyVariantId || item.sku === variant.sku) || [];
         const options = provider.variants?.filter(item => item.id === variant.printifyVariantId) || [];
-        const areas = options[0]?.placeholders?.filter(area => area.position === variant.area.position
-          && area.decoration_method === variant.area.decorationMethod) || [];
         const issue = matches.length !== 1 || matches[0].id !== variant.printifyVariantId || matches[0].sku !== variant.sku
           || matches[0].is_enabled !== true || matches[0].is_available !== true
           ? "variant_or_stock"
           : options.length !== 1 || options[0].options?.[profile.optionKey || "color"] !== variant.color || options[0].options?.size !== variant.size ? "options"
-          : areas.length !== 1 || areas[0].width !== variant.area.widthPx || areas[0].height !== variant.area.heightPx ? "print_area"
+          : !providerPrintAreaMatches(variant.area, options[0].placeholders) ? "print_area"
           : !product.images?.some(image => image.src === variant.mockup.url && image.position === (profile.mockupPosition || variant.area.position)
             && image.variant_ids.includes(variant.printifyVariantId)) ? "photo" : null;
         if (issue) { rejected[issue] = (rejected[issue] || 0) + 1; return []; }
-        const candidate = profile.backVariants?.find(item => item.printifyVariantId === variant.printifyVariantId
+        const backVariants = profile.backVariants?.filter(item => item.printifyVariantId === variant.printifyVariantId
           && item.shopifyVariantId === variant.shopifyVariantId && item.sku === variant.sku);
+        const candidate = backVariants?.length === 1 ? backVariants[0] : undefined;
         const back = candidate && candidate.area.position === "back"
           && profileGeometryIsVerified({ ...profile, variants: [candidate] }, shopId)
-          && options[0].placeholders?.some(area => area.position === "back" && area.decoration_method === candidate.area.decorationMethod
-            && area.width === candidate.area.widthPx && area.height === candidate.area.heightPx)
+          && providerPrintAreaMatches(candidate.area, options[0].placeholders)
           && product.images?.some(image => image.src === candidate.mockup.url && image.position === "back"
             && image.variant_ids.includes(variant.printifyVariantId))
           ? { area: candidate.area, mockup: candidate.mockup } : undefined;
