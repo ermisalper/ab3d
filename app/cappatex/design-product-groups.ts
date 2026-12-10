@@ -1,0 +1,60 @@
+import type { CappatexDesignProduct } from "../cappatex-design-catalog";
+
+/**
+ * UI-only grouping and status of the products the server design catalogue delivers.
+ * Nothing here adds a product, variant, price or approval: a group exists only when
+ * the server returned at least one product for it.
+ */
+export type ProductGroup = { id: string; label: string };
+export type ProductStatus = { viewable: boolean; designable: boolean; orderable: boolean };
+
+const GROUPS: Array<ProductGroup & { match: (product: Pick<CappatexDesignProduct, "kind" | "name">) => boolean }> = [
+  // Gildan 2400 is registered with kind "tshirt"; its name identifies the long sleeves.
+  { id: "longsleeve", label: "Langarmshirts", match: product => /langarm/i.test(product.name) },
+  { id: "tshirt", label: "T-Shirts", match: product => product.kind === "tshirt" },
+  { id: "tanktop", label: "Tanktops", match: product => product.kind === "tanktop" },
+  { id: "hoodie", label: "Hoodies", match: product => product.kind === "hoodie" },
+  { id: "sweatshirt", label: "Pullover", match: product => product.kind === "sweatshirt" },
+  { id: "poster", label: "Poster", match: product => product.kind === "accessory" && /poster/i.test(product.name) },
+  { id: "accessory", label: "Accessoires", match: product => product.kind === "accessory" },
+];
+
+export function productGroup(product: Pick<CappatexDesignProduct, "kind" | "name">): ProductGroup {
+  const group = GROUPS.find(item => item.match(product));
+  return group ? { id: group.id, label: group.label } : { id: `kind-${product.kind}`, label: "Weitere Produkte" };
+}
+
+/** Groups in a stable order, each with the number of delivered products. */
+export function deliveredGroups(products: Array<Pick<CappatexDesignProduct, "kind" | "name">>) {
+  const counts = new Map<string, ProductGroup & { count: number }>();
+  for (const product of products) {
+    const group = productGroup(product);
+    const current = counts.get(group.id);
+    counts.set(group.id, { ...group, count: (current?.count || 0) + 1 });
+  }
+  const order = GROUPS.map(group => group.id);
+  return [...counts.values()].sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
+}
+
+/** «ansehbar», «gestaltbar», «bestellbar» strictly from the server response. */
+export function designProductStatus(product: Pick<CappatexDesignProduct, "purchaseReady" | "variants">): ProductStatus {
+  const designable = product.variants.some(variant => variant.available === true);
+  return { viewable: true, designable, orderable: designable && product.purchaseReady === true };
+}
+
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+
+/** Short factual summary of the delivered, available variants. */
+export function variantSummary(product: Pick<CappatexDesignProduct, "variants" | "optionLabel">) {
+  const available = product.variants.filter(variant => variant.available === true);
+  const options = [...new Set(available.map(variant => variant.color))];
+  const sizes = [...new Set(available.map(variant => variant.size))]
+    .sort((a, b) => (SIZE_ORDER.indexOf(a) + 1 || 99) - (SIZE_ORDER.indexOf(b) + 1 || 99));
+  const garmentSizes = sizes.length > 1 && sizes.every(size => SIZE_ORDER.includes(size));
+  const optionName = product.optionLabel === "Papier" ? (options.length === 1 ? "Papier" : "Papiere")
+    : product.optionLabel === "Oberfläche" ? (options.length === 1 ? "Oberfläche" : "Oberflächen")
+    : options.length === 1 ? "Farbe" : "Farben";
+  const sides = available.some(variant => variant.back) ? "Vorder- & Rückseite" : "Vorderseite";
+  return { options, sizes, sides,
+    text: [`${options.length} ${optionName}`, garmentSizes ? `${sizes[0]}–${sizes.at(-1)}` : `${sizes.length} ${sizes.length === 1 ? "Format" : "Formate"}`, sides].join(" · ") };
+}
