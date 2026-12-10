@@ -97,12 +97,19 @@ Liefert Printify zwei Variantenantworten für dieselbe ID, bleibt diese
 Variante im Verkaufskatalog gesperrt. Eine mehrdeutige Rückseite lässt die
 eindeutig bestätigte Vorderseite weiter zur Gestaltung zu.
 Regressionsabnahme in der echten Katalogroute und im Verkaufskatalog.
-Typprüfung, ESLint, Build und 1’235 Offline-Tests lokal bestanden.
+Der Checkout blockiert zudem mehrfach erfasste Verkaufsfreigaben der
+Rückseite. Der simulierte Zahlungswebhook stellt einen bezahlten Vorgang
+mit später widersprüchlicher Rückseitenfläche ohne Printify-Upload
+oder Auftrag zur manuellen Prüfung.
+Typprüfung, ESLint, Build und 1’237 Offline-Tests lokal bestanden.
 
 Nächster Codex-Abgleich: Anbieter-Versand CH/LI, Pflichtetiketten, Zuordnung
 und Importtrennung für die priorisierten Produkte. Eine Hoodie-Neukalibrierung,
 eine geeignete Sweatshirt-Ansicht sowie Tassen- und Hüllenprojektionen benötigen
 echte Nachweise. [Datierter Anbieterbefund](PRINTIFY-REVALIDIERUNG-2026-12.md).
+Vor dem Kundenstart auch die Berechtigung für bestätigte Produkte abnehmen:
+`app/api/cappatex/preparations/route.ts` und `app/cappatex-design-catalog.ts`
+verlangen derzeit Betreiberzugriff. Der private Entwurfskatalog bleibt geschützt.
 
 Claude prüft den Diff von PR #13 und führt Abweichungen zu UI und API im
 eigenen PR auf. Codex prüft daraufhin Claudes exakten Kopf und die gemeinsame

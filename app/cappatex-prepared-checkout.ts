@@ -88,7 +88,9 @@ export async function validatePreparedCheckout(saved: PreparedDesign, email: str
       || moneyCents(salesVariant.price.amount) !== offer.unitPriceCents)
       return rejected("price_or_stock_changed", "Preis oder Verfügbarkeit haben sich geändert. Bitte lasse die Zusammenstellung erneut prüfen.");
     for (const side of saved.sides) {
-      const approved = side.position === "front" ? variant : profile.backVariants?.find(v => v.shopifyVariantId === variant.shopifyVariantId);
+      const approvals = side.position === "front" ? [variant]
+        : profile.backVariants?.filter(v => v.shopifyVariantId === variant.shopifyVariantId);
+      const approved = approvals?.length === 1 ? approvals[0] : undefined;
       const live = side.position === "front" ? designVariant : designVariant.back;
       if (!approved || !live || !equal(identity(approved), saved.variant) || approved.area.position !== side.position
         || !equal(approved.area, side.area) || !equal(approved.mockup, side.mockup) || !equal(live.area, side.area) || !equal(live.mockup, side.mockup)

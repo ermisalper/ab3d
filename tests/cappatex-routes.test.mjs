@@ -2016,7 +2016,7 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal((await callWebhook(order, "local-prepared-event-3")).status, 200); assert.equal(fixture.orders.length, 1);
   });
 
-  for (const issue of ["price approval", "unapproved side set", "renderer", "native import", "manual approval", "back profile", "back live geometry", "back live photo", "shopify price", "shopify currency", "print file hash", "print file dimensions", "stored preparation", "source ownership", "extra client fields"]) test(`prepared checkout rejects ${issue} before cart creation or Printify writes`, async () => {
+  for (const issue of ["price approval", "unapproved side set", "renderer", "native import", "manual approval", "back profile", "duplicate back approval", "back live geometry", "back live photo", "shopify price", "shopify currency", "print file hash", "print file dimensions", "stored preparation", "source ownership", "extra client fields"]) test(`prepared checkout rejects ${issue} before cart creation or Printify writes`, async () => {
     const { candidate, id, saved } = await readyPrepared(); approvePrepared(candidate);
     const sale = runtime.profiles[0]; let overrides = {};
     if (issue === "price approval") delete sale.preparedCheckout;
@@ -2025,6 +2025,7 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     if (issue === "native import") sale.fulfillment.nativeImportUnlinked = false;
     if (issue === "manual approval") sale.fulfillment.manualApproval = false;
     if (issue === "back profile") delete sale.backVariants;
+    if (issue === "duplicate back approval") sale.backVariants = [...sale.backVariants, structuredClone(sale.backVariants[0])];
     if (issue === "back live geometry") fixture.changeProvider = p => p.variants[0].placeholders.push({ position: "back", decoration_method: "dtg", width: 899, height: 1200 });
     if (issue === "back live photo") fixture.changeTemplate = () => {};
     if (issue === "shopify price" || issue === "shopify currency") fixture.interceptFetch = url => {
@@ -2057,11 +2058,19 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(fixture.orders.length, 0);
   });
 
-  for (const issue of ["missing back file", "changed back file", "revoked price", "changed source", "changed preparation", "missing preparation property", "changed preparation hash", "duplicate preparation hash", "unknown back property", "changed prepared draft"]) test(`paid prepared order holds ${issue} without creating an order`, async () => {
+  for (const issue of ["missing back file", "changed back file", "ambiguous back geometry", "revoked price", "changed source", "changed preparation", "missing preparation property", "changed preparation hash", "duplicate preparation hash", "unknown back property", "changed prepared draft"]) test(`paid prepared order holds ${issue} without creating an order`, async () => {
     const { candidate, id, saved } = await readyPrepared(); approvePrepared(candidate);
     const snapshot = await preparedSnapshot(id), order = paidOrder(snapshot);
     if (issue === "missing back file") fixture.bucket.objects.delete(saved.sides[1].file.key);
     if (issue === "changed back file") fixture.bucket.objects.get(saved.sides[1].file.key).bytes[40]++;
+    if (issue === "ambiguous back geometry") {
+      const readProvider = fixture.changeProvider;
+      fixture.changeProvider = response => {
+        readProvider(response);
+        const back = response.variants[0].placeholders.find(area => area.position === "back");
+        response.variants[0].placeholders.push({ ...back, height: back.height + 1 });
+      };
+    }
     if (issue === "revoked price") delete runtime.profiles[0].preparedCheckout;
     if (issue === "changed source") fixture.db.sqlite.prepare("UPDATE cappatex_designs SET artwork_width=241 WHERE id=?").run(saved.sides[1].designId);
     if (issue === "changed preparation") {
