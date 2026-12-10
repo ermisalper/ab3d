@@ -1,4 +1,4 @@
-import type { ShopifyCatalogProduct, ShopifyCatalogVariant, ShopifyCollectionCatalog } from "../shopify-catalog";
+import type { ShopifyCatalogProduct, ShopifyCatalogVariant } from "../shopify-catalog";
 
 /**
  * Fertige CAPPATEX-Artikel für die eigene Produktseite.
@@ -9,16 +9,6 @@ import type { ShopifyCatalogProduct, ShopifyCatalogVariant, ShopifyCollectionCat
 /** Interner Pfad der Produktseite. Auf einer eigenen CAPPATEX-Domain entfällt `/cappatex` (app/brand-routing.ts). */
 export function finishedProductPath(handle: string) {
   return `/cappatex/kollektion/${encodeURIComponent(handle)}`;
-}
-
-/**
- * Blanko-Produkte für „Selbst gestalten“ stehen in Shopify teilweise auch in der Sammlung `cappatex`.
- * Sie sind keine fertigen Artikel und erscheinen deshalb nie in der fertigen Kollektion,
- * auch nicht, wenn sie in Shopify aktiv geschaltet werden.
- */
-export function finishedCappatexProducts(finished: ShopifyCollectionCatalog | null, blanks: ShopifyCollectionCatalog | null) {
-  const blankHandles = new Set((blanks?.products || []).map(product => product.handle));
-  return (finished?.products || []).filter(product => !blankHandles.has(product.handle));
 }
 
 const OPTION_LABELS: Array<[RegExp, string]> = [

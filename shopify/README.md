@@ -62,9 +62,10 @@ umgeleitet.
 
 ## Reihenfolge (🔒 jeder Schritt mit Betreiberfreigabe)
 
-1. **Codex K-9 erledigt:** Unsere Checkout-Routen akzeptieren die Checkout-Subdomain.
-   Heute akzeptieren sie nur `*.myshopify.com`. Mit einer primären eigenen Domain würden alle
-   Checkouts sicher abbrechen. Siehe `docs/CODEX-AUFTRAG-2026-12-08-3.md`.
+1. **K-9 ist in `main`:** Die drei Checkout-Routen akzeptieren den konfigurierten
+   `*.myshopify.com`-Shophost und optional genau den bestätigten Host aus
+   `SHOPIFY_CHECKOUT_DOMAIN`. Der eigene Host ist bis zur Einrichtung leer.
+   Vor der Umstellung beide Marken und die Tokenkäufe auf dem tatsächlichen Host abnehmen.
 2. Domains gekauft (B-05) und am Hosting verbunden. Die Frontends sind öffentlich
    erreichbar (B-01, K-4).
 3. In Shopify: Subdomain `checkout.<domain>` verbinden, Ziel „Online Store“, Typ „Primär“.
@@ -84,8 +85,14 @@ umgeleitet.
 Rechtstexte: Die Shopify-Richtlinien (Einstellungen → Richtlinien) erscheinen im Checkout.
 Sie müssen inhaltlich zu `/recht` beider Marken passen (B-07). Betreiberangaben nicht erfinden.
 
-Kundenkonten: Verwende die **neuen Kundenkonten** von Shopify (gehostet von Shopify). Für
-die alten, klassischen Kundenkonten-Seiten enthält dieses Theme keine Vorlagen.
+Kundenkonten: Der gemeinsame Shop verwendet die neuen Shopify-Kundenkonten.
+Der optionale Shopify-Login in unseren Frontends leitet zum gehosteten
+Shopify-Login und zur ursprünglichen Marke zurück. Er bleibt bis zur Abnahme
+des gemeinsamen Clients, beider Rücksprungadressen und des E-Mail-Nachweises aus.
+Wenn Kundinnen und Kunden Shopify erst an der Kasse sehen sollen, führt der
+bereits vorbereitete direkte E-Mail-Code-Login durch unsere Frontends.
+[Backendvertrag für Shopify-Kundenkonten](../docs/CUSTOMER-AUTH-CONTRACT.md)
+[Direkter E-Mail-Code-Login](../docs/EMAIL-CODE-LOGIN-CONTRACT.md)
 
 Gemeinsame Warenkörbe: Produkte, die über den Checkout verkauft werden, müssen auch im
 Vertriebskanal „Online Store“ veröffentlicht sein (Shopify-Vorgabe).

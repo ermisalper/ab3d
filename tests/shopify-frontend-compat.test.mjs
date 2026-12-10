@@ -8,7 +8,7 @@ import { closeHarness, MemoryStorage, mount } from "./helpers/component-dom.mjs"
 // CAPPATEX Printify "Size"/"Color", "Surface" on phone cases, "One size" caps, colour-dependent hoodie prices,
 // and blank products that sit in both the "cappatex" and the "cappatex-selbst-gestalten" collection.
 // IDs, SKUs, handles and prices here are invented fixtures, never production data. No network is used.
-const { fetchShopifyCollection, SHOPIFY_COLLECTIONS } = await import("../app/shopify-catalog.ts");
+const { fetchCappatexFinishedCollection, fetchShopifyCollection, SHOPIFY_COLLECTIONS } = await import("../app/shopify-catalog.ts");
 const finished = await import("../app/cappatex/finished-products.ts");
 const { default: FinishedCollection } = await import("../app/cappatex/finished-collection.tsx");
 const { default: FinishedProductDetail } = await import("../app/cappatex/kollektion/[handle]/finished-product-detail.tsx");
@@ -43,11 +43,11 @@ const hoodie = product("fixture-hoodie", "Fixture Hoodie", "Hoodie", "Fleece-lin
 const blank = product("fixture-blanko-tanktop", "Fixture Blanko Tanktop", "Tank Top", "Blank for the studio.",
   ["S", "M"].map(size => variant([["Size", size], ["Color", "White"]], "31.72")));
 
-function storefront(responses) {
-  process.env.SHOPIFY_STORE_DOMAIN = "compat-fixture.myshopify.com";
+function storefront(responses, shopDomain = "compat-fixture.myshopify.com") {
+  process.env.SHOPIFY_STORE_DOMAIN = shopDomain;
   globalThis.fetch = async (input, init = {}) => {
     const url = new URL(input);
-    assert.equal(url.origin, "https://compat-fixture.myshopify.com", "No live network is allowed");
+    assert.equal(url.origin, `https://${shopDomain}`, "No live network is allowed");
     const { variables } = JSON.parse(init.body);
     const response = responses[variables.handle];
     assert.ok(response, `Unexpected collection ${variables.handle}`);
@@ -73,10 +73,8 @@ test("CAPPATEX options beyond size and colour stay selectable and blanks never c
     [SHOPIFY_COLLECTIONS.cappatex]: collection(SHOPIFY_COLLECTIONS.cappatex, [phoneCase, cap, hoodie, blank]),
     [SHOPIFY_COLLECTIONS.cappatexBlanks]: collection(SHOPIFY_COLLECTIONS.cappatexBlanks, [blank]),
   });
-  const [catalog, blanks] = await Promise.all([fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatex), fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatexBlanks)]);
-  const products = finished.finishedCappatexProducts(catalog, blanks);
+  const { products } = await fetchCappatexFinishedCollection();
   assert.deepEqual(products.map(entry => entry.handle), ["fixture-phone-case", "fixture-cap", "fixture-hoodie"]);
-  assert.equal(finished.finishedCappatexProducts(catalog, null).length, 4, "Without the blank collection nothing is guessed away");
 
   const [caseProduct, capProduct, hoodieProduct] = products;
   // The size/colour model alone would show two identical "iPhone 16 / Standard" variants.
@@ -98,6 +96,48 @@ test("CAPPATEX options beyond size and colour stay selectable and blanks never c
   assert.equal(finished.optionValueExists(hoodieProduct, { Color: "Red", Size: "M" }, "Size", "S"), false);
   assert.equal(finished.optionLabel("Paper"), "Papier");
   assert.equal(finished.optionLabel("Material"), "Material");
+});
+
+test("the public catalog filters blank product IDs and rejects an unconfirmed blank collection", async () => {
+  const { GET } = await import("../app/api/shopify/catalog/route.ts");
+  const getCatalog = collectionName => GET(new Request(`https://offline.example.test/api/shopify/catalog?collection=${collectionName}`));
+  const responses = {
+    [SHOPIFY_COLLECTIONS.ab3d]: collection(SHOPIFY_COLLECTIONS.ab3d, [ab3dVase]),
+    [SHOPIFY_COLLECTIONS.cappatex]: collection(SHOPIFY_COLLECTIONS.cappatex, [phoneCase, blank]),
+    [SHOPIFY_COLLECTIONS.cappatexBlanks]: collection(SHOPIFY_COLLECTIONS.cappatexBlanks, [{ ...blank, handle: "fixture-blank-renamed" }]),
+  };
+  storefront(responses);
+  const ready = await getCatalog("all");
+  assert.equal(ready.status, 200);
+  const { collections } = await ready.json();
+  assert.deepEqual(collections.ab3d.products.map(entry => entry.handle), [ab3dVase.handle]);
+  assert.deepEqual(collections.cappatex.products.map(entry => entry.handle), [phoneCase.handle]);
+
+  for (const invalid of [
+    { data: { collection: null } },
+    collection(SHOPIFY_COLLECTIONS.cappatex, []),
+    collection(SHOPIFY_COLLECTIONS.cappatexBlanks, [{ ...blank, variants: { ...blank.variants, pageInfo: undefined } }]),
+  ]) {
+    responses[SHOPIFY_COLLECTIONS.cappatexBlanks] = invalid;
+    const unavailable = await getCatalog("cappatex");
+    assert.equal(unavailable.status, 502);
+    assert.equal(unavailable.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual((await unavailable.json()).collections, {});
+  }
+  assert.equal((await getCatalog("ab3d")).status, 200);
+});
+
+test("the connected shop keeps confirmed finished articles visible while the blank collection is unpublished", async () => {
+  const finishedOnShop = { ...phoneCase, id: "gid://shopify/Product/15245710688630" };
+  const responses = {
+    [SHOPIFY_COLLECTIONS.cappatex]: collection(SHOPIFY_COLLECTIONS.cappatex, [finishedOnShop, blank]),
+    [SHOPIFY_COLLECTIONS.cappatexBlanks]: { data: { collection: null } },
+  };
+  storefront(responses, "1hagfh-b0.myshopify.com");
+  assert.deepEqual((await fetchCappatexFinishedCollection()).products.map(entry => entry.handle), [phoneCase.handle]);
+
+  responses[SHOPIFY_COLLECTIONS.cappatexBlanks] = collection(SHOPIFY_COLLECTIONS.cappatexBlanks, [finishedOnShop]);
+  assert.deepEqual((await fetchCappatexFinishedCollection()).products, []);
 });
 
 test("finished CAPPATEX articles open in the CAPPATEX frontend, never in the Shopify online store", async () => {
