@@ -1,5 +1,6 @@
 import { getChatGPTUser } from "../../chatgpt-auth";
 import { shopifyStorefrontConfig } from "../../shopify-catalog";
+import { shopifyCheckoutHosts } from "../../shopify-checkout-config";
 import { TOKEN_PACKS, TOKEN_PURCHASE_UNAVAILABLE, type TokenPurchaseCatalogue } from "../../token-packs";
 import { tokenPurchaseRelease, tokenPurchasesEnabled } from "../../token-purchase";
 import { tokenPurchaseHistory } from "../../../db/token-purchases";
@@ -12,6 +13,7 @@ export async function GET() {
   try {
     const { domain } = shopifyStorefrontConfig(), enabled = tokenPurchasesEnabled(domain);
     const result: TokenPurchaseCatalogue = {
+      checkoutHosts: shopifyCheckoutHosts(domain),
       packs: TOKEN_PACKS.map(pack => ({ ...pack, available: enabled && Boolean(tokenPurchaseRelease(pack.id, domain)) })),
       enabled, message: enabled ? "Einmal kaufen. Nach bestätigter Zahlung werden die Tokens deinem Konto gutgeschrieben." : TOKEN_PURCHASE_UNAVAILABLE,
       purchases: await tokenPurchaseHistory(user.email),

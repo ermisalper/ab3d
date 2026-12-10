@@ -310,8 +310,8 @@ test("AB3D remains the storefront while Shopify handles payment checkout", async
   assert.match(checkout, /LEGAL_TERMS_VERSION/);
   assert.match(checkout, /AB3D_COLOR/);
   assert.match(checkout, /variant_unavailable/);
-  assert.match(checkout, /checkoutUrl\.protocol !== "https:"/);
-  assert.match(checkout, /checkoutUrl\.hostname\.toLowerCase\(\) !== domain/);
+  assert.match(checkout, /validatedShopifyCheckoutUrl\(cart\.checkoutUrl, shopifyCheckoutHosts\(domain\)\)/);
+  assert.match(cappatexCheckout, /validatedShopifyCheckoutUrl\(cart\.checkoutUrl, shopifyCheckoutHosts\(shopifyStorefrontConfig\(\)\.domain\)\)/);
   assert.match(checkout, /AB3D_CHECKOUT_SESSION/);
   assert.match(checkout, /INSERT INTO checkout_sessions/);
   assert.match(products, /productVariant/);

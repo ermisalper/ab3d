@@ -13,7 +13,7 @@ const { emptyProductionOffer, calculateProductionOffer, productionOfferSheet } =
 const { default: CappatexOperations } = await import("../app/cappatex/betrieb/operations.tsx");
 const owner = "operator@example.test";
 const packId = "tokens-5";
-const enabledCatalog = () => ({ enabled: true, message: "Synthetic catalogue", packs: [{ ...TOKEN_PACKS[0], available: true }], purchases: [] });
+const enabledCatalog = () => ({ enabled: true, message: "Synthetic catalogue", checkoutHosts: ["1hagfh-b0.myshopify.com"], packs: [{ ...TOKEN_PACKS[0], available: true }], purchases: [] });
 const pendingSelection = { packId, country: "CH", requestId: "c6560f12-47b3-46d9-bb96-e1f0493570aa" };
 async function checkoutKey(email = owner) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));

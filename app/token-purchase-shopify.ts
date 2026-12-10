@@ -1,4 +1,6 @@
 import { shopifyStorefrontRequest } from "./shopify-catalog";
+import { shopifyCheckoutHosts } from "./shopify-checkout-config";
+import { validatedShopifyCheckoutUrl } from "./shopify-checkout-url";
 import { ACCOUNT_LEGAL_BRAND, legalCartAttributes, legalLinks } from "./legal-links";
 import { tokenAttributes, tokenMoneyCents, type TokenPurchaseSnapshot } from "./token-purchase";
 
@@ -59,12 +61,7 @@ type Cart = { id?: string; checkoutUrl?: string; totalQuantity?: number; attribu
     merchandise?: { id?: string; sku?: string; requiresShipping?: boolean; requiresComponents?: boolean } }> } };
 
 export function safeTokenCheckoutUrl(value: unknown, domain: string) {
-  if (typeof value !== "string" || value.length > 2048) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname === domain && !url.username && !url.password && !url.port
-      && /^\/(?:cart|checkouts)(?:\/|$)/.test(url.pathname) && !url.hash ? url.toString() : null;
-  } catch { return null; }
+  return validatedShopifyCheckoutUrl(value, shopifyCheckoutHosts(domain));
 }
 
 export async function createTokenCart(snapshot: TokenPurchaseSnapshot, hash: string) {

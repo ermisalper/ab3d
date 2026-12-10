@@ -69,7 +69,7 @@ class D1 {
     } catch (error) { this.db.exec("ROLLBACK"); throw error; }
   }
 }
-const envNames = ["TOKEN_PURCHASES_ENABLED", "SHOPIFY_WEBHOOK_SECRET", "SHOPIFY_STORE_DOMAIN", "AB3D_UNLIMITED_EMAILS", "SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
+const envNames = ["TOKEN_PURCHASES_ENABLED", "SHOPIFY_WEBHOOK_SECRET", "SHOPIFY_STORE_DOMAIN", "AB3D_UNLIMITED_EMAILS", "SHOPIFY_STOREFRONT_ACCESS_TOKEN", "SHOPIFY_CHECKOUT_DOMAIN"];
 const previousEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
 const priorFetch = globalThis.fetch;
 let db, calls, variantMutation, cartMutation, cartMode;
@@ -78,6 +78,7 @@ beforeEach(() => {
   db = new D1(); runtime.env.DB = db; runtime.actor = actor; calls = []; variantMutation = null; cartMutation = null; cartMode = "ok";
   process.env.TOKEN_PURCHASES_ENABLED = "true"; process.env.SHOPIFY_WEBHOOK_SECRET = secret; process.env.SHOPIFY_STORE_DOMAIN = domain;
   process.env.AB3D_UNLIMITED_EMAILS = ""; delete process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
+  delete process.env.SHOPIFY_CHECKOUT_DOMAIN;
   runtime.releases.splice(0, runtime.releases.length, ...TOKEN_PACKS.map((pack, index) => ({
     packId: pack.id, version: "offline-v1", shopDomain: domain, variantId: `gid://shopify/ProductVariant/${1001 + index}`,
     sku: `OFFLINE-${pack.id}`, countries: ["CH", "LI"], digital: true, taxInclusive: true,
@@ -174,6 +175,24 @@ test("closed gates never mutate any table or contact Shopify, including for forg
     assert.equal(response.status, 503); assert.equal((await response.json()).code, "not_ready");
     assert.equal(db.writes, 0); assert.equal(calls.length, 0); assert.equal(rows().length, 0); assert.equal(balance(), 4);
   }
+});
+
+test("token purchase advertises, confirms and reuses the exact custom checkout host", async () => {
+  const host = "checkout.example.test";
+  const url = `https://${host}/cart/c/offline`;
+  process.env.SHOPIFY_CHECKOUT_DOMAIN = host;
+  assert.deepEqual((await (await GET()).json()).checkoutHosts, [domain, host]);
+  cartMutation = cart => { cart.checkoutUrl = url; };
+  const input = body();
+  const response = await checkout(input);
+  assert.equal(response.status, 200, await response.clone().text());
+  assert.equal((await response.json()).checkoutUrl, url);
+  const count = calls.length;
+  assert.equal((await (await checkout(input)).json()).checkoutUrl, url);
+  assert.equal(calls.length, count);
+  delete process.env.SHOPIFY_CHECKOUT_DOMAIN;
+  assert.equal((await checkout(input)).status, 409);
+  assert.equal(calls.length, count);
 });
 
 test("authentication, strict same-origin and bounded streams precede checkout effects", async () => {

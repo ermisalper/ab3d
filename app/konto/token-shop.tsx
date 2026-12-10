@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TOKEN_PACKS } from "../token-packs";
 import { ACCOUNT_LEGAL_BRAND, legalLinks } from "../legal-links";
+import { isShopifyCheckoutHostname, validatedShopifyCheckoutUrl } from "../shopify-checkout-url";
 
 type Purchase = { id: string; requestId: string; packId: string; tokens: number; priceCents: number; currency: string; status: string; createdAt: number };
-type Catalog = { enabled: boolean; message: string; packs: Array<{ id: string; available: boolean }>; purchases: Purchase[] };
+type Catalog = { checkoutHosts: string[]; enabled: boolean; message: string; packs: Array<{ id: string; available: boolean }>; purchases: Purchase[] };
 type Selection = { packId: string; country: "CH" | "LI"; requestId: string };
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const HISTORY_UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
@@ -15,6 +16,8 @@ const uncertain = "Der Checkout konnte nicht bestätigt werden. Bitte den Status
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 function catalogue(value: unknown): Catalog {
   if (!record(value) || typeof value.enabled !== "boolean" || typeof value.message !== "string" || value.message.length > 1000
+    || !Array.isArray(value.checkoutHosts) || value.checkoutHosts.length < 1 || value.checkoutHosts.length > 2
+    || !value.checkoutHosts.every(isShopifyCheckoutHostname) || new Set(value.checkoutHosts).size !== value.checkoutHosts.length
     || !Array.isArray(value.packs) || value.packs.length > TOKEN_PACKS.length || !Array.isArray(value.purchases) || value.purchases.length > 100
     || !value.packs.every(pack => record(pack) && TOKEN_PACKS.some(known => known.id === pack.id) && typeof pack.available === "boolean")
     || new Set(value.packs.map(pack => pack.id)).size !== value.packs.length
@@ -145,9 +148,9 @@ function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshB
       }
       if (response.status !== 200 || !record(data) || typeof data.purchaseId !== "string" || !/^TP-[a-f0-9]{32}$/.test(data.purchaseId)
         || typeof data.checkoutUrl !== "string") throw new Error("Kein bestätigter Checkout-Link verfügbar. Bitte den Status prüfen.");
-      const url = new URL(data.checkoutUrl);
-      if (url.protocol !== "https:" || !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(url.hostname) || url.username || url.password) throw new Error("Der Checkout-Link konnte nicht bestätigt werden.");
-      window.location.assign(url.toString());
+      const url = validatedShopifyCheckoutUrl(data.checkoutUrl, catalog.checkoutHosts);
+      if (!url) throw new Error("Der Checkout-Link konnte nicht bestätigt werden.");
+      window.location.assign(url);
     } catch (caught) { if (!abort.signal.aborted) setError(failureMessage(caught, uncertain)); }
     finally { busyRef.current = false; if (!abort.signal.aborted) setBusy(false); }
   }

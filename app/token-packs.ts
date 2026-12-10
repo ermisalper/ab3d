@@ -21,6 +21,7 @@ export type TokenPurchaseHistoryItem = {
 };
 
 export type TokenPurchaseCatalogue = {
+  checkoutHosts: string[];
   packs: Array<TokenPack & { available: boolean }>;
   enabled: boolean;
   message: string;

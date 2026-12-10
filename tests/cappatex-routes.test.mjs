@@ -2109,6 +2109,22 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(fixture.db.sqlite.prepare("SELECT state FROM cappatex_snapshots").get().state, "prepared");
   });
 
+  test("CAPPATEX checkout accepts a separately configured exact host", async () => {
+    const prior = process.env.SHOPIFY_CHECKOUT_DOMAIN;
+    process.env.SHOPIFY_CHECKOUT_DOMAIN = "checkout.example.test";
+    const target = "https://checkout.example.test/checkouts/offline";
+    try {
+      const design = await seedDesign();
+      fixture.changeCart = cart => { cart.checkoutUrl = target; };
+      const response = await callCheckout(design);
+      assert.equal(response.status, 200, await response.clone().text());
+      assert.equal((await response.json()).checkoutUrl, target);
+    } finally {
+      if (prior === undefined) delete process.env.SHOPIFY_CHECKOUT_DOMAIN;
+      else process.env.SHOPIFY_CHECKOUT_DOMAIN = prior;
+    }
+  });
+
   test("owned uploads survive prepare, history, detail, authenticated resume and idempotent copy without changing the original", async () => {
     const { GET: listPreparations } = await import("../app/api/cappatex/preparations/route.ts");
     const { ownedMotif, preparationDesignIds, resumePreparation } = await import("../app/cappatex-resume.ts");

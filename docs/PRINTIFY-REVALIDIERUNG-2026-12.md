@@ -44,12 +44,30 @@ und Tanktop Black/M24640 bleiben gesperrt. Keine Ergänzung durch blosse Produkt
 7. Pflichtetiketten/-layer, Bestellweg/native Importtrennung und manuelle Produktion
    als eigene Nachweise erfassen. Fehlende Belege bleiben ungeprüft/blockiert.
 
-Vorhandenes Werkzeug: `scripts/audit-cappatex-catalog.mjs --verify-photos`.
-**Jetzt nicht ausgeführt.** Nach B-03 bleibt dessen feste Workspace-/Shop-/Methoden-
-Allowlist verbindlich. Es liest nur bekannte Printify-GETs und die festgelegte
-Shopify-GraphQL-Kollektionsabfrage, keine Mutationen. Es deckt nicht alle obigen
-Versand-/Admin-/Etikettennachweise ab; hierfür getrennte genehmigte Leseprüfung.
-Keinen fehlgeschlagenen Zugriff durch anderen Token, Shop oder Browser umgehen.
+Nach B-03 kann Printify unabhängig vom Shopify-Adminzugang aus dem Projektordner
+lesend geprüft werden:
+
+```powershell
+node scripts/audit-cappatex-catalog.mjs --printify-only --verify-shipping --verify-photos
+```
+
+Diese Variante erfordert den vorhandenen separaten Katalog-Lesetoken
+`PRINTIFY_CATALOG_API_TOKEN`. Sie liest die registrierten Printify-Produkte,
+Provider-Varianten, Standard-Versandprofile und Referenzfotos. Erst ein separat
+bestätigter Shopify-Lesezugriff erlaubt es, `--printify-only` wegzulassen und die
+festgelegte Storefront-Kollektionsabfrage einzubeziehen. Der datierte Bericht
+wird unter `outputs/` abgelegt. Der aktuelle Stand wurde ausschliesslich mit
+simulierten Antworten getestet.
+
+`providerShipping` zeigt je registrierter Variante explizite CH-/LI-Einträge,
+Währung und Beträge für den ersten und weiteren Artikel in den kleinsten
+Währungseinheiten. Doppelbelegung bleibt `ambiguous`, fehlende Ländernennung
+`not_explicitly_listed`, fehlende Berechtigung oder beschädigte Antwort
+`unavailable`. Ein Sammelprofil für den Rest der Welt ist kein LI-Nachweis.
+Die Provider-Antwort allein belegt weder die Zuordnung und Bestellbarkeit eines
+Shopify-Produkts noch den Kundenversandtarif. Abweichungen von Register, Etiketten,
+Foto und Produktidentität müssen separat geklärt werden. Keine automatische
+Verlängerung von Profilen und keine Mutationen.
 
 ## Pro Prüfung festhalten
 

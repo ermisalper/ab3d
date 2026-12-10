@@ -21,7 +21,7 @@ function fixture(handler, initial = account()) {
     const intercepted = await handler?.(url, init);
     if (intercepted) return intercepted;
     if (url === "/api/account" && method === "GET") return json({ account: initial });
-    if (url === "/api/token-purchases") return json({ enabled: false, message: "Synthetic token purchases disabled", packs: [], purchases: [] });
+    if (url === "/api/token-purchases") return json({ enabled: false, message: "Synthetic token purchases disabled", checkoutHosts: ["offline-shop.myshopify.com"], packs: [], purchases: [] });
     if (url === "/api/orders" || String(url).startsWith("/api/production-orders")) return json({ orders: [] });
     throw new Error(`Unexpected offline request: ${method} ${url}`);
   } };
