@@ -489,16 +489,27 @@ export default function CappatexDesigner() {
     return draftKey && designId ? { ...drafts, [draftKey]: currentDraft } : drafts;
   }
 
-  // On phones the inspector sheet slides over the sticky product photo. After a change that
-  // replaces the photo or the print area (side, colour, size, product) bring the photo back
-  // into view, but only when it is covered or off screen.
+  // After a change that replaces the photo or the print area (side, colour, size, product) bring the
+  // shown photo back into view when it is covered (phones: the inspector sheet slides over the sticky
+  // photo) or cut off by the window (desktop: after choosing in the long product list), but only when
+  // scrolling to the editor can improve that; a photo taller than the window does not make it jump.
   function revealPhoto() {
     window.requestAnimationFrame(() => {
-      const tools = productTools.current, photo = tools?.querySelector(".cappatex-blank-photo");
-      if (!tools || !photo || !window.matchMedia("(max-width: 1000px)").matches) return;
-      const rect = photo.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
-      const visible = y >= 0 && y <= window.innerHeight ? document.elementFromPoint(x, y) : null;
-      if (visible && photo.contains(visible)) return;
+      const tools = productTools.current, canvas = tools?.querySelector<HTMLElement>(".cappatex-canvas");
+      const photo = Array.from(canvas?.querySelectorAll<HTMLElement>(".cappatex-blank-photo, .cappatex-provider-photo") || [])
+        .find(item => item.getBoundingClientRect().width > 0);
+      if (!tools || !canvas || !photo) return;
+      const rect = photo.getBoundingClientRect(), x = rect.left + rect.width / 2;
+      const covered = [rect.top + 2, rect.top + rect.height / 2, rect.bottom - 2].some(y => {
+        if (y < 0 || y > window.innerHeight) return false;
+        const hit = document.elementFromPoint(x, y);
+        return !hit || !photo.contains(hit);
+      });
+      if (!covered && rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+      // Where the photo sits once the editor is scrolled to its start: below the sticky header, at the canvas's sticky top.
+      const settledTop = Math.max(parseFloat(window.getComputedStyle(tools).scrollMarginTop) || 0, parseFloat(window.getComputedStyle(canvas).top) || 0)
+        + rect.top - canvas.getBoundingClientRect().top;
+      if (!covered && Math.abs(settledTop - rect.top) < 2) return;
       tools.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     });
   }

@@ -62,7 +62,7 @@ function catalog(ids) {
   }));
 }
 const PRODUCTS = catalog(["bella-3480-tde-front", "gildan-64000-opt-front", "gildan-2400-opt-front", "poster-eu-opt-front"]);
-const proofs = new Map(), unstubbed = new Set(), blockedExternal = new Set();
+const proofs = new Map(), summaries = new Map(), unstubbed = new Set(), blockedExternal = new Set();
 let saves = 0;
 
 async function stub(route) {
@@ -91,13 +91,17 @@ async function stub(route) {
         placement: side.placement, file: { key: `private/${side.position}.png`, sha256: sha(file.bytes), width: file.width, height: file.height },
         raster: file.raster, dpi: file.dpi });
     }
-    return json(preparationSummary({ schemaVersion: 2, rendererVersion: "rgba-area-v1", id, createdAt: Date.now(), profileId: profile.id,
+    const summary = preparationSummary({ schemaVersion: 2, rendererVersion: "rgba-area-v1", id, createdAt: Date.now(), profileId: profile.id,
       profileVersion: profile.version, name: profile.name, shopId: profile.shopId, printifyProductId: profile.printifyProductId,
       blueprintId: profile.blueprintId, providerId: profile.providerId,
       variant: Object.fromEntries(["shopifyVariantId", "printifyVariantId", "sku", "color", "size"].map(key => [key, variant[key]])),
-      quantity: input.quantity, country: input.country, sides }, false), 201);
+      quantity: input.quantity, country: input.country, sides }, false);
+    summaries.set(id, summary);
+    return json(summary, 201);
   }
   const proof = url.pathname.match(/^\/api\/cappatex\/preparations\/(CPP-[a-f0-9]{32})$/);
+  // Reopening the saved state (/cappatex/vorbereitung/<id>): the same summary, checkout stays disabled.
+  if (proof && request.method() === "GET" && !url.search && summaries.has(proof[1])) return json(summaries.get(proof[1]));
   if (proof && proofs.has(`${proof[1]}:${url.searchParams.get("preview")}`))
     return route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from(proofs.get(`${proof[1]}:${url.searchParams.get("preview")}`)) });
   unstubbed.add(`${request.method()} ${url.pathname}`);
@@ -134,15 +138,19 @@ async function settleScroll(page) {
 // The editor photo must already be visible after a change; it is checked, not scrolled into view.
 async function photoVisible(page, meta) {
   await settleScroll(page);
-  const visible = await page.evaluate(() => {
-    const motif = document.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), photo = document.querySelector(".cappatex-blank-photo");
-    if (!motif || !photo) return false;
-    const rect = motif.getBoundingClientRect(), top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return Boolean(top && photo.contains(top));
+  // The whole print area (with the motif) must be inside the window and nothing may lie over its corners or centre.
+  const { ok, detail } = await page.evaluate(() => {
+    const photo = document.querySelector(".cappatex-blank-photo"), area = photo?.querySelector(".cappatex-verified-area");
+    if (!photo || !area) return { ok: false, detail: "Foto oder Druckfläche fehlt" };
+    const r = area.getBoundingClientRect(), inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+    const points = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + r.width / 2, r.top + r.height / 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2]];
+    const covered = points.filter(([x, y]) => { const hit = document.elementFromPoint(x, y); return !hit || !photo.contains(hit); }).length;
+    return { ok: inside && covered === 0, detail: !inside ? `ausserhalb des Fensters (oben ${Math.round(r.top)}, unten ${Math.round(r.bottom)}, Fensterhöhe ${innerHeight})`
+      : covered ? `${covered} von 5 Messpunkten verdeckt` : "vollständig sichtbar" };
   });
-  record({ ...meta, check: "Foto mit Motiv sichtbar (nicht verdeckt)", ok: visible, detail: visible ? "sichtbar" : "verdeckt oder ausserhalb" });
+  record({ ...meta, check: "Druckfläche mit Motiv sichtbar (nicht verdeckt)", ok, detail });
 }
-async function compareMarks(page, { container, photo, motif, sideData, placement, scale, meta, scroll = true }) {
+async function compareMarks(page, { container, photo, motif, sideData, placement, scale, meta, scroll = true, save = "" }) {
   // Measure and capture the same viewport state: a full-viewport screenshot starts exactly at
   // viewport (0, 0), so fractional element positions cannot shift the comparison.
   const element = page.locator(container).first();
@@ -163,6 +171,8 @@ async function compareMarks(page, { container, photo, motif, sideData, placement
   const toLocal = (x, y) => ({ x, y });
   const region = { left: box.motif.left - 4, top: box.motif.top - 4, right: box.motif.left + box.motif.width + 4, bottom: box.motif.top + box.motif.height + 4 };
   const marks = findMarks(shot, scale, region), { area, mockup } = sideData, raster = printRaster(area, ORIGINAL, placement);
+  // The saved screenshot is the very window image the marks were measured on: what a customer sees at that moment.
+  if (save) writeFileSync(new URL(save, OUT), shot);
   const photoScale = box.photo.width / mockup.width;
   for (const colour of MEASURED) {
     const { u, v } = markUv(colour), expectedPhoto = printPixelInPhoto(area, mockup, raster.left + u * raster.width, raster.top + v * raster.height);
@@ -212,8 +222,8 @@ try {
     if (!placementGeometry(tankL.area, ORIGINAL, front).ok) throw new Error("Test placement is not printable");
     await photoVisible(page, { ...base, source: "Editor", side: "Vorderseite", variant: "White/L" });
     await compareMarks(page, { container: ".cappatex-blank-photo", photo: ".cappatex-blank-image", motif: '[alt="Dein unverändertes Motiv in der Druckfläche"]', scroll: false,
-      sideData: tankL, placement: front, scale, meta: { ...base, source: "Editor (Browser) ↔ Server-Druckdatei", side: "Vorderseite", variant: "White/L", tolerance: 1 } });
-    await page.locator(".cappatex-product-tools").screenshot({ path: new URL(`editor-${viewport.name}-vorderseite.png`, OUT).pathname });
+      sideData: tankL, placement: front, scale, save: `editor-${viewport.name}-vorderseite.png`,
+      meta: { ...base, source: "Editor (Browser) ↔ Server-Druckdatei", side: "Vorderseite", variant: "White/L", tolerance: 1 } });
     await page.getByRole("button", { name: "Vorderseite übernehmen" }).click();
 
     // Back: own print area and photo, its own placement.
@@ -224,8 +234,8 @@ try {
     const back = await editorPlacement(page);
     await photoVisible(page, { ...base, source: "Editor nach Seitenwechsel", side: "Rückseite", variant: "White/L" });
     await compareMarks(page, { container: ".cappatex-blank-photo", photo: ".cappatex-blank-image", motif: '[alt="Dein unverändertes Motiv in der Druckfläche"]', scroll: false,
-      sideData: tankL.back, placement: back, scale, meta: { ...base, source: "Editor (Browser) ↔ Server-Druckdatei", side: "Rückseite", variant: "White/L", tolerance: 1 } });
-    await page.locator(".cappatex-product-tools").screenshot({ path: new URL(`editor-${viewport.name}-rueckseite.png`, OUT).pathname });
+      sideData: tankL.back, placement: back, scale, save: `editor-${viewport.name}-rueckseite.png`,
+      meta: { ...base, source: "Editor (Browser) ↔ Server-Druckdatei", side: "Rückseite", variant: "White/L", tolerance: 1 } });
     await page.getByRole("button", { name: "Rückseite übernehmen" }).click();
 
     // Stage 3: draft cards (same projection) and the saved server proof.
@@ -245,10 +255,26 @@ try {
         proofSelector, { timeout: 30_000 });
       await page.locator(figure).scrollIntoViewIfNeeded();
       await compareMarks(page, { container: `${figure} .cappatex-preparation-photo`, photo: `img[alt="Blanko-Produkt – ${side}"]`, motif: proofSelector,
-        sideData, placement, scale, meta: { ...base, source: "Stufe 3 gespeicherte Druckdatei-Ansicht (Server-Proof)", side, variant: "White/L", tolerance: 1.5 } });
+        sideData, placement, scale, save: `stufe3-${viewport.name}-${side === "Vorderseite" ? "vorderseite" : "rueckseite"}-gespeichert.png`,
+        meta: { ...base, source: "Stufe 3 gespeicherte Druckdatei-Ansicht (Server-Proof)", side, variant: "White/L", tolerance: 1.5 } });
     }
-    await page.locator(".cappatex-preparation-receipt").screenshot({ path: new URL(`stufe3-${viewport.name}-gespeichert.png`, OUT).pathname });
     await noOverflow(page, { ...base, source: "Stufe 3", side: "beide", variant: "White/L" });
+
+    // Reopen: the saved state on its own page (as from «Meine Gestaltungen»), compared with the same server files.
+    const reviewHref = await page.getByRole("link", { name: "Gespeicherten Stand öffnen →" }).first().getAttribute("href");
+    const review = await context.newPage();
+    review.on("pageerror", error => errors.push(`Wiederöffnen: ${error.message}`));
+    await review.goto(`${BASE}${reviewHref}`, { waitUntil: "domcontentloaded" });
+    for (const [side, placement, sideData] of [["Vorderseite", front, tankL], ["Rückseite", back, tankL.back]]) {
+      const proofSelector = `img[alt="Gespeicherte Druckdatei für die ${side}"]`, figure = `figure:has(${proofSelector})`;
+      await review.waitForFunction(selector => { const img = document.querySelector(selector); return img && getComputedStyle(img).visibility === "visible"; },
+        proofSelector, { timeout: 30_000 });
+      await compareMarks(review, { container: `${figure} .cappatex-preparation-photo`, photo: `img[alt="Blanko-Produkt – ${side}"]`, motif: proofSelector,
+        sideData, placement, scale, save: `wiederoeffnen-${viewport.name}-${side === "Vorderseite" ? "vorderseite" : "rueckseite"}.png`,
+        meta: { ...base, source: "Wiederöffnen (gespeicherter Stand) ↔ Server-Druckdatei", side, variant: "White/L", tolerance: 1.5 } });
+    }
+    await noOverflow(review, { ...base, source: "Wiederöffnen", side: "beide", variant: "White/L" });
+    await review.close();
 
     // Product switch: the T-shirt gets its own print area, a visible notice and a fitted motif.
     await page.getByRole("button", { name: "Produkt ändern" }).click();
@@ -261,9 +287,8 @@ try {
       ok: /Eigene Druckfläche für .+ Dein Motiv wurde passend und zentriert eingefügt\./.test(notice), detail: notice.replace(/Passend einfügen.*$/, "").trim() });
     await photoVisible(page, { ...base, product: tshirt.name, source: "Editor nach Produktwechsel", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}` });
     await compareMarks(page, { container: ".cappatex-blank-photo", photo: ".cappatex-blank-image", motif: '[alt="Dein unverändertes Motiv in der Druckfläche"]', scroll: false,
-      sideData: tshirtVariant, placement: await editorPlacement(page), scale,
+      sideData: tshirtVariant, placement: await editorPlacement(page), scale, save: `produktwechsel-${viewport.name}.png`,
       meta: { ...base, product: tshirt.name, source: "Editor nach Produktwechsel ↔ Server-Druckdatei", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}`, tolerance: 1 } });
-    await page.locator(".cappatex-product-tools").screenshot({ path: new URL(`produktwechsel-${viewport.name}.png`, OUT).pathname });
 
     // Worn photo: extra view without motif, explanation visible also on narrow screens.
     await page.getByRole("button", { name: "Weitere Fotos" }).click();
@@ -272,7 +297,8 @@ try {
     record({ ...base, product: tshirt.name, source: "Zusatzfoto", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}`, check: "Erklärung sichtbar, kein Motiv",
       ok: Boolean(captionBox && captionBox.height > 10) && await page.locator('.cappatex-provider-photo [alt="Dein unverändertes Motiv in der Druckfläche"]').count() === 0,
       detail: `Bildunterschrift ${captionBox ? Math.round(captionBox.height) : 0} px hoch` });
-    await page.locator(".cappatex-canvas").screenshot({ path: new URL(`zusatzfoto-${viewport.name}.png`, OUT).pathname });
+    await settleScroll(page);
+    await page.screenshot({ path: new URL(`zusatzfoto-${viewport.name}.png`, OUT).pathname });
     await noOverflow(page, { ...base, product: tshirt.name, source: "Zusatzfoto", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}` });
     record({ ...base, source: "Seite", side: "–", variant: "–", check: "Keine Skriptfehler", ok: errors.length === 0, detail: errors.join(" | ") || "keine" });
     await context.close();

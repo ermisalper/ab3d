@@ -205,6 +205,8 @@
 /* Stage 2 – Canva-style editor: large sticky canvas left, inspector right; bottom sheet on phones. */
 .cappatex-guided .cappatex-product-tools:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, .72fr); align-items: start; }
 .cappatex-guided .cappatex-canvas { position: sticky; top: 136px; display: grid; gap: 12px; min-width: 0; padding: 16px 20px 20px; background: var(--studio-surface); border-right: 1px solid var(--studio-line); }
+/* Scroll target after side/colour/size/product changes: the editor starts where the sticky canvas sticks. */
+.cappatex-guided .cappatex-product-tools { scroll-margin-top: 136px; }
 .cappatex-guided .cappatex-canvas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 44px; }
 .cappatex-guided .cappatex-canvas-bar .cappatex-view-mode { display: inline-flex; margin: 0; gap: 0; padding: 3px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; }
 .cappatex-guided .cappatex-canvas-bar .cappatex-view-mode legend,
@@ -384,9 +386,10 @@
 }
 @media (max-width: 600px) {
   .cappatex-guided .cappatex-save-step { padding: 18px 14px; }
-  .cappatex-guided .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cappatex-guided .cappatex-preparation-sides article { padding: 10px; gap: 8px; }
-  .cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓"; }
+  /* One print side per row: side by side, each photo is only about 100 px wide at 320 px and the motif cannot be checked. */
+  .cappatex-guided .cappatex-preparation-sides,
+  .cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt .cappatex-preparation-sides { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cappatex-guided .cappatex-preparation-sides article { padding: 12px; gap: 8px; }
   .cappatex-guided .cappatex-side-actions { grid-template-columns: 1fr; }
   .cappatex-guided .cappatex-preparation-summary { padding: 16px; }
 }
