@@ -26,7 +26,11 @@ function bootHeroViewer(boot: HeroBoot) {
   void import("@google/model-viewer");
 }
 
-export default function ShopExperience({ user, products, initialProductHandle = null }: { user: { displayName: string; email: string } | null; products: Product[]; initialProductHandle?: string | null }) {
+const NO_PRODUCTS: Product[] = [];
+
+/** `products: null` = the collection could not be loaded; `[]` = loaded, but nothing is published. */
+export default function ShopExperience({ user, products: delivered, initialProductHandle = null }: { user: { displayName: string; email: string } | null; products: Product[] | null; initialProductHandle?: string | null }) {
+  const products = delivered || NO_PRODUCTS, catalogUnavailable = delivered === null;
   const [filter, setFilter] = useState("Alle");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [selections, setSelections] = useState<Record<string, ProductSelection>>({});
@@ -34,6 +38,8 @@ export default function ShopExperience({ user, products, initialProductHandle = 
   const [cartStep, setCartStep] = useState<"cart" | "checkout">("cart");
   // Server und Browser erhalten denselben Wert: keine abweichende erste Darstellung.
   const [quickProduct, setQuickProduct] = useState<Product | null>(() => products.find((product) => product.handle === initialProductHandle) || null);
+  // A product link (`?produkt=`) that the delivered collection does not contain: say so instead of silently showing the start page.
+  const [missingLink, setMissingLink] = useState(() => Boolean(initialProductHandle) && !products.some((product) => product.handle === initialProductHandle));
   const [hero3dLive, setHero3dLive] = useState(false);
   const heroBoot = useRef<HeroBoot>({ booted: false, timers: [] });
   const [checkoutProblem, setCheckoutProblem] = useState<CheckoutProblem | null>(null);
@@ -289,9 +295,14 @@ export default function ShopExperience({ user, products, initialProductHandle = 
     <main id="main-content">
       <div className="scroll-progress" ref={progressRef} />
       <SiteHeader area="objects" userName={user?.displayName} cartCount={cartCount} onCartOpen={() => { setCartStep("cart"); setCartOpen(true); }} />
+      {missingLink && <div className="ab-link-notice" role="status">
+        <p>{catalogUnavailable ? "Dieser Produktlink lässt sich gerade nicht öffnen, weil die Kollektion nicht erreichbar ist. Bitte versuche es in einigen Minuten erneut."
+          : "Dieses Produkt ist gerade nicht in der Kollektion verfügbar. Die übrigen Objekte findest du in der Kollektion."}</p>
+        <button type="button" onClick={() => setMissingLink(false)}>Hinweis schliessen</button>
+      </div>}
       <ShopHero productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
       <TrustBar />
-      <ProductCollection categories={categories} filter={filter} products={shownProducts} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
+      <ProductCollection categories={categories} filter={filter} products={shownProducts} unavailable={catalogUnavailable} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
       <StudioTeaser />
       <MaterialsSection />
       <PlansSection signedIn={Boolean(user)} />

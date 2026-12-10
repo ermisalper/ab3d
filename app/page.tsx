@@ -16,5 +16,5 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
       return null;
     }),
   ]);
-  return <><StructuredData brand="ab3d" /><ShopExperience user={user ? { displayName: user.displayName, email: user.email } : null} products={catalog?.products || []} initialProductHandle={productHandle} /></>;
+  return <><StructuredData brand="ab3d" /><ShopExperience user={user ? { displayName: user.displayName, email: user.email } : null} products={catalog ? catalog.products : null} initialProductHandle={productHandle} /></>;
 }

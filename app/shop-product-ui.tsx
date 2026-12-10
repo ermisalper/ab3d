@@ -23,6 +23,8 @@ type ProductCollectionProps = {
   categories: string[];
   filter: string;
   products: Product[];
+  /** The collection could not be loaded (not the same as an empty collection). */
+  unavailable?: boolean;
   selectionFor: (product: Product) => ProductSelection;
   onFilter: (category: string) => void;
   onSelect: (product: Product, patch: Partial<ProductSelection>) => void;
@@ -30,7 +32,7 @@ type ProductCollectionProps = {
   onAdd: (product: Product) => void;
 };
 
-export function ProductCollection({ categories, filter, products, selectionFor, onFilter, onSelect, onQuickView, onAdd }: ProductCollectionProps) {
+export function ProductCollection({ categories, filter, products, unavailable = false, selectionFor, onFilter, onSelect, onQuickView, onAdd }: ProductCollectionProps) {
   return (
     <section className="collection section" id="kollektion">
       <div className="ab-section-head" data-reveal>
@@ -46,7 +48,9 @@ export function ProductCollection({ categories, filter, products, selectionFor, 
         ))}
       </div>
       <div className="product-grid">
-        {!products.length && <div className="catalog-empty" role="status"><strong>Kollektion wird synchronisiert</strong><p>Shopify liefert momentan keine veröffentlichten Produkte für diese Kollektion.</p></div>}
+        {!products.length && (unavailable
+          ? <div className="catalog-empty" role="status"><strong>Kollektion gerade nicht erreichbar</strong><p>Die Produkte konnten nicht geladen werden. Bitte versuche es in einigen Minuten erneut. Ein eigenes Objekt kannst du jederzeit im <a href="/studio">3D-Studio</a> gestalten.</p></div>
+          : <div className="catalog-empty" role="status"><strong>Kollektion wird synchronisiert</strong><p>Shopify liefert momentan keine veröffentlichten Produkte für diese Kollektion.</p></div>)}
         {products.map((product, index) => {
           const choice = selectionFor(product);
           const needsSizeChoice = product.sizes.length > 1;
