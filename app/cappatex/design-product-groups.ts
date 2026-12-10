@@ -16,6 +16,10 @@ const GROUPS: Array<ProductGroup & { match: (product: Pick<CappatexDesignProduct
   { id: "hoodie", label: "Hoodies", match: product => product.kind === "hoodie" },
   { id: "sweatshirt", label: "Pullover", match: product => product.kind === "sweatshirt" },
   { id: "poster", label: "Poster", match: product => product.kind === "accessory" && /poster/i.test(product.name) },
+  // Prepared for the candidates (wrap-around mug, phone case with camera cut-out). A group only appears once the
+  // server delivers such a product with its own measured preview; nothing here makes one designable.
+  { id: "mug", label: "Tassen", match: product => product.kind === "accessory" && /tassen?\b|\bmugs?\b/i.test(product.name) },
+  { id: "phonecase", label: "Handyhüllen", match: product => product.kind === "accessory" && /(hülle|phone case|tough case)/i.test(product.name) },
   { id: "accessory", label: "Accessoires", match: product => product.kind === "accessory" },
 ];
 
