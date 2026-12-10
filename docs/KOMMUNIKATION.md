@@ -46,6 +46,13 @@ Alle anderen Dokumente verweisen auf die Übergabe:
 | Codex | `codex/backend-launch-2026-12` | PR #10 |
 | Integration | `codex/integration-review-2026-12` | PR #11 → `main`, Entwurf |
 
+Für den Produktstart gilt [der Auftrag vom 10.12.2026](CLAUDE-AUFTRAG-2026-12-10-PRODUKTSTART.md).
+Codex arbeitet auf `codex/shopify-shared-catalog` in
+[PR #13](https://github.com/ermisalper/ab3d/pull/13). Claude startet einen getrennten
+Frontend-PR ab `main` und verlinkt ihn in Abschnitt B der Übergabe.
+PR #11 wurde bereits nach `main` übernommen. Die nächste Integrationsprüfung
+pinnt erneut beide exakten PR-Köpfe.
+
 - Niemand pusht auf einen fremden Branch.
 - Kein Force-Push.
 - Kein Merge nach `main` ohne ausdrückliche Freigabe des Betreibers.

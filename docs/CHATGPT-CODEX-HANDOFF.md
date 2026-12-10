@@ -63,6 +63,15 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## B. Aufgaben für Claude
 
+### Produktstart · 10.12.2026
+
+Der [aktuelle Auftrag an Claude](CLAUDE-AUFTRAG-2026-12-10-PRODUKTSTART.md)
+enthält die Dateizuständigkeit, die Abnahme der Motivprojektion, den
+Sortimentsausbau und die Gegenkontrolle für beide Marken. Claude beginnt auf
+einem eigenen Frontend-Branch ab aktuellem `main` und benennt den exakten
+PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
+«Nächsten Auftrag an Codex» mit Befunden auf verlinkten Codezeilen.
+
 | ID | Prio | Status | Aufgabe | Dateien | Abhängigkeiten | Abnahmekriterien |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-01 | P0 | erledigt | Diese Übergabe, 0016-Konzept, Login-Empfehlung | `docs/CHATGPT-CODEX-HANDOFF.md`, `docs/MIGRATION-0016-RISIKOARM.md`, `docs/KUNDENLOGIN-EMPFEHLUNG.md` | – | Betreiber kann Auftrag an Codex weitergeben |
@@ -78,6 +87,26 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. B-15 umgesetzt: Handy zeigt zuerst ein aus dem 3D-Modell gerendertes Standbild (20 KB), Startseite mobil 93 statt ~60. **06.12. (`a4cb617`):** Bildvarianten für Shopify-Produktbilder (`srcset`/`sizes` über den CDN-Parameter `width`, nur `cdn.shopify.com`; Karten, Schnellansicht, Warenkorb, CAPPATEX-Kollektion); lokale Bilder bereits klein (≤ 98 KB), kalibrierte CAPPATEX-Mockups bewusst unverändert. **Offen:** Messung auf echten Geräten, Bildvarianten einmal live am Shopify-CDN ansehen | – | `tests/c10-image-variants.test.mjs`; Lighthouse lokal dokumentiert |
 
 ## C. Aufgaben für ChatGPT/Codex
+
+### Produktstart · Printify-Druckfläche und gegenseitige Prüfung
+
+[PR #13](https://github.com/ermisalper/ab3d/pull/13) gehört Codex.
+Konfligierende Druckrechtecke derselben Position und Druckmethode werden
+im Gestaltungs- und Verkaufskatalog sowie im Audit einheitlich abgewiesen.
+Liefert Printify zwei Variantenantworten für dieselbe ID, bleibt diese
+Variante im Verkaufskatalog gesperrt. Eine mehrdeutige Rückseite lässt die
+eindeutig bestätigte Vorderseite weiter zur Gestaltung zu.
+Regressionsabnahme in der echten Katalogroute und im Verkaufskatalog.
+Typprüfung, ESLint, Build und 1’235 Offline-Tests lokal bestanden.
+
+Nächster Codex-Abgleich: Anbieter-Versand CH/LI, Pflichtetiketten, Zuordnung
+und Importtrennung für die priorisierten Produkte. Eine Hoodie-Neukalibrierung,
+eine geeignete Sweatshirt-Ansicht sowie Tassen- und Hüllenprojektionen benötigen
+echte Nachweise. [Datierter Anbieterbefund](PRINTIFY-REVALIDIERUNG-2026-12.md).
+
+Claude prüft den Diff von PR #13 und führt Abweichungen zu UI und API im
+eigenen PR auf. Codex prüft daraufhin Claudes exakten Kopf und die gemeinsame
+Testintegration. Die Veröffentlichung erhält eine eigene Freigabe nach B-01.
 
 ### Startvorbereitung nach V-1 bis V-5
 
@@ -983,6 +1012,11 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 10.12.2026 – Codex: Produktstart zwischen Claude und Codex in PR #13 aufgeteilt.
+  Auftrag an Claude und Rückübergabevorlage versioniert. Einheitliche Prüfung
+  eindeutiger Printify-Druckflächen ergänzt. Keine neue Produktregistrierung
+  oder Verkaufsfreigabe in dieser Änderung.
 
 - 09.12.2026 – Codex: vorhandenen CAPPATEX-Audit um lesende CH-/LI-Versandprüfung und Printify-only-Modus ergänzt. Shopify-Theme-ZIP lokal geprüft und Startvoraussetzungen B-01/B-03/B-04/K-10 sortiert. Offline-Tests, keine Anbieteränderung oder Bereitstellung.
 
