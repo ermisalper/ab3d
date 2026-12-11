@@ -105,6 +105,18 @@
 .cappatex-guided .cappatex-card-status,
 .cappatex-guided .cappatex-product-card-variant { font-size: 11px; }
 .cappatex-guided .cappatex-catalog-state { padding-inline: 24px; font-size: 12px; color: var(--muted); }
+/* Catalogue state of the product step: unreachable, confirmed empty, design-only (ordering locked) or orderable. */
+.cappatex-guided .cappatex-catalog-notice { margin: 0 0 18px; padding: 16px 24px; border: 1px solid var(--studio-line); border-left: 4px solid #6f8f7a; border-radius: 12px; background: white; }
+.cappatex-guided .cappatex-catalog-notice h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.35; color: var(--studio-ink); }
+.cappatex-guided .cappatex-catalog-notice p { margin: 0; max-width: 72ch; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.cappatex-guided .cappatex-catalog-notice .button { margin-top: 14px; }
+.cappatex-guided .cappatex-catalog-notice small { display: block; margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.cappatex-guided .cappatex-catalog-notice .text-link { display: inline-block; margin-top: 10px; }
+.cappatex-guided .cappatex-catalog-notice[data-catalog-state="unavailable"] { border-left-color: var(--studio-copper); background: #fdf6f2; }
+.cappatex-guided .cappatex-catalog-notice[data-catalog-state="empty"] { border-left-color: #8b938c; background: var(--studio-surface); }
+.cappatex-guided .cappatex-catalog-notice[data-catalog-state="design-only"] { border-left-color: #c58a3c; }
+.cappatex-guided .cappatex-catalog-notice[data-catalog-state="loading"],
+.cappatex-guided .cappatex-catalog-notice[data-catalog-state="orderable"] { padding-block: 10px; }
 .cappatex-guided .cappatex-blocked-products { padding-top: 8px; border-top: 1px solid var(--studio-line); }
 .cappatex-guided .cappatex-blocked-products > h3,
 .cappatex-guided .cappatex-blocked-products > p { margin: 12px 20px; }
@@ -182,6 +194,8 @@
   .cappatex-guided .cappatex-comparison > summary { padding: 14px 16px; gap: 12px; }
   .cappatex-guided .cappatex-comparison summary b { font-size: 18px; }
   .cappatex-guided .cappatex-picker-action { font-size: 11px; flex-basis: 78px; }
+  .cappatex-guided .cappatex-catalog-notice { padding: 14px 16px; }
+  .cappatex-guided .cappatex-catalog-notice .button { width: 100%; }
   .cappatex-guided .cappatex-comparison .cappatex-products { grid-template-columns: repeat(2,minmax(0,1fr)); padding-inline: 12px; }
   .cappatex-guided .cappatex-variant-fields { padding: 18px 16px 0; gap: 10px; }
   .cappatex-guided .cappatex-preview-head { padding: 20px 16px; }

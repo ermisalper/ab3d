@@ -40,10 +40,14 @@ export function deliveredGroups(products: Array<Pick<CappatexDesignProduct, "kin
   return [...counts.values()].sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
 }
 
-/** «ansehbar», «gestaltbar», «bestellbar» strictly from the server response. */
-export function designProductStatus(product: Pick<CappatexDesignProduct, "purchaseReady" | "variants">): ProductStatus {
+/**
+ * «ansehbar», «gestaltbar», «bestellbar» strictly from the server response. «Bestellbar» needs an available variant,
+ * the product's purchaseReady and the catalogue's checkoutEnabled. It only labels the product; whether a checkout
+ * opens is decided by the server-checked preparation, never by this status.
+ */
+export function designProductStatus(product: Pick<CappatexDesignProduct, "purchaseReady" | "variants">, checkoutEnabled: boolean): ProductStatus {
   const designable = product.variants.some(variant => variant.available === true);
-  return { viewable: true, designable, orderable: designable && product.purchaseReady === true };
+  return { viewable: true, designable, orderable: designable && product.purchaseReady === true && checkoutEnabled === true };
 }
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];

@@ -42,9 +42,11 @@ test("only groups the server delivered appear, in a stable order with counts", (
 
 test("viewable, designable and orderable strictly follow the server answer", () => {
   const tank = registry("bella-3480-tde-front");
-  assert.deepEqual(designProductStatus(delivered(tank)), { viewable: true, designable: true, orderable: false });
-  assert.deepEqual(designProductStatus(delivered(tank, { purchaseReady: true })), { viewable: true, designable: true, orderable: true });
-  assert.deepEqual(designProductStatus(delivered(tank, { available: () => false, purchaseReady: true })), { viewable: true, designable: false, orderable: false },
+  assert.deepEqual(designProductStatus(delivered(tank), true), { viewable: true, designable: true, orderable: false });
+  assert.deepEqual(designProductStatus(delivered(tank, { purchaseReady: true }), true), { viewable: true, designable: true, orderable: true });
+  assert.deepEqual(designProductStatus(delivered(tank, { purchaseReady: true }), false), { viewable: true, designable: true, orderable: false },
+    "A purchase-ready product is not orderable while the catalogue reports checkoutEnabled false");
+  assert.deepEqual(designProductStatus(delivered(tank, { available: () => false, purchaseReady: true }), true), { viewable: true, designable: false, orderable: false },
     "Without an available variant nothing is designable or orderable, whatever purchaseReady says");
 });
 
