@@ -120,6 +120,28 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
    Der versandfähige Leseaudit erfordert ein separat konfiguriertes
    Lesetoken-Feld. Produktionsfreigabe bleibt die bestätigte manuelle
    Einstellung. Neuer E2E-Nachweis erst nach Freigabe.
+9. **Gemeinsame Integrationsprüfung:** PR #13 `38f7518` und PR #14
+   `d1a9cc4` auf `codex/produktstart-merge-check-2026-12-11` in `028659e`
+   zusammengeführt. Der einzige Konflikt betraf die Deklaration von
+   `finishedProducts` in `CappatexStudio`. Claudes Deklaration und der
+   aufrufende Codex-Seitenlader verwenden beide `null` für einen Ausfall.
+   - **Lokal:** `pnpm check` mit Node 24.24.0 und pnpm 11.9.0 bestand
+     TypeScript, ESLint, Produktionsbuild und 1263/1263 Tests. Keine übersprungen.
+   - **Browser:** Auf dem Produktionsbuild mit lokaler D1/R2 und synthetischen
+     Shopdaten bestand CAPPATEX 111/111 Prüfungen bei 320, 390 und 1440 px.
+     Vorder-/Rückseite, Produktwechsel, Zusatzfoto und Wiederöffnen geprüft.
+     Maximale Abweichung zwischen Vorschau und Druckdatei 0,73 CSS-Pixel.
+     AB3D bestand 123/123 Prüfungen bei denselben Breiten, inklusive
+     Produkt-Direktlink, Navigation und 3D-Studio. Der einzige ungestubbte
+     API-Aufruf war der lokale Lesezugriff `GET /api/creations`.
+     Commit `0918140` behebt die Windows-Pfade der beiden Screenshot-Tests.
+   - **GitHub CI:** [PR #13 auf `38f7518`](https://github.com/ermisalper/ab3d/actions/runs/48830690968)
+     und [PR #14 auf `d1a9cc4`](https://github.com/ermisalper/ab3d/actions/runs/48678868876)
+     bestanden den Workflow auf den jeweiligen exakten PR-Köpfen.
+   - **Weiter offen:** Shopify-Blankos, CH/LI-Versand, Pflichtetiketten und
+     Bestellimport vor Verkauf belegen. Für eine Bereitstellung braucht es
+     B-01 mit vollständiger D1/R2-Sicherung und geprüftem Restore sowie
+     die ausdrückliche Freigabe des Betreibers.
 
 ### Produktstart · Printify-Druckfläche und gegenseitige Prüfung
 
