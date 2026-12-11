@@ -1,6 +1,7 @@
 import { CAPPATEX_DESIGN_PROFILES } from "./cappatex-design-profiles";
 import { generationAccess } from "./cappatex-generation-access";
 import { profileGeometryIsVerified, providerPrintAreaMatches, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
+import { verifiedCatalog } from "./cappatex-verified-catalog";
 
 export type DesignProfile = Omit<PrintProfile, "fulfillment"> & {
   backVariants?: Array<ProfileVariant>;
@@ -33,12 +34,48 @@ type ProviderProduct = { id: string; blueprint_id: number; print_provider_id: nu
   variants?: Array<{ id: number; sku: string; is_enabled: boolean; is_available: boolean }>;
   images?: Array<{ src: string; position: string; variant_ids: number[] }> };
 
-/** A private, read-only design catalog; never used by the checkout validator. */
+export function preparationAudience(email: string) {
+  if (generationAccess(email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed) return "owner";
+  return process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED === "true" ? "customer" : null;
+}
+
+export function samePrintVariant(a: ProfileVariant, b: ProfileVariant) {
+  return a.shopifyVariantId === b.shopifyVariantId && a.printifyVariantId === b.printifyVariantId
+    && a.sku === b.sku && a.color === b.color && a.size === b.size
+    && JSON.stringify(a.area) === JSON.stringify(b.area) && JSON.stringify(a.mockup) === JSON.stringify(b.mockup);
+}
+
+/** Keep the owner-only catalog separate from the customer preparation pilot. */
 export async function designCatalog(email: string): Promise<CappatexDesignProduct[]> {
-  if (!generationAccess(email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed) return [];
+  return preparationAudience(email) === "owner" ? readDesignProfiles(CAPPATEX_DESIGN_PROFILES) : [];
+}
+
+/** Only inspect products and sides that also passed current sales-catalog verification. */
+export async function customerDesignCatalog(email: string, sales?: Awaited<ReturnType<typeof verifiedCatalog>>) {
+  if (preparationAudience(email) !== "customer") return [];
+  const approved = sales ?? await verifiedCatalog();
+  const scoped = CAPPATEX_DESIGN_PROFILES.flatMap(design => {
+    const matches = approved.filter(({ profile }) => profile.id === design.id && profile.version === design.version
+      && profile.shopId === design.shopId && profile.printifyProductId === design.printifyProductId
+      && profile.shopifyProductId === design.shopifyProductId && profile.blueprintId === design.blueprintId
+      && profile.providerId === design.providerId);
+    if (matches.length !== 1) return [];
+    const sale = matches[0];
+    const variants = design.variants.filter(candidate => sale.variants.some(variant => samePrintVariant(candidate, variant)));
+    if (!variants.length) return [];
+    const backVariants = design.backVariants?.filter(candidate => {
+      const approvedBacks = sale.profile.backVariants?.filter(back => back.shopifyVariantId === candidate.shopifyVariantId);
+      return approvedBacks?.length === 1 && samePrintVariant(candidate, approvedBacks[0]);
+    });
+    return [{ ...design, variants, backVariants }];
+  });
+  return readDesignProfiles(scoped);
+}
+
+async function readDesignProfiles(registered: readonly DesignProfile[]): Promise<CappatexDesignProduct[]> {
   const shopId = process.env.PRINTIFY_SHOP_ID?.trim() || "";
   const token = process.env.PRINTIFY_CATALOG_API_TOKEN?.trim() || process.env.PRINTIFY_API_TOKEN?.trim();
-  const profiles = CAPPATEX_DESIGN_PROFILES.filter(profile => profileGeometryIsVerified(profile, shopId));
+  const profiles = registered.filter(profile => profileGeometryIsVerified(profile, shopId));
   if (!token || !profiles.length) return [];
   // Required by https://developers.printify.com/#authentication, also on Worker fetch.
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "AB3D-CAPPATEX/1.0" };

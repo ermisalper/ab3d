@@ -1,7 +1,6 @@
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../../../chatgpt-auth";
-import { generationAccess } from "../../../cappatex-generation-access";
-import { designCatalog } from "../../../cappatex-design-catalog";
+import { customerDesignCatalog, designCatalog, preparationAudience } from "../../../cappatex-design-catalog";
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { placementGeometry } from "../../../cappatex-print-profile";
 import { boundedBody } from "../../../cappatex-upload";
@@ -65,7 +64,8 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin) return fail(403, "invalid_origin", "Unzulässige Anfrage.");
   const user = await getChatGPTUser();
   if (!user) return fail(401, "sign_in_required", "Bitte melde dich an.");
-  if (!generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed)
+  const audience = preparationAudience(user.email);
+  if (!audience)
     return fail(403, "preparation_not_allowed", "Die Druckvorbereitung ist derzeit für das Testkonto freigegeben.");
   let input: ReturnType<typeof preparationInput>;
   try { input = preparationInput(JSON.parse(new TextDecoder().decode(await boundedBody(request, 8000)))); }
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
       .bind(user.email, Date.now() - PREPARATION_LEASE_MS).run();
     const duplicate = await repeated(); if (duplicate) return duplicate;
     phase = "catalog";
-    const products = await designCatalog(user.email);
+    const products = audience === "owner" ? await designCatalog(user.email) : await customerDesignCatalog(user.email);
     const product = products.find(p => p.id === input.profileId && p.profileVersion === input.profileVersion);
     const variant = product?.variants.find(v => v.shopifyVariantId === input.shopifyVariantId);
     const profile = CAPPATEX_DESIGN_PROFILES.find(p => p.id === product?.id && p.version === product.profileVersion);
