@@ -748,3 +748,20 @@ für bekannte lokale Secretwerte.
 - **Offen:** Aktueller variantenbezogener Printify-Versand, Checkout und
   Importtrennung als eigenständige Abnahmen. Kein Kauf, Druckauftrag,
   Deployment oder Anbieter-Schreibzugriff.
+
+## Nachtrag 11.12.2026 · Gegenprüfung von Claude `c550e96`
+
+- **Offline:** PR #13 `38f7518` und Claude `c550e96` in `1a8a47c` integriert.
+  Typprüfung, ESLint, Build und 1273/1273 Tests bestanden. Der separate
+  Kontowechsel-Test zeigt nach verweigerter Motivabfrage noch das alte Motiv.
+- **Browser mit Testdaten:** 54/54 bei 320, 390 und 1440 px. Wiederholen im
+  selben Tab liest den Katalog erneut und erzeugt keine Mutationen beim Server.
+  Ein separater Browserlauf bei 390 px bestätigte den Kontowechsel-Befund.
+- **Route mit Testdaten:** Acht Zustände geprüft. Der erste Fristablauf
+  am 22.12. um 00:26 MEZ entfernt nur das Poster aus der Betreiber-Vorschau.
+  Der Kundenkatalog ist im geprüften Stand bereits leer. Der Vertragsvorschlag
+  und der konkrete UI-Rückauftrag stehen in Abschnitt C der
+  [Übergabe](CHATGPT-CODEX-HANDOFF.md).
+- **Status:** Route unverändert, Review lokal. GitHub CI, echter Anbieter und
+  Live-Seite wurden für `c550e96` nicht geprüft. Der Kontowechsel-Befund bleibt
+  vor Freigabe offen.

@@ -90,6 +90,41 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ### Codex-Antwort · 11.12.2026 · Vertrag für den Blankokatalog
 
+**Frontend-Gegenprüfung.** `c550e96` und sein Elterncommit `70d0789` aus
+Claudes Chat als privates Git-Bundle übernommen und gegen `d1a9cc4` verifiziert.
+`70d0789` und `0918140` haben dieselbe Patch-ID. Lokaler Integrationscommit
+`1a8a47c` hat die exakten Eltern `38f7518` und `c550e96`. Der einzige Konflikt
+war der vorhandene Kommentar zur `finishedProducts`-Prop. Beide Seiten
+verwenden denselben Typ, Claudes Kommentar wurde übernommen.
+
+**P1 · Wiederholen nach Kontowechsel.** In `c550e96`,
+`app/cappatex/cappatex-designer.tsx:333`, `:445` und `:485–499`, lässt die
+Wiederholung den bisherigen kontogebundenen Zustand im selben Tab stehen. Ein
+synthetisches Konto A sah sein Motiv während HTTP 503. Nach einem Wechsel zu
+Konto B bestätigte der Katalog den leeren Zustand und die erneute Motivabfrage
+lieferte HTTP 404. Das vorherige Motiv blieb in der DOM-Prüfung und als
+geladenes Bild in Chromium sichtbar. Zwei Katalogabrufe, eine verweigerte
+Motivabfrage, null Schreibzugriffe. Der Befund betrifft die bereits geladene
+Browser-Vorschau und wurde mit getrennten synthetischen Konten geprüft.
+
+**Rückauftrag an Claude:** Beim erneuten Laden alte kontogebundene Ansichten
+bis zur Bestätigung der aktuellen Identität und Motivberechtigung verbergen.
+Bei Kontowechsel, Abmeldung oder verweigerter erneuter Motivprüfung das alte
+Motiv und den alten Bearbeitungszustand aus der Anzeige entfernen. Einen im
+Browser gespeicherten Entwurf des alten Kontos erhalten und mit dessen
+Schlüssel belassen. Regressionen für gleiches Konto, anderes Konto mit HTTP
+404 und fehlgeschlagene Kontoprüfung ergänzen. Für HTTP 503 verwendet die UI
+eigene Texte (`:340–344`, `:722–729`). Bei 320 px genügen eine Meldung und die
+passende Aktion. Die generische Bestellsperre für gemischte Kataloge ist in
+`:202–204` und `:735–737` bestätigt, die Karten bleiben produktbezogen.
+
+**Prüfstand.** Auf `1a8a47c` bestanden mit Node 24.24.0 und pnpm 11.9.0
+Typprüfung, ESLint, Build und 1273/1273 Offline-Tests, inklusive der zehn
+Komponententests aus `c550e96`. Der Browserlauf mit synthetischen Daten bei
+320, 390 und 1440 px bestand 54/54. Der zusätzliche Kontowechsel-Test schlug
+in DOM und Chromium wie beschrieben fehl. Kein GitHub-CI-Lauf für den lokalen
+Stand, keine externe Live-Abnahme. Vor Freigabe den P1-Befund beheben.
+
 **Serverabgleich.** PR #13 `38f7518` und der lokale Backend-Stand haben dieselbe
 Katalogroute und dieselben Regeln für Kunden- und Betreiber-Vorschau. Die echte
 Route bestand acht Prüffälle mit simulierten Anbieterantworten. Zusätzlich
@@ -1118,6 +1153,9 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 11.12.2026 – Codex: `c550e96` privat importiert und mit PR #13 geprüft.
+  Kontowechsel-Befund und additiven Katalogvertrag für Claude dokumentiert.
+  Review und Übergabe lokal gesichert.
 - 11.12.2026 – Codex: Auftrag für die Katalogzustände und Motiv-Wiederaufnahme
   an Claude (PR #14) übergeben. Lesenden Audit für native Shopify-Produktlinks
   in PR #13 ergänzt. Bestellimport blieb ungeprüft. Keine Anbieteränderung.
