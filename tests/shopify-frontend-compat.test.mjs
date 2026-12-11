@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, afterEach, test } from "node:test";
+import { registerHooks } from "node:module";
 import { closeHarness, MemoryStorage, mount } from "./helpers/component-dom.mjs";
 
 // Synthetic Storefront responses. The shapes, option names and text formats mirror the connected store as read
@@ -13,6 +14,20 @@ const finished = await import("../app/cappatex/finished-products.ts");
 const { default: FinishedCollection } = await import("../app/cappatex/finished-collection.tsx");
 const { default: FinishedProductDetail } = await import("../app/cappatex/kollektion/[handle]/finished-product-detail.tsx");
 after(closeHarness);
+
+const pageAuth = registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === "../chatgpt-auth" && context.parentURL?.endsWith("/app/cappatex/page.tsx"))
+      return { url: "offline-cappatex:page-auth", shortCircuit: true };
+    return next(specifier, context);
+  },
+  load(url, context, next) {
+    if (url === "offline-cappatex:page-auth")
+      return { format: "module", shortCircuit: true, source: "export const getChatGPTUser = async () => null;" };
+    return next(url, context);
+  },
+});
+after(() => pageAuth.deregister());
 
 const oldFetch = globalThis.fetch, oldDomain = process.env.SHOPIFY_STORE_DOMAIN;
 afterEach(() => {
@@ -150,6 +165,23 @@ test("finished CAPPATEX articles open in the CAPPATEX frontend, never in the Sho
   assert.match(ui.text(), /CHF\s*19\.69/);
   assert.match(ui.text(), /ab CHF\s*55\.77/, "Different variant prices are shown as a starting price");
   await ui.close();
+});
+
+test("CAPPATEX passes a failed collection read through as unavailable and preserves a successful empty collection", async () => {
+  const { default: CappatexPage } = await import("../app/cappatex/page.tsx");
+  for (const unavailable of [true, false]) {
+    storefront({
+      [SHOPIFY_COLLECTIONS.cappatex]: unavailable ? { data: { collection: null } } : collection(SHOPIFY_COLLECTIONS.cappatex, []),
+      [SHOPIFY_COLLECTIONS.cappatexBlanks]: collection(SHOPIFY_COLLECTIONS.cappatexBlanks, []),
+    });
+    const page = await CappatexPage();
+    const products = page.props.children[1].props.finishedProducts;
+    assert.deepEqual(products, unavailable ? null : []);
+    const ui = await mount(FinishedCollection, { products });
+    try {
+      assert.match(ui.text(), unavailable ? /gerade nicht erreichbar/ : /Zurzeit werden hier keine fertigen Artikel angezeigt/);
+    } finally { await ui.close(); }
+  }
 });
 
 test("the product page lets customers pick every Shopify option and offers no Shopify link or checkout", async () => {

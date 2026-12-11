@@ -15,5 +15,5 @@ export default async function CappatexPage() {
   const [user, catalog] = await Promise.all([
     getChatGPTUser(), fetchCappatexFinishedCollection().catch(() => null),
   ]);
-  return <><StructuredData brand="cappatex" /><CappatexStudio userName={user?.fullName || null} finishedProducts={catalog?.products || []} /></>;
+  return <><StructuredData brand="cappatex" /><CappatexStudio userName={user?.fullName || null} finishedProducts={catalog ? catalog.products : null} /></>;
 }
