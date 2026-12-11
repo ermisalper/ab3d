@@ -290,8 +290,9 @@ footer { background: var(--ink); }
   .brand-cappatex .cappatex-order-card { position: static; }
 }
 @media (max-width: 600px) {
-  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { padding: 10px; }
+  /* Reopened saved state: one print side per row, so the motif on each photo stays large enough to check. */
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .brand-cappatex .cappatex-review-main .cappatex-preparation-sides article { padding: 12px; }
   .brand-cappatex .cappatex-order-card { padding: 18px 16px; border-radius: 16px; }
   .brand-cappatex .cappatex-order-steps li { font-size: 11px; }
 }

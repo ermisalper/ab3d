@@ -67,6 +67,17 @@
 .ab-studio-cta .button.primary { background: var(--brand-paper); color: var(--brand-graphite); border-color: var(--brand-paper); text-transform: none; letter-spacing: 0; font-size: 14px; min-height: 52px; padding: 0 28px; }
 .ab-studio-cta .button.primary:hover { background: var(--brand-signal); border-color: var(--brand-signal); color: #fff; }
 .ab-studio-cta .text-link { color: var(--brand-aluminium); font-size: 14px; }
+/* Shop article vs. custom object: two paths side by side, stacked on phones. */
+.ab-path-compare { display: grid; gap: 12px; margin-top: 20px; }
+.ab-path-compare article { display: grid; gap: 8px; align-content: start; padding: 20px; border: 1px solid rgb(255 255 255 / 14%); border-radius: 18px; }
+.ab-path-compare h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.ab-path-compare p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--brand-aluminium); }
+.ab-path-compare .text-link { justify-self: start; color: var(--brand-paper); font-size: 14px; }
+@media (min-width: 640px) { .ab-path-compare { grid-template-columns: 1fr 1fr; } }
+/* Product link (?produkt=) that cannot be opened: visible right below the header. */
+.ab-link-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 4vw 0; padding: 12px 16px; border: 1px solid var(--line); border-left: 4px solid var(--brand-signal); border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.45; }
+.ab-link-notice p { margin: 0; flex: 1 1 260px; }
+.ab-link-notice button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: inherit; font: 600 13px/1 var(--font-body, inherit); cursor: pointer; }
 
 /* ---------- Materialien ---------- */
 .ab-material-grid { display: grid; gap: 14px; }

@@ -73,6 +73,13 @@ export function StudioTeaser() {
       <ol className="ab-steps">
         {studioSteps.map(([number, title, text]) => <li key={number} data-reveal><span className="ab-step-no">{number}</span><b>{title}</b><p>{text}</p></li>)}
       </ol>
+      {/* Shop article and custom object follow different paths; only statements the shop and studio already make. */}
+      <div className="ab-path-compare" data-reveal>
+        <article><h3>Shopartikel</h3><p>Fester Preis. Farbe und Grösse wählst du direkt am Objekt, bezahlt wird im Shopify-Checkout. Gefertigt wird erst nach deiner Bestellung.</p>
+          <a className="text-link" href="#kollektion">Zur Kollektion →</a></article>
+        <article><h3>Eigenes Objekt</h3><p>Unverbindliche Anfrage mit Richtpreis. AB3D prüft Modell, Herstellbarkeit und Preis persönlich. Die Anfrage löst keine Zahlung und keine Fertigung aus: Angebot, Zahlung und Fertigung sind eigene Schritte.</p>
+          <Link className="text-link" href="/studio">Im 3D-Studio gestalten →</Link></article>
+      </div>
       <div className="ab-studio-cta" data-reveal>
         <Link className="button primary" href="/studio">Studio öffnen</Link>
         <Link className="text-link" href="/modelle">Beispiele in der Modellgalerie ansehen →</Link>

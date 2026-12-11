@@ -205,6 +205,8 @@
 /* Stage 2 – Canva-style editor: large sticky canvas left, inspector right; bottom sheet on phones. */
 .cappatex-guided .cappatex-product-tools:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(330px, .72fr); align-items: start; }
 .cappatex-guided .cappatex-canvas { position: sticky; top: 136px; display: grid; gap: 12px; min-width: 0; padding: 16px 20px 20px; background: var(--studio-surface); border-right: 1px solid var(--studio-line); }
+/* Scroll target after side/colour/size/product changes: the editor starts where the sticky canvas sticks. */
+.cappatex-guided .cappatex-product-tools { scroll-margin-top: 136px; }
 .cappatex-guided .cappatex-canvas-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-height: 44px; }
 .cappatex-guided .cappatex-canvas-bar .cappatex-view-mode { display: inline-flex; margin: 0; gap: 0; padding: 3px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; }
 .cappatex-guided .cappatex-canvas-bar .cappatex-view-mode legend,
@@ -221,7 +223,9 @@
 .cappatex-guided .cappatex-verified-area.is-editable { cursor: grab; touch-action: none; }
 .cappatex-guided .cappatex-verified-area.is-editable:active { cursor: grabbing; }
 .cappatex-guided .cappatex-verified-area.is-editable:hover,
-.cappatex-guided .cappatex-verified-area.is-editable:focus-visible { border: 1.5px solid var(--studio-copper); outline: 3px solid rgb(188 98 69 / 22%); outline-offset: 2px; }
+.cappatex-guided .cappatex-verified-area.is-editable:focus-visible { outline: 3px solid rgb(188 98 69 / 22%); outline-offset: 2px; }
+.cappatex-guided .cappatex-verified-area.is-editable:hover::before,
+.cappatex-guided .cappatex-verified-area.is-editable:focus-visible::before { border: 1.5px solid var(--studio-copper); }
 .cappatex-guided .cappatex-verified-area img { pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .cappatex-guided .cappatex-canvas-hint { margin: 0; text-align: center; color: var(--muted); font-size: 12px; }
 .cappatex-guided .cappatex-quality { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; border-radius: 10px; font-size: 12px; line-height: 1.5; }
@@ -258,9 +262,10 @@
 @media (max-width: 1000px) {
   .cappatex-guided .cappatex-product-tools:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   .cappatex-guided .cappatex-canvas { position: sticky; top: 76px; z-index: 2; gap: 8px; padding: 10px 12px; border-right: 0; }
+  .cappatex-guided .cappatex-product-tools { scroll-margin-top: 76px; }
   .cappatex-guided .cappatex-canvas .cappatex-blank-photo { width: min(100%, 34svh); min-width: 0; }
   .cappatex-guided .cappatex-canvas .cappatex-provider-photo img { width: min(100%, 32svh); }
-  .cappatex-guided .cappatex-canvas .cappatex-provider-photo figcaption,
+  .cappatex-guided .cappatex-canvas .cappatex-provider-photo figcaption { font-size: 11px; padding: 6px 2px 0; }
   .cappatex-guided .cappatex-canvas-hint { display: none; }
   .cappatex-guided .cappatex-quality { padding: 8px 12px; }
   .cappatex-guided .cappatex-quality p > span { display: none; }
@@ -381,9 +386,36 @@
 }
 @media (max-width: 600px) {
   .cappatex-guided .cappatex-save-step { padding: 18px 14px; }
-  .cappatex-guided .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .cappatex-guided .cappatex-preparation-sides article { padding: 10px; gap: 8px; }
-  .cappatex-guided .cappatex-preparation-sides article[data-state="captured"] h4::after { content: "✓"; }
+  /* One print side per row: side by side, each photo is only about 100 px wide at 320 px and the motif cannot be checked. */
+  .cappatex-guided .cappatex-preparation-sides,
+  .cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt .cappatex-preparation-sides { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cappatex-guided .cappatex-preparation-sides article { padding: 12px; gap: 8px; }
   .cappatex-guided .cappatex-side-actions { grid-template-columns: 1fr; }
   .cappatex-guided .cappatex-preparation-summary { padding: 16px; }
+}
+
+/* Produktstart 12/2026: product groups, status, print sizes and placement checks. */
+.cappatex-guided .cappatex-product-filter { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 14px; }
+.cappatex-guided .cappatex-product-filter button { min-height: 40px; padding: 8px 14px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; color: var(--studio-ink); font: 600 13px/1.2 var(--font-body); cursor: pointer; }
+.cappatex-guided .cappatex-product-filter button span { margin-left: 4px; color: var(--muted); font-weight: 500; }
+.cappatex-guided .cappatex-product-filter button[aria-pressed="true"] { background: var(--studio-ink); border-color: var(--studio-ink); color: white; }
+.cappatex-guided .cappatex-product-filter button[aria-pressed="true"] span { color: rgb(255 255 255 / 75%); }
+.cappatex-guided .cappatex-product-card-range { display: block; font-size: 11px; line-height: 1.4; color: var(--muted); }
+.cappatex-guided .cappatex-product-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.cappatex-guided .cappatex-product-badges span { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.6; background: var(--studio-surface); color: var(--muted); }
+.cappatex-guided .cappatex-product-badges span[data-state="yes"] { background: #e3efe8; color: #2f5f47; }
+.cappatex-guided .cappatex-reference-note { margin: 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.cappatex-guided .cappatex-review-summary .cappatex-reference-note { text-align: left; }
+.cappatex-guided .cappatex-area-notice { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--studio-line); border-left: 3px solid var(--studio-copper); border-radius: 10px; background: white; font-size: 12px; line-height: 1.5; }
+.cappatex-guided .cappatex-area-notice p { margin: 0; }
+.cappatex-guided .cappatex-area-notice div,
+.cappatex-guided .cappatex-quality-fix { display: flex; flex-wrap: wrap; gap: 6px; }
+.cappatex-guided .cappatex-area-notice button,
+.cappatex-guided .cappatex-quality-fix button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--studio-line); border-radius: 999px; background: white; color: var(--studio-ink); font: 600 12px/1.2 var(--font-body); cursor: pointer; }
+.cappatex-guided .cappatex-quality.cappatex-error { flex-wrap: wrap; }
+.cappatex-guided .cappatex-provider-photo { position: relative; }
+.cappatex-guided .cappatex-photo-badge { position: absolute; top: 10px; left: 50%; z-index: 1; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgb(24 49 47 / 82%); color: white; font-size: 11px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) {
+  .cappatex-guided .cappatex-product-filter { padding-inline: 12px; }
+  .cappatex-guided .cappatex-product-filter button { min-height: 36px; padding: 6px 11px; font-size: 12px; }
 }
