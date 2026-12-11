@@ -236,6 +236,7 @@ const configured = { CAPPATEX_CHECKOUT_ENABLED: "true", CAPPATEX_FULFILLMENT_ENA
   CAPPATEX_GENERATION_ENABLED: "false", OPENAI_API_KEY: "local-fixture-not-a-real-openai-key",
   CAPPATEX_UPLOAD_ENABLED: "true", CAPPATEX_GENERATION_AUDIENCE: "owner", CAPPATEX_GENERATION_ALLOWED_EMAILS: EMAIL,
   CAPPATEX_AUTO_PRODUCTION_ENABLED: "false", PRINTIFY_SHOP_ID: profile.shopId,
+  CAPPATEX_CUSTOMER_PREPARATION_ENABLED: "false",
   PRINTIFY_API_TOKEN: "local-fixture-not-a-real-token", PRINTIFY_CATALOG_API_TOKEN: "", SHOPIFY_WEBHOOK_SECRET: WEBHOOK_SECRET,
   SHOPIFY_STORE_DOMAIN: STORE_DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "local-fixture-only",
   AB3D_OWNER_EMAILS: "", AB3D_UNLIMITED_EMAILS: "", AI_ACCOUNT_10_MINUTE_LIMIT: "12",
@@ -546,6 +547,29 @@ describe("offline private design catalog without sales approval", { concurrency:
       assert.equal(body.checkoutEnabled, false);
     });
   }
+
+  test("ambiguous Printify back rectangles or profile entries leave only the verified front available", async () => {
+    const candidate = previewOnly(), back = structuredClone(candidate.variants[0]);
+    back.area.position = "back";
+    back.mockup.url = "https://images.printify.com/back.jpg?camera_label=back";
+    candidate.backVariants = [back];
+    const confirmed = { position: "back", decoration_method: back.area.decorationMethod,
+      width: back.area.widthPx, height: back.area.heightPx };
+    fixture.changeTemplate = product => product.images.push({ src: back.mockup.url, position: "back", variant_ids: [back.printifyVariantId] });
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed);
+    async function current() {
+      const result = await (await getDesignCatalog()).json();
+      assert.equal(result.products.length, 1);
+      assert.equal(result.checkoutEnabled, false);
+      return result.products[0].variants[0];
+    }
+    assert.equal((await current()).back.area.position, "back");
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed, { ...confirmed, height: confirmed.height + 1 });
+    assert.equal((await current()).back, undefined);
+    fixture.changeProvider = provider => provider.variants[0].placeholders.push(confirmed);
+    candidate.backVariants.push(structuredClone(back));
+    assert.equal((await current()).back, undefined);
+  });
 
   test("private catalog reads can use a separate read-only token without replacing the production credential", async () => {
     previewOnly();
@@ -1540,6 +1564,66 @@ describe("offline immutable multi-side print preparations", { concurrency: false
   const get = (id, side) => getPreparation(new Request(APP_ORIGIN + "/api/cappatex/preparations/" + id + (side ? "?side=" + side : "")), { params: Promise.resolve({ id }) });
   const savedRow = id => fixture.db.sqlite.prepare("SELECT * FROM cappatex_preparations WHERE id = ?").get(id);
 
+  test("customer preparation is off by default and never grants an unauthenticated request", async () => {
+    const candidate = prepareProfile(); approvePrepared(candidate);
+    const motif = await seedDesign();
+    runtime.actor = "customer@example.test";
+    let catalog = await (await getDesignCatalog()).json();
+    assert.equal(catalog.products[0].variants[0].back, undefined);
+    assert.equal((await post(input(motif))).status, 403);
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    runtime.actor = null;
+    catalog = await (await getDesignCatalog()).json();
+    assert.equal(catalog.products[0].variants[0].back, undefined);
+    assert.equal((await post(input(motif))).status, 401);
+  });
+
+  test("authenticated customers prepare exactly the checked sales variants without checkout or exposure of drafts", async () => {
+    const candidate = prepareProfile(); candidate.mockupReferenceSize = "M"; approvePrepared(candidate);
+    const draft = { ...structuredClone(candidate), id: "offline-preview-only", printifyProductId: "offline-preview-only-template" };
+    runtime.designProfiles.push(draft);
+    const motif = await seedDesign(), foreign = await seedDesign("B");
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    process.env.CAPPATEX_CHECKOUT_ENABLED = "false";
+    runtime.actor = "customer@example.test";
+    fixture.db.sqlite.prepare("INSERT INTO accounts(email,token_balance,created_at,updated_at) VALUES(?,0,?,?)").run(runtime.actor, NOW, NOW);
+    fixture.db.sqlite.prepare("UPDATE cappatex_designs SET email = ? WHERE id = ?").run(runtime.actor, motif.id);
+
+    const catalog = await (await getDesignCatalog()).json();
+    assert.deepEqual(catalog.products.map(product => product.id), [candidate.id]);
+    assert.equal(catalog.blockedProducts, undefined);
+    assert.equal(catalog.checkoutEnabled, false);
+    assert.equal(catalog.products[0].purchaseReady, false);
+    assert.equal(catalog.products[0].mockupReferenceSize, "M");
+    assert.deepEqual(catalog.products[0].variants[0].back.area, candidate.backVariants[0].area);
+    assert.ok(catalog.products[0].variants[0].photos.some(photo => photo.url === candidate.backVariants[0].mockup.url));
+    assert.equal(fixture.requests.some(request => request.url.includes(draft.printifyProductId)), false);
+
+    const unapproved = await post({ ...input(motif), profileId: draft.id });
+    assert.equal(unapproved.status, 409);
+    assert.equal((await unapproved.json()).code, "catalog_mismatch");
+    const foreignResult = await post(input(foreign));
+    assert.equal(foreignResult.status, 409);
+    assert.equal((await foreignResult.json()).code, "design_not_ready");
+    const approved = await post(input(motif, motif));
+    assert.equal(approved.status, 201);
+    const saved = await approved.json();
+    assert.deepEqual(saved.sides.map(side => side.position), ["front", "back"]);
+    assert.equal(saved.purchaseReady, false);
+    assert.equal(savedRow(saved.id).email, runtime.actor);
+    assert.equal((await preparedCheckout(saved.id)).status, 503);
+    assert.equal(fixture.carts.length + fixture.uploads.length + fixture.orders.length, 0);
+  });
+
+  test("customer back geometry must also be approved in the sales profile", async () => {
+    prepareProfile();
+    runtime.actor = "customer@example.test";
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    const catalog = await (await getDesignCatalog()).json();
+    assert.equal(catalog.products.length, 1);
+    assert.equal(catalog.products[0].variants[0].back, undefined);
+  });
+
   for (const mode of ["front", "back", "both", "same motif"]) test(`stores ${mode} as a complete immutable preparation without commerce calls`, async () => {
     prepareProfile(); const front = await seedDesign("A", 30), back = await seedDesign("B", 210);
     const body = input(front, mode === "same motif" ? front : back);
@@ -1993,7 +2077,7 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal((await callWebhook(order, "local-prepared-event-3")).status, 200); assert.equal(fixture.orders.length, 1);
   });
 
-  for (const issue of ["price approval", "unapproved side set", "renderer", "native import", "manual approval", "back profile", "back live geometry", "back live photo", "shopify price", "shopify currency", "print file hash", "print file dimensions", "stored preparation", "source ownership", "extra client fields"]) test(`prepared checkout rejects ${issue} before cart creation or Printify writes`, async () => {
+  for (const issue of ["price approval", "unapproved side set", "renderer", "native import", "manual approval", "back profile", "duplicate back approval", "back live geometry", "back live photo", "shopify price", "shopify currency", "print file hash", "print file dimensions", "stored preparation", "source ownership", "extra client fields"]) test(`prepared checkout rejects ${issue} before cart creation or Printify writes`, async () => {
     const { candidate, id, saved } = await readyPrepared(); approvePrepared(candidate);
     const sale = runtime.profiles[0]; let overrides = {};
     if (issue === "price approval") delete sale.preparedCheckout;
@@ -2002,6 +2086,7 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     if (issue === "native import") sale.fulfillment.nativeImportUnlinked = false;
     if (issue === "manual approval") sale.fulfillment.manualApproval = false;
     if (issue === "back profile") delete sale.backVariants;
+    if (issue === "duplicate back approval") sale.backVariants = [...sale.backVariants, structuredClone(sale.backVariants[0])];
     if (issue === "back live geometry") fixture.changeProvider = p => p.variants[0].placeholders.push({ position: "back", decoration_method: "dtg", width: 899, height: 1200 });
     if (issue === "back live photo") fixture.changeTemplate = () => {};
     if (issue === "shopify price" || issue === "shopify currency") fixture.interceptFetch = url => {
@@ -2034,11 +2119,19 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(fixture.orders.length, 0);
   });
 
-  for (const issue of ["missing back file", "changed back file", "revoked price", "changed source", "changed preparation", "missing preparation property", "changed preparation hash", "duplicate preparation hash", "unknown back property", "changed prepared draft"]) test(`paid prepared order holds ${issue} without creating an order`, async () => {
+  for (const issue of ["missing back file", "changed back file", "ambiguous back geometry", "revoked price", "changed source", "changed preparation", "missing preparation property", "changed preparation hash", "duplicate preparation hash", "unknown back property", "changed prepared draft"]) test(`paid prepared order holds ${issue} without creating an order`, async () => {
     const { candidate, id, saved } = await readyPrepared(); approvePrepared(candidate);
     const snapshot = await preparedSnapshot(id), order = paidOrder(snapshot);
     if (issue === "missing back file") fixture.bucket.objects.delete(saved.sides[1].file.key);
     if (issue === "changed back file") fixture.bucket.objects.get(saved.sides[1].file.key).bytes[40]++;
+    if (issue === "ambiguous back geometry") {
+      const readProvider = fixture.changeProvider;
+      fixture.changeProvider = response => {
+        readProvider(response);
+        const back = response.variants[0].placeholders.find(area => area.position === "back");
+        response.variants[0].placeholders.push({ ...back, height: back.height + 1 });
+      };
+    }
     if (issue === "revoked price") delete runtime.profiles[0].preparedCheckout;
     if (issue === "changed source") fixture.db.sqlite.prepare("UPDATE cappatex_designs SET artwork_width=241 WHERE id=?").run(saved.sides[1].designId);
     if (issue === "changed preparation") {

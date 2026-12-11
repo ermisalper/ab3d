@@ -1,4 +1,4 @@
-import { fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "../../../shopify-catalog";
+import { fetchCappatexFinishedCollection, fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "../../../shopify-catalog";
 import { AB3D_SHIPPING_ESTIMATE } from "../../../shop-shipping-estimate";
 
 export async function GET(request: Request) {
@@ -11,7 +11,7 @@ export async function GET(request: Request) {
     const entries = await Promise.all(
       (requested === "all" ? ["ab3d", "cappatex"] : [requested]).map(async (key) => [
         key,
-        await fetchShopifyCollection(SHOPIFY_COLLECTIONS[key as "ab3d" | "cappatex"]),
+        await (key === "cappatex" ? fetchCappatexFinishedCollection() : fetchShopifyCollection(SHOPIFY_COLLECTIONS.ab3d)),
       ] as const),
     );
     return Response.json({ configured: true, collections: Object.fromEntries(entries), shippingEstimates: { ab3d: AB3D_SHIPPING_ESTIMATE } }, {

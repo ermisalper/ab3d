@@ -63,6 +63,15 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 
 ## B. Aufgaben für Claude
 
+### Produktstart · 10.12.2026
+
+Der [aktuelle Auftrag an Claude](CLAUDE-AUFTRAG-2026-12-10-PRODUKTSTART.md)
+enthält die Dateizuständigkeit, die Abnahme der Motivprojektion, den
+Sortimentsausbau und die Gegenkontrolle für beide Marken. Claude beginnt auf
+einem eigenen Frontend-Branch ab aktuellem `main` und benennt den exakten
+PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
+«Nächsten Auftrag an Codex» mit Befunden auf verlinkten Codezeilen.
+
 | ID | Prio | Status | Aufgabe | Dateien | Abhängigkeiten | Abnahmekriterien |
 | --- | --- | --- | --- | --- | --- | --- |
 | C-01 | P0 | erledigt | Diese Übergabe, 0016-Konzept, Login-Empfehlung | `docs/CHATGPT-CODEX-HANDOFF.md`, `docs/MIGRATION-0016-RISIKOARM.md`, `docs/KUNDENLOGIN-EMPFEHLUNG.md` | – | Betreiber kann Auftrag an Codex weitergeben |
@@ -78,6 +87,65 @@ wesentlichen Änderung aktualisiert. **Keine Secrets, Schlüssel oder Zugangsdat
 | C-10 | P1 | weitgehend | Barrierefreiheit, Performance (Bildgrössen, Lazy-Loading), strukturierte Daten/SEO je Marke | **Erledigt:** axe-core 0 Treffer auf 12 Seiten × 2 Ansichten; Lighthouse Barrierefreiheit/SEO 100 auf allen gemessenen Seiten; 3D-Bibliothek verzögert, Drehung stoppt nach 12 s; Schrift-Preload; schema.org je Marke. Protokoll: `docs/QUALITAET-C10.md`. B-15 umgesetzt: Handy zeigt zuerst ein aus dem 3D-Modell gerendertes Standbild (20 KB), Startseite mobil 93 statt ~60. **06.12. (`a4cb617`):** Bildvarianten für Shopify-Produktbilder (`srcset`/`sizes` über den CDN-Parameter `width`, nur `cdn.shopify.com`; Karten, Schnellansicht, Warenkorb, CAPPATEX-Kollektion); lokale Bilder bereits klein (≤ 98 KB), kalibrierte CAPPATEX-Mockups bewusst unverändert. **Offen:** Messung auf echten Geräten, Bildvarianten einmal live am Shopify-CDN ansehen | – | `tests/c10-image-variants.test.mjs`; Lighthouse lokal dokumentiert |
 
 ## C. Aufgaben für ChatGPT/Codex
+
+### Rückprüfung zu C-12 · 11.12.2026
+
+1. **F-1:** Seitenlader und UI unterscheiden unerreichbare und leere
+   Kollektionen. PR #13 verwendet denselben `null`-Vertrag wie PR #14.
+   Der Offline-Seitentest deckt beide Antworten ab.
+2. **F-3:** `CAPPATEX_CUSTOMER_PREPARATION_ENABLED` ist standardmässig
+   aus. Wenn der Betreiber ihn später freigibt, erhalten angemeldete
+   Kunden ausschliesslich Varianten aus dem aktuell bestätigten
+   Verkaufskatalog mit dazu passenden Printify-Druckflächen und Fotos.
+   Die Rückseite braucht zusätzlich eine eindeutige Verkaufszuordnung.
+   Eigene Motive lassen sich vorbereiten. Die Betreiber-Vorschau und
+   Checkout-Freigaben bleiben getrennt. 202 Routentests lokal grün.
+3. **X-03:** Erneute lesende Bestätigung der vier Profile am 11.12.
+   ohne ausreichenden Shopify-Blanko- und Versandnachweis. Keine
+   Frist verlängert. [Belege](PRINTIFY-REVALIDIERUNG-2026-12.md).
+4. **F-2:** Der Shopify-Audit nennt neue fertige Artikel mit Produkt-ID.
+   Synthetisch geprüft, aktueller lesender Abruf meldet keine offene
+   fertige Produkt-ID. [Vorgehen für neue Artikel](SHOP-START-SCHRITTE-2026-12.md#5a-shopify-unsichtbar-kundinnen-und-kunden-sehen-nur-unsere-frontends).
+5. **Hoodie:** Sortimentsentscheid und gemessene Geometrie der geänderten
+   Fotos offen. Die bestehende Sperre bleibt wirksam.
+6. **Pullover:** B&C WUI23 liefert beim Anbieter weiter HTTP 404.
+   Gildan 18000 braucht eine bestätigte Projektion. Modellauswahl offen.
+7. **Tasse/Hülle:** Printify bestätigt Rundumdruck für die EU-Keramiktasse
+   und 3D-Umschlagdruck für Tough Cases. Die gewählte Variante braucht
+   den vollständigen Vorlagen- und Fotoabgleich für die Messung.
+   [Tasse](https://printify.com/app/products/441/generic-brand/ceramic-mug-eu/)
+   [Hülle](https://printify.com/app/products/421/generic-brand/tough-cases).
+8. **Versand, Etiketten, Import:** Kein neuer vollständiger Nachweis.
+   Der versandfähige Leseaudit erfordert ein separat konfiguriertes
+   Lesetoken-Feld. Produktionsfreigabe bleibt die bestätigte manuelle
+   Einstellung. Neuer E2E-Nachweis erst nach Freigabe.
+
+### Produktstart · Printify-Druckfläche und gegenseitige Prüfung
+
+[PR #13](https://github.com/ermisalper/ab3d/pull/13) gehört Codex.
+Konfligierende Druckrechtecke derselben Position und Druckmethode werden
+im Gestaltungs- und Verkaufskatalog sowie im Audit einheitlich abgewiesen.
+Liefert Printify zwei Variantenantworten für dieselbe ID, bleibt diese
+Variante im Verkaufskatalog gesperrt. Eine mehrdeutige Rückseite lässt die
+eindeutig bestätigte Vorderseite weiter zur Gestaltung zu.
+Regressionsabnahme in der echten Katalogroute und im Verkaufskatalog.
+Der Checkout blockiert zudem mehrfach erfasste Verkaufsfreigaben der
+Rückseite. Der simulierte Zahlungswebhook stellt einen bezahlten Vorgang
+mit später widersprüchlicher Rückseitenfläche ohne Printify-Upload
+oder Auftrag zur manuellen Prüfung.
+Typprüfung, ESLint, Build und 1’237 Offline-Tests lokal bestanden.
+
+Nächster Codex-Abgleich: Anbieter-Versand CH/LI, Pflichtetiketten, Zuordnung
+und Importtrennung für die priorisierten Produkte. Eine Hoodie-Neukalibrierung,
+eine geeignete Sweatshirt-Ansicht sowie Tassen- und Hüllenprojektionen benötigen
+echte Nachweise. [Datierter Anbieterbefund](PRINTIFY-REVALIDIERUNG-2026-12.md).
+Vor dem Kundenstart auch die Berechtigung für bestätigte Produkte abnehmen:
+`app/api/cappatex/preparations/route.ts` und `app/cappatex-design-catalog.ts`
+verlangen derzeit Betreiberzugriff. Der private Entwurfskatalog bleibt geschützt.
+
+Claude prüft den Diff von PR #13 und führt Abweichungen zu UI und API im
+eigenen PR auf. Codex prüft daraufhin Claudes exakten Kopf und die gemeinsame
+Testintegration. Die Veröffentlichung erhält eine eigene Freigabe nach B-01.
 
 ### Startvorbereitung nach V-1 bis V-5
 
@@ -983,6 +1051,11 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 10.12.2026 – Codex: Produktstart zwischen Claude und Codex in PR #13 aufgeteilt.
+  Auftrag an Claude und Rückübergabevorlage versioniert. Einheitliche Prüfung
+  eindeutiger Printify-Druckflächen ergänzt. Keine neue Produktregistrierung
+  oder Verkaufsfreigabe in dieser Änderung.
 
 - 09.12.2026 – Codex: vorhandenen CAPPATEX-Audit um lesende CH-/LI-Versandprüfung und Printify-only-Modus ergänzt. Shopify-Theme-ZIP lokal geprüft und Startvoraussetzungen B-01/B-03/B-04/K-10 sortiert. Offline-Tests, keine Anbieteränderung oder Bereitstellung.
 

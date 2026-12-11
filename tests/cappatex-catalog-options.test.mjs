@@ -24,7 +24,7 @@ const { fetchShopifyCollection, shopifyVariantOption } = await import("../app/sh
 const oldFetch = globalThis.fetch, oldEnv = { ...process.env };
 const envNames = ["PRINTIFY_SHOP_ID", "PRINTIFY_API_TOKEN", "PRINTIFY_CATALOG_API_TOKEN", "SHOPIFY_STORE_DOMAIN", "SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
 const productId = "gid://shopify/Product/303", variantId = "gid://shopify/ProductVariant/202";
-let selectedOptions, providerOptions, requests, priceAmount, currencyCode;
+let selectedOptions, providerOptions, requests, priceAmount, currencyCode, changeProvider;
 const makeProfile = (optionKey = "paper", value = "Matte") => ({
   id: "offline-options-only", version: "fixture-v1", verifiedAt: "2020-01-01T00:00:00Z", validUntil: "2100-01-01T00:00:00Z",
   shopId: "fixture-shop", printifyProductId: "fixture-blank", blueprintId: 301, providerId: 401, shopifyProductId: productId,
@@ -45,7 +45,7 @@ function storefront() {
 beforeEach(() => {
   fixture.profiles.splice(0, fixture.profiles.length, makeProfile());
   selectedOptions = [{ name: "Paper", value: "Matte" }, { name: "Size", value: "A4" }];
-  providerOptions = { paper: "Matte", size: "A4" }; requests = [];
+  providerOptions = { paper: "Matte", size: "A4" }; requests = []; changeProvider = undefined;
   priceAmount = "30.00";
   currencyCode = "CHF";
   Object.assign(process.env, { PRINTIFY_SHOP_ID: "fixture-shop", PRINTIFY_API_TOKEN: "offline-placeholder", PRINTIFY_CATALOG_API_TOKEN: "", SHOPIFY_STORE_DOMAIN: "option-fixture.myshopify.com", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "" });
@@ -59,8 +59,13 @@ beforeEach(() => {
     assert.equal(url.origin, "https://api.printify.com", "No live network is allowed"); assert.equal(init.method || "GET", "GET");
     if (url.pathname === "/v1/shops/fixture-shop/products.json") return Response.json({ last_page: 1, data: [{ id: "fixture-blank", blueprint_id: 301, print_provider_id: 401,
       variants: [{ id: 101, sku: "OFFLINE-PAPER-A4", is_enabled: true, is_available: true }] }] });
-    if (url.pathname.endsWith("/variants.json")) return Response.json({ variants: [{ id: 101, options: providerOptions,
-      placeholders: [{ position: "front", decoration_method: "digital-printing", width: 600, height: 800 }] }] });
+    if (url.pathname.endsWith("/variants.json")) {
+      const variants = [{ id: 101, options: providerOptions, placeholders: [
+        { position: "front", decoration_method: "digital-printing", width: 600, height: 800 },
+      ] }];
+      changeProvider?.(variants);
+      return Response.json({ variants });
+    }
     if (url.pathname.endsWith("/shipping.json")) return Response.json({ profiles: [{ variant_ids: [101], countries: ["CH", "LI"],
       first_item: { currency: "USD", cost: 849 }, additional_items: { currency: "USD", cost: 199 } }] });
     throw new Error(`Unexpected offline catalog endpoint: ${url.pathname}`);
@@ -111,6 +116,16 @@ test("standard clothing still requires its exact color and size options", async 
   selectedOptions[0] = { name: "Color", value: "White" }; providerOptions = { color: "White", size: "A4" };
   assert.equal((await verifiedCatalog()).length, 1);
   selectedOptions[0] = { name: "Paper", value: "White" };
+  assert.deepEqual(await verifiedCatalog(), []);
+});
+
+test("sales mapping requires exactly one provider record and print rectangle for the requested side and method", async () => {
+  assert.equal((await verifiedCatalog()).length, 1);
+  changeProvider = ([variant]) => variant.placeholders.push({ ...variant.placeholders[0], decoration_method: "other" });
+  assert.equal((await verifiedCatalog()).length, 1, "A distinct decoration method does not duplicate the approved surface");
+  changeProvider = ([variant]) => variant.placeholders.push({ ...variant.placeholders[0], height: 820 });
+  assert.deepEqual(await verifiedCatalog(), []);
+  changeProvider = variants => variants.push({ ...variants[0] });
   assert.deepEqual(await verifiedCatalog(), []);
 });
 

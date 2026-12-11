@@ -105,17 +105,14 @@ Projektregel (`CLAUDE.md`).
 
 ## 4. Versand prüfen (B-09)
 
-**Gelesen am 08.12.2026:**
+**Erneut im Shopify-Admin gelesen am 10.12.2026:**
 
-- **Schweiz (Standardprofil, für AB3D):** CHF 9.00 bei 0–79.99, kostenlos über 80.00. Das
-  passt zur Website (CHF 9, ab CHF 80 kostenlos).
-- **Lücke:** Bei einem Warenkorb von genau **CHF 80.00** passt keine der beiden Regeln.
-  Shopify würde dann keine Versandart anbieten. Die Website zeigt ab 80.00 „kostenlos“.
-  - Empfehlung: Gratisregel in Shopify auf „ab 80.00“ stellen. Das ist deine
-    Entscheidung im Admin.
-- **Liechtenstein:** Der Markt steht auf Entwurf. Die Zone im Standardprofil hat **keine
-  Versandart**, AB3D-Produkte können also nicht nach Liechtenstein geliefert werden. Die
-  Printify-Profile enthalten Liechtenstein mit Printify-Tarifen in USD.
+- **Schweiz (Standardprofil, für AB3D):** CHF 9.00 von CHF 0.00 bis 79.99.
+  Die Gratisstufe zeigt CHF 80.00 als Mindestwert und keinen Höchstwert.
+  Den Checkout mit genau CHF 80.00 weiterhin gesondert abnehmen.
+- **Liechtenstein:** Die AB3D-Zone im Standardprofil hat keine Versandoption,
+  und die Storefront-Lokalisierung listet LI nicht. Printify-Versand braucht
+  eigene aktuelle Belege und ersetzt keine Shopify-Versandoption.
 
 ## 5. Domain
 
@@ -135,10 +132,19 @@ Vorbereitet am 08.12. (Claude, `d6c3b10`), nichts in Shopify geändert. Anleitun
 | CAPPATEX-Kollektion führt nicht mehr in den Shopify-Onlineshop, sondern auf die eigene Produktseite `/cappatex/kollektion/<artikel>` | Claude | ✅ |
 | AB3D-Produkte direkt verlinkbar: `/?produkt=<artikel>` | Claude | ✅ |
 | Weiterleitungs-Theme für beide Marken (aus, keine Domain im Code, Shopify Theme Check 0 Befunde) | Claude | ✅ vorbereitet, nicht hochgeladen |
-| Checkout-Prüfung akzeptiert die eigene Checkout-Domain (K-9) | Codex | ❌ Pflicht, bevor die Domain in Shopify primär wird |
+| Checkout-Prüfung akzeptiert die eigene Checkout-Domain (K-9) | Codex | In `main` und offline geprüft. Exakten Host nach Domain-Einrichtung konfigurieren und abnehmen. |
 | Checkout-Subdomain `checkout.<domain>` in Shopify verbinden, Ziel „Online Store“, primär | Du 🔒 | ⏳ nach B-05 und K-9 |
 | Theme hochladen, Adressen eintragen, in der Vorschau prüfen, veröffentlichen | Du 🔒 | ⏳ nach Domain und öffentlicher Website |
 | Fertige CAPPATEX-Artikel verkaufen? Printify-Produkte gehen nach Zahlung automatisch in Produktion | Du entscheidest, dann Codex K-10 | ⏳ |
+
+**Neuer fertiger CAPPATEX-Artikel:** Im lesenden Shopify-Audit zeigt
+`finishedCatalogEvidence.unreviewedProducts` jede Produkt-ID, die in der
+Storefront-Kollektion `cappatex` erscheint und noch nicht im geprüften
+Register steht. Zuerst im Shopify-Admin Varianten, Bilder und Einordnung
+als fertiges Produkt bestätigen. Danach ergänzt Codex die bestätigte ID
+in `CAPPATEX_FINISHED_CATALOG_EVIDENCE`, prüft Katalog und Direktlink und
+legt die Änderung zur Freigabe vor. Sichtbar wird der Artikel nach dem
+geprüften Sites-Update. Eine Freigabe für den Verkauf erfolgt separat.
 
 ## 6. Shop bereit und `main`
 

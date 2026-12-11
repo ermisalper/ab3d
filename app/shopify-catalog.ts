@@ -4,6 +4,19 @@ export const SHOPIFY_COLLECTIONS = {
   cappatexBlanks: "cappatex-selbst-gestalten",
 } as const;
 
+// Shopify Admin and Storefront matched on 10.12.2026. These product IDs are for display only.
+export const CAPPATEX_FINISHED_CATALOG_EVIDENCE = {
+  shopDomain: "1hagfh-b0.myshopify.com",
+  productIds: [
+    "gid://shopify/Product/15245710688630",
+    "gid://shopify/Product/15245702201718",
+    "gid://shopify/Product/15245699678582",
+    "gid://shopify/Product/15244221448566",
+    "gid://shopify/Product/15244208570742",
+    "gid://shopify/Product/15232471171446",
+  ],
+} as const;
+
 export type ShopifyMoney = {
   amount: string;
   currencyCode: string;
@@ -258,7 +271,7 @@ function normalizeProduct(product: StorefrontProduct): ShopifyCatalogProduct | n
   };
 }
 
-export async function fetchShopifyCollection(handle: string): Promise<ShopifyCollectionCatalog> {
+export async function fetchShopifyCollection(handle: string, { requireCompleteResponse = false } = {}): Promise<ShopifyCollectionCatalog> {
   const payload = await shopifyStorefrontRequest<StorefrontCollectionPayload>(COLLECTION_QUERY, { handle });
   if (payload.errors?.length) throw new Error("shopify_graphql_error");
   const collection = payload.data?.collection;
@@ -266,11 +279,36 @@ export async function fetchShopifyCollection(handle: string): Promise<ShopifyCol
   if (collection.products?.pageInfo?.hasNextPage || collection.products?.nodes?.some(product => product.variants?.pageInfo?.hasNextPage)) {
     throw new Error("shopify_catalog_incomplete");
   }
+  const sourceProducts = collection.products?.nodes;
+  const products = (sourceProducts || []).map(normalizeProduct).filter((product): product is ShopifyCatalogProduct => Boolean(product));
+  if (requireCompleteResponse && (collection.handle !== handle || collection.products?.pageInfo?.hasNextPage !== false || !Array.isArray(sourceProducts)
+    || sourceProducts.length !== products.length || sourceProducts.some((product, index) =>
+      product.variants?.pageInfo?.hasNextPage !== false || product.variants.nodes?.length !== products[index].variants.length))) {
+    throw new Error("shopify_catalog_incomplete");
+  }
   return {
     id: collection.id,
     handle: collection.handle,
     title: collection.title,
     updatedAt: collection.updatedAt || new Date(0).toISOString(),
-    products: (collection.products?.nodes || []).map(normalizeProduct).filter((product): product is ShopifyCatalogProduct => Boolean(product)),
+    products,
   };
+}
+
+/** Display only. A draft or a newly listed item must not take the place of a confirmed finished product. */
+export async function fetchCappatexFinishedCollection(): Promise<ShopifyCollectionCatalog> {
+  const options = { requireCompleteResponse: true };
+  const evidence = CAPPATEX_FINISHED_CATALOG_EVIDENCE;
+  const confirmed = shopifyStorefrontConfig().domain === evidence.shopDomain ? new Set<string>(evidence.productIds) : null;
+  const [finished, blanks] = await Promise.all([
+    fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatex, options),
+    fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatexBlanks, options).catch(error => {
+      if (confirmed) return null;
+      throw error;
+    }),
+  ]);
+  const blankIds = new Set(blanks?.products.map(product => product.shopifyId));
+  const blankHandles = new Set(blanks?.products.map(product => product.handle));
+  return { ...finished, products: finished.products.filter(product =>
+    (!confirmed || confirmed.has(product.shopifyId)) && !blankIds.has(product.shopifyId) && !blankHandles.has(product.handle)) };
 }

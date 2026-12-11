@@ -688,3 +688,45 @@ für bekannte lokale Secretwerte.
   geprüften Anwendungsstand. Speicherschutz, Ablaufzeit der Produktbelege und
   Verkaufsfreigaben bleiben unverändert. Kein neuer Anbieterzugriff, kein Merge,
   keine Bereitstellung und keine Aktivierung.
+
+## Nachtrag 10.12.2026 – Gemeinsamer Shopify-Shop
+
+- **Storefront, nur lesend um 20:24 UTC:** `ab3d-3d-produkte` mit 10 Produkten und
+  66 Varianten und `cappatex` mit 6 Produkten und 30 Varianten lesbar.
+  `cappatex-selbst-gestalten` gibt HTTP 200 mit leerer Kollektionsreferenz zurück.
+  Die Lokalisierung listet CH in CHF und führt LI nicht auf. Das belegt weder
+  einen Checkout noch Versandtarife.
+- **Shopify-Admin, Browser, nur lesend:** CAPPATEX Selbst gestalten ist auf 0
+  Vertriebskanälen veröffentlicht und hat vier Produkte im Entwurf. Im
+  Admin-Katalog für fertige Artikel stehen daneben mehrere Blanko-Entwürfe.
+  Die sechs in der Storefront verfügbaren fertigen Artikel wurden anhand ihrer
+  Produkt-IDs mit dem Admin abgeglichen. Tarif «Pause and Build» und neue
+  Kundenkonten mit gehostetem Anmeldeziel bestätigt. Kein Kundenlogin ausgelöst.
+- **AB3D-Versandprofil, Browser, nur lesend:** CHF 9.00 von CHF 0.00 bis 79.99.
+  Die Gratisstufe zeigt als Mindestwert CHF 80.00. Die AB3D-Zone für Liechtenstein
+  hat keine Versandoption. Ein Checkout mit genau CHF 80.00 wurde nicht ausgeführt.
+- **Printify-App in Shopify, Browser, nur lesend:** Die App ist vorhanden.
+  Shopify verlangt eine erneute Genehmigung für Schreibzugriffe auf Seiten,
+  Theme, Dateien, Rechtliches und Navigation. Vor diesem Dialog war kein
+  Zugriff auf den Printify-Produktbestand oder die Freigaberegel möglich.
+  Nach der Anmeldung war der Zugriff wieder möglich. Produktionsfreigabe für
+  normale und personalisierte Bestellungen auf `Manual`, sieben Blanko-Produkte
+  sichtbar, zehn Pilot-SKUs mit Shopify abgeglichen. Der Printify-API-Leseaudit
+  hat den Shop bestätigt. [Teilprüfung und verbleibende Nachweise](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-teilprüfung-am-10122026).
+- **Implementiert:** Zentrale fertig sichtbare CAPPATEX-Kollektion für Startseite,
+  Produktdetail und Katalog-API. Im bestätigten Shop bleiben die sechs
+  nachgewiesenen Artikel auch mit einer unveröffentlichten Blankokollektion
+  sichtbar. Neue Artikel in dieser Auswahl erfordern einen frischen Abgleich.
+  Produkte aus einer gelesenen Blankokollektion fallen anhand Produkt-ID und
+  Handle heraus. Der Audit unterscheidet unsichtbare und unvollständige Antworten
+  und prüft markenübergreifende Produkt-, Varianten- und SKU-Zuordnungen. Die
+  vollständige Trennung lässt sich erst mit lesbaren Blankos nachweisen.
+- **Geprüft:** Node 24/pnpm 11.9.0, Typprüfung, ESLint, Build und 1’233 Offline-Tests
+  bestanden. Der neue Katalogleser liefert gegen die echte Storefront im
+  lesenden Aufruf weiterhin sechs fertige Artikel mit 30 Varianten.
+- **Offen:** Zum Verkauf müssen bestätigte Blankos mit eindeutigen Printify-SKUs,
+  Druckflächen, bestätigten Preisen und CH-/LI-Versand im vorgesehenen Kanal
+  lesbar sein. API-Weg für personalisierte Artikel und die native Erfüllung
+  fertiger Artikel bleiben getrennt. Kundenlogin, Shopify-Theme, Tarife,
+  Zahlungsmodelle, Domains und Produktionsfreigaben werden separat abgenommen.
+  Vor dem Sites-Update fehlt weiter B-01 mit vollständigem D1-/R2-Restoretest.

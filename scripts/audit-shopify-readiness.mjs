@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { fetchShopifyCollection, shopifyStorefrontConfig, shopifyStorefrontRequest, SHOPIFY_COLLECTIONS } from "../app/shopify-catalog.ts";
+import { CAPPATEX_FINISHED_CATALOG_EVIDENCE, fetchShopifyCollection, shopifyStorefrontConfig, shopifyStorefrontRequest, SHOPIFY_COLLECTIONS } from "../app/shopify-catalog.ts";
 
 // Only these two reviewed read queries can cross this transport. No Admin credentials are needed.
 const CATALOG_SHA="dc159a768697a0bbf82b0aa505208516ef51e6e0e00ab8d18ec4768b68508a8b";
@@ -23,28 +23,52 @@ export function shopifyReadTransport(endpoint,fetchImpl,requests) {
     const countries=body?.query===COUNTRIES_QUERY&&variables&&Object.keys(variables).length===0;
     if(String(url)!==endpoint||init.method!=='POST'||!body||Object.keys(body).some(k=>!['query','variables'].includes(k))||(!catalog&&!countries))throw Error('non_read_request_blocked');
     const reference=catalog?variables.handle:'localization';
+    const receipt={reference,status:null,outcome:'read_failed'};
+    requests.push(receipt);
     try{
       const result=await fetchImpl(endpoint,{...init,redirect:'error',signal:AbortSignal.timeout(15000)});
-      requests.push({reference,status:result.status});
-      if(result.status!==200){await result.body?.cancel();throw Error('read_unavailable');}
+      receipt.status=result.status;
+      if(result.status!==200){receipt.outcome='http_error';await result.body?.cancel();throw Error('read_unavailable');}
       const reader=result.body?.getReader();if(!reader)throw Error('read_unavailable');
       const chunks=[];let size=0;
       try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>8*1024*1024){await reader.cancel();throw Error('response_too_large');}chunks.push(value);}}
       finally{reader.releaseLock();}
       const bytes=Buffer.concat(chunks,size),payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-      if(payload.errors?.length)throw Error('read_unavailable');
+      if(payload.errors?.length){receipt.outcome='graphql_error';throw Error('read_unavailable');}
       if(catalog){
         const collection=payload.data?.collection,products=collection?.products;
+        if(collection===null){receipt.outcome='collection_not_visible';throw Error('read_unavailable');}
         if(collection?.handle!==variables.handle||products?.pageInfo?.hasNextPage!==false||!Array.isArray(products.nodes)
           ||!products.nodes.every(p=>typeof p.title==='string'&&p.title&&/^gid:\/\/shopify\/Product\/\d+$/.test(p.id)&&typeof p.handle==='string'&&p.handle
             &&p.variants?.pageInfo?.hasNextPage===false&&Array.isArray(p.variants.nodes)&&p.variants.nodes.length>0
             &&p.variants.nodes.every(v=>/^gid:\/\/shopify\/ProductVariant\/\d+$/.test(v.id)&&typeof v.sku==='string'
               &&typeof v.availableForSale==='boolean'&&typeof v.price?.amount==='string'&&/^\d+(?:\.\d+)?$/.test(v.price.amount)
               &&Number.isFinite(Number(v.price.amount))&&/^[A-Z]{3}$/.test(v.price.currencyCode)
-              &&Array.isArray(v.selectedOptions)&&v.selectedOptions.every(o=>typeof o.name==='string'&&typeof o.value==='string'))))throw Error('incomplete_catalog');
+              &&Array.isArray(v.selectedOptions)&&v.selectedOptions.every(o=>typeof o.name==='string'&&typeof o.value==='string')))){
+          receipt.outcome='incomplete_catalog';
+          throw Error('incomplete_catalog');
+        }
       }
+      receipt.outcome='read';
       return new Response(bytes,{status:200,headers:{'Content-Type':'application/json'}});
     }catch{throw Error('read_unavailable');}
+  };
+}
+
+function catalogSeparation(collections) {
+  const ab3d = collections.find(collection => collection.handle === SHOPIFY_COLLECTIONS.ab3d);
+  const cappatex = collections.filter(collection => collection.handle !== SHOPIFY_COLLECTIONS.ab3d);
+  const cappatexProducts = cappatex.flatMap(collection => collection.products || []);
+  const cappatexIds = new Set(cappatexProducts.map(product => product.productId));
+  const cappatexVariants = cappatexProducts.flatMap(product => product.variants);
+  const cappatexVariantIds = new Set(cappatexVariants.map(variant => variant.variantId));
+  const cappatexSkus = new Set(cappatexVariants.map(variant => variant.sku).filter(Boolean));
+  const crossBrandProducts = (ab3d?.products || []).filter(product => cappatexIds.has(product.productId)
+    || product.variants.some(variant => cappatexVariantIds.has(variant.variantId) || (variant.sku && cappatexSkus.has(variant.sku))))
+    .map(product => product.productId);
+  return {
+    status: crossBrandProducts.length ? 'conflict' : collections.every(collection => collection.complete) ? 'clear' : 'unconfirmed',
+    crossBrandProducts,
   };
 }
 
@@ -73,7 +97,14 @@ export async function auditShopifyReadiness({fetchImpl=globalThis.fetch,now=new 
           currency:loc.availableCountries.find(c=>c.isoCode===country)?.currency.isoCode??null}))};
     }catch{report.markets.status='unavailable';}
   }finally{globalThis.fetch=original;}
-  return report;
+  const finished = report.collections.find(collection => collection.handle === SHOPIFY_COLLECTIONS.cappatex);
+  const approved = new Set(CAPPATEX_FINISHED_CATALOG_EVIDENCE.productIds);
+  const unreviewedFinishedProducts = (finished?.products || []).filter(product => !approved.has(product.productId))
+    .map(({ productId, handle }) => ({ productId, handle }));
+  return { ...report, catalogSeparation: catalogSeparation(report.collections), finishedCatalogEvidence: {
+    status: !finished?.complete ? "unavailable" : unreviewedFinishedProducts.length ? "review_required" : "confirmed",
+    unreviewedProducts: unreviewedFinishedProducts,
+  } };
 }
 
 async function main(){
@@ -102,8 +133,9 @@ async function main(){
   if(secret)json=json.replaceAll(secret,'[redacted]');
   fs.writeFileSync(path.join(root,relative),json+'\n',{flag:'wx'});
   const complete=report.collections.every(c=>c.readable)&&report.markets.status==='read';
-  console.log(JSON.stringify({output:relative,readsComplete:complete,shippingVerified:false,checkoutVerified:false}));
-  if(!complete)process.exitCode=1;
+  console.log(JSON.stringify({output:relative,readsComplete:complete,catalogSeparation:report.catalogSeparation.status,
+    finishedCatalogEvidence:report.finishedCatalogEvidence,shippingVerified:false,checkoutVerified:false}));
+  if(!complete||report.catalogSeparation.status!=='clear')process.exitCode=1;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main().catch(()=>{
   console.error('Read-only audit not completed. Verify B-04 approval, workspace and existing configuration.');process.exitCode=1;
