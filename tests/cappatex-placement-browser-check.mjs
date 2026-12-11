@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
+import { fileURLToPath } from "node:url";
 import { decode, encode } from "fast-png";
 
 registerHooks({ resolve(specifier, context, next) {
@@ -320,7 +321,7 @@ try {
       ok: Boolean(captionBox && captionBox.height > 10) && await page.locator('.cappatex-provider-photo [alt="Dein unverändertes Motiv in der Druckfläche"]').count() === 0,
       detail: `Bildunterschrift ${captionBox ? Math.round(captionBox.height) : 0} px hoch` });
     await settleScroll(page);
-    await page.screenshot({ path: new URL(`zusatzfoto-${viewport.name}.png`, OUT).pathname });
+    await page.screenshot({ path: fileURLToPath(new URL(`zusatzfoto-${viewport.name}.png`, OUT)) });
     await noOverflow(page, { ...base, product: tshirt.name, referenceSize: tshirt.mockupReferenceSize || "–", source: "Zusatzfoto", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}` });
     record({ ...base, source: "Seite", side: "–", variant: "–", check: "Keine Skriptfehler", ok: errors.length === 0, detail: errors.join(" | ") || "keine" });
     await context.close();
@@ -334,6 +335,6 @@ const summary = { date: new Date().toISOString(), base: BASE, checks: results.le
   unstubbedRequests: [...unstubbed], blockedExternalOrigins: [...blockedExternal], results };
 writeFileSync(new URL("browser-report.json", OUT), JSON.stringify(summary, null, 2));
 writeFileSync(new URL("browser-report.md", OUT), `# CAPPATEX Browserabnahme (synthetisch, lokal${TEST_DATA ? `, Testdaten ${PRIMARY} → ${SWITCH}` : ""})\n\n${results.length} Prüfungen, ${failed.length} Abweichungen.\n\n${table.join("\n")}\n`);
-console.log(`\n${results.length} checks, ${failed.length} failed. Report: ${new URL("browser-report.md", OUT).pathname}`);
+console.log(`\n${results.length} checks, ${failed.length} failed. Report: ${fileURLToPath(new URL("browser-report.md", OUT))}`);
 console.log("Unstubbed API requests:", [...unstubbed].join(", ") || "none", "· Blocked external origins:", [...blockedExternal].join(", ") || "none");
 process.exitCode = failed.length ? 1 : 0;
