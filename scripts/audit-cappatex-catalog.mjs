@@ -138,19 +138,35 @@ function sideObservation(profile, variant, options, product, side) {
     photo: photoReference(variant) };
 }
 
+function nativeShopifyLink(product, expectedProductGid) {
+  const expected = /^gid:\/\/shopify\/Product\/([1-9]\d*)$/.exec(expectedProductGid)?.[1];
+  if (!expected) return "unavailable";
+  if (product.external == null) return "missing";
+  if (!record(product.external)) return "unavailable";
+  const actual = product.external.id;
+  if (actual == null || actual === "") return "missing";
+  const id = typeof actual === "string" ? actual
+    : Number.isSafeInteger(actual) && actual > 0 ? String(actual) : null;
+  if (id === null || !/^[1-9]\d*$/.test(id)) return "unavailable";
+  return id === expected ? "matches_expected_product" : "different_product";
+}
+
 /** These observations never renew dates or grant preview, checkout or production rights. */
 export function inspectProfile(profile, product, provider, shopifyCatalog, duplicateSkus, now) {
   const until = Date.parse(profile.validUntil), verifiedAt = Date.parse(profile.verifiedAt);
+  const identityMatches = record(product) && product.id === profile.printifyProductId
+    && product.blueprint_id === profile.blueprintId && product.print_provider_id === profile.providerId;
   const summary = { id: profile.id, name: profile.name, profileVersion: profile.version,
     printifyProductId: profile.printifyProductId, blueprintId: profile.blueprintId, providerId: profile.providerId,
     shopifyProductId: profile.shopifyProductId, verifiedAt: profile.verifiedAt, validUntil: profile.validUntil,
+    nativeShopifyLink: identityMatches ? nativeShopifyLink(product, profile.shopifyProductId) : "unavailable",
     profileStatus: !Number.isFinite(until) || !Number.isFinite(verifiedAt) || until <= verifiedAt ? "invalid" : verifiedAt > now ? "future" : until <= now ? "expired" : "current",
     currentProfileGeometryAccepted: profileGeometryIsVerified(profile, AUDIT_TARGET.shopId, now),
     registeredVariants: profile.variants.length, frontDataMatches: 0, backDataMatches: 0, shopifyMappingMatches: 0, variants: [], purchaseReady: false };
   if (!record(product) || !record(provider) || !Array.isArray(product.variants) || !Array.isArray(provider.variants) || !Array.isArray(product.images)) {
     return { ...summary, issue: "invalid_product_or_provider_data" };
   }
-  if (product.id !== profile.printifyProductId || product.blueprint_id !== profile.blueprintId || product.print_provider_id !== profile.providerId || product.visible !== false) {
+  if (!identityMatches || product.visible !== false) {
     return { ...summary, issue: "identity_or_visibility_changed" };
   }
   const shopifyProducts = list(shopifyCatalog?.products).filter(p => p.shopifyId === profile.shopifyProductId);
@@ -210,7 +226,8 @@ export async function auditCatalog({ token, profiles = CAPPATEX_DESIGN_PROFILES,
   targets(profiles);
   const report = { schemaVersion: 1, checkedAt: new Date(now).toISOString(), requests: [], issues: [], collections: [], products: [], photos: [],
     scope: { existingProductsOnly: true, readOnly: true, photoByteChecksRequested: verifyPhotos, providerShippingReadRequested: verifyShipping,
-      shopifyStorefrontReadRequested: readShopify, renewsEvidence: false, confirmsShippingOrLabels: false, confirmsWriteRights: false, grantsCheckout: false } };
+      shopifyStorefrontReadRequested: readShopify, renewsEvidence: false, confirmsShippingOrLabels: false,
+      verifiesNativeOrderImport: false, confirmsWriteRights: false, grantsCheckout: false } };
   const photos = verifyPhotos ? photoReferences.filter(p => profiles.some(profile => [...profile.variants, ...list(profile.backVariants)].some(v => v.mockup.url === p.sourceUrl))) : [];
   const fetch = readOnlyTransport({ profiles, endpoint: config?.endpoint, photoUrls: photos.map(p => p.sourceUrl), verifyShipping, readShopify,
     fetchImpl, requests: report.requests });

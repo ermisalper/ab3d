@@ -110,6 +110,30 @@ test("real profile and Shopify functions distinguish fresh provider matches from
   assert.ok(f.calls.every(c => c.init.method === "GET" || JSON.parse(c.init.body).query.includes("Ab3dCollectionCatalog")));
 });
 
+test("native Shopify product links are observed separately from variant matches and order-import proof", async () => {
+  const profiles = [tee(), tank()];
+  const [pilot, linked] = profiles;
+  const expectedId = linked.shopifyProductId.split("/").at(-1);
+  const f = fixture(profiles, url => {
+    if (url.pathname.endsWith(`/${pilot.printifyProductId}.json`)) return json({ ...productFor(pilot), external: { id: "" } });
+    if (url.pathname.endsWith(`/${linked.printifyProductId}.json`)) return json({ ...productFor(linked), external: { id: expectedId } });
+  });
+  const result = await auditCatalog({ profiles, token: TOKEN, now: NOW, fetchImpl: f.fetchImpl });
+  assert.deepEqual(result.products.map(item => item.nativeShopifyLink), ["missing", "matches_expected_product"]);
+  assert.ok(result.products.every(item => item.shopifyMappingMatches > 0 && !item.purchaseReady));
+  assert.equal(result.scope.verifiesNativeOrderImport, false);
+  assert.equal(result.scope.grantsCheckout, false);
+
+  const provider = providerFor(linked), product = productFor(linked);
+  const observe = data => inspectProfile(linked, data, provider, null, new Set(), NOW).nativeShopifyLink;
+  assert.equal(observe({ ...product, external: { id: Number(expectedId) } }), "matches_expected_product");
+  assert.equal(observe({ ...product, external: { id: "1234" } }), "different_product");
+  assert.equal(observe({ ...product, external: { id: TOKEN } }), "unavailable");
+  assert.equal(observe({ ...product, external: [] }), "unavailable");
+  assert.equal(observe({ ...product, id: "foreign", external: { id: expectedId } }), "unavailable");
+  assert.equal(observe(null), "unavailable");
+});
+
 test("a wrong or malformed Printify shop stops all product/provider/Shopify reads", async () => {
   for (const shops of [[{ id: 999, sales_channel: "shopify" }], [{ id: 23104859, sales_channel: "etsy" }], {}, [null]]) {
     const f = fixture([tee()], url => url.pathname === "/v1/shops.json" ? json(shops) : undefined);
