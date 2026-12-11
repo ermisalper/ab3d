@@ -50,6 +50,84 @@ Die Ablaufzeiten unten bleiben bis zur vollständigen Abnahme bestehen.
 Lokaler bereinigter Nachweis `outputs/cappatex-catalog-audit-2026-12-11T16-54-19.391Z.json`.
 SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
 
+### Blankokollektion, Varianten und Versand am 11.12.2026
+
+**Shopify-Kollektion.** Der Admin zeigt `CAPPATEX Selbst gestalten` unter
+`703531843958`, mit Handle `cappatex-selbst-gestalten`, 0 veröffentlichten
+Vertriebskanälen und vier Produkten im Entwurf. Der Storefront-Audit um
+18:52 UTC konnte die beiden fertigen Kollektionen lesen. Für die Blankokollektion
+lieferte er keine Daten. [Kollektion im Shopify-Admin](https://admin.shopify.com/store/1hagfh-b0/collections/703531843958)
+
+**Varianten.** Alle 53 im Shopify-Admin gelesenen SKUs sind je Produkt im
+Printify-Shop `23104859` genau einmal vorhanden. Live verfügbare Varianten mit
+passender Farbe und Grösse sind unten separat ausgewiesen. Die native
+Produktverknüpfung stammt aus Printifys `external.id`.
+
+| Produkt | Shopify-ID | Printify-ID | SKU-Treffer | Passend und verfügbar | Native Verknüpfung |
+| --- | --- | --- | ---: | ---: | --- |
+| Gildan 64000 Pilot | `15925915418998` | `6ac927b73b3a3e64620a53a3` | 10/10 | 10/10 | Feld leer |
+| Bella+Canvas 3480 Tanktop | `15926045540726` | `6ac948494e4b21bea10a38d4` | 7/7 | 6/7 | Stimmt |
+| B&C King Hoodie | `15926043509110` | `6ac9455655a9ebcaa50bc346` | 26/26 | 26/26 | Stimmt |
+| Gildan 18000 Sweatshirt | `15926044230006` | `6ac946e23b3a3e64620a6ea2` | 10/10 | 10/10 | Stimmt |
+
+Tanktop Black/M `24640` bleibt wegen Verfügbarkeit und fehlender Bestätigung
+der Anbieteroptionen gesperrt. Der Pilot hat im Admin 10 Varianten zu CHF 0.00
+und 0 Bestand. SKU-Abgleich, Druckprofil, Produktveröffentlichung und
+Bestellimport sind getrennte Prüfungen. Der Hoodie bleibt wegen abweichender
+Fotodaten gesperrt, das Sweatshirt ist kein aktives Druckprofil im Register.
+
+**Versand im Shopify-Admin.** CH ist als Markt aktiv. LI steht auf Entwurf und
+fehlt in der Storefront-Lokalisierung. Alle zehn Pilotvarianten gehören zum
+allgemeinen Profil. Darin kostet CH CHF 9.00 bis CHF 79.99 Warenwert und CHF 0.00
+ab CHF 80.00. Die LI-Zone enthält keine Versandoption. Das separate
+OPT-OnDemand-T-Shirt-Profil listet CH und LI, enthält den Piloten aber nicht.
+[Märkte](https://admin.shopify.com/store/1hagfh-b0/markets) · [Allgemeines Profil](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/127390384502) · [OPT-T-Shirt-Profil](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/140227281270)
+
+Die drei zugeordneten Printify-App-Profile führen CH und LI ausdrücklich in
+der Standardversandzone. Die ersten beiden gespeicherten Gewichtsstufen sind
+0–0,22 lb und 0,22–0,44 lb. Sie belegen die Konfiguration im Admin.
+
+| Produkt | Shopify-App-Profil | 1. Stufe USD | 2. Stufe USD |
+| --- | --- | ---: | ---: |
+| Tanktop | [Textildruck Europa T-Shirt/Tanktop](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/140209750390) | 7.29 | 9.28 |
+| B&C King Hoodie | [OPT OnDemand Hoodie/Sweatshirt](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/140209521014) | 10.89 | 13.28 |
+| Gildan 18000 | [Textildruck Europa Hoodie/Sweatshirt](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/140209684854) | 10.89 | 13.28 |
+
+**Versand beim Anbieter.** Die öffentlichen Printify-Tabellen stützen die
+bisherigen Standard-Versandpreise der Anbieter für die EFTA-Zone. Der frische
+variantenbezogene Versand-GET bleibt wegen des fehlenden separaten Felds
+`PRINTIFY_CATALOG_API_TOKEN` offen. Die Printify-Konditionen ersetzen weder
+einen belegten CHF-Checkout-Tarif für den konkreten Warenkorb noch den fehlenden
+aktiven Shopify-Markt für LI. [OPT OnDemand](https://printify.com/shipping-rates/opt-ondemand/) · [Textildruck Europa](https://printify.com/shipping-rates/textildruck-europa/)
+
+**Bestellimport.** Der erweiterte Audit um 19:00 UTC prüfte `external.id`
+für sechs registrierte Printify-Produkte. Das Feld war beim Gildan-64000-Piloten
+leer und passte bei den übrigen fünf Produkten. Beim WUI23 ist die Produkt-ID
+abrufbar, während die Variantenquelle weiter HTTP 404 liefert. Der registrierte
+Audit enthält kein Gildan-18000-Profil. Die separate Prüfung der vier
+Shopify-Entwürfe oben bestätigt dessen Produktverknüpfung.
+
+Der Audit meldet `missing`, `matches_expected_product`, `different_product`
+oder `unavailable`. Bei Abweichungen protokolliert er keine fremde ID. Auch ein
+leeres Feld belegt keine Trennung auf Variantenebene. Printify kann Shopify-
+Bestellungen importieren, und Varianten können separat für künftige Importe
+verknüpft werden. Für den geplanten AB3D-API-Weg bleiben die Prüfung der
+Importzuordnung pro Pilotvariante, der manuellen Produktion und die kontrollierte
+Abnahme eines einzigen Entwurfs offen. [Printify und Shopify-Import](https://help.printify.com/hc/en-us/articles/10668688668689-What-should-I-keep-in-mind-when-selling-on-Shopify) · [Printify und Variantenverknüpfung](https://help.printify.com/hc/en-us/articles/4483617307665-How-can-I-import-orders-with-unsynced-products-into-Printify)
+
+Bereinigte lokale Nachweise mit SHA-256 auf Prüfstand `039c27d`:
+
+- `outputs/shopify-readiness-2026-12-11T18-52-05.574Z.json`
+  `49e00233ac07c7e313de7bf139b78056c985d311b7021b917c00c784af7cb028`
+- `outputs/cappatex-shopify-printify-options-2026-12-11T18-53-09.386Z.json`
+  `973695d7fd78ddf151be87434421c1f937f162d494357e33392db630b96bd602`
+- `outputs/cappatex-catalog-audit-2026-12-11T19-00-38.104Z.json`
+  `5ff09a1cc4fa1650c4028d7534356bb72a558dba1d826a9d98d0710598116355`
+  (Audit-Erweiterung aus PR #13, ohne erneute Foto- oder Versandprüfung).
+
+Keine Shopify-/Printify-Einstellungen oder Freigaberegister geändert. Kein
+Checkout ausgeführt und keine Veröffentlichungs- oder Profilfrist verlängert.
+
 Quelle: `app/cappatex-design-profiles.ts`, `PREVIEW_REVALIDATIONS`; letzte belegte
 Prüfung22.11.2026. Das sind historische Registerwerte, keine neue Bestätigung.
 

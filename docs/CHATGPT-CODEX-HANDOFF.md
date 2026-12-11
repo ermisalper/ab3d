@@ -88,6 +88,30 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 11.12.2026 · Studio und Bestellimport
+
+- **Claude auf PR #14:** Auftrag im vorhandenen Projektchat übergeben.
+  In `app/cappatex/cappatex-designer.tsx` soll Claude Katalogausfall,
+  geladenen Katalog ohne freigegebene Blankos und Gestaltung bei gesperrtem Kauf
+  verständlich anzeigen. Der Auftrag umfasst den Erhalt von Motiv und Entwurf beim
+  erneuten Laden, Komponententests und schmale Ansichten. Claude meldet den
+  Commit, die Prüfungen und den Rückauftrag zunächst im Projektchat. Der neue
+  Stand bleibt vorerst lokal, da das GitHub-Repository öffentlich ist. Die
+  Serverroute bleibt in Codex-Zuständigkeit.
+- **Codex auf PR #13 (`f62f5dc`):** Der lesende Audit weist für jedes
+  registrierte Produkt `nativeShopifyLink` unabhängig von Preis, SKU, Druckfläche
+  und Verfügbarkeit aus. Er kennzeichnet ausdrücklich, dass er den Bestellimport
+  offenlässt. Der Anbieterabruf um 19:00 UTC fand die native Produktverknüpfung bei
+  fünf der sechs registrierten Produkte. Beim Pilot war `external.id` leer. Die
+  ursprünglichen SKU-Zuordnungen und alle bestehenden Sperren bleiben erhalten.
+- **Geprüft:** Node 24.24.0, pnpm 11.9.0, Typprüfung, ESLint, Build und 1243/1243
+  Offline-Tests auf PR #13. Shopify- und Printify-Lesebefunde zu Kollektion,
+  Varianten, Versand und Import stehen im [Prüfbericht](PRINTIFY-REVALIDIERUNG-2026-12.md#blankokollektion-varianten-und-versand-am-11122026).
+- **Offen vor Verkauf:** Getrennten Bestellimport für die Pilotvarianten
+  und den einzigen Produktionsentwurf abnehmen. Zusätzlich fehlen aktueller
+  Printify-Versand-GET pro Variante, CHF-Checkout-Tarif, aktive LI-Freigabe und
+  Sicherung/Restore B-01 vor Bereitstellung.
+
 ### Rückprüfung zu C-12 · 11.12.2026
 
 1. **F-1:** Seitenlader und UI unterscheiden unerreichbare und leere
@@ -1051,6 +1075,10 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 11.12.2026 – Codex: Auftrag für die Katalogzustände und Motiv-Wiederaufnahme
+  an Claude (PR #14) übergeben. Lesenden Audit für native Shopify-Produktlinks
+  in PR #13 ergänzt. Bestellimport blieb ungeprüft. Keine Anbieteränderung.
 
 - 10.12.2026 – Codex: Produktstart zwischen Claude und Codex in PR #13 aufgeteilt.
   Auftrag an Claude und Rückübergabevorlage versioniert. Einheitliche Prüfung

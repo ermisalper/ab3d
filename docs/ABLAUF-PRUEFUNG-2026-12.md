@@ -730,3 +730,21 @@ für bekannte lokale Secretwerte.
   fertiger Artikel bleiben getrennt. Kundenlogin, Shopify-Theme, Tarife,
   Zahlungsmodelle, Domains und Produktionsfreigaben werden separat abgenommen.
   Vor dem Sites-Update fehlt weiter B-01 mit vollständigem D1-/R2-Restoretest.
+
+## Nachtrag 11.12.2026 · Blankos, Versand und native Produktverknüpfung
+
+- **Shopify-Admin im Browser:** Blankokollektion vorhanden, 0 Vertriebskanäle,
+  vier Entwürfe. CH aktiv, LI Entwurf. Die drei Printify-App-Profile enthalten
+  CH und LI. Das allgemeine Profil der zehn Pilotvarianten enthält den CH-Tarif
+  und für LI keine Versandoption.
+- **Anbieter nur lesend:** 53 Shop-Varianten über SKU abgeglichen, 52 bei
+  passender Option verfügbar. Ergänzter Audit auf `f62f5dc` meldet für fünf von
+  sechs registrierten Printify-Produkten eine passende native Shopify-ID und
+  für den Pilot ein leeres Feld. HTTP- und Versandbelege sind getrennt
+  dokumentiert. [Prüfbelege](PRINTIFY-REVALIDIERUNG-2026-12.md#blankokollektion-varianten-und-versand-am-11122026)
+- **Offline:** `pnpm check` auf PR #13 mit Node 24.24.0 und pnpm 11.9.0,
+  Typprüfung, ESLint, Build, 1243 Tests bestanden, 0 übersprungen. Der
+  Regressionstest prüft fehlende, passende, abweichende und unlesbare IDs.
+- **Offen:** Aktueller variantenbezogener Printify-Versand, Checkout und
+  Importtrennung als eigenständige Abnahmen. Kein Kauf, Druckauftrag,
+  Deployment oder Anbieter-Schreibzugriff.
