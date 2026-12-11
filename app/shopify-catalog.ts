@@ -5,7 +5,7 @@ export const SHOPIFY_COLLECTIONS = {
 } as const;
 
 // Shopify Admin and Storefront matched on 10.12.2026. These product IDs are for display only.
-const CAPPATEX_FINISHED_CATALOG_EVIDENCE = {
+export const CAPPATEX_FINISHED_CATALOG_EVIDENCE = {
   shopDomain: "1hagfh-b0.myshopify.com",
   productIds: [
     "gid://shopify/Product/15245710688630",

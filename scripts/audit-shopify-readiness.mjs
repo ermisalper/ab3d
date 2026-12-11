@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseEnv } from "node:util";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { fetchShopifyCollection, shopifyStorefrontConfig, shopifyStorefrontRequest, SHOPIFY_COLLECTIONS } from "../app/shopify-catalog.ts";
+import { CAPPATEX_FINISHED_CATALOG_EVIDENCE, fetchShopifyCollection, shopifyStorefrontConfig, shopifyStorefrontRequest, SHOPIFY_COLLECTIONS } from "../app/shopify-catalog.ts";
 
 // Only these two reviewed read queries can cross this transport. No Admin credentials are needed.
 const CATALOG_SHA="dc159a768697a0bbf82b0aa505208516ef51e6e0e00ab8d18ec4768b68508a8b";
@@ -97,7 +97,14 @@ export async function auditShopifyReadiness({fetchImpl=globalThis.fetch,now=new 
           currency:loc.availableCountries.find(c=>c.isoCode===country)?.currency.isoCode??null}))};
     }catch{report.markets.status='unavailable';}
   }finally{globalThis.fetch=original;}
-  return { ...report, catalogSeparation: catalogSeparation(report.collections) };
+  const finished = report.collections.find(collection => collection.handle === SHOPIFY_COLLECTIONS.cappatex);
+  const approved = new Set(CAPPATEX_FINISHED_CATALOG_EVIDENCE.productIds);
+  const unreviewedFinishedProducts = (finished?.products || []).filter(product => !approved.has(product.productId))
+    .map(({ productId, handle }) => ({ productId, handle }));
+  return { ...report, catalogSeparation: catalogSeparation(report.collections), finishedCatalogEvidence: {
+    status: !finished?.complete ? "unavailable" : unreviewedFinishedProducts.length ? "review_required" : "confirmed",
+    unreviewedProducts: unreviewedFinishedProducts,
+  } };
 }
 
 async function main(){
@@ -126,7 +133,8 @@ async function main(){
   if(secret)json=json.replaceAll(secret,'[redacted]');
   fs.writeFileSync(path.join(root,relative),json+'\n',{flag:'wx'});
   const complete=report.collections.every(c=>c.readable)&&report.markets.status==='read';
-  console.log(JSON.stringify({output:relative,readsComplete:complete,catalogSeparation:report.catalogSeparation.status,shippingVerified:false,checkoutVerified:false}));
+  console.log(JSON.stringify({output:relative,readsComplete:complete,catalogSeparation:report.catalogSeparation.status,
+    finishedCatalogEvidence:report.finishedCatalogEvidence,shippingVerified:false,checkoutVerified:false}));
   if(!complete||report.catalogSeparation.status!=='clear')process.exitCode=1;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)main().catch(()=>{

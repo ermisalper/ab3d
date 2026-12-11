@@ -3,6 +3,7 @@ import {test,afterEach} from 'node:test';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {auditShopifyReadiness,shopifyReadTransport,COUNTRIES_QUERY} from '../scripts/audit-shopify-readiness.mjs';
+import {CAPPATEX_FINISHED_CATALOG_EVIDENCE} from '../app/shopify-catalog.ts';
 const keys=['SHOPIFY_STORE_DOMAIN','SHOPIFY_API_VERSION','SHOPIFY_STOREFRONT_ACCESS_TOKEN'],prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
 afterEach(()=>{for(const key of keys){if(prior[key]===undefined)delete process.env[key];else process.env[key]=prior[key];}});
 const endpoint='https://1hagfh-b0.myshopify.com/api/2026-07/graphql.json';
@@ -39,6 +40,21 @@ test('catalog separation flags cross-brand variant SKUs and preserves the reason
   assert.deepEqual(unavailable.catalogSeparation,{status:'unconfirmed',crossBrandProducts:[]});
   assert.deepEqual(unavailable.requests.find(request=>request.reference==='cappatex-selbst-gestalten'),
     {reference:'cappatex-selbst-gestalten',status:200,outcome:'collection_not_visible'});
+});
+test('audit reports every finished product missing from the approved list without granting approval',async()=>{
+  configured();
+  const confirmed = CAPPATEX_FINISHED_CATALOG_EVIDENCE.productIds[0];
+  const result = await auditShopifyReadiness({fetchImpl:provider(p=>{
+    if(p.data.collection.handle !== 'cappatex') return;
+    const products = p.data.collection.products.nodes;
+    products.push({...products[0],id:confirmed,handle:'previously-confirmed'});
+    products.push({...products[0],id:'gid://shopify/Product/321',handle:'second-unreviewed'});
+  })});
+  assert.deepEqual(result.finishedCatalogEvidence,{status:'review_required',unreviewedProducts:[
+    {productId:'gid://shopify/Product/2',handle:'offline-2'},
+    {productId:'gid://shopify/Product/321',handle:'second-unreviewed'},
+  ]});
+  assert.equal(result.checkoutVerified,false);
 });
 test('transport blocks arbitrary queries, mutations, other shops and follow-up requests before network',async()=>{
   let calls=0;const transport=shopifyReadTransport(endpoint,async()=>{calls++;throw Error('must not run');},[]);

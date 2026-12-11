@@ -137,6 +137,15 @@ Vorbereitet am 08.12. (Claude, `d6c3b10`), nichts in Shopify geändert. Anleitun
 | Theme hochladen, Adressen eintragen, in der Vorschau prüfen, veröffentlichen | Du 🔒 | ⏳ nach Domain und öffentlicher Website |
 | Fertige CAPPATEX-Artikel verkaufen? Printify-Produkte gehen nach Zahlung automatisch in Produktion | Du entscheidest, dann Codex K-10 | ⏳ |
 
+**Neuer fertiger CAPPATEX-Artikel:** Im lesenden Shopify-Audit zeigt
+`finishedCatalogEvidence.unreviewedProducts` jede Produkt-ID, die in der
+Storefront-Kollektion `cappatex` erscheint und noch nicht im geprüften
+Register steht. Zuerst im Shopify-Admin Varianten, Bilder und Einordnung
+als fertiges Produkt bestätigen. Danach ergänzt Codex die bestätigte ID
+in `CAPPATEX_FINISHED_CATALOG_EVIDENCE`, prüft Katalog und Direktlink und
+legt die Änderung zur Freigabe vor. Sichtbar wird der Artikel nach dem
+geprüften Sites-Update. Eine Freigabe für den Verkauf erfolgt separat.
+
 ## 6. Shop bereit und `main`
 
 Der Shop ist bereit, wenn alle diese Punkte erledigt sind:
