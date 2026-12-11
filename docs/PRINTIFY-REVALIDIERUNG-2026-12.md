@@ -37,6 +37,19 @@ SHA-256 `38feaec1b759dc0fbecef869908253b34d9e69b86e44b19a598d05afac6bd1b0`.
 
 ## Reihenfolge nach Ablauf des vorhandenen Vorschau-Belegs
 
+### Nachprüfung am 11.12.2026 um 16:54 UTC
+
+Der erneute lesende Lauf bestätigte die 34 Frontflächen und sechs
+Tanktop-Rückseiten sowie ihre unveränderten Fotoreferenzen. Die
+Shopify-Storefront lieferte keinen Zugriff auf `cappatex-selbst-gestalten`.
+Der Versandlauf erfordert den separat konfigurierten
+`PRINTIFY_CATALOG_API_TOKEN`, der lokal als Konfigurationsfeld fehlt.
+Pflichtetiketten und Importtrennung haben noch keinen neuen Nachweis.
+Die Ablaufzeiten unten bleiben bis zur vollständigen Abnahme bestehen.
+
+Lokaler bereinigter Nachweis `outputs/cappatex-catalog-audit-2026-12-11T16-54-19.391Z.json`.
+SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
+
 Quelle: `app/cappatex-design-profiles.ts`, `PREVIEW_REVALIDATIONS`; letzte belegte
 Prüfung22.11.2026. Das sind historische Registerwerte, keine neue Bestätigung.
 
