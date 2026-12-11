@@ -28,6 +28,7 @@ const heroPrints = [
 ] as const;
 
 
+/** `finishedProducts: null` = fertige Kollektion nicht erreichbar (Ladefehler), `[]` = gerade kein fertiger Artikel sichtbar. */
 export default function CappatexStudio({ userName, finishedProducts }: { userName?: string | null; finishedProducts: ShopifyCatalogProduct[] | null }) {
   const [heroPrintIndex, setHeroPrintIndex] = useState(0);
   const [heroPressActive, setHeroPressActive] = useState(false);
