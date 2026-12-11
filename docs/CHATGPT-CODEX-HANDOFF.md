@@ -88,6 +88,48 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 11.12.2026 · Vertrag für den Blankokatalog
+
+**Serverabgleich.** PR #13 `38f7518` und der lokale Backend-Stand haben dieselbe
+Katalogroute und dieselben Regeln für Kunden- und Betreiber-Vorschau. Die echte
+Route bestand acht Prüffälle mit simulierten Anbieterantworten. Zusätzlich
+bestanden 38 vorhandene Offline-Routentests für Vorschau, Ablauf und Zugang.
+
+- Bei durchgehend `purchaseReady: true` und ausgeschaltetem Checkout liefert
+  die Route `checkoutEnabled: false` und kündigt trotzdem CH-/LI-Versand an.
+  Im gemischten Katalog mit eingeschaltetem Checkout kann sie gleichzeitig
+  `checkoutEnabled: true` und «Bestellungen sind noch gesperrt» liefern.
+  Quelle: `app/api/cappatex/catalog/route.ts:39–45`.
+- Das erste Ablaufdatum entspricht **22.12.2026, 00:26:10.675 MEZ**. Bei
+  bestätigten Anbieterantworten verliert der Betreiber dann nur das Poster.
+  Langarmshirt, Tanktop und T-Shirt bleiben bis zu ihren jeweiligen Fristen
+  nutzbar. Gast und Kundschaft erhalten mit dem leeren Verkaufsregister bereits
+  davor HTTP 200 mit `products: []`. Nach dem letzten Ablauf am 22.12. um
+  20:43:51.146 MEZ erhält der Betreiber zusätzlich `design_profiles_expired`.
+  Quellen: `app/cappatex-design-profiles.ts:696–712`,
+  `app/api/cappatex/catalog/route.ts:26–45`.
+
+**Vorschlag von Codex zur Abstimmung.** `GET /api/cappatex/catalog` kann bei
+HTTP 200 additiv `catalogState: "empty" | "design_only" | "orderable"` und
+je Produkt `orderable: boolean` liefern. `empty` steht für einen erfolgreich
+geprüften Katalog ohne auswählbare Produkte. `design_only` braucht ein
+auswählbares Produkt, aber kein bestellbares Produkt. `orderable` gilt ab
+einem bestellbaren Produkt. Die Produktangabe setzt serverseitig eine
+verfügbare Variante, den einschlägigen Verkaufsnachweis und den aktiven
+globalen Checkout voraus. Die bisherigen Felder bleiben für bestehende
+Clients erhalten. Die Checkout-Route prüft weiterhin Druckdatei, Warenkorb
+und Versand separat.
+
+Im gemischten Fall kennzeichnet die Oberfläche die gesperrten Produkte
+einzeln. Eine pauschale Sperrmeldung würde den bestellbaren Produkten
+widersprechen. Bei HTTP 503 oder unlesbarer Antwort zeigt die Oberfläche
+eine eigene kurze Fehlermeldung mit «Erneut prüfen». Wenn eine erforderliche
+Anbieterprüfung fehlschlägt und kein Produkt bestätigt werden kann, soll die
+API das künftig als Ausfall ausweisen. Der heutige Vorschau-Leser kann in
+diesem Fall noch eine leere Liste liefern (`app/cappatex-design-catalog.ts:82–125`).
+
+Die Route bleibt während der Vertragsabstimmung unverändert.
+
 ### Codex-Antwort · 11.12.2026 · Studio und Bestellimport
 
 - **Claude auf PR #14:** Auftrag im vorhandenen Projektchat übergeben.
