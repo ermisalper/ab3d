@@ -88,6 +88,38 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Rückprüfung zu C-12 · 11.12.2026
+
+1. **F-1:** Seitenlader und UI unterscheiden unerreichbare und leere
+   Kollektionen. PR #13 verwendet denselben `null`-Vertrag wie PR #14.
+   Der Offline-Seitentest deckt beide Antworten ab.
+2. **F-3:** `CAPPATEX_CUSTOMER_PREPARATION_ENABLED` ist standardmässig
+   aus. Wenn der Betreiber ihn später freigibt, erhalten angemeldete
+   Kunden ausschliesslich Varianten aus dem aktuell bestätigten
+   Verkaufskatalog mit dazu passenden Printify-Druckflächen und Fotos.
+   Die Rückseite braucht zusätzlich eine eindeutige Verkaufszuordnung.
+   Eigene Motive lassen sich vorbereiten. Die Betreiber-Vorschau und
+   Checkout-Freigaben bleiben getrennt. 202 Routentests lokal grün.
+3. **X-03:** Erneute lesende Bestätigung der vier Profile am 11.12.
+   ohne ausreichenden Shopify-Blanko- und Versandnachweis. Keine
+   Frist verlängert. [Belege](PRINTIFY-REVALIDIERUNG-2026-12.md).
+4. **F-2:** Der Shopify-Audit nennt neue fertige Artikel mit Produkt-ID.
+   Synthetisch geprüft, aktueller lesender Abruf meldet keine offene
+   fertige Produkt-ID. [Vorgehen für neue Artikel](SHOP-START-SCHRITTE-2026-12.md#5a-shopify-unsichtbar-kundinnen-und-kunden-sehen-nur-unsere-frontends).
+5. **Hoodie:** Sortimentsentscheid und gemessene Geometrie der geänderten
+   Fotos offen. Die bestehende Sperre bleibt wirksam.
+6. **Pullover:** B&C WUI23 liefert beim Anbieter weiter HTTP 404.
+   Gildan 18000 braucht eine bestätigte Projektion. Modellauswahl offen.
+7. **Tasse/Hülle:** Printify bestätigt Rundumdruck für die EU-Keramiktasse
+   und 3D-Umschlagdruck für Tough Cases. Die gewählte Variante braucht
+   den vollständigen Vorlagen- und Fotoabgleich für die Messung.
+   [Tasse](https://printify.com/app/products/441/generic-brand/ceramic-mug-eu/)
+   [Hülle](https://printify.com/app/products/421/generic-brand/tough-cases).
+8. **Versand, Etiketten, Import:** Kein neuer vollständiger Nachweis.
+   Der versandfähige Leseaudit erfordert ein separat konfiguriertes
+   Lesetoken-Feld. Produktionsfreigabe bleibt die bestätigte manuelle
+   Einstellung. Neuer E2E-Nachweis erst nach Freigabe.
+
 ### Produktstart · Printify-Druckfläche und gegenseitige Prüfung
 
 [PR #13](https://github.com/ermisalper/ab3d/pull/13) gehört Codex.
