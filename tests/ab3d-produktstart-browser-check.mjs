@@ -9,6 +9,7 @@
 // payment, AI generation or order is created.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
@@ -84,13 +85,13 @@ try {
           detail: empty.replace(/\s+/g, " ").trim().slice(0, 90) });
         const paths = await page.locator(".ab-path-compare article h3").allTextContents();
         record({ ...meta, check: "Shopartikel und eigenes Objekt getrennt erklärt", ok: paths.join("|") === "Shopartikel|Eigenes Objekt", detail: paths.join(" | ") });
-        await page.screenshot({ path: new URL(`startseite-${viewport.name}.png`, OUT).pathname });
+        await page.screenshot({ path: fileURLToPath(new URL(`startseite-${viewport.name}.png`, OUT)) });
         await page.locator("#kollektion").scrollIntoViewIfNeeded();
         await page.waitForTimeout(200);
-        await page.screenshot({ path: new URL(`kollektion-${viewport.name}.png`, OUT).pathname });
+        await page.screenshot({ path: fileURLToPath(new URL(`kollektion-${viewport.name}.png`, OUT)) });
         await page.locator(".ab-path-compare").scrollIntoViewIfNeeded();
         await page.waitForTimeout(200);
-        await page.screenshot({ path: new URL(`shop-oder-anfrage-${viewport.name}.png`, OUT).pathname });
+        await page.screenshot({ path: fileURLToPath(new URL(`shop-oder-anfrage-${viewport.name}.png`, OUT)) });
       }
       if (entry.path.startsWith("/?produkt=")) {
         // The notice must be readable right away: inside the window and not covered by the sticky header.
@@ -101,9 +102,9 @@ try {
         });
         record({ ...meta, check: "Hinweis zum nicht öffnenden Produktlink", ok: Boolean(notice?.inside && notice.uncovered && /lässt sich gerade nicht öffnen/.test(notice.text)),
           detail: notice ? `${notice.inside ? "im Fenster" : "ausserhalb"}, ${notice.uncovered ? "frei" : "verdeckt"}: ${notice.text.slice(0, 80)}` : "kein Hinweis" });
-        await page.screenshot({ path: new URL(`direktlink-${viewport.name}.png`, OUT).pathname });
+        await page.screenshot({ path: fileURLToPath(new URL(`direktlink-${viewport.name}.png`, OUT)) });
       }
-      if (entry.path === "/studio") await page.screenshot({ path: new URL(`studio-${viewport.name}.png`, OUT).pathname });
+      if (entry.path === "/studio") await page.screenshot({ path: fileURLToPath(new URL(`studio-${viewport.name}.png`, OUT)) });
       record({ ...meta, check: "Keine Skriptfehler", ok: errors.length === 0, detail: errors.join(" | ").slice(0, 160) || "keine" });
       await page.close();
     }
@@ -117,5 +118,5 @@ const table = ["| Viewport | Seite | Prüfung | Ergebnis |", "|---|---|---|---|"
 writeFileSync(new URL("ab3d-browser-report.json", OUT), JSON.stringify({ date: new Date().toISOString(), base: BASE, checks: results.length, failed: failed.length,
   unstubbedRequests: [...unstubbed], blockedExternalOrigins: [...blockedExternal], results }, null, 2));
 writeFileSync(new URL("ab3d-browser-report.md", OUT), `# AB3D Browserrundgang (synthetisch, lokal)\n\n${results.length} Prüfungen, ${failed.length} Abweichungen.\n\n${table.join("\n")}\n`);
-console.log(`\n${results.length} checks, ${failed.length} failed. Report: ${new URL("ab3d-browser-report.md", OUT).pathname}`);
+console.log(`\n${results.length} checks, ${failed.length} failed. Report: ${fileURLToPath(new URL("ab3d-browser-report.md", OUT))}`);
 console.log("Unstubbed API requests:", [...unstubbed].join(", ") || "none", "· Blocked external origins:", [...blockedExternal].join(", ") || "none");
