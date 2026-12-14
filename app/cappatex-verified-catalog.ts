@@ -48,7 +48,8 @@ export async function verifiedCatalog() {
         live.variant_ids.includes(verified.printifyVariantId) && live.countries.includes(rate.country)
         && live.first_item.currency === rate.currency && live.first_item.cost === rate.firstCents
         && live.additional_items.currency === rate.currency && live.additional_items.cost === rate.additionalCents));
-      if (!shopify?.available || moneyCents(shopify.priceAmount) === null || !printify || duplicates.has(verified.sku) || !shippingMatches
+      if (!shopify?.available || shopify.currency !== "CHF" || (moneyCents(shopify.priceAmount) ?? 0) <= 0
+        || !printify || duplicates.has(verified.sku) || !shippingMatches
         || shopifyVariantOption(shopify, optionKey) !== verified.color || shopifyVariantOption(shopify, "size") !== verified.size
         || providerVariant?.options?.[optionKey] !== verified.color || providerVariant?.options?.size !== verified.size
         || printify.product.id !== profile.printifyProductId || printify.product.blueprint_id !== profile.blueprintId
