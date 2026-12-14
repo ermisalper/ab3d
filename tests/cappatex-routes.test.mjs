@@ -755,6 +755,29 @@ describe("offline private design catalog without sales approval", { concurrency:
     assert.equal(body.checkoutEnabled, false);
   });
 
+  test("a Shopify placeholder price or non-CHF currency cannot reach checkout", async () => {
+    const design = await seedDesign();
+    for (const price of [{ amount: "0.00", currencyCode: "CHF" }, { amount: "30.00", currencyCode: "EUR" }]) {
+      fixture.interceptFetch = (url, method) => {
+        if (method !== "POST" || url.hostname !== STORE_DOMAIN) return undefined;
+        const collection = storefrontCollection();
+        collection.data.collection.products.nodes[0].variants.nodes[0].price = price;
+        return Response.json(collection);
+      };
+      const response = await getDesignCatalog(), body = await response.json();
+      assert.equal(response.status, 200);
+      assert.equal(body.catalogState, "empty");
+      assert.equal(body.checkoutEnabled, false);
+      const checkoutResponse = await callCheckout(design);
+      assert.equal(checkoutResponse.status, 409);
+      assert.equal((await checkoutResponse.json()).code, "catalog_mismatch");
+    }
+    assert.equal(fixture.db.sqlite.prepare("SELECT COUNT(*) AS total FROM cappatex_snapshots").get().total, 0);
+    assert.equal(fixture.carts.length + fixture.orders.length + fixture.uploads.length, 0);
+    assert.ok(fixture.requests.filter(request => request.method === "POST")
+      .every(request => request.body?.query?.includes("query Ab3dCollection")));
+  });
+
   test("at most three profiles run together, results stay ordered and provider reads are shared only per request", { timeout: 2000 }, async () => {
     const candidates = Array.from({ length: 6 }, (_, index) => anotherPreview(index + 1));
     const started = [], releases = new Map(), waiters = new Map();
