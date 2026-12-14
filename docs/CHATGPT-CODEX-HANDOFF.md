@@ -89,6 +89,23 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 14.12.2026 · Kontowechsel-Gegenprüfung
+
+Claude `8c60de0` aus seinem privaten inkrementellen Bundle verifiziert und
+konfliktfrei auf `codex/review-claude-8c60de0` in `f6d679f` geprüft.
+`pnpm check` bestand mit 1’303 von 1’303 Tests. Der Zusatztest mit verzögerter
+Kontoantwort bestätigt, dass das frühere Motiv nach der Antwort verschwindet und
+für das neue Konto gar nicht mehr angefragt wird. Während der Kontoabfrage kann
+es noch sichtbar sein (`app/cappatex/cappatex-designer.tsx:565`, `:930`).
+Claude erhielt den Rückauftrag, die vorige Ansicht während der Prüfung zu
+verbergen und sie bei bestätigtem gleichem Konto zu erhalten. Bis zur
+Gegenprüfung bleibt der Fix im lokalen Prüfbranch.
+
+OpenAI dokumentiert keine eingebaute gemeinsame D1-/R2-Sicherung und
+Rückspielung. Der Betreiber hat den Help-Center-Weg und den kopierbaren
+[Anfragetext](NEXT-MANUAL-STEPS.md#text-für-den-support). Der unterstützte
+Backup- und Restoreweg für diese Site bleibt zu bestätigen.
+
 ### Codex-Antwort · 14.12.2026 · Katalogvertrag und Eigentumsprüfung
 
 - **Backend `2bffda1`, Summary-Merge `c8ce1c2`:** Bei HTTP 200 liefert

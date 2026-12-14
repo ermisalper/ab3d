@@ -76,19 +76,18 @@ Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst 
 
 ## 2. Sicherung bereitstellen und private Bereitstellung fortsetzen
 
-### Einfacher Ablauf für die vollständige Sicherung (08.12.2026, B-01)
+### Einfacher Ablauf für die vollständige Sicherung (14.12.2026, B-01)
 
-1. **Bestehende Site öffnen:** In ChatGPT unter Sites „AB3D Swiss Design“ auswählen,
-   dann „Weitere Aktionen / More actions → Einstellungen / Settings“. Keine neue Site
-   anlegen, keine Version bereitstellen und keine SQL-Datei ausführen.
-2. **Unterstützten Sicherungsweg beschaffen:** Ein vollständiger Export-/Restoreknopf
-   für diese Site ist bislang nicht nachgewiesen. Die verfügbaren Sites-Werkzeuge
-   können Tabellen auflisten und begrenzte Zeilen lesen, aber keinen vollständigen
-   D1-/R2-Export starten. Deshalb nicht nach einem erfundenen „Backup“-Knopf suchen:
-   den unten vorbereiteten Text an die zuständige Sites-/Hosting-Verwaltung geben.
-   Benötigt werden **D1 `DB` und sämtliche gebundenen R2-Dateien**, ein gemeinsamer
-   konsistenter Sicherungszeitpunkt und ein ausdrücklich unterstützter Rückspielweg.
-   Zugang zu einem eigenen Cloudflare-Konto nicht voraussetzen.
+1. **Die Site identifizieren.** In ChatGPT Sites nach «AB3D Swiss Design» suchen
+   und ihren Site-Link für die Anfrage verwenden. [ChatGPT Sites](https://chatgpt.com/sites)
+2. **Den Support kontaktieren.** Im OpenAI Help Center unten rechts «Chat öffnen»
+   wählen, den Text unten in «Stellen Sie eine Support-Frage …» einfügen und auf
+   «Nachricht senden» klicken. Um Weiterleitung an das Sites-Hosting-Team bitten.
+   Die Sites-Hilfe nennt keine eingebaute gemeinsame Sicherung und Rückspielung
+   für D1-Daten und R2-Dateien. Der Betreiber braucht einen vom Support bestätigten
+   Weg für `DB` und `BUCKET` zum selben konsistenten Zeitpunkt.
+   [OpenAI Help Center](https://help.openai.com/de-de) ·
+   [Support kontaktieren](https://help.openai.com/en/articles/6614161-how-can-i-contact-support)
 3. **Erst nach deren Antwort sichern lassen:** Die Verwaltung soll den unterstützten
    Export im bestehenden Hosting anstossen oder dir den tatsächlich verfügbaren Weg
    zeigen. Vorher Umfang und lesenden Zugriff bestätigen. D1 enthält alle Tabellen,
@@ -118,8 +117,8 @@ Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst 
 **Erfolgreich abgeschlossen:** vollständige D1- UND R2-Sicherung samt unabhängigem
 Vergleichsstand, erfolgreicher isolierter Restore und bestätigter Rückspielweg zur
 bestehenden Site. Bis dahin bleiben Migrationen und Bereitstellung blockiert.
-Aktueller Kandidat: Integrationsbranch `codex/integration-review-2026-12`, PR #11;
-Migrationen 0014–0018 nur nach Prüfung der tatsächlichen Historie und der 0016-Entscheidung.
+Aktueller Prüfbranch für den Release ist `codex/summary-release-2026-12-25`.
+Migrationen 0014–0018 erst nach Prüfung der tatsächlichen Historie und der 0016-Entscheidung.
 Die nachfolgenden älteren Angaben zu Version 68 und zum Produktionsbranch sind Historie,
 keine Anweisung, diesen alten Stand bereitzustellen.
 
@@ -128,21 +127,15 @@ keine Anweisung, diesen alten Stand bereitzustellen.
 - **Benötigt:** Sicherungskennung/-datei, Zeitpunkt und unterstützten Rückspielweg des Hostings bereitstellen. Die private Bereitstellung ist bereits autorisiert; eine erneute allgemeine Freigabe fehlt nicht. Der native Tabellenleser kürzt selbst bei einer einzelnen Gestaltungszeile ein langes Datenfeld und ist kein vollständiger Export. Vorher vorhandene Tabellen und Migrationsstand erneut prüfen; keine SQL-Datei blind erneut ausführen. Atomare, unterstützte Ausführung der Guthabenspaltenkopie in 0016 klären. Die gemeinsame KI-Anfragegrenze vor Bereitstellung prüfen: Standard 12/Konto/10 Minuten, 30/Konto/UTC-Tag und 100/gesamt/UTC-Tag; optionale Serverwerte dürfen nur ganzzahlig 0–100000 sein, 0 sperrt. Diese Werte begrenzen Anfragen, kein CHF-Budget. Keine neuen Schlüssel erforderlich.
 - **Erfolgreich:** Zwei neue interne Angebotstabellen und Versionsindex, zwei optionale Anfrage-ID-/Hashspalten mit Eindeutigkeitsindex sowie `ai_usage_admissions` mit beiden Zeitindizes vorhanden; alte Anfragen, Kontoguthaben und Zuordnungen unverändert. Neue Konten starten auch beim Datenbankdefault mit 0 Tokens. Betreiber können Entwürfe speichern und Kunden erhalten keinen Zugriff. Eine wiederholte Studio-Anfrage mit derselben ID erzeugt genau einen Datensatz. Eine erlaubte simulierte Grenzprüfung bestätigt den zentralen KI-Stopp ohne kostenpflichtigen Anbieteraufruf. Neue Site-Version und zugehöriger Git-Commit sind dokumentiert. Bis dahin sind die neuen Funktionen nur lokal implementiert.
 
-Vorbereiteter Klärungstext für die Sites-/Hosting-Verwaltung, **nicht versandt**:
+#### Text für den Support
 
-> Für meine bestehende Site „AB3D Swiss Design“ benötige ich vor einem privaten Update eine vollständige Sicherung der D1-Datenbank mit Binding `DB`, einschliesslich aller Tabellen und ungekürzter langer JSON-Felder. Der verfügbare Tabellenleser kürzt bereits `cappatex_preparations.payload_json` und reicht nicht als Export. Bitte nennen Sie den unterstützten Sicherungsweg, Sicherungskennung und Zeitpunkt sowie das Verfahren zur Wiederherstellung in dieselbe Site. Zusätzlich ist zu klären, ob eine einzelne Migration als vollständige atomare Transaktion ausgeführt wird: Die vorbereitete Migration 0016 kopiert eine bestehende Guthabenspalte vor DROP/RENAME; vorhandene Guthaben müssen erhalten bleiben. Bitte keine Daten löschen, Zugriffsfreigaben erweitern oder kostenpflichtigen Vorgänge auslösen.
+> Hallo OpenAI-Support, bitte leiten Sie diese Anfrage an das ChatGPT-Sites-Hosting-Team weiter. Für meine Site «AB3D Swiss Design» (https://ab3d-swiss-design.berk-ermis.chatgpt.site) benötige ich vor einem Update eine vollständige Sicherung zum selben UTC-Zeitpunkt. Sie soll D1 (`DB`) mit allen Tabellen, Schema, Migrationshistorie und ungekürzten Feldern sowie R2 (`BUCKET`) mit sämtlichen Originaldateien und Metadaten enthalten.
+>
+> Gibt es dafür einen unterstützten Weg? Bitte prüfen Sie die Wiederherstellung in einer getrennten Testumgebung und dokumentieren Sie den Rückspielweg für den Ernstfall. Bitte bestätigen Sie Sicherungskennung, UTC-Zeitpunkt, Tabellen-, Zeilen- und Objektzahlen, SHA-256-Prüfsummen und das Testergebnis. Bitte keine Kundendaten oder Schlüssel in den Support-Chat senden. Lassen Sie die Produktions-Site unverändert und nennen Sie etwaige Kosten vorab.
 
-> Ergänzung 08.12.: Bitte auch sämtliche R2-Bindings mit vollständigen Datei-Bytes
-> und Metadaten konsistent zu D1 sichern; vollständiges Schema und Migrationsjournal
-> einschliessen. Wir benötigen einen unterstützten Restore in eine getrennte Testumgebung
-> sowie den dokumentierten Rückweg zur bestehenden Site. Bitte nur Sicherungskennung,
-> UTC-Zeitpunkt, Zeilen-/Objektzahlen, Grössen, Prüfsummen und Testergebnis zurückmelden,
-> keine Kundendaten oder Schlüssel. Noch keine Migration oder Bereitstellung ausführen.
-
-Eine gespeicherte oder zurückgesetzte Site-Version ist kein belegter Ersatz für
-eine vollständige Datenbanksicherung. Die aktuellen offiziellen Hinweise trennen
-[gespeicherte Version und Bereitstellung](https://learn.chatgpt.com/docs/sites/managing-a-site#understand-projects-versions-and-deployments);
-ein konkreter vollständiger Export-/Rückspielweg ist damit noch nicht nachgewiesen.
+Die Wiederherstellung einer gespeicherten Site-Version betrifft den Quellcode.
+Der Sicherungs- und Wiederherstellungsweg für Daten und Dateien braucht eine
+eigene Bestätigung. [Offizielle Sites-Hilfe](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
 
 ## 3. AB3D-Kalkulation und Fertigungsweg bestätigen
 

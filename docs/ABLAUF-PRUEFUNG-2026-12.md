@@ -816,3 +816,20 @@ für bekannte lokale Secretwerte.
   aber weder die CAPPATEX-Kaufanzeige noch den Fallback-Checkout. Der
   Test bestätigt bei beiden Preisfällen null Warenkörbe und null gespeicherte
   Checkout-Snapshots. Der separate Kontowechsel-Review bleibt offen.
+
+## Nachtrag 14.12.2026 · Claude-Korrektur und Sites-Sicherungsanfrage
+
+- **Git:** Claude `8c60de0b5c161706f4e65f429df64cc9c7771587` stammt aus dem
+  lokal verifizierten Bundle mit Vorfahre `c550e96`. Der Prüf-Merge
+  `f6d679f` auf `codex/review-claude-8c60de0` war konfliktfrei. Der
+  Release-Branch und `main` erhielten die Frontend-Korrektur noch nicht.
+- **Offline:** TypeScript, ESLint, Produktionsbuild und 1’303/1’303 reguläre
+  Tests, 0 übersprungen. Der unabhängige Komponententest mit absichtlich
+  verzögerter Kontoantwort bestätigt den Wechsel nach Antwort. Vor der
+  Antwort bleibt das vorherige Motiv sichtbar. Claude hat den Befund und
+  die Anforderung zum vorübergehenden Ausblenden erhalten.
+- **Support:** Den deutschsprachigen Support-Chat im OpenAI Help Center
+  geöffnet. Der Betreiber kann den Text aus den
+  [Betreiberschritten](NEXT-MANUAL-STEPS.md#text-für-den-support) einfügen.
+  Keine Anfrage automatisch verschickt. Kein gehosteter Restore,
+  kein Deployment und keine Änderung an der Produktions-Site.
