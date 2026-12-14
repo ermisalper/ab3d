@@ -162,6 +162,9 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const [accountState, setAccountState] = useState<"checking" | "confirmed" | "signed-out" | "unconfirmed">("checking");
   // Draft key of the account whose content this session may show. A retry answered by anyone else starts a new session.
   const shownAccount = useRef<string | null>(null);
+  // A retry in this session after an account was shown: until its pass has finished for the same account, that account's
+  // images, views and inputs stay mounted (nothing is deleted) but are hidden and inert. Any other answer starts a new session.
+  const [veiled, setVeiled] = useState(false);
   // After a restart: the explanation this session shows (another account, signed out, or the account notice).
   const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
   const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
@@ -523,7 +526,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       setSelectionNeedsReview(true);
       if (catalogUnavailable || !accountUnconfirmed) setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden.");
     })
-      .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); } });
+      .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); setVeiled(false); } });
     return () => { active = false; };
   }, [showMotif, restoreAttempt, onRestart, previousAccount]);
 
@@ -569,6 +572,8 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       // Nothing after the catalogue or account check ran. Repeat the same restore in this tab from the same link and the
       // unchanged tab draft. If the same account answers, the motif shown here, the current step and unsent inputs stay;
       // any other answer starts a new session (see CappatexDesigner). Only reads; nothing is created or saved.
+      // While the check runs, whatever this session showed for its account is out of sight and focus.
+      setVeiled(shownAccount.current !== null);
       setError(""); setMessage(""); setRestorationComplete(false); setSelectionNeedsReview(false);
       setCatalog({ status: "loading", message: "", checkoutEnabled: false });
       setRestoreAttempt(attempt => attempt + 1);
@@ -807,7 +812,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         ? "Du bist jetzt mit einem anderen Konto angemeldet. Motive und Entwürfe des vorherigen Kontos werden hier nicht angezeigt; sie bleiben für jenes Konto erhalten."
         : "Du bist abgemeldet. Motive und Entwürfe erscheinen erst nach der Anmeldung wieder; sie bleiben für dein Konto erhalten."}</p>}
     {error && <p className="cappatex-error" role="alert">{error}</p>}
-    {creationError && <p className="cappatex-error" role="alert">{creationError.message}</p>}
+    {creationError && !veiled && <p className="cappatex-error" role="alert">{creationError.message}</p>}
     {["generation", "upload", "preparation"].includes(busy) && <p className="cappatex-operation" role="status">{busy === "generation" ? "Dein Motiv wird erstellt …" : busy === "upload" ? "Dein Bild wird geprüft …" : "Deine Druckdateien werden gespeichert …"} Bitte lasse diese Seite geöffnet.</p>}
     {sessionNotice && <p className="cappatex-action-hint" role="status">{sessionNotice}</p>}
     {autosaveNotice && <p className="cappatex-action-hint" role="status">{autosaveNotice}</p>}
@@ -832,7 +837,9 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         </>
         : <p role="status">{catalog.message}</p>}
     </section>
-    <details className="cappatex-comparison" ref={productPicker} hidden={stage !== 2 || (!products.length && !blockedProducts.length)} open={!product}>
+    {veiled && <p className="cappatex-account-check" role="status">Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus.</p>}
+    <details className="cappatex-comparison" ref={productPicker} hidden={veiled || stage !== 2 || (!products.length && !blockedProducts.length)}
+      inert={veiled} open={!product}>
       <summary><span><small>Dein Produkt</small><b id="cappatex-compare-heading">{product?.name || "Produkt auswählen"}</b></span><span className="cappatex-picker-action">Produkt wechseln <span aria-hidden="true">＋</span></span></summary>
       {message && <p className="cappatex-catalog-state" role="status">{message}</p>}
       {groups.length > 1 && <div className="cappatex-product-filter" role="group" aria-label="Produktart">
@@ -864,7 +871,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         </button>)}</div>
       </section>}
     </details>
-    <div className={`cappatex-workspace${image ? " has-artwork" : ""}`}>
+    <div className={`cappatex-workspace${image ? " has-artwork" : ""}`} hidden={veiled} inert={veiled}>
       <div className="cappatex-controls" hidden={stage !== 1}>
         <section className="cappatex-step" id="cappatex-motif" tabIndex={-1} aria-labelledby="cappatex-motif-heading">
           <div className="cappatex-step-heading"><div><h3 id="cappatex-motif-heading">Was ist deine Idee?</h3></div></div>

@@ -5,7 +5,9 @@
 // «Erneut prüfen» in the CAPPATEX studio while the account changes, at 320, 390 and 1440 px: a load without a confirmed
 // account (own notice, nothing account-bound read or shown, in-tab retry restores the tab draft), and another account or
 // a sign-out answering the retry (new session in the same tab, the previous account's details gone from address and view,
-// its tab draft unchanged). Every API answer is a synthetic route stub: no account, provider, payment, AI or order.
+// its tab draft unchanged). While the retry's account answer is held back, nothing of the previous account may be seen,
+// focused or lost; the same account then gets its state back. Every API answer is a synthetic route stub: no account,
+// provider, payment, AI or order.
 // Screenshots and the report go to outputs/ (ignored by Git).
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -57,13 +59,18 @@ const NOTES = {
 // "wechsel" / "abgemeldet": A's draft exists, the catalogue is down, then another account or a sign-out answers the retry.
 // "wechsel-sichtbar": no draft; A's motif from the link is visible during the outage when another account answers.
 // "unbestaetigt-nach-anzeige": the same, but the retry's account check fails (500): new session with the account notice.
+// "verzoegert-gleich" / "verzoegert-wechsel": the same start with an unsent idea; the retry's account answer is held back,
+// then the same account or another one answers.
 const SCENARIOS = [
   { name: "unbestaetigt", answer: "error", session: "A", draft: true },
   { name: "wechsel", answer: "B", session: "B", restart: "switched", draft: true },
   { name: "abgemeldet", answer: "signed-out", session: null, restart: "signed-out", draft: true },
   { name: "wechsel-sichtbar", answer: "B", session: "B", restart: "switched", draft: false },
   { name: "unbestaetigt-nach-anzeige", answer: "error", session: "A", restart: null, draft: false },
+  { name: "verzoegert-gleich", answer: "A", session: "A", restart: null, draft: false, delayed: true },
+  { name: "verzoegert-wechsel", answer: "B", session: "B", restart: "switched", draft: false, delayed: true },
 ];
+const IDEA = "Unversendete Idee: eine alpine Blume als ruhige Linienzeichnung";
 const VIEWPORTS = [{ name: "320", width: 320, height: 740 }, { name: "390", width: 390, height: 844 }, { name: "desktop", width: 1440, height: 900 }];
 
 const results = [], unstubbed = new Set(), blockedExternal = new Set();
@@ -76,7 +83,8 @@ try {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 2 });
       const page = await context.newPage(), errors = [], writes = [], failedLoads = [], expectedLoads = new Set(), ownedReads = [];
       // account: who /api/account confirms ("error" = 500); session: whose cookie the motif routes see.
-      const state = { account: "A", session: "A", catalogUp: true };
+      // hold: a promise that keeps the account answer back until the scenario releases it.
+      const state = { account: "A", session: "A", catalogUp: true, hold: null };
       let accountChecks = 0;
       page.on("pageerror", error => errors.push(error.message));
       page.on("console", message => { if (message.type() === "error" && !/^Failed to load resource/.test(message.text())) errors.push(message.text()); });
@@ -98,6 +106,7 @@ try {
         if (request.method() !== "GET") { writes.push(`${request.method()} ${url.pathname}`); return json({ error: "Im Browsertest gesperrt." }, 405); }
         if (url.pathname === "/api/account") {
           accountChecks++;
+          if (state.hold) await state.hold;
           if (state.account === "signed-out") return json({ error: "Bitte zuerst anmelden." }, 401);
           if (state.account === "error") return json({ error: "Das Token-Konto ist momentan nicht erreichbar." }, 500);
           return json({ account: { email: ACCOUNTS[state.account], cappatexGeneration: { enabled: false, pilotOwner: false },
@@ -174,7 +183,68 @@ try {
         }
         const draftsOfA = await drafts();
 
-        if (scenario.name === "unbestaetigt") {
+        if (scenario.delayed) {
+          // What a person can see and reach of A: visible motif images, focusable elements in product choice and workspace
+          // (focus is tried without scrolling and given back), the unsent idea and the status line.
+          const look = () => page.evaluate(id => {
+            const regions = [...document.querySelectorAll(".cappatex-workspace, .cappatex-comparison")];
+            const focusable = regions.flatMap(region => [...region.querySelectorAll("*")])
+              .filter(element => { element.focus?.({ preventScroll: true }); return document.activeElement === element; }).length;
+            document.activeElement?.blur?.();
+            const status = document.querySelector(".cappatex-account-check"), box = status?.getBoundingClientRect();
+            return { motifs: [...document.querySelectorAll("img")].filter(image => (image.getAttribute("src") || "").includes(id) && image.checkVisibility()).length,
+              focusable, idea: document.querySelector(".cappatex-prompt textarea")?.value ?? null,
+              status: status?.checkVisibility() ? status.textContent : "", overflow: document.documentElement.scrollWidth - window.innerWidth,
+              statusBox: box ? { left: box.left, right: box.right } : null };
+          }, DESIGN);
+          await page.locator(".cappatex-flow-steps li:nth-child(1) button").click();
+          await page.locator(".cappatex-prompt textarea").fill(IDEA);
+          await page.locator(".cappatex-flow-steps li:nth-child(2) button").click();
+          const ready = await look(), link = page.url(), readsBefore = ownedReads.length, checks = accountChecks;
+          let release;
+          state.hold = new Promise(resolve => { release = resolve; });
+          state.catalogUp = true;
+          await page.evaluate(() => { window.__sameTab = true; });
+          await page.locator(".cappatex-catalog-notice button").click();
+          for (const end = Date.now() + 15_000; accountChecks === checks;) { if (Date.now() > end) throw new Error("no account check after the click"); await page.waitForTimeout(50); }
+          await page.waitForTimeout(300);
+          const pending = await look();
+          record({ ...meta, check: "Antwort ausstehend: kein Bild von A sichtbar", ok: ready.motifs === 1 && pending.motifs === 0,
+            detail: `vorher ${ready.motifs}, während der Prüfung ${pending.motifs}` });
+          record({ ...meta, check: "Antwort ausstehend: Produktwahl, Motiv, Eingaben und Speicherschritt nicht fokussierbar", ok: ready.focusable > 0 && pending.focusable === 0,
+            detail: `fokussierbar vorher ${ready.focusable}, während der Prüfung ${pending.focusable}` });
+          record({ ...meta, check: "Antwort ausstehend: Idee erhalten, Statuszeile sichtbar", ok: pending.idea === IDEA && pending.status.startsWith("Dein Konto wird geprüft …"),
+            detail: `Idee ${pending.idea === IDEA ? "erhalten" : "verändert"} · ${pending.status || "keine Statuszeile"}` });
+          record({ ...meta, check: "Antwort ausstehend: Adresse, Tab und Abrufe unverändert, kein seitliches Überlaufen",
+            ok: page.url() === link && isDeepStrictEqual(await drafts(), draftsOfA) && ownedReads.length === readsBefore && pending.overflow <= 0
+              && Boolean(pending.statusBox) && pending.statusBox.left >= 0 && pending.statusBox.right <= viewport.width,
+            detail: `Adresse ${page.url() === link ? "unverändert" : "verändert"}, Motivabrufe ${ownedReads.length - readsBefore}, Überlauf ${pending.overflow} px` });
+          await page.screenshot({ path: fileURLToPath(new URL(`${scenario.name}-wartet-${viewport.name}.png`, OUT)) });
+          Object.assign(state, { account: scenario.answer, session: scenario.session, hold: null });
+          release();
+          if (scenario.restart) for (const end = Date.now() + 15_000; accountChecks < checks + 2;) { if (Date.now() > end) throw new Error("no new session check"); await page.waitForTimeout(50); }
+          await idle();
+          const sameTab = await page.evaluate(() => window.__sameTab === true);
+          if (!scenario.restart) {
+            const editor = await editorShown(), status = await page.locator(".cappatex-account-check").count();
+            await page.screenshot({ path: fileURLToPath(new URL(`${scenario.name}-danach-${viewport.name}.png`, OUT)) });
+            await page.locator(".cappatex-flow-steps li:nth-child(1) button").click();
+            const idea = page.locator(".cappatex-prompt textarea");
+            const reachable = await idea.evaluate(element => { element.focus({ preventScroll: true }); return document.activeElement === element && element.checkVisibility(); });
+            record({ ...meta, check: "Dasselbe Konto: Motiv auf dem Produkt wieder sichtbar, Idee erhalten und erreichbar",
+              ok: sameTab && editor && !status && reachable && await idea.inputValue() === IDEA,
+              detail: `${sameTab ? "ohne Neuladen" : "neu geladen"}, Motiv ${editor ? "auf dem Produkt" : "fehlt"}, Statuszeile ${status ? "noch da" : "weg"}, Idee ${reachable ? "erreichbar" : "nicht erreichbar"}` });
+          } else {
+            await settled();
+            const view = await seen(`[data-restart="${scenario.restart}"]`), shown = await motifOnPage();
+            const idea = await page.locator(".cappatex-prompt textarea").inputValue(), status = await page.locator(".cappatex-account-check").count();
+            record({ ...meta, check: "Anderes Konto: neue Sitzung wie bisher, Erklärung lesbar und fokussiert, nichts von A",
+              ok: sameTab && Boolean(view?.first && view.last && view.focused) && shown === 0 && idea === "" && !status && ownedReads.length === readsBefore
+                && !studioParameters().length,
+              detail: `${sameTab ? "ohne Neuladen" : "neu geladen"}, Erklärung ${view ? `${view.top}–${view.bottom} px, Fokus ${view.focused ? "ja" : "nein"}` : "fehlt"}, Motivbilder ${shown}, Idee ${idea ? "noch da" : "leer"}, Motivabrufe ${ownedReads.length - readsBefore}` });
+            await page.screenshot({ path: fileURLToPath(new URL(`${scenario.name}-danach-${viewport.name}.png`, OUT)) });
+          }
+        } else if (scenario.name === "unbestaetigt") {
           Object.assign(state, { account: scenario.answer, session: scenario.session });
           const link = page.url(), readsBefore = ownedReads.length;
           await page.reload({ waitUntil: "networkidle" });

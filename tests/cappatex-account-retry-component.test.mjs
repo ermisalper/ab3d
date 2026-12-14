@@ -76,9 +76,10 @@ class RecordingStorage extends MemoryStorage {
 }
 
 // `account` is what /api/account answers; `session` is whose cookie the motif routes see. An unconfirmed answer keeps
-// A's session, so a motif route would still serve A: the studio must not ask it.
+// A's session, so a motif route would still serve A: the studio must not ask it. `gate` and `designGate` hold back the
+// account answer and the motif answers until the test resolves them.
 function studio({ url = "https://ab3d.example.test/cappatex#studio", storage = new RecordingStorage(), created = null } = {}) {
-  const state = { catalogUp: false, account: "A", session: "A", owners: { [MOTIF_ID]: "A", [NEW_ID]: "A" }, gone: new Set(), gate: null };
+  const state = { catalogUp: false, account: "A", session: "A", owners: { [MOTIF_ID]: "A", [NEW_ID]: "A" }, gone: new Set(), gate: null, designGate: null };
   const calls = [], unexpected = [];
   return { state, calls, unexpected, url, storage, fetch: async (path, init = {}) => {
     const method = init.method || "GET";
@@ -86,7 +87,7 @@ function studio({ url = "https://ab3d.example.test/cappatex#studio", storage = n
     if (method !== "GET") {
       // Only A's explicit motif creation may write; it is a stub, no image service is contacted.
       assert.ok(created && method === "POST" && path === "/api/cappatex", `unexpected write ${method} ${path}`);
-      return json(created);
+      return typeof created === "function" ? created() : json(created);
     }
     if (path === "/api/cappatex/catalog") return state.catalogUp ? json({ products: catalogProducts(), checkoutEnabled: false, message: DESIGN_ONLY })
       : json({ products: [], checkoutEnabled: false, message: OUTAGE }, 503);
@@ -96,16 +97,30 @@ function studio({ url = "https://ab3d.example.test/cappatex#studio", storage = n
       return ACCOUNT[state.account]();
     }
     const design = /^\/api\/cappatex\/designs\/(CPX-[A-Z0-9]{12})$/.exec(path);
-    if (design) return state.owners[design[1]] === state.session && !state.gone.has(design[1]) ? json(motifOf(design[1]))
-      : json({ error: "Dieses Motiv ist nicht verfügbar." }, 404);
+    if (design) {
+      if (state.designGate) await state.designGate.promise;
+      return state.owners[design[1]] === state.session && !state.gone.has(design[1]) ? json(motifOf(design[1]))
+        : json({ error: "Dieses Motiv ist nicht verfügbar." }, 404);
+    }
     unexpected.push(path); return json({ error: "unexpected" }, 404);
   } };
 }
 
 const visible = element => { if (!element) return false; for (let node = element; node; node = node.parentElement) if (node.hasAttribute?.("hidden")) return false; return true; };
 const missing = element => element === null || element === undefined;
+// On screen and reachable: no hidden ancestor (studio.css hides `[hidden]` with !important) and no inert one (no focus).
+const shown = element => Boolean(element) && !element.closest("[hidden], [inert]");
+// What Tab reaches in the studio, as plain text (see explanationRequests).
+const reachable = ui => [...ui.container.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]")]
+  .filter(element => shown(element) && !element.disabled && element.getAttribute("tabindex") !== "-1")
+  .map(element => `${element.tagName.toLowerCase()} ${element.getAttribute("href") || element.textContent.trim()}`);
+// Where the studio shows an account's motifs, drafts and inputs: product choice and workspace (motif, product, save step).
+const accountRegions = ui => [...ui.container.querySelectorAll(".cappatex-comparison, .cappatex-workspace")];
+const accountCheck = ui => ui.container.querySelector(".cappatex-account-check");
 // Every image of a motif anywhere in the studio (preview, editor, artwork view, product cards), hidden or not.
 const motifImages = (ui, id = MOTIF_ID) => [...ui.container.querySelectorAll("img")].filter(img => (img.getAttribute("src") || "").includes(id)).length;
+// Only the images of a motif a person can see.
+const shownMotifImages = (ui, id = MOTIF_ID) => [...ui.container.querySelectorAll("img")].filter(img => (img.getAttribute("src") || "").includes(id) && shown(img)).length;
 const editorMotif = ui => ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]');
 const prompt = ui => ui.container.querySelector(".cappatex-prompt textarea");
 const catalogNotice = ui => ui.container.querySelector(".cappatex-catalog-notice");
@@ -467,11 +482,193 @@ test("a second click while the account check runs starts no second check", async
     await ui.click(button);
     await until(() => assert.equal(accountReads(fixture, before), 1));
     assert.equal(button.disabled, true, "the button waits for the running check");
+    assert.ok(missing(accountCheck(ui)) && !ui.container.querySelector(".cappatex-workspace").hasAttribute("inert"),
+      "no account was shown in this session: nothing is hidden meanwhile");
     await ui.click(button);
     assert.equal(accountReads(fixture, before), 1);
     fixture.state.gate = null; gate.resolve();
     await until(() => assert.ok(idle(ui) && editorMotif(ui)));
     assert.equal(accountReads(fixture, before), 1, "one check for two clicks");
     assert.ok(fixture.calls.every(call => call.method === "GET"));
+  } finally { await ui.close(); }
+});
+
+// «Erneut prüfen» while the account answer is still outstanding (held back with deferred()). Meanwhile nothing this
+// session showed for A can be seen or reached, and nothing is lost: images, views and inputs stay mounted, hidden and
+// inert. The same account gets the valid state back once its pass has finished; any other answer starts a new session.
+const firstStep = ui => ui.container.querySelector(".cappatex-flow-steps button");
+function assertVeiled(ui, label) {
+  assert.equal(shownMotifImages(ui), 0, `${label}: no image of A on screen`);
+  assert.ok(!shown(prompt(ui)), `${label}: the unsent idea is out of sight and reach`);
+  assert.equal(prompt(ui).value, PROMPT, `${label}: the unsent idea is kept`);
+  for (const region of accountRegions(ui)) assert.ok(region.hasAttribute("hidden") && region.hasAttribute("inert"), `${label}: ${region.className} hidden and inert`);
+  assert.match(accountCheck(ui)?.textContent || "", /^Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus\.$/);
+}
+function assertUnveiled(ui) {
+  for (const region of accountRegions(ui)) assert.ok(!region.hasAttribute("inert"), `${region.className} reachable again`);
+  assert.ok(!ui.container.querySelector(".cappatex-workspace").hasAttribute("hidden"));
+  assert.ok(missing(accountCheck(ui)));
+}
+
+for (const [then, catalogUp] of [["A", true], ["A", false], ["B", true], ["signed-out", true], ["error", false]]) {
+  const change = CHANGES.find(item => item.answer === then);
+  test(`delayed account answer, then ${change ? change.label : `the same account (catalogue ${catalogUp ? "back" : "still down"})`}: while it is pending nothing of A can be seen or reached, nothing is lost`, async () => {
+    const fixture = studio({ url: LINK });
+    const ui = await mount(CappatexDesigner, {}, fixture);
+    try {
+      await until(() => assert.ok(idle(ui) && motifImages(ui) > 0));
+      await ui.change(prompt(ui), PROMPT);
+      const link = window.location.href, tab = stored(fixture.storage);
+      assert.equal(shownMotifImages(ui), 1, "before: A's motif is on screen (artwork view during the outage)");
+      assert.ok(reachable(ui).includes("button ← Motiv bearbeiten"), "before: A's product step can be reached");
+      const gate = deferred();
+      Object.assign(fixture.state, { gate, catalogUp });
+      const before = fixture.calls.length;
+      await ui.click(catalogNotice(ui).querySelector("button"));
+      await until(() => assert.equal(accountReads(fixture, before), 1));
+      await settle();
+      assertVeiled(ui, "answer pending");
+      assert.deepEqual(reachable(ui), [], "Tab reaches nothing of A; the steps wait for the check");
+      assert.equal(window.location.href, link);
+      assert.equal(stored(fixture.storage), tab);
+      assert.deepEqual(ownedReads(fixture, before), [], "no motif is asked for before the account has answered");
+
+      Object.assign(fixture.state, { account: then, session: change ? change.session : "A", gate: null });
+      gate.resolve();
+      if (!change) {
+        await until(() => assert.ok(idle(ui)));
+        assertUnveiled(ui);
+        assert.equal(accountReads(fixture, before), 1, "the same session, no second check");
+        assert.equal(shownMotifImages(ui), 1, "the same account: A's motif is on screen again");
+        if (catalogUp) {
+          assert.ok(shown(editorMotif(ui)));
+          assertSamePlacement(shownPlacement(ui), SAVED, "link placement after the delayed answer");
+        } else {
+          assert.ok(shown(ui.container.querySelector(".cappatex-artwork-only")));
+          assert.equal(window.location.href, link);
+          assert.equal(stored(fixture.storage), tab);
+        }
+        assert.equal(restartNote(ui), null);
+        assert.deepEqual(ownedReads(fixture, before), [`/api/cappatex/designs/${MOTIF_ID}`]);
+        await ui.click(firstStep(ui));
+        assert.ok(shown(prompt(ui)) && !prompt(ui).disabled, "the idea can be reached and edited again");
+        assert.equal(prompt(ui).value, PROMPT);
+      } else {
+        // Unchanged behaviour: a new session in the tab with its own first check.
+        await until(() => assert.ok(accountReads(fixture, before) === 2 && idle(ui)));
+        assertUnveiled(ui);
+        assert.equal(motifImages(ui), 0, "a new session: no image of A, hidden or shown");
+        assert.equal(prompt(ui).value, "");
+        assert.equal(restartNote(ui), change.restart);
+        assert.equal(Boolean(accountNotice(ui)), !change.cleaned);
+        if (change.cleaned) assert.deepEqual(studioParameters(), {});
+        else assert.equal(window.location.href, link);
+        assert.equal(stored(fixture.storage), tab);
+        assert.deepEqual(ownedReads(fixture, before), []);
+      }
+      assert.ok(!ui.history.includes("reload"));
+      assert.ok(fixture.calls.every(call => call.method === "GET"));
+      assert.deepEqual(fixture.unexpected, []);
+    } finally { await ui.close(); }
+  });
+}
+
+test("delayed answers, same account but A's motif was withdrawn: the confirmed account alone shows nothing, the motif does not come back", async () => {
+  const fixture = studio({ url: LINK });
+  const ui = await mount(CappatexDesigner, {}, fixture);
+  try {
+    await until(() => assert.ok(idle(ui) && motifImages(ui) > 0));
+    await ui.change(prompt(ui), PROMPT);
+    const link = window.location.href, tab = stored(fixture.storage);
+    const gate = deferred(), designGate = deferred();
+    Object.assign(fixture.state, { gate, designGate, catalogUp: true });
+    fixture.state.gone.add(MOTIF_ID);
+    const before = fixture.calls.length;
+    await ui.click(catalogNotice(ui).querySelector("button"));
+    await until(() => assert.equal(accountReads(fixture, before), 1));
+    fixture.state.gate = null; gate.resolve();
+    // A is confirmed and the products are back; only the motif answer is outstanding. Product cards and editor would
+    // show A's former motif now.
+    await until(() => assert.deepEqual(ownedReads(fixture, before), [`/api/cappatex/designs/${MOTIF_ID}`]));
+    await settle();
+    assertVeiled(ui, "account confirmed, motif answer pending");
+    fixture.state.designGate = null; designGate.resolve();
+    await until(() => assert.ok(idle(ui)));
+    assertUnveiled(ui);
+    assert.equal(motifImages(ui), 0, "the withdrawn motif left every view");
+    assert.match(ui.text(), /Ein gespeichertes Motiv ist für dein Konto nicht verfügbar/);
+    assert.equal(window.location.href, link, "the link stays for a later check");
+    assert.equal(stored(fixture.storage), tab);
+    await ui.click(firstStep(ui));
+    assert.ok(shown(prompt(ui)));
+    assert.equal(prompt(ui).value, PROMPT);
+    assert.ok(fixture.calls.every(call => call.method === "GET"));
+    assert.deepEqual(fixture.unexpected, []);
+  } finally { await ui.close(); }
+});
+
+test("A's tab draft during an outage, idea typed in step 1: the recovery panel's delayed check hides the inputs; the same account brings back draft and idea", async () => {
+  const storage = new RecordingStorage(), { placed, link, key, draft } = await draftOfA(storage);
+  const fixture = studio({ url: link, storage });
+  const ui = await mount(CappatexDesigner, {}, fixture);
+  try {
+    await until(() => assert.ok(idle(ui) && recoveryPanel(ui)));
+    await ui.change(prompt(ui), PROMPT);
+    assert.ok(shown(prompt(ui)), "step 1: the idea is on screen");
+    storage.writes = [];
+    const gate = deferred();
+    Object.assign(fixture.state, { gate, catalogUp: true });
+    const before = fixture.calls.length;
+    await ui.click(recoveryPanel(ui).querySelector("button"));
+    await until(() => assert.equal(accountReads(fixture, before), 1));
+    await settle();
+    assertVeiled(ui, "answer pending");
+    assert.deepEqual(reachable(ui), ["a /cappatex/gestaltungen", "a /cappatex/sammlung"], "only the links to the saved pages stay reachable");
+    assert.deepEqual(storage.writes, []);
+    assert.equal(storage.getItem(key), draft);
+    fixture.state.gate = null; gate.resolve();
+    await until(() => assert.ok(idle(ui)));
+    await until(() => assert.match(captureStatus(ui), /Übernommen ✓/));
+    assertUnveiled(ui);
+    assert.ok(shown(editorMotif(ui)));
+    assertSamePlacement(shownPlacement(ui), placed, "A's draft placement");
+    await until(() => assert.deepEqual(JSON.parse(storage.getItem(key)), JSON.parse(draft), "the same draft, same request ID"));
+    await ui.click(firstStep(ui));
+    assert.ok(shown(prompt(ui)));
+    assert.equal(prompt(ui).value, PROMPT);
+    assert.ok(!ui.history.includes("reload"));
+    assert.ok(fixture.calls.every(call => call.method === "GET"));
+    assert.deepEqual(fixture.unexpected, []);
+  } finally { await ui.close(); }
+});
+
+test("delayed account answer: A's creation message (no design token) is hidden meanwhile and shown again for A", async () => {
+  const TOKENS = "Für ein Motiv brauchst du 1 Design-Token.";
+  const fixture = studio({ created: () => json({ code: "insufficient_tokens", error: TOKENS }, 402) });
+  const ui = await mount(CappatexDesigner, {}, fixture);
+  const tokenMessage = () => [...ui.container.querySelectorAll('[role="alert"]')].some(alert => shown(alert) && alert.textContent === TOKENS);
+  try {
+    await until(() => assert.ok(idle(ui) && catalogNotice(ui).getAttribute("data-catalog-state") === "unavailable"));
+    await ui.change(prompt(ui), PROMPT);
+    await ui.check(ui.container.querySelector('input[type="radio"]'));
+    await ui.check(ui.container.querySelector('.cappatex-consent input[type="checkbox"]'));
+    await ui.click(ui.button("Motiv erstellen"));
+    await until(() => assert.ok(idle(ui) && tokenMessage()));
+    // Step 2 holds the catalogue notice with its «Erneut prüfen».
+    await ui.click(ui.container.querySelectorAll(".cappatex-flow-steps button")[1]);
+    const gate = deferred();
+    fixture.state.gate = gate;
+    const before = fixture.calls.length;
+    await ui.click(catalogNotice(ui).querySelector("button"));
+    await until(() => assert.equal(accountReads(fixture, before), 1));
+    await settle();
+    assert.ok(!tokenMessage(), "A's token state is not shown while the answer is pending");
+    assertVeiled(ui, "answer pending");
+    fixture.state.gate = null; gate.resolve();
+    await until(() => assert.ok(idle(ui)));
+    assert.ok(tokenMessage(), "the same account: its message is back");
+    assertUnveiled(ui);
+    assert.equal(fixture.calls.filter(call => call.method !== "GET").length, 1, "the one explicit creation attempt; the retry only reads");
+    assert.deepEqual(fixture.unexpected, []);
   } finally { await ui.close(); }
 });
