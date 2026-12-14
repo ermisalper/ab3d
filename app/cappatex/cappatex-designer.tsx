@@ -15,7 +15,7 @@ import { compositionKey, emptyCompositionDraft, ownedMotif, preparationDesignIds
 import { hydrateSessionDraft, serializeSessionDraft, sessionDraftDesignIds } from "../cappatex-session-draft";
 import { chooseColor, productFrontChoice, type MissingColorChoice } from "../cappatex-designer-choice";
 import { knownLegacyMockup, resolveMockupAsset } from "../cappatex-mockup-assets";
-import { accountDraftKey, assertDiscardTarget, conflictsWithLocalMotif, inspectLocalDraft, recoveryUrl } from "../cappatex-recovery";
+import { accountDraftKey, assertDiscardTarget, conflictsWithLocalMotif, inspectLocalDraft, recoveryUrl, studioIdentity } from "../cappatex-recovery";
 import { parsePreparationResponse } from "../cappatex-preparation-response";
 import type { CappatexBlockedDesignProduct, CappatexDesignProduct } from "../cappatex-design-catalog";
 import { prepareCustomerImage } from "../cappatex-upload-client";
@@ -133,7 +133,19 @@ function ProductComparisonCard({ product, checkoutEnabled, variant, placement, i
   </button>;
 }
 
+/**
+ * A studio session belongs to one account. When "Erneut prüfen" is answered by another account, a sign-out or an
+ * unconfirmed session, the session is replaced like after a reload in this tab: no motif, draft, selection or unsent
+ * input of the previous account stays in memory or on screen. The new session only learns the draft key (never the
+ * e-mail) of the account the previous one showed, so it can explain the change.
+ */
 export default function CappatexDesigner() {
+  const [session, setSession] = useState<{ key: number; previousAccount: string | null }>({ key: 0, previousAccount: null });
+  const restart = useCallback((previousAccount: string) => setSession(current => ({ key: current.key + 1, previousAccount })), []);
+  return <StudioSession key={session.key} previousAccount={session.previousAccount} onRestart={restart} />;
+}
+
+function StudioSession({ previousAccount, onRestart }: { previousAccount: string | null; onRestart: (previousAccount: string) => void }) {
   const [stage, setStage] = useState<1 | 2 | 3>(1);
   const productPicker = useRef<HTMLDetailsElement | null>(null);
   const captureSide = useRef<CaptureSideHandle | null>(null);
@@ -146,6 +158,13 @@ export default function CappatexDesigner() {
   const [catalog, setCatalog] = useState<{ status: "loading" | "unavailable" | "loaded"; message: string; checkoutEnabled: boolean }>(
     { status: "loading", message: "", checkoutEnabled: false });
   const [restoreAttempt, setRestoreAttempt] = useState(0);
+  // Account check of the latest pass. "unconfirmed" reads, shows and saves nothing account-bound; a retry loses nothing.
+  const [accountState, setAccountState] = useState<"checking" | "confirmed" | "signed-out" | "unconfirmed">("checking");
+  // Draft key of the account whose content this session may show. A retry answered by anyone else starts a new session.
+  const shownAccount = useRef<string | null>(null);
+  // After a restart: the explanation this session shows (another account, signed out, or the account notice).
+  const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
+  const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
   const [generationEnabled, setGenerationEnabled] = useState(false);
   const [pilotOwner, setPilotOwner] = useState(false);
   const [uploadEnabled, setUploadEnabled] = useState(false);
@@ -169,6 +188,8 @@ export default function CappatexDesigner() {
   const [image, setImage] = useState<string | null>(null);
   const [artwork, setArtwork] = useState<ArtworkSize>({ width: 2048, height: 3072 });
   const [designId, setDesignId] = useState("");
+  const shownDesignId = useRef("");
+  useEffect(() => { shownDesignId.current = designId; }, [designId]);
   const [productId, setProductId] = useState("");
   const [variantId, setVariantId] = useState("");
   const [side, setSide] = useState<"front" | "back">("front");
@@ -265,13 +286,21 @@ export default function CappatexDesigner() {
   const galleryHint = !galleryChoice.visibility ? "Bitte wähle, ob dein Motiv privat bleibt oder für die Galerie vorgeschlagen wird."
     : galleryChoice.visibility === "public" && !galleryChoice.rightsConfirmed ? "Bitte bestätige die Rechte für die Galerie."
     : !galleryChoiceValid(galleryChoice, "cappatex") ? "Bitte vervollständige die Angaben für deine Sammlung." : "";
+  // Why this session started afresh, once its own account check has answered: another confirmed account or a sign-out.
+  // An unconfirmed answer has the account notice; the same account again needs no explanation.
+  const restart = !previousAccount ? null : accountState === "signed-out" ? "signed-out"
+    : accountState === "confirmed" && sessionKey && sessionKey !== previousAccount ? "switched" : null;
   const generationHint = busy === "restore" ? "Dein Studio wird geladen …"
+    : accountState === "unconfirmed" ? "Dein Konto konnte gerade nicht bestätigt werden. Prüfe es oben erneut."
+    : accountState === "signed-out" ? "Bitte melde dich an, um ein Motiv zu erstellen."
     : !generationEnabled ? "Die KI-Erstellung ist für dein Konto noch nicht freigegeben."
     : busy === "generation" ? "Dein Motiv entsteht. Bitte lasse diese Seite geöffnet."
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
     : prompt.trim().length < 12 ? "Beschreibe deine Idee mit mindestens 12 Zeichen."
     : galleryHint || (!confirmed ? "Bitte bestätige vor der Erstellung die angezeigten Kosten." : "Alles bereit – du kannst dein Motiv erstellen.");
   const uploadHint = busy === "restore" ? "Dein Studio wird geladen …"
+    : accountState === "unconfirmed" ? "Dein Konto konnte gerade nicht bestätigt werden. Prüfe es oben erneut."
+    : accountState === "signed-out" ? "Bitte melde dich an, um ein eigenes Bild zu verwenden."
     : !uploadEnabled ? "Der Bild-Upload ist für dein Konto noch nicht freigegeben."
     : busy === "upload" ? "Dein Bild wird geprüft und gespeichert …"
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
@@ -312,20 +341,44 @@ export default function CappatexDesigner() {
   }, []);
 
   useEffect(() => {
-    let active = true, catalogUnavailable = false;
+    let active = true, catalogUnavailable = false, accountUnconfirmed = false, accountHd = false;
+    // Motifs this pass could not read for the answering account. A shown motif among them leaves every view.
+    const unreadMotifs = new Set<string>();
+    const readMotif = (id: string) => readOwnMotif(id).catch((caught: unknown) => { unreadMotifs.add(id); throw caught; });
     async function restore() {
-      const query = new URLSearchParams(window.location.search), restored = readDesignState(window.location.search);
-      const [catalogResponse, account] = await Promise.all([
+      const [catalogResponse, answer] = await Promise.all([
         fetch("/api/cappatex/catalog", { cache: "no-store", signal: AbortSignal.timeout(30_000) }).catch(() => null),
-        fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(30_000) }).then(r => r.status === 200 ? r.json() : null).catch(() => null),
+        fetch("/api/account", { cache: "no-store", signal: AbortSignal.timeout(30_000) })
+          .then(async r => ({ status: r.status, body: r.status === 200 ? await r.json().catch(() => null) : null }))
+          .catch(() => ({ status: null, body: null })),
       ]);
       if (!active) return;
+      const identity = await studioIdentity(answer.status, answer.body);
+      if (!active) return;
+      // The account whose motif, draft or link this tab showed last: in this session or in the one before a restart.
+      // A confirmed change or a sign-out removes its studio details from the address, also when an unconfirmed answer
+      // came in between; its tab draft stays under its own key. An unconfirmed answer keeps the address, so a later
+      // check restores everything. A fresh page knows no previous account: there the server judges the link.
+      const lastAccount = shownAccount.current ?? previousAccount;
+      if (lastAccount && identity.state !== "unconfirmed" && !(identity.state === "confirmed" && identity.key === lastAccount))
+        window.history.replaceState(window.history.state, "", recoveryUrl(window.location.href, "local"));
+      if (shownAccount.current && (identity.state !== "confirmed" || identity.key !== shownAccount.current)) {
+        // Another account, a sign-out or an unconfirmed session answered this retry: a new session starts in this tab.
+        active = false;
+        onRestart(shownAccount.current);
+        return;
+      }
+      const query = new URLSearchParams(window.location.search), restored = readDesignState(window.location.search);
+      // Without a confirmed account nothing account-bound is read, shown or saved, also on the first load.
+      accountUnconfirmed = identity.state === "unconfirmed";
+      const account = identity.state === "confirmed" ? answer.body : null;
+      accountHd = account?.account?.capabilities?.canDownloadHd === true;
+      setAccountState(identity.state);
       setGenerationEnabled(account?.account?.cappatexGeneration?.enabled === true); setPilotOwner(account?.account?.cappatexGeneration?.pilotOwner === true);
-      setUploadEnabled(account?.account?.cappatexUpload?.enabled === true); setCanDownloadHd(account?.account?.capabilities?.canDownloadHd === true);
-      setAccountCanDownloadHd(account?.account?.capabilities?.canDownloadHd === true);
+      setUploadEnabled(account?.account?.cappatexUpload?.enabled === true); setCanDownloadHd(accountHd); setAccountCanDownloadHd(accountHd);
       let storageKey = "", inspection: ReturnType<typeof inspectLocalDraft> = { kind: "empty", reference: null };
-      if (typeof account?.account?.email === "string" && account.account.email) {
-        storageKey = await accountDraftKey(account.account.email);
+      if (identity.state === "confirmed") {
+        shownAccount.current = storageKey = identity.key;
         try { recoveryRaw.current = window.sessionStorage.getItem(storageKey); inspection = inspectLocalDraft(recoveryRaw.current); }
         catch { setSessionNotice("Dein Browser erlaubt keine Sitzungssicherung. Speichere die Druckseiten vor dem Verlassen dieser Seite."); }
         if (!active) return;
@@ -340,7 +393,7 @@ export default function CappatexDesigner() {
         // until the catalogue answers. An owned motif from the link stays visible (read only, no placement on a product).
         catalogUnavailable = true;
         setProducts([]); setBlockedProducts([]); setCatalog({ status: "unavailable", message: "", checkoutEnabled: false });
-        const motif = inspection.kind === "empty" && restored.designId ? await readOwnMotif(restored.designId).catch(() => null) : null;
+        const motif = !accountUnconfirmed && inspection.kind === "empty" && restored.designId ? await readMotif(restored.designId).catch(() => null) : null;
         if (motif && active) { setMotifs({ [motif.designId]: motif }); showMotif(motif, null); }
         throw new Error("Der Produktkatalog konnte nicht bestätigt werden. Bereits freigegebene Motiv-Erstellung und Bildupload bleiben verfügbar; es wird nichts automatisch erstellt.");
       }
@@ -349,6 +402,8 @@ export default function CappatexDesigner() {
       setCatalog({ status: "loaded", message: typeof data.message === "string" ? data.message : "", checkoutEnabled: data.checkoutEnabled === true });
       setBlockedProducts(catalogResponse?.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
         ? checkedBlockedProducts(data.blockedProducts, catalogProducts) : []);
+      // The catalogue may be shown; the motif from the link, a tab draft and saved states wait for a confirmed account.
+      if (accountUnconfirmed) throw new Error("Dein Konto konnte gerade nicht bestätigt werden.");
       if (inspection.kind === "invalid" && !/^CPP-[a-f0-9]{32}$/.test(query.get("preparationId") || "")) {
         setRestoreProblem({ ...recovery, kind: "invalid" });
         throw new Error("Der lokale Tab-Entwurf ist beschädigt oder verwendet ein älteres Format. Er wird nicht automatisch überschrieben.");
@@ -365,7 +420,7 @@ export default function CappatexDesigner() {
         const response = await fetch(`/api/cappatex/preparations/${id}`, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
         if (!response.ok) throw new Error("Dieser gespeicherte Stand ist für dein Konto nicht verfügbar.");
         const preparation = parsePreparationResponse(await response.json(), id);
-        const own = await Promise.all(preparationDesignIds(preparation).map(readOwnMotif));
+        const own = await Promise.all(preparationDesignIds(preparation).map(readMotif));
         const verified = Object.fromEntries(own.map(motif => [motif.designId, motif]));
         if (inspection.kind === "invalid") {
           setRestoreProblem({ ...recovery, kind: "saved", preparationId: id });
@@ -389,7 +444,7 @@ export default function CappatexDesigner() {
           throw new Error("Du hast ein anderes Motiv geöffnet. Im Tab liegt noch ein Entwurf mit eigenen Druckseiten. Wähle zuerst, welchen Stand du weiterbearbeiten möchtest.");
         }
         const ids = [...new Set([...sessionDraftDesignIds(reference), ...(restored.designId ? [restored.designId] : [])])];
-        const own = await Promise.all(ids.map(readOwnMotif)), verified = Object.fromEntries(own.map(motif => [motif.designId, motif]));
+        const own = await Promise.all(ids.map(readMotif)), verified = Object.fromEntries(own.map(motif => [motif.designId, motif]));
         const loaded = hydrateSessionDraft(reference, catalogProducts, verified);
         const activeSide = restored.profileId ? restored.side || "front" : reference.side;
         if (activeSide === "back" && !loaded.variant.back) throw new Error("Die Rückseite dieses Entwurfs ist nicht mehr verfügbar.");
@@ -424,7 +479,7 @@ export default function CappatexDesigner() {
         const response = await fetch(`/api/cappatex/preparations/${id}`, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
         if (!response.ok) throw new Error("Der gespeicherte Stand ist für dein Konto nicht verfügbar.");
         const receipt = parsePreparationResponse(await response.json(), id);
-        const own = await Promise.all([...new Set([...preparationDesignIds(receipt), ...(restored.designId ? [restored.designId] : [])])].map(readOwnMotif));
+        const own = await Promise.all([...new Set([...preparationDesignIds(receipt), ...(restored.designId ? [restored.designId] : [])])].map(readMotif));
         const verified = Object.fromEntries(own.map(motif => [motif.designId, motif]));
         if (inspection.kind === "invalid") {
           setRestoreProblem({ ...recovery, kind: "saved", preparationId: id });
@@ -442,7 +497,7 @@ export default function CappatexDesigner() {
         setMessage("Der gespeicherte Stand ist geladen. Nicht gespeicherte Änderungen waren ohne Sitzungssicherung nicht wiederherstellbar.");
       } else {
         const selection = verifiedDesignSelection(restored, catalogProducts);
-        const motif = restored.designId ? await readOwnMotif(restored.designId) : null;
+        const motif = restored.designId ? await readMotif(restored.designId) : null;
         if (!active) return;
         setQuantity(restored.quantity); setCountry(restored.country); setProductId(selection.profileId); setVariantId(selection.variantId);
         setSide(selection.side); setPlacement(selection.placement || null); setSelectionNeedsReview(selection.requiresSelection);
@@ -452,12 +507,37 @@ export default function CappatexDesigner() {
       }
       if (active) setRestoreProblem(null);
     }
-    // An unreachable catalogue is explained in the product step with its own "Erneut prüfen"; the recovery panel stays for
-    // local-draft decisions and for sources that failed after the catalogue answered.
-    restore().catch(caught => { if (active) { if (!catalogUnavailable) setRestoreProblem(current => current || { kind: "load", hasLocalDraft: false, pending: false }); setSelectionNeedsReview(true); setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden."); } })
+    // An unreachable catalogue and an unconfirmed account are explained by their own notices with "Erneut prüfen"; the
+    // recovery panel stays for local-draft decisions and for sources that failed after the catalogue answered.
+    restore().catch(caught => {
+      if (!active) return;
+      // A motif this pass could not read again leaves every view (preview, editor, product cards). Link and tab draft stay
+      // untouched, so a later successful check shows it again.
+      if (unreadMotifs.size) {
+        setMotifs(current => Object.fromEntries(Object.entries(current).filter(([id]) => !unreadMotifs.has(id))));
+        if (unreadMotifs.has(shownDesignId.current)) {
+          setImage(null); setDesignId(""); setLoadedArtwork(""); setUploadedArtwork(false); setCanDownloadHd(accountHd); setPlacement(null); setPhotoUrl("");
+        }
+      }
+      if (!catalogUnavailable && !accountUnconfirmed) setRestoreProblem(current => current || { kind: "load", hasLocalDraft: false, pending: false });
+      setSelectionNeedsReview(true);
+      if (catalogUnavailable || !accountUnconfirmed) setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden.");
+    })
       .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); } });
     return () => { active = false; };
-  }, [showMotif, restoreAttempt]);
+  }, [showMotif, restoreAttempt, onRestart, previousAccount]);
+
+  useEffect(() => {
+    // The "Erneut prüfen" that started this session left with the previous one. Once this session's first check has
+    // answered, its explanation comes into view and takes the focus, also on narrow screens where it would otherwise
+    // stay under the sticky header.
+    if (!previousAccount || !restorationComplete || explained.current) return;
+    explained.current = true;
+    window.requestAnimationFrame(() => {
+      explanation.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
+      explanation.current?.focus({ preventScroll: true });
+    });
+  }, [previousAccount, restorationComplete]);
 
   useEffect(() => {
     if (!restorationComplete || !sessionKey || localRecoveryBlocked || selectionNeedsReview || !product || !baseVariant || !designId) return;
@@ -485,9 +565,10 @@ export default function CappatexDesigner() {
     setBusy("restore");
     const target = recoveryUrl(window.location.href, action, motifs[designId]?.designId || "");
     window.history.replaceState(window.history.state, "", target);
-    if (action === "retry" && catalog.status === "unavailable") {
-      // Nothing after the catalogue check ran. Repeat the same restore in this tab from the same link and the unchanged
-      // tab draft: the motif shown here, the current step and unsent inputs stay. Only reads; nothing is created or saved.
+    if (action === "retry" && (catalog.status === "unavailable" || accountState === "unconfirmed")) {
+      // Nothing after the catalogue or account check ran. Repeat the same restore in this tab from the same link and the
+      // unchanged tab draft. If the same account answers, the motif shown here, the current step and unsent inputs stay;
+      // any other answer starts a new session (see CappatexDesigner). Only reads; nothing is created or saved.
       setError(""); setMessage(""); setRestorationComplete(false); setSelectionNeedsReview(false);
       setCatalog({ status: "loading", message: "", checkoutEnabled: false });
       setRestoreAttempt(attempt => attempt + 1);
@@ -714,6 +795,17 @@ export default function CappatexDesigner() {
       <p><Link className="text-link" href="/cappatex/gestaltungen">Gespeicherte Druckvorbereitungen ansehen →</Link>{" "}
         <Link className="text-link" href="/cappatex/sammlung">Gespeicherte Motive ansehen →</Link></p>
     </section>}
+    {accountState === "unconfirmed" && <section className="cappatex-account-notice" data-account-state="unconfirmed" aria-labelledby="cappatex-account-heading"
+      tabIndex={-1} ref={holdExplanation}>
+      <h3 id="cappatex-account-heading">Konto gerade nicht bestätigt</h3>
+      <p role="status">Dein Konto konnte gerade nicht geprüft werden. Bis dahin zeigt das Studio keine Motive und Entwürfe und speichert nichts.
+        Dein Link und dein Tab-Entwurf bleiben unverändert erhalten.</p>
+      <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+      <small>Lädt nur Konto, Produkte und gespeicherte Quellen neu. Es wird kein Motiv erstellt und nichts gespeichert.</small>
+    </section>}
+    {restart && <p className="cappatex-action-hint" role="status" data-restart={restart} tabIndex={-1} ref={holdExplanation}>{restart === "switched"
+        ? "Du bist jetzt mit einem anderen Konto angemeldet. Motive und Entwürfe des vorherigen Kontos werden hier nicht angezeigt; sie bleiben für jenes Konto erhalten."
+        : "Du bist abgemeldet. Motive und Entwürfe erscheinen erst nach der Anmeldung wieder; sie bleiben für dein Konto erhalten."}</p>}
     {error && <p className="cappatex-error" role="alert">{error}</p>}
     {creationError && <p className="cappatex-error" role="alert">{creationError.message}</p>}
     {["generation", "upload", "preparation"].includes(busy) && <p className="cappatex-operation" role="status">{busy === "generation" ? "Dein Motiv wird erstellt …" : busy === "upload" ? "Dein Bild wird geprüft …" : "Deine Druckdateien werden gespeichert …"} Bitte lasse diese Seite geöffnet.</p>}
