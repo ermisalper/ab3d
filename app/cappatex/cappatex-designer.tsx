@@ -165,6 +165,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   // A retry in this session after an account was shown: until its pass has finished for the same account, that account's
   // images, views and inputs stay mounted (nothing is deleted) but are hidden and inert. Any other answer starts a new session.
   const [veiled, setVeiled] = useState(false);
+  const veilStatus = useRef<HTMLParagraphElement | null>(null);
   // After a restart: the explanation this session shows (another account, signed out, or the account notice).
   const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
   const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
@@ -526,7 +527,18 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       setSelectionNeedsReview(true);
       if (catalogUnavailable || !accountUnconfirmed) setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden.");
     })
-      .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); setVeiled(false); } });
+      .finally(() => {
+        if (!active) return;
+        // The same account's state is back. If the status line still holds the focus, it goes to a «Erneut prüfen» that is
+        // offered again, otherwise to the current step.
+        const refocus = veilStatus.current !== null && document.activeElement === veilStatus.current;
+        setBusy(""); setRestorationComplete(true); setVeiled(false);
+        if (refocus) window.requestAnimationFrame(() => {
+          const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
+          const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
+          (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
+        });
+      });
     return () => { active = false; };
   }, [showMotif, restoreAttempt, onRestart, previousAccount]);
 
@@ -572,8 +584,12 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       // Nothing after the catalogue or account check ran. Repeat the same restore in this tab from the same link and the
       // unchanged tab draft. If the same account answers, the motif shown here, the current step and unsent inputs stay;
       // any other answer starts a new session (see CappatexDesigner). Only reads; nothing is created or saved.
-      // While the check runs, whatever this session showed for its account is out of sight and focus.
-      setVeiled(shownAccount.current !== null);
+      // While the check runs, whatever this session showed for its account is out of sight and focus. The «Erneut prüfen»
+      // just used is hidden or replaced, so the status line holds the focus meanwhile.
+      if (shownAccount.current !== null) {
+        setVeiled(true);
+        window.requestAnimationFrame(() => veilStatus.current?.focus({ preventScroll: true }));
+      }
       setError(""); setMessage(""); setRestorationComplete(false); setSelectionNeedsReview(false);
       setCatalog({ status: "loading", message: "", checkoutEnabled: false });
       setRestoreAttempt(attempt => attempt + 1);
@@ -777,7 +793,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <li><button type="button" disabled={Boolean(busy)} aria-current={stage === 2 ? "step" : undefined} onClick={() => goToStage(2)}><span>2</span><b>Produkt</b><small>Auswählen & platzieren</small></button></li>
       <li><button type="button" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} aria-current={stage === 3 ? "step" : undefined} onClick={() => goToStage(3)}><span>3</span><b>Prüfen</b><small>Druckseiten speichern</small></button></li>
     </ol>
-    {restoreProblem && <section className="cappatex-profile-note" aria-labelledby="cappatex-recovery-heading">
+    {restoreProblem && <section className="cappatex-profile-note" aria-labelledby="cappatex-recovery-heading" hidden={veiled} inert={veiled}>
       <h3 id="cappatex-recovery-heading">Deinen Gestaltungsstand sicher laden</h3>
       <p>{restoreProblem.kind === "invalid" ? "Der lokale Tab-Entwurf ist beschädigt oder stammt aus einem älteren Format. Sein Inhalt bleibt bis zu deiner Entscheidung unverändert."
         : restoreProblem.kind === "conflict" ? "Ein anderes Motiv wurde geöffnet. Dein bisheriger lokaler Entwurf mit seinen Druckseiten wird nicht automatisch ersetzt."
@@ -786,7 +802,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <p>„Erneut prüfen“ lädt Katalog, Konto und Quellen neu. Es erstellt kein Motiv und sendet keine Speicheranfrage.</p>
       {restoreProblem.pending && <p role="status"><strong>Der Ausgang einer früheren Speicherung ist möglicherweise noch unklar.</strong> Die bisherige Anfrage-ID bleibt bei „Erneut prüfen“ erhalten.
         Eine unveränderte Speicherung wird erst mit deinem ausdrücklichen Klick auf „Druckseiten & Dateien speichern“ erneut angefragt.</p>}
-      <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+      <button type="button" className="button secondary" data-retry disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
       {restoreProblem.kind === "conflict" && <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio("local")}>Bisherigen Tab-Entwurf öffnen</button>}
       {restoreProblem.preparationId && <p><Link className="text-link" href={`/cappatex/vorbereitung/${restoreProblem.preparationId}`}>Diesen gespeicherten Stand ansehen →</Link></p>}
       {restoreProblem.hasLocalDraft && sessionKey && !confirmDiscard && <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => setConfirmDiscard(true)}>Nur lokalen Tab-Entwurf verwerfen</button>}
@@ -823,7 +839,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           <h3 id="cappatex-catalog-heading">Produkte gerade nicht erreichbar</h3>
           <p role="status">Die Blanko-Produkte konnten gerade nicht geladen werden. Bis sie bestätigt sind, bleiben Produktwahl und Druckvorbereitung gesperrt.
             Bereits erstellte Motive und dein Tab-Entwurf bleiben erhalten.</p>
-          <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+          <button type="button" className="button secondary" data-retry disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
           <small>Lädt nur Produkte, Konto und gespeicherte Quellen neu. Es wird kein Motiv erstellt und nichts gespeichert.</small>
         </>
         : catalogView === "empty" ? <>
@@ -837,7 +853,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         </>
         : <p role="status">{catalog.message}</p>}
     </section>
-    {veiled && <p className="cappatex-account-check" role="status">Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus.</p>}
+    {veiled && <p className="cappatex-account-check" role="status" tabIndex={-1} ref={veilStatus}>Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus.</p>}
     <details className="cappatex-comparison" ref={productPicker} hidden={veiled || stage !== 2 || (!products.length && !blockedProducts.length)}
       inert={veiled} open={!product}>
       <summary><span><small>Dein Produkt</small><b id="cappatex-compare-heading">{product?.name || "Produkt auswählen"}</b></span><span className="cappatex-picker-action">Produkt wechseln <span aria-hidden="true">＋</span></span></summary>
