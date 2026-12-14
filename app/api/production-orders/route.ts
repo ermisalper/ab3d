@@ -147,33 +147,45 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!sameOrigin(request)) return Response.json({ error: "Unzulässige Anfrage." }, { status: 403 });
+  if (!sameOrigin(request)) return inquiryReply({ error: "Unzulässige Anfrage." }, 403);
   const user = await getChatGPTUser();
-  if (!user) return Response.json({ error: "Bitte zuerst anmelden." }, { status: 401 });
-  if (!isOwnerEmail(user.email)) return Response.json({ error: "Nur AB3D darf den Produktionsstatus ändern." }, { status: 403 });
+  if (!user) return inquiryReply({ error: "Bitte zuerst anmelden." }, 401);
+  if (!isOwnerEmail(user.email)) return inquiryReply({ error: "Nur AB3D darf den Produktionsstatus ändern." }, 403);
 
-  const body = await request.json().catch(() => null) as { id?: unknown; status?: unknown } | null;
+  let body: { id?: unknown; status?: unknown } | null;
+  try { body = await inquiryBody(request); }
+  catch (caught) {
+    return caught instanceof Error && caught.message === "inquiry_too_large"
+      ? inquiryReply({ error: "Die Anfrage ist zu gross." }, 413)
+      : inquiryReply({ error: "Ungültiger Produktionsstatus." }, 400);
+  }
   const id = typeof body?.id === "string" ? body.id : "";
   const status = typeof body?.status === "string" ? body.status : "";
   if (!/^PRINT-[A-Z0-9]{10}$/.test(id) || !["paid", "production", "shipped", "cancelled"].includes(status)) {
-    return Response.json({ error: "Ungültiger Produktionsstatus." }, { status: 400 });
+    return inquiryReply({ error: "Ungültiger Produktionsstatus." }, 400);
   }
 
-  const existing = await env.DB.prepare("SELECT status FROM production_orders WHERE id = ?").bind(id).first<{ status: string }>();
-  if (!existing) return Response.json({ error: "Anfrage oder Fertigungsauftrag nicht gefunden." }, { status: 404 });
   // New inquiries cannot be promoted into payment or production through this legacy endpoint.
   // Existing historical orders retain their manually managed, sequential status flow.
   const transitions: Record<string, string[]> = {
     inquiry: ["cancelled"], awaiting_payment: ["paid", "cancelled"],
     paid: ["production", "cancelled"], production: ["shipped", "cancelled"],
   };
-  if (!transitions[existing.status]?.includes(status)) return Response.json({ error: "Diese Statusänderung ist nicht freigegeben. Unverbindliche Anfragen lösen weder Zahlung noch Produktion aus." }, { status: 409 });
-  const result = await env.DB.prepare(
-    "UPDATE production_orders SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
-  ).bind(status, Date.now(), id, existing.status).run();
-  if (!result.meta.changes) return Response.json({ error: "Der Status wurde inzwischen geändert. Bitte neu laden." }, { status: 409 });
+  try {
+    const existing = await env.DB.prepare("SELECT status FROM production_orders WHERE id = ?").bind(id).first<{ status: string }>();
+    if (!existing) return inquiryReply({ error: "Anfrage oder Fertigungsauftrag nicht gefunden." }, 404);
+    if (!Object.hasOwn(transitions, existing.status) || !transitions[existing.status].includes(status))
+      return inquiryReply({ error: "Diese Statusänderung ist nicht freigegeben. Unverbindliche Anfragen lösen weder Zahlung noch Produktion aus." }, 409);
+    const result = await env.DB.prepare(
+      "UPDATE production_orders SET status = ?, updated_at = ? WHERE id = ? AND status = ?",
+    ).bind(status, Date.now(), id, existing.status).run();
+    if (result.success !== true || ![0, 1].includes(result.meta?.changes)) throw new Error("unconfirmed_status_update");
+    if (result.meta.changes === 0) return inquiryReply({ error: "Der Status wurde inzwischen geändert. Bitte neu laden." }, 409);
+  } catch {
+    return inquiryReply({ error: "Die Statusänderung konnte nicht bestätigt werden. Bitte prüfe den gespeicherten Status, bevor du es erneut versuchst." }, 503);
+  }
 
-  return Response.json({
+  return inquiryReply({
     ok: true,
     message: status === "paid"
       ? "Zahlung bestätigt. Die Produktions-STL ist jetzt für AB3D freigeschaltet."

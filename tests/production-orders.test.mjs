@@ -41,6 +41,7 @@ class D1 {
   constructor() {
     this.db = new DatabaseSync(":memory:");
     this.writes = 0; this.inquiryInserts = 0; this.failInquiryBefore = false; this.failInquiryAfter = false;
+    this.statusWriteOutcome = null;
     this.db.exec("PRAGMA foreign_keys=ON");
     for (const name of readdirSync(new URL("../drizzle/", import.meta.url)).filter(name => name.endsWith(".sql")).sort()) this.db.exec(readFileSync(new URL(`../drizzle/${name}`, import.meta.url), "utf8"));
   }
@@ -52,10 +53,13 @@ class D1 {
       all: async () => ({ success: true, results: db.prepare(query).all(...args).map(row => ({ ...row })) }),
       run: async () => {
         const inquiry = /INSERT\s+INTO\s+production_orders/i.test(query);
+        const statusUpdate = /UPDATE production_orders SET status =/.test(query);
         this.writes++; if (inquiry) this.inquiryInserts++;
         if (inquiry && this.failInquiryBefore) { this.failInquiryBefore = false; throw new Error("Sensitive fixture database failure before insert hidden@example.test"); }
+        if (statusUpdate && this.statusWriteOutcome === "ambiguous") return { success: false, meta: { changes: 1 } };
         const changes = Number(db.prepare(query).run(...args).changes);
         if (inquiry && this.failInquiryAfter) { this.failInquiryAfter = false; throw new Error("Sensitive fixture database failure after commit private/model.stl"); }
+        if (statusUpdate && this.statusWriteOutcome === "lost_reply") throw new Error("Internal database source private/model.stl");
         return { success: true, meta: { changes } };
       },
     });
@@ -271,6 +275,37 @@ test("other customers cannot update statuses or read another customer's inquiry"
   runtime.actor = operator;
   assert.equal((await (await GET(new Request(`${origin}/api/production-orders?scope=production`))).json()).orders.length, 1);
   assert.equal((await patch("PRINT-MISSING001", "cancelled")).status, 404);
+});
+
+test("legacy status updates reject oversized bodies before a write", async () => {
+  const id = legacy();
+  runtime.actor = operator;
+  const response = await PATCH(request("PATCH", { id, status: "paid", oversized: "ä".repeat(6100) }));
+  assert.equal(response.status, 413);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.equal(rows()[0].status, "awaiting_payment");
+  assert.equal(database.writes, 0);
+});
+
+test("an ambiguous legacy status write never confirms payment or repeats a completed update", async () => {
+  const id = legacy();
+  runtime.actor = operator;
+  for (const [outcome, storedStatus] of [["ambiguous", "awaiting_payment"], ["lost_reply", "paid"]]) {
+    database.statusWriteOutcome = outcome;
+    const response = await patch(id, "paid");
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const body = await response.json();
+    assert.equal(body.ok, undefined);
+    assert.match(body.error, /prüfe den gespeicherten Status/);
+    assert.doesNotMatch(body.error, /private\/model|Internal database/);
+    assert.equal(rows()[0].status, storedStatus);
+  }
+  const writes = database.writes;
+  database.statusWriteOutcome = null;
+  assert.equal((await patch(id, "paid")).status, 409);
+  assert.equal(database.writes, writes);
+  assert.equal((await patch(id, "production")).status, 200);
 });
 
 test("the studio uses the shared quote and labels submission as a nonbinding inquiry", () => {
