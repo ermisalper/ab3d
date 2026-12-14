@@ -10,6 +10,17 @@ export async function accountDraftKey(email: unknown) {
   return `cappatex-draft-v1:${[...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** Who answered the account check of one studio pass. A confirmed account is only kept as its draft key, never as the e-mail. */
+export type StudioIdentity = { state: "confirmed"; key: string } | { state: "signed-out" } | { state: "unconfirmed" };
+
+/** 200 with an account e-mail is confirmed, 401 is signed out; anything else (5xx, network, unreadable answer) stays unconfirmed. */
+export async function studioIdentity(status: number | null, body: unknown): Promise<StudioIdentity> {
+  if (status === 401) return { state: "signed-out" };
+  if (status !== 200 || !body || typeof body !== "object") return { state: "unconfirmed" };
+  try { return { state: "confirmed", key: await accountDraftKey((body as { account?: { email?: unknown } }).account?.email) }; }
+  catch { return { state: "unconfirmed" }; }
+}
+
 /** A damaged reference is not an empty studio, and must not be silently replaced. */
 export function inspectLocalDraft(raw: string | null): LocalDraftInspection {
   if (raw === null) return { kind: "empty", reference: null };
