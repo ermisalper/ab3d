@@ -1,10 +1,12 @@
 # AB3D Swiss / CAPPATEX – Projektübernahme
 
-Gemeinsames bestehendes Projekt, kein Neubau. Zuerst
-`docs/CLAUDE-HANDOFF.md`, `README.md` und `SECURITY.md` lesen.
+Für die Fortsetzung zuerst [AGENTS.md](AGENTS.md) und den zum Auftrag passenden
+Eintrag in [der gemeinsamen Übergabe](docs/CHATGPT-CODEX-HANDOFF.md) lesen.
+`README.md` und `SECURITY.md` beschreiben Aufbau und Sicherheitsregeln.
 
 - Repository: `https://github.com/ermisalper/ab3d.git` (ohne `04`).
-- Aktueller Entwicklungsstand beider Marken: `main`. Gemeinsame Änderungen werden in `codex/integration-review-2026-12` geprüft.
+- `main` ist der gemeinsame Stand auf GitHub. Den jüngsten Prüfkandidaten
+  im aktuellen Auftrag oder im neuesten Eintrag der gemeinsamen Übergabe nachsehen.
 - Lokaler Originalordner: `C:\Users\berk1\OneDrive\Desktop\ab3d`.
   Nicht mit dem historischen Ordner „chat gpt codex“ oder einem Hosting-Checkout vermischen.
 - Fremde oder ungesicherte Änderungen erhalten; zuerst Git-Status und Remote prüfen.
@@ -28,5 +30,5 @@ Gemeinsames bestehendes Projekt, kein Neubau. Zuerst
 - UI-, Datenbank-, Anbieter- und Browserprüfungen getrennt berichten. Bestehenden
   Code und bestandene Offline-Tests nicht als Live-Abnahme ausgeben.
 
-Offene Aufgaben stehen in `docs/CLAUDE-HANDOFF.md`;
-notwendige Betreiberschritte in `docs/NEXT-MANUAL-STEPS.md`.
+Offene Aufgaben stehen in `docs/CHATGPT-CODEX-HANDOFF.md`.
+Die Betreiberschritte stehen in `docs/NEXT-MANUAL-STEPS.md`.
