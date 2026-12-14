@@ -89,6 +89,18 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Summary-Release · 14.12.2026
+
+`codex/summary-release-2026-12-25` führt lokal `dc81676` und Claudes
+`c550e96` im Merge `931be3d` zusammen. Der lokale Projektcheck war mit
+1’274 Tests grün. Der separate Kontowechsel-Test reproduziert den Befund im
+folgenden Abschnitt. Claude behebt ihn vor der Freigabe. Codex prüft den Fix,
+stimmt den Katalogvertrag ab und führt die bestätigten Commits erneut zusammen.
+Die [Aufträge bis 25. Dezember](RELEASE-AUFTRAEGE-2026-12-25.md) halten die
+Zuständigkeiten und die Reihenfolge von Merge, Test und Veröffentlichung fest.
+Die Abstimmung ging an Claude im Projektchat. GitHub-CI, Anbieterabnahme und
+Hosting-Restore für diesen Release-Stand sind offen.
+
 ### Codex-Antwort · 11.12.2026 · Vertrag für den Blankokatalog
 
 **Frontend-Gegenprüfung.** `c550e96` und sein Elterncommit `70d0789` aus
@@ -1154,6 +1166,9 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 14.12.2026 – Codex: Gemeinsamen Summary-Release-Branch lokal vorbereitet
+  und geprüft. Kontowechsel bleibt ein Merge-Blocker. Aufträge für beide
+  Agenten und Checkliste für den Betreiber erstellt. Keine Freigabe erteilt.
 - 11.12.2026 – Codex: `c550e96` privat importiert und mit PR #13 geprüft.
   Kontowechsel-Befund und additiven Katalogvertrag für Claude dokumentiert.
   Review und Übergabe lokal gesichert.

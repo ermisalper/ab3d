@@ -765,3 +765,20 @@ für bekannte lokale Secretwerte.
 - **Status:** Route unverändert, Review lokal. GitHub CI, echter Anbieter und
   Live-Seite wurden für `c550e96` nicht geprüft. Der Kontowechsel-Befund bleibt
   vor Freigabe offen.
+
+## Nachtrag 14.12.2026 · Summary-Release
+
+- **Git:** `dc81676` und der lokale Review-Merge `1a8a47c` wurden auf
+  `codex/summary-release-2026-12-25` konfliktfrei in `931be3d` vereint.
+  Der Review-Merge enthält Claude `c550e96` und PR #13 `38f7518`.
+- **Offline:** `pnpm check` mit Node 24.24.0 und pnpm 11.9.0 bestanden.
+  TypeScript, ESLint, ein Build und 1’274 von 1’274 Tests, 0 übersprungen.
+  Separater Test mit synthetischem Kontowechsel reproduziert das sichtbare
+  alte Motiv in der Wiederaufnahme. Der Befund blockiert den Merge.
+- **Browser:** Die zuletzt protokollierte Prüfung mit synthetischen Konten
+  bleibt der oben verlinkte Test auf `1a8a47c`. Der Summary-Merge wurde
+  für den Zusatztest auf Komponentenebene geprüft.
+- **Anbieter, Hosting und CI:** Für diesen Kopf stehen der live gelesene
+  Shopify-/Printify-Abgleich, die Checkout-Abnahme, der D1-/R2-Restore
+  und GitHub-CI aus. Alles blieb lokal. Die Aufteilung und nächsten Freigaben
+  stehen in den [Release-Aufträgen](RELEASE-AUFTRAEGE-2026-12-25.md).
