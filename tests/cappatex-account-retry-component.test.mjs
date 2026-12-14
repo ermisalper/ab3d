@@ -6,7 +6,7 @@
 // no image service). No provider is contacted and nothing is saved on a server.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { closeHarness, deferred, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
+import { closeHarness, deferred, emulateFocus, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
@@ -17,10 +17,11 @@ after(closeHarness);
 // The studio asks for scrolling and focus; the simulator has no viewport (see component-dom.mjs), so the requests are
 // only recorded here. Whether the explanation is really visible is checked by cappatex-account-retry-browser-check.mjs.
 const viewCalls = [];
+// The simulator does not track focus either; emulateFocus moves it like a browser (see component-dom.mjs).
+emulateFocus(element => viewCalls.push({ kind: "focus", element }));
 {
-  const prototype = window.HTMLElement.prototype, focus = prototype.focus, scroll = prototype.scrollIntoView;
-  prototype.focus = function (...args) { viewCalls.push({ kind: "focus", element: this }); return focus?.apply(this, args); };
-  prototype.scrollIntoView = function (options) { viewCalls.push({ kind: `scroll:${options?.block}`, element: this }); return scroll.call(this, options); };
+  const scroll = window.HTMLElement.prototype.scrollIntoView;
+  window.HTMLElement.prototype.scrollIntoView = function (options) { viewCalls.push({ kind: `scroll:${options?.block}`, element: this }); return scroll.call(this, options); };
 }
 const viewRequests = (start, element) => viewCalls.slice(start).filter(call => call.element === element).map(call => call.kind);
 // Plain text, never DOM nodes: an assertion diff of a node would print the whole simulated document.
@@ -110,12 +111,13 @@ const visible = element => { if (!element) return false; for (let node = element
 const missing = element => element === null || element === undefined;
 // On screen and reachable: no hidden ancestor (studio.css hides `[hidden]` with !important) and no inert one (no focus).
 const shown = element => Boolean(element) && !element.closest("[hidden], [inert]");
-// What Tab reaches in the studio, as plain text (see explanationRequests).
-const reachable = ui => [...ui.container.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]")]
+// What Tab reaches in the studio (or in one part of it), as plain text (see explanationRequests).
+const reachable = (ui, root = ui.container) => [...root.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]")]
   .filter(element => shown(element) && !element.disabled && element.getAttribute("tabindex") !== "-1")
   .map(element => `${element.tagName.toLowerCase()} ${element.getAttribute("href") || element.textContent.trim()}`);
-// Where the studio shows an account's motifs, drafts and inputs: product choice and workspace (motif, product, save step).
-const accountRegions = ui => [...ui.container.querySelectorAll(".cappatex-comparison, .cappatex-workspace")];
+// Where the studio shows an account's motifs, drafts and inputs: product choice, workspace (motif, product, save step) and
+// «Gestaltungsstand sicher laden» with its draft decisions and links.
+const accountRegions = ui => [...ui.container.querySelectorAll('.cappatex-comparison, .cappatex-workspace, section[aria-labelledby="cappatex-recovery-heading"]')];
 const accountCheck = ui => ui.container.querySelector(".cappatex-account-check");
 // Every image of a motif anywhere in the studio (preview, editor, artwork view, product cards), hidden or not.
 const motifImages = (ui, id = MOTIF_ID) => [...ui.container.querySelectorAll("img")].filter(img => (img.getAttribute("src") || "").includes(id)).length;
@@ -623,7 +625,7 @@ test("A's tab draft during an outage, idea typed in step 1: the recovery panel's
     await until(() => assert.equal(accountReads(fixture, before), 1));
     await settle();
     assertVeiled(ui, "answer pending");
-    assert.deepEqual(reachable(ui), ["a /cappatex/gestaltungen", "a /cappatex/sammlung"], "only the links to the saved pages stay reachable");
+    assert.deepEqual(reachable(ui), [], "the recovery panel with its draft actions and links is out of reach as well");
     assert.deepEqual(storage.writes, []);
     assert.equal(storage.getItem(key), draft);
     fixture.state.gate = null; gate.resolve();
@@ -669,6 +671,63 @@ test("delayed account answer: A's creation message (no design token) is hidden m
     assert.ok(tokenMessage(), "the same account: its message is back");
     assertUnveiled(ui);
     assert.equal(fixture.calls.filter(call => call.method !== "GET").length, 1, "the one explicit creation attempt; the retry only reads");
+    assert.deepEqual(fixture.unexpected, []);
+  } finally { await ui.close(); }
+});
+
+test("A's tab draft and its link during an outage: the delayed check hides «Gestaltungsstand sicher laden» with its draft actions and links; the same account gets it back unchanged", async () => {
+  const storage = new RecordingStorage(), { link, key, draft } = await draftOfA(storage);
+  const fixture = studio({ url: link, storage });
+  const ui = await mount(CappatexDesigner, {}, fixture);
+  try {
+    await until(() => assert.ok(idle(ui) && recoveryPanel(ui)));
+    const panelText = recoveryPanel(ui).textContent, panelActions = reachable(ui, recoveryPanel(ui));
+    assert.deepEqual(panelActions, ["button Erneut prüfen", "button Nur lokalen Tab-Entwurf verwerfen", "a /cappatex/gestaltungen", "a /cappatex/sammlung"]);
+    storage.writes = [];
+    const gate = deferred();
+    fixture.state.gate = gate;
+    const before = fixture.calls.length, viewStart = viewCalls.length;
+    await ui.click(recoveryPanel(ui).querySelector("button"));
+    await until(() => assert.equal(accountReads(fixture, before), 1));
+    await settle();
+    assert.ok(recoveryPanel(ui).hasAttribute("hidden") && recoveryPanel(ui).hasAttribute("inert"), "the panel with its draft decision and links is hidden and inert");
+    assert.deepEqual(reachable(ui), [], "Tab reaches nothing of A");
+    assert.deepEqual(viewRequests(viewStart, accountCheck(ui)), ["focus"], "the status line takes the focus from the hidden «Erneut prüfen», without scrolling the page");
+    assert.ok(document.activeElement === accountCheck(ui));
+    assert.equal(storage.getItem(key), draft, "A's tab draft stays byte for byte");
+    assert.equal(window.location.href, link, "the link keeps A's studio details for the check");
+    assert.deepEqual(ownedReads(fixture, before), []);
+
+    // The same account answers, the catalogue is still down: the same decision is offered again, nothing was lost.
+    fixture.state.gate = null; gate.resolve();
+    await until(() => assert.ok(idle(ui)));
+    await settle();
+    assertUnveiled(ui);
+    assert.equal(recoveryPanel(ui).textContent, panelText);
+    assert.deepEqual(reachable(ui, recoveryPanel(ui)), panelActions);
+    assert.ok(document.activeElement === recoveryPanel(ui).querySelector("[data-retry]"), "the focus is back on «Erneut prüfen»");
+    assert.ok(ui.container.querySelectorAll(".cappatex-flow-steps button")[2].disabled, "step 3 stays locked while the tab draft waits for a decision");
+
+    // Another check; this time the person moves on to a link outside the studio while it runs: the focus stays there.
+    const elsewhere = document.body.appendChild(document.createElement("a"));
+    elsewhere.setAttribute("href", "/cappatex/kontakt");
+    try {
+      const again = deferred();
+      fixture.state.gate = again;
+      const second = fixture.calls.length;
+      await ui.click(recoveryPanel(ui).querySelector("button"));
+      await until(() => assert.equal(accountReads(fixture, second), 1));
+      await settle();
+      elsewhere.focus();
+      fixture.state.gate = null; again.resolve();
+      await until(() => assert.ok(idle(ui)));
+      await settle();
+      assert.ok(document.activeElement === elsewhere, "focus that moved on during the check is not taken back");
+    } finally { elsewhere.remove(); }
+    assert.equal(storage.getItem(key), draft);
+    assert.deepEqual(storage.writes, [], "nothing is saved");
+    assert.equal(window.location.href, link);
+    assert.ok(fixture.calls.every(call => call.method === "GET"));
     assert.deepEqual(fixture.unexpected, []);
   } finally { await ui.close(); }
 });

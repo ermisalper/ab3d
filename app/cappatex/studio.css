@@ -118,8 +118,9 @@
 .cappatex-guided .cappatex-catalog-notice small,
 .cappatex-guided .cappatex-account-notice small { display: block; margin-top: 8px; font-size: 11px; line-height: 1.5; color: var(--muted); }
 .cappatex-guided .cappatex-account-notice { border-left-color: var(--studio-copper); background: #fdf6f2; }
-/* Focused by the studio after a new session started (like #cappatex-save), not reachable with Tab. */
+/* Focused by the studio after a new session started or while a check runs (like #cappatex-save), not reachable with Tab. */
 .cappatex-guided .cappatex-account-notice:focus,
+.cappatex-guided .cappatex-account-check:focus,
 .cappatex-guided [data-restart]:focus { outline: none; }
 /* «Erneut prüfen» waits for the account answer: the previous account's motifs, drafts and inputs are hidden meanwhile. */
 .cappatex-guided .cappatex-account-check { margin: 0 0 18px; padding: 10px 24px; border: 1px solid var(--studio-line); border-left: 4px solid var(--studio-copper);

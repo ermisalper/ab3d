@@ -8,7 +8,7 @@ import GalleryConsent from "../gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "../gallery-policy";
 import { initialPlacement, placementGeometry, type ArtworkSize, type Placement } from "../cappatex-print-profile";
 import { clampPlacement, formatCm, motifBoxStyle, photoPrintAreaBox, placementSummary, printAreaChanged } from "../cappatex-placement-view";
-import { deliveredGroups, designProductStatus, productGroup, variantSummary } from "./design-product-groups";
+import { catalogLabels, deliveredGroups, designProductStatus, productGroup, variantSummary, type CatalogView } from "./design-product-groups";
 import { maximumPrintSizeCm, printSizeHelp } from "../cappatex-print-size";
 import { compositionKey, emptyCompositionDraft, ownedMotif, preparationDesignIds, resumePreparation,
   type CompositionDraft, type OwnedMotif, type WorkingSide } from "../cappatex-resume";
@@ -55,6 +55,18 @@ function checkedBlockedProducts(value: unknown, products: CappatexDesignProduct[
   }
   return value as CappatexBlockedDesignProduct[];
 }
+// A product entry the studio can show at all. A list with any other entry is no readable answer (never an empty catalogue).
+function readableProduct(item: unknown): item is CappatexDesignProduct {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+  const product = item as Record<string, unknown>;
+  return typeof product.id === "string" && typeof product.name === "string" && Array.isArray(product.variants)
+    && product.variants.every(variant => Boolean(variant) && typeof variant === "object" && !Array.isArray(variant));
+}
+// Last answer of /api/cappatex/catalog. "unavailable" (no readable answer) is never shown as an empty catalogue. `view` and
+// `orderable` (ids labelled «Bestellbar») come from catalogLabels; they only label, ordering stays with the server-checked
+// preparation and checkout.
+type CatalogNotice = { status: "loading" | "unavailable" | "loaded"; message: string; view: CatalogView; orderable: string[] };
+const catalogPending = (status: "loading" | "unavailable"): CatalogNotice => ({ status, message: "", view: "empty", orderable: [] });
 
 async function readOwnMotif(id: string) {
   const response = await fetch(`/api/cappatex/designs/${encodeURIComponent(id)}`, { cache: "no-store", signal: AbortSignal.timeout(30_000) });
@@ -88,8 +100,8 @@ function MockupForeground({ variant, src }: { variant: DesignVariant; src: strin
       clipPath: `polygon(${polygon.map(([x, y]) => `${100 * x / photo.width}% ${100 * y / photo.height}%`).join(",")})` }} />)}</>;
 }
 
-function ProductComparisonCard({ product, checkoutEnabled, variant, placement, image, artwork, previewSize, active, disabled, onSelect }: {
-  product: CappatexDesignProduct; checkoutEnabled: boolean; variant: DesignVariant; placement: Placement; image: string | null;
+function ProductComparisonCard({ product, orderingOpen, variant, placement, image, artwork, previewSize, active, disabled, onSelect }: {
+  product: CappatexDesignProduct; orderingOpen: boolean; variant: DesignVariant; placement: Placement; image: string | null;
   artwork: ArtworkSize; previewSize: ArtworkSize; active: boolean; disabled: boolean; onSelect: () => void;
 }) {
   const [loadedPhoto, setLoadedPhoto] = useState("");
@@ -101,7 +113,7 @@ function ProductComparisonCard({ product, checkoutEnabled, variant, placement, i
   const photoSrc = asset.verified ? asset.src : legacy ? variant.mockup.url : null;
   const geometry = placementGeometry(variant.area, artwork, placement);
   const summary = placementSummary(variant.area, artwork, placement);
-  const status = designProductStatus(product, checkoutEnabled);
+  const status = designProductStatus(product, orderingOpen);
   return <button type="button" className={`cappatex-product-card${active ? " active" : ""}`} aria-pressed={active}
     data-group={productGroup(product).id} disabled={disabled} onClick={onSelect}>
     <span className="cappatex-product-card-photo" style={{ aspectRatio: `${variant.mockup.width}/${variant.mockup.height}` }}>
@@ -120,7 +132,8 @@ function ProductComparisonCard({ product, checkoutEnabled, variant, placement, i
     <span className="cappatex-product-card-name">{product.name}</span>
     <span className="cappatex-product-card-variant">Vorderseite · {variant.color} · {variant.size}</span>
     <span className="cappatex-product-card-range">{variantSummary(product).text}</span>
-    <span className="cappatex-product-badges" aria-label="Status">
+    {/* No aria-label here: it would replace «Gestaltbar» and «Bestellbar» in the card's accessible name. */}
+    <span className="cappatex-product-badges">
       <span data-state={status.designable ? "yes" : "no"}>{status.designable ? "Gestaltbar" : "Nur ansehbar"}</span>
       <span data-state={status.orderable ? "yes" : "no"}>{status.orderable ? "Bestellbar" : "Noch nicht bestellbar"}</span>
     </span>
@@ -153,10 +166,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const [blockedProducts, setBlockedProducts] = useState<CappatexBlockedDesignProduct[]>([]);
   // Notes about the restored design state; the catalogue answer is kept apart in `catalog`.
   const [message, setMessage] = useState("");
-  // Last answer of /api/cappatex/catalog. "unavailable" (no readable answer) is never shown as an empty catalogue.
-  // The flags only label products; ordering stays with the server-checked preparation and checkout.
-  const [catalog, setCatalog] = useState<{ status: "loading" | "unavailable" | "loaded"; message: string; checkoutEnabled: boolean }>(
-    { status: "loading", message: "", checkoutEnabled: false });
+  const [catalog, setCatalog] = useState<CatalogNotice>(() => catalogPending("loading"));
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   // Account check of the latest pass. "unconfirmed" reads, shows and saves nothing account-bound; a retry loses nothing.
   const [accountState, setAccountState] = useState<"checking" | "confirmed" | "signed-out" | "unconfirmed">("checking");
@@ -165,6 +175,9 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   // A retry in this session after an account was shown: until its pass has finished for the same account, that account's
   // images, views and inputs stay mounted (nothing is deleted) but are hidden and inert. Any other answer starts a new session.
   const [veiled, setVeiled] = useState(false);
+  const veilStatus = useRef<HTMLParagraphElement | null>(null);
+  // An in-place «Erneut prüfen» of this session. Its button is disabled or replaced while the pass runs.
+  const retried = useRef(false);
   // After a restart: the explanation this session shows (another account, signed out, or the account notice).
   const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
   const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
@@ -223,10 +236,10 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const localRecoveryBlocked = Boolean(restoreProblem?.hasLocalDraft);
   const [productFilter, setProductFilter] = useState("all");
   const groups = useMemo(() => deliveredGroups(products), [products]);
-  // What the product step tells the customer: unreachable, confirmed empty, design-only (ordering locked) or orderable.
-  // Like the server message, the catalogue only counts as orderable when every delivered product is; badges stay per product.
-  const catalogView = catalog.status !== "loaded" ? catalog.status : !products.length ? "empty"
-    : products.every(item => designProductStatus(item, catalog.checkoutEnabled).orderable) ? "orderable" : "design-only";
+  // What the product step tells the customer: unreachable, confirmed empty, design-only (ordering locked) or orderable
+  // (see catalogLabels). Badges stay per product; in a mixed list the step says which ones are labelled «Bestellbar».
+  const catalogView = catalog.status !== "loaded" ? catalog.status : catalog.view;
+  const mixedCatalog = catalogView === "orderable" && products.some(item => !catalog.orderable.includes(item.id));
   // A filter for a group the server no longer delivers falls back to all products.
   const visibleFilter = groups.some(group => group.id === productFilter) ? productFilter : "all";
   // Print area of the variant/side before the last switch; shown until the customer confirms the new placement.
@@ -391,18 +404,18 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       if (recovery.hasLocalDraft) setRestoreProblem({ ...recovery, kind: inspection.kind === "invalid" ? "invalid" : "load" });
       const data = catalogResponse?.ok ? await catalogResponse.json().catch(() => null) : null;
       if (!active) return;
-      if (!data || typeof data !== "object" || !Array.isArray(data.products)) {
+      if (!data || typeof data !== "object" || !Array.isArray(data.products) || !data.products.every(readableProduct)) {
         // No readable answer is not an empty catalogue. Product choice stays locked; a local tab draft stays untouched
         // until the catalogue answers. An owned motif from the link stays visible (read only, no placement on a product).
         catalogUnavailable = true;
-        setProducts([]); setBlockedProducts([]); setCatalog({ status: "unavailable", message: "", checkoutEnabled: false });
+        setProducts([]); setBlockedProducts([]); setCatalog(catalogPending("unavailable"));
         const motif = !accountUnconfirmed && inspection.kind === "empty" && restored.designId ? await readMotif(restored.designId).catch(() => null) : null;
         if (motif && active) { setMotifs({ [motif.designId]: motif }); showMotif(motif, null); }
         throw new Error("Der Produktkatalog konnte nicht bestätigt werden. Bereits freigegebene Motiv-Erstellung und Bildupload bleiben verfügbar; es wird nichts automatisch erstellt.");
       }
-      const catalogProducts: CappatexDesignProduct[] = data.products;
+      const catalogProducts: CappatexDesignProduct[] = data.products, labels = catalogLabels(data);
       setProducts(catalogProducts);
-      setCatalog({ status: "loaded", message: typeof data.message === "string" ? data.message : "", checkoutEnabled: data.checkoutEnabled === true });
+      setCatalog({ status: "loaded", message: typeof data.message === "string" ? data.message : "", view: labels.view, orderable: labels.orderable });
       setBlockedProducts(catalogResponse?.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
         ? checkedBlockedProducts(data.blockedProducts, catalogProducts) : []);
       // The catalogue may be shown; the motif from the link, a tab draft and saved states wait for a confirmed account.
@@ -526,7 +539,21 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       setSelectionNeedsReview(true);
       if (catalogUnavailable || !accountUnconfirmed) setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden.");
     })
-      .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); setVeiled(false); } });
+      .finally(() => {
+        if (!active) return;
+        // The pass has finished in this session (for the same account after a retry). If the status line still holds the
+        // focus, or the focus was lost with the «Erneut prüfen» just used, it goes to a «Erneut prüfen» that is offered
+        // again, otherwise to the current step. A focus the person has moved elsewhere stays there.
+        const focused = document.activeElement;
+        const refocus = (veilStatus.current !== null && focused === veilStatus.current) || (retried.current && (!focused || focused === document.body));
+        retried.current = false;
+        setBusy(""); setRestorationComplete(true); setVeiled(false);
+        if (refocus) window.requestAnimationFrame(() => {
+          const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
+          const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
+          (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
+        });
+      });
     return () => { active = false; };
   }, [showMotif, restoreAttempt, onRestart, previousAccount]);
 
@@ -572,10 +599,15 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       // Nothing after the catalogue or account check ran. Repeat the same restore in this tab from the same link and the
       // unchanged tab draft. If the same account answers, the motif shown here, the current step and unsent inputs stay;
       // any other answer starts a new session (see CappatexDesigner). Only reads; nothing is created or saved.
-      // While the check runs, whatever this session showed for its account is out of sight and focus.
-      setVeiled(shownAccount.current !== null);
+      // While the check runs, whatever this session showed for its account is out of sight and focus. The «Erneut prüfen»
+      // just used is hidden or replaced, so the status line holds the focus meanwhile.
+      retried.current = true;
+      if (shownAccount.current !== null) {
+        setVeiled(true);
+        window.requestAnimationFrame(() => veilStatus.current?.focus({ preventScroll: true }));
+      }
       setError(""); setMessage(""); setRestorationComplete(false); setSelectionNeedsReview(false);
-      setCatalog({ status: "loading", message: "", checkoutEnabled: false });
+      setCatalog(catalogPending("loading"));
       setRestoreAttempt(attempt => attempt + 1);
       return;
     }
@@ -777,7 +809,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <li><button type="button" disabled={Boolean(busy)} aria-current={stage === 2 ? "step" : undefined} onClick={() => goToStage(2)}><span>2</span><b>Produkt</b><small>Auswählen & platzieren</small></button></li>
       <li><button type="button" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} aria-current={stage === 3 ? "step" : undefined} onClick={() => goToStage(3)}><span>3</span><b>Prüfen</b><small>Druckseiten speichern</small></button></li>
     </ol>
-    {restoreProblem && <section className="cappatex-profile-note" aria-labelledby="cappatex-recovery-heading">
+    {restoreProblem && <section className="cappatex-profile-note" aria-labelledby="cappatex-recovery-heading" hidden={veiled} inert={veiled}>
       <h3 id="cappatex-recovery-heading">Deinen Gestaltungsstand sicher laden</h3>
       <p>{restoreProblem.kind === "invalid" ? "Der lokale Tab-Entwurf ist beschädigt oder stammt aus einem älteren Format. Sein Inhalt bleibt bis zu deiner Entscheidung unverändert."
         : restoreProblem.kind === "conflict" ? "Ein anderes Motiv wurde geöffnet. Dein bisheriger lokaler Entwurf mit seinen Druckseiten wird nicht automatisch ersetzt."
@@ -786,7 +818,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <p>„Erneut prüfen“ lädt Katalog, Konto und Quellen neu. Es erstellt kein Motiv und sendet keine Speicheranfrage.</p>
       {restoreProblem.pending && <p role="status"><strong>Der Ausgang einer früheren Speicherung ist möglicherweise noch unklar.</strong> Die bisherige Anfrage-ID bleibt bei „Erneut prüfen“ erhalten.
         Eine unveränderte Speicherung wird erst mit deinem ausdrücklichen Klick auf „Druckseiten & Dateien speichern“ erneut angefragt.</p>}
-      <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+      <button type="button" className="button secondary" data-retry disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
       {restoreProblem.kind === "conflict" && <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio("local")}>Bisherigen Tab-Entwurf öffnen</button>}
       {restoreProblem.preparationId && <p><Link className="text-link" href={`/cappatex/vorbereitung/${restoreProblem.preparationId}`}>Diesen gespeicherten Stand ansehen →</Link></p>}
       {restoreProblem.hasLocalDraft && sessionKey && !confirmDiscard && <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => setConfirmDiscard(true)}>Nur lokalen Tab-Entwurf verwerfen</button>}
@@ -805,7 +837,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <h3 id="cappatex-account-heading">Konto gerade nicht bestätigt</h3>
       <p role="status">Dein Konto konnte gerade nicht geprüft werden. Bis dahin zeigt das Studio keine Motive und Entwürfe und speichert nichts.
         Dein Link und dein Tab-Entwurf bleiben unverändert erhalten.</p>
-      <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+      <button type="button" className="button secondary" data-retry disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
       <small>Lädt nur Konto, Produkte und gespeicherte Quellen neu. Es wird kein Motiv erstellt und nichts gespeichert.</small>
     </section>}
     {restart && <p className="cappatex-action-hint" role="status" data-restart={restart} tabIndex={-1} ref={holdExplanation}>{restart === "switched"
@@ -823,7 +855,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           <h3 id="cappatex-catalog-heading">Produkte gerade nicht erreichbar</h3>
           <p role="status">Die Blanko-Produkte konnten gerade nicht geladen werden. Bis sie bestätigt sind, bleiben Produktwahl und Druckvorbereitung gesperrt.
             Bereits erstellte Motive und dein Tab-Entwurf bleiben erhalten.</p>
-          <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+          <button type="button" className="button secondary" data-retry disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
           <small>Lädt nur Produkte, Konto und gespeicherte Quellen neu. Es wird kein Motiv erstellt und nichts gespeichert.</small>
         </>
         : catalogView === "empty" ? <>
@@ -835,9 +867,12 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           <h3 id="cappatex-catalog-heading">Gestalten möglich · Bestellen noch gesperrt</h3>
           {catalog.message && <p role="status">{catalog.message}</p>}
         </>
-        : <p role="status">{catalog.message}</p>}
+        : <>
+          <p role="status">{catalog.message}</p>
+          {mixedCatalog && <p>Bestellbar sind nur Produkte mit dem Hinweis «Bestellbar». Die übrigen kannst du schon gestalten.</p>}
+        </>}
     </section>
-    {veiled && <p className="cappatex-account-check" role="status">Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus.</p>}
+    {veiled && <p className="cappatex-account-check" role="status" tabIndex={-1} ref={veilStatus}>Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus.</p>}
     <details className="cappatex-comparison" ref={productPicker} hidden={veiled || stage !== 2 || (!products.length && !blockedProducts.length)}
       inert={veiled} open={!product}>
       <summary><span><small>Dein Produkt</small><b id="cappatex-compare-heading">{product?.name || "Produkt auswählen"}</b></span><span className="cappatex-picker-action">Produkt wechseln <span aria-hidden="true">＋</span></span></summary>
@@ -855,7 +890,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         if (!choice.ok) return <p className="cappatex-action-hint" key={item.id}>{item.name}: {choice.reason}</p>;
         const cardMotif = choice.motif;
         const isActive = product?.id === item.id && side === "front" && baseVariant?.shopifyVariantId === choice.variant.shopifyVariantId;
-        return <ProductComparisonCard key={item.id} product={item} checkoutEnabled={catalog.checkoutEnabled} variant={choice.variant} placement={choice.placement}
+        return <ProductComparisonCard key={item.id} product={item} orderingOpen={catalog.orderable.includes(item.id)} variant={choice.variant} placement={choice.placement}
           image={cardMotif?.previewUrl || null} artwork={cardMotif ? { width: cardMotif.width, height: cardMotif.height } : artwork}
           previewSize={cardMotif ? { width: cardMotif.previewWidth, height: cardMotif.previewHeight } : previewSize}
           active={isActive} disabled={Boolean(busy) || localRecoveryBlocked} onSelect={() => { selectProduct(item); if (productPicker.current) productPicker.current.open = false; }} />;
