@@ -833,3 +833,26 @@ für bekannte lokale Secretwerte.
   [Betreiberschritten](NEXT-MANUAL-STEPS.md#text-für-den-support) einfügen.
   Keine Anfrage automatisch verschickt. Kein gehosteter Restore,
   kein Deployment und keine Änderung an der Produktions-Site.
+
+## Nachtrag 14.12.2026 · Kontowechsel im gemeinsamen Stand
+
+- **Git:** Das inkrementelle private Bundle `8c60de0..22777af` hatte die
+  bestätigte SHA-256-Prüfsumme
+  `a93f710cff2301cfe136f41fda255ed8ce33fa49c2fa6a04faf13b7042c1efaa`.
+  Konfliktfrei in `c83d794` integriert und
+  `codex/summary-release-2026-12-25` per Fast-Forward nachgezogen.
+- **Offline:** `pnpm check` auf `c83d794` mit Node 24 und pnpm 11.9.0
+  bestanden. TypeScript, ESLint, Build, 1’311/1’311 Tests, 0 übersprungen.
+  Zusätzlich 32/32 gezielte Komponententests und der eigene verzögerte
+  Regressionstest bestanden. Das Motiv bleibt verborgen, bis Identität
+  und gegebenenfalls die Motivberechtigung wieder bestätigt sind.
+- **Browser:** 159/159 lokale Prüfungen bei 320, 390 und 1440 px in Chrome,
+  mit simulierten Konten und Anwendungs-API-Antworten. Bei ausstehender
+  Antwort fielen sichtbare Bilder des alten Kontos und fokussierbare
+  Bedienelemente im Arbeitsbereich jeweils auf 0. Bei bestätigtem
+  Kontowechsel wurden keine Motive des alten Kontos abgefragt. Bei
+  gleichem Konto kamen Motiv und Eingabe ohne Neuladen zurück.
+- **Freigabe:** Der Kontowechsel-Befund ist im lokalen Kandidaten erledigt.
+  Berk hat die Sicherungsanfrage abgeschickt. Der Support-Nachweis, die
+  isolierte Rückspielung und GitHub-CI bleiben offen. Kein Push und keine
+  Veröffentlichung.

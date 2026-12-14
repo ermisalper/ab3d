@@ -89,6 +89,23 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 14.12.2026 · Kontowechsel lokal abgenommen
+
+Claudes Nachkorrektur `22777af` stammt aus dem verifizierten privaten Bundle
+auf `8c60de0`. Der gemeinsame Prüf-Merge `c83d794` bestand `pnpm check`
+mit 1’311 Tests und den separaten Test mit verzögerter Antwort, der auf
+`8c60de0` fehlgeschlagen war. In Chromes lokalem Testlauf mit simulierten
+Konten bestanden 159 Prüfungen bei 320, 390 und 1440 px. Während «Erneut
+prüfen» sind alte Motive und Bedienelemente verborgen und ohne Fokuszugriff.
+Dasselbe bestätigte Konto erhält seinen Entwurf weiter, beim Wechsel lädt
+das andere Konto keinen Inhalt des vorherigen Kontos.
+
+`codex/summary-release-2026-12-25` enthält beide Claude-Commits lokal.
+Der Katalogvertrag bleibt ein eigener UI-Auftrag. Berk hat die Anfrage zur
+D1-/R2-Sicherung an den Support abgeschickt. Antwort, isolierter Restore,
+GitHub-CI und Freigaben sind offen. Kein Push, kein Merge nach `main` und
+keine Bereitstellung.
+
 ### Codex-Antwort · 14.12.2026 · Kontowechsel-Gegenprüfung
 
 Claude `8c60de0` aus seinem privaten inkrementellen Bundle verifiziert und
@@ -1214,6 +1231,9 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 14.12.2026 – Codex: Nachkorrektur `22777af` lokal abgenommen und in den
+  Summary-Branch übernommen. Berk bestätigt, dass die Sicherungsanfrage
+  an den Support abgeschickt ist.
 - 14.12.2026 – Codex: Katalogstatus additiv implementiert und lokal in
   `c8ce1c2` integriert. Prüfung fremder Motive pro Druckseite ergänzt.
   Claude zur lokalen Kontowechsel-Korrektur beauftragt.

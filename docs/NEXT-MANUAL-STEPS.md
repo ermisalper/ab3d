@@ -78,6 +78,9 @@ Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst 
 
 ### Einfacher Ablauf für die vollständige Sicherung (14.12.2026, B-01)
 
+**Stand 14.12.2026:** Berk hat die Anfrage an den Support abgeschickt.
+Die Antwort zum unterstützten Verfahren und der isolierte Restore-Beleg stehen aus.
+
 1. **Die Site identifizieren.** In ChatGPT Sites nach «AB3D Swiss Design» suchen
    und ihren Site-Link für die Anfrage verwenden. [ChatGPT Sites](https://chatgpt.com/sites)
 2. **Den Support kontaktieren.** Im OpenAI Help Center unten rechts «Chat öffnen»
