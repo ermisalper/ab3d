@@ -766,11 +766,13 @@ describe("offline private design catalog without sales approval", { concurrency:
       };
       const response = await getDesignCatalog(), body = await response.json();
       assert.equal(response.status, 200);
-      assert.equal(body.catalogState, "empty");
+      assert.equal(body.catalogState, "design_only");
       assert.equal(body.checkoutEnabled, false);
+      assert.equal(body.products[0].purchaseReady, true);
+      assert.equal(body.products[0].orderable, false);
       const checkoutResponse = await callCheckout(design);
       assert.equal(checkoutResponse.status, 409);
-      assert.equal((await checkoutResponse.json()).code, "catalog_mismatch");
+      assert.equal((await checkoutResponse.json()).code, "price_or_stock_changed");
     }
     assert.equal(fixture.db.sqlite.prepare("SELECT COUNT(*) AS total FROM cappatex_snapshots").get().total, 0);
     assert.equal(fixture.carts.length + fixture.orders.length + fixture.uploads.length, 0);
