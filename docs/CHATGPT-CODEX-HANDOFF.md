@@ -104,6 +104,11 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
   bleiben in der Bestellvorbereitung und im Checkout. HTTP 503 enthält
   `code: "catalog_unavailable"` ohne `catalogState`. Bestätigte Teilresultate
   bleiben sichtbar, wenn eine andere Produktabfrage ausfällt.
+- **Preisprüfung `bd7eaee`, Summary-Merge `8f7ca76`:** Die Kaufanzeige und
+  der Fallback-Checkout sperren CHF 0.00 und andere Währungen. Die
+  zugrunde liegende Shopify-Katalognormalisierung behält die gelieferte
+  Währung. Der Regressionstest prüft beide Sperren bis zur Checkout-Route
+  ohne Warenkorbanlage und ohne Anbieterschreibzugriff.
 - **Server-Eigentum:** Der zusätzliche Offline-Test verwendet ein tatsächlich
   vorhandenes fremdes Motiv auf Vorder- und Rückseite. Beide Anfragen werden
   abgewiesen, bevor eine Druckvorbereitung reserviert oder eine Datei

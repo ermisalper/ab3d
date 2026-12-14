@@ -810,3 +810,9 @@ für bekannte lokale Secretwerte.
   begonnen. Seine neue Fassung war noch nicht im Summary-Branch. GitHub-CI,
   Merge und private Abnahme bleiben offen. Keine Anbieteränderung,
   Bestellung, Produktionsfreigabe oder Bereitstellung.
+- **Nachprüfung des Checkout-Preises:** Auf `8f7ca76` besteht
+  `pnpm check` mit 1’279/1’279 Tests, 0 übersprungen. CHF 0.00 und andere
+  Währungen lassen sich weiterhin als Katalogdaten normalisieren, öffnen
+  aber weder die CAPPATEX-Kaufanzeige noch den Fallback-Checkout. Der
+  Test bestätigt bei beiden Preisfällen null Warenkörbe und null gespeicherte
+  Checkout-Snapshots. Der separate Kontowechsel-Review bleibt offen.
