@@ -11,21 +11,38 @@ const identifier = value => `"${value.replaceAll('"', '""')}"`;
 const fail = code => { throw new Error(code); };
 const record = value => value && typeof value === "object" && !Array.isArray(value);
 const httpMetadataFields = new Set(["contentType", "contentLanguage", "contentDisposition", "contentEncoding", "cacheControl", "cacheExpiry"]);
-const atom = value => value === null ? ["null"] : typeof value === "bigint" ? ["integer", value.toString()]
-  : value instanceof Uint8Array ? ["blob", Buffer.from(value).toString("base64")]
-    : [typeof value, value];
+function atom(value, decoder) {
+  if (value === null) return ["null"];
+  if (typeof value === "bigint") return ["integer", value.toString()];
+  if (value instanceof Uint8Array) return ["blob", Buffer.from(value).toString("base64")];
+  if (typeof value === "number" && !Number.isFinite(value)) return ["nonfinite_real", String(value)];
+  if (Object.is(value, -0)) return ["negative_zero_real"];
+  // TEXT arrives as hex so that the driver cannot replace distinct malformed bytes
+  // with the same replacement character. Keep hashes for well-formed text compatible.
+  if (typeof value === "string") {
+    try { return ["string", decoder.decode(Buffer.from(value, "hex"))]; }
+    catch { return ["text_bytes", value]; }
+  }
+  return [typeof value, value];
+}
 export function databaseInventory(db) {
   db.exec("PRAGMA query_only=ON");
   if (db.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") fail("database_integrity_failed");
   if (db.prepare("PRAGMA foreign_key_check").all().length) fail("foreign_key_integrity_failed");
   const schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type,name").all();
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND (name NOT LIKE 'sqlite_%' OR name='sqlite_sequence') ORDER BY name").all();
+  const decoder = new TextDecoder(db.prepare("PRAGMA encoding").get().encoding, { fatal: true, ignoreBOM: true });
+  const columns = db.prepare("SELECT name FROM pragma_table_xinfo(?) WHERE hidden <> 1 ORDER BY cid");
   return { schemaSha256: digest(JSON.stringify(schema)), tables: tables.map(({ name }) => {
-    const statement = db.prepare(`SELECT * FROM ${identifier(name)}`); statement.setReadBigInts(true);
+    const projection = columns.all(name).map(({ name: column }) => {
+      const ref = identifier(column);
+      return `CASE WHEN typeof(${ref}) = 'text' THEN hex(CAST(${ref} AS BLOB)) ELSE ${ref} END AS ${ref}`;
+    });
+    const statement = db.prepare(`SELECT ${projection.join(",")} FROM ${identifier(name)}`); statement.setReadBigInts(true);
     const hashes = [];
     for (const row of statement.iterate()) {
       if (hashes.length >= 2_000_000) fail("offline_row_limit_exceeded");
-      hashes.push(digest(JSON.stringify(Object.entries(row).map(([key, value]) => [key, atom(value)]))));
+      hashes.push(digest(JSON.stringify(Object.entries(row).map(([key, value]) => [key, atom(value, decoder)]))));
     }
     hashes.sort(); // Multiset: duplicate rows count, storage/row iteration order does not matter.
     return { name, rowCount: hashes.length, sha256: digest(hashes.join("\n")) };

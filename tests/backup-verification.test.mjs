@@ -120,6 +120,21 @@ test("foreign-key corruption and unsafe object links are rejected; row order is 
     await assert.rejects(backupInventory(db, objectRoot), /unsafe_object_path/);
   } finally { db.close(); await removeFixture(root); }
 });
+test("distinct SQLite text bytes and real values retain distinct hashes", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("CREATE TABLE values_to_restore (value); INSERT INTO values_to_restore VALUES(CAST(X'80' AS TEXT)),(1e999),(-0.0)");
+    const snapshot = databaseInventory(db);
+    for (const [row, changed, original] of [[1, "CAST(X'81' AS TEXT)", "CAST(X'80' AS TEXT)"], [2, "-1e999", "1e999"], [3, "0.0", "-0.0"]]) {
+      db.exec(`PRAGMA query_only=OFF; UPDATE values_to_restore SET value=${changed} WHERE rowid=${row}`);
+      const modified = databaseInventory(db);
+      assert.equal(modified.tables[0].rowCount, snapshot.tables[0].rowCount);
+      assert.notEqual(modified.tables[0].sha256, snapshot.tables[0].sha256);
+      db.exec(`PRAGMA query_only=OFF; UPDATE values_to_restore SET value=${original} WHERE rowid=${row}`);
+      assert.deepEqual(databaseInventory(db), snapshot);
+    }
+  } finally { db.close(); }
+});
 test("CLI failures never print private database errors, row values or file paths", async () => {
   const root = await mkdtemp(join(tmpdir(), "ab3d-offline-cli-"));
   try {
