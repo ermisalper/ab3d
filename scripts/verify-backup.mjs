@@ -9,6 +9,8 @@ import { DatabaseSync } from "node:sqlite";
 const digest = value => createHash("sha256").update(value).digest("hex");
 const identifier = value => `"${value.replaceAll('"', '""')}"`;
 const fail = code => { throw new Error(code); };
+const record = value => value && typeof value === "object" && !Array.isArray(value);
+const httpMetadataFields = new Set(["contentType", "contentLanguage", "contentDisposition", "contentEncoding", "cacheControl", "cacheExpiry"]);
 const atom = value => value === null ? ["null"] : typeof value === "bigint" ? ["integer", value.toString()]
   : value instanceof Uint8Array ? ["blob", Buffer.from(value).toString("base64")]
     : [typeof value, value];
@@ -53,41 +55,78 @@ export async function objectInventory(directory) {
   }
   await walk(root); return objects.sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
 }
-export async function backupInventory(db, objectsDirectory) {
-  return { schemaVersion: 1, kind: "ab3d-offline-backup-inventory", ...databaseInventory(db), objects: await objectInventory(objectsDirectory) };
+/** Metadata must be read separately from the corresponding bucket, not inferred from local filenames. */
+function withObjectMetadata(objects, metadata) {
+  if (!Array.isArray(metadata) || metadata.length !== objects.length) fail("backup_metadata_coverage_mismatch");
+  const byKey = new Map();
+  const sortedEntries = value => Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  for (const item of metadata) {
+    if (!record(item) || typeof item.key !== "string" || !record(item.httpMetadata) || !record(item.customMetadata)
+      || Object.keys(item).some(key => !["key", "httpMetadata", "customMetadata"].includes(key))) fail("invalid_r2_metadata");
+    if (byKey.has(item.key)) fail("backup_metadata_coverage_mismatch");
+    const http = sortedEntries(item.httpMetadata), custom = sortedEntries(item.customMetadata);
+    if (http.some(([key, value]) => !httpMetadataFields.has(key) || typeof value !== "string")
+      || custom.some(([, value]) => typeof value !== "string")) fail("invalid_r2_metadata");
+    if (Object.hasOwn(item.httpMetadata, "cacheExpiry")) {
+      const expiry = new Date(item.httpMetadata.cacheExpiry);
+      if (!Number.isFinite(expiry.getTime()) || expiry.toISOString() !== item.httpMetadata.cacheExpiry) fail("invalid_r2_metadata");
+    }
+    byKey.set(item.key, digest(JSON.stringify([http, custom])));
+  }
+  return objects.map(object => {
+    const metadataSha256 = byKey.get(object.key);
+    if (!metadataSha256) fail("backup_metadata_coverage_mismatch");
+    return { ...object, metadataSha256 };
+  });
+}
+export async function backupInventory(db, objectsDirectory, r2Metadata) {
+  const database = databaseInventory(db), objects = await objectInventory(objectsDirectory);
+  return { schemaVersion: r2Metadata === undefined ? 1 : 2, kind: "ab3d-offline-backup-inventory",
+    ...database, objects: r2Metadata === undefined ? objects : withObjectMetadata(objects, r2Metadata) };
 }
 export function verifyInventory(expected, actual) {
-  if (!expected || expected.schemaVersion !== 1 || expected.kind !== "ab3d-offline-backup-inventory"
+  if (!expected || ![1, 2].includes(expected.schemaVersion) || expected.kind !== "ab3d-offline-backup-inventory"
     || typeof expected.schemaSha256 !== "string" || !Array.isArray(expected.tables) || !Array.isArray(expected.objects)) fail("invalid_backup_manifest");
+  if (expected.schemaVersion !== actual.schemaVersion) fail("backup_metadata_scope_mismatch");
+  const r2MetadataMatches = expected.schemaVersion === 2;
+  if (r2MetadataMatches && expected.objects.some(item => !record(item) || typeof item.metadataSha256 !== "string"
+    || !/^[0-9a-f]{64}$/.test(item.metadataSha256))) fail("invalid_backup_manifest");
   if (expected.schemaSha256 !== actual.schemaSha256) fail("backup_schema_mismatch");
   // Compare the complete arrays, not just matching rows. Missing and extra tables/objects fail.
   if (JSON.stringify(expected.tables) !== JSON.stringify(actual.tables)) fail("backup_table_mismatch");
   if (JSON.stringify(expected.objects) !== JSON.stringify(actual.objects)) fail("backup_object_mismatch");
-  return { offlineInventoryMatches: true, sourceCompletenessVerified: false, hostedRestoreVerified: false,
+  return { offlineInventoryMatches: true, r2MetadataMatches, sourceCompletenessVerified: false, hostedRestoreVerified: false,
     tableCount: actual.tables.length, rowCount: actual.tables.reduce((n, table) => n + table.rowCount, 0), objectCount: actual.objects.length };
 }
-export async function verifyBackupFiles({ database, objects, manifest }) {
+async function readInventoryJson(path) {
+  const bytes = await readFile(path);
+  if (bytes.length > 16_000_000) fail("manifest_too_large");
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+}
+export async function verifyBackupFiles({ database, objects, manifest, r2Metadata }) {
   const info = await lstat(database);
   if (!info.isFile() || info.isSymbolicLink()) fail("unsafe_database_path");
-  const manifestBytes = await readFile(manifest);
-  if (manifestBytes.length > 16_000_000) fail("manifest_too_large");
-  const expected = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(manifestBytes));
+  const expected = await readInventoryJson(manifest);
+  const metadata = r2Metadata === undefined ? undefined : await readInventoryJson(r2Metadata);
   const db = new DatabaseSync(database, { readOnly: true, allowExtension: false });
-  try { return verifyInventory(expected, await backupInventory(db, objects)); }
+  try { return verifyInventory(expected, await backupInventory(db, objects, metadata)); }
   finally { db.close(); }
 }
 async function main() {
   const args = process.argv.slice(2), names = ["--database", "--objects", "--manifest"];
-  if (args.length !== 6 || names.some(name => args.filter(value => value === name).length !== 1)
+  if (args.length === 8) names.push("--r2-metadata");
+  if (args.length !== names.length * 2 || names.some(name => args.filter(value => value === name).length !== 1)
     || args.some((value, index) => index % 2 === 0 && !names.includes(value))) fail("usage_database_objects_manifest_required");
-  const paths = Object.fromEntries([0, 2, 4].map(index => [args[index].slice(2), resolve(args[index + 1])]));
-  console.log(JSON.stringify(await verifyBackupFiles(paths)));
+  const { "r2-metadata": r2Metadata, ...paths } = Object.fromEntries(
+    names.map(name => [name.slice(2), resolve(args[args.indexOf(name) + 1])]));
+  console.log(JSON.stringify(await verifyBackupFiles({ ...paths, r2Metadata })));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
     const safe = ["database_integrity_failed", "foreign_key_integrity_failed", "backup_schema_mismatch", "backup_table_mismatch", "backup_object_mismatch",
       "invalid_backup_manifest", "manifest_too_large", "unsafe_database_path", "unsafe_object_path", "unsupported_object_type", "object_changed_during_read",
-      "offline_row_limit_exceeded", "usage_database_objects_manifest_required"];
+      "offline_row_limit_exceeded", "usage_database_objects_manifest_required", "invalid_r2_metadata", "backup_metadata_scope_mismatch",
+      "backup_metadata_coverage_mismatch"];
     console.error(JSON.stringify({ ok: false, code: safe.includes(error.message) ? error.message : "offline_backup_unavailable" })); process.exitCode = 1;
   });
 }

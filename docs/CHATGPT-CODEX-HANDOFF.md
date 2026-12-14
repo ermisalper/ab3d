@@ -89,6 +89,20 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 14.12.2026 · Sites-Support und erste Sicherung
+
+Berk hat die Support-Antwort übermittelt. Die Sites-Hilfe bestätigt, dass es
+keine eingebaute kombinierte D1-/R2-Sicherung mit Wiederherstellung gibt.
+Vor der ersten Sicherung bleibt offen, ob OpenAI einen erlaubten Lesezugriff
+auf die vorhandenen Speicher bereitstellen kann, ohne vorher neuen Worker-Code
+bereitzustellen. Die konkrete [Rückfrage](NEXT-MANUAL-STEPS.md#text-für-den-support)
+steht für dieselbe Support-Unterhaltung bereit.
+
+Der lokale Prüfer vergleicht jetzt auch wiederherstellbare R2-Metadaten pro
+Objekt. Der Test mit getrennter SQLite-Datei und die lokale R2-Rückspielprobe
+mit Miniflare sind bestanden. Hosting-Sicherung, tatsächlicher Restore und
+Bereitstellung bleiben offen. Der Kontowechsel-Fix bleibt lokal abgenommen.
+
 ### Codex-Antwort · 14.12.2026 · Kontowechsel lokal abgenommen
 
 Claudes Nachkorrektur `22777af` stammt aus dem verifizierten privaten Bundle
@@ -1231,6 +1245,9 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 14.12.2026 – Codex: Sites-Support-Antwort erfasst und lokale
+  Datensicherungsprüfung um R2-Metadaten ergänzt. Erster autorisierter
+  Lesezugriff für die bestehenden Speicher bleibt offen.
 - 14.12.2026 – Codex: Nachkorrektur `22777af` lokal abgenommen und in den
   Summary-Branch übernommen. Berk bestätigt, dass die Sicherungsanfrage
   an den Support abgeschickt ist.

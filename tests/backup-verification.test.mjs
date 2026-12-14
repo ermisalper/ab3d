@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync, backup } from "node:sqlite";
-import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, realpath } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, rm, symlink, realpath, cp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, isAbsolute, basename } from "node:path";
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,7 +15,8 @@ async function removeFixture(root) {
 }
 
 test("actual local SQLite restore retains every table, long JSON, wallet, foreign key and exact object bytes", async () => {
-  const root = await mkdtemp(join(tmpdir(), "ab3d-offline-backup-")), files = join(root, "objects");
+  const root = await mkdtemp(join(tmpdir(), "ab3d-offline-backup-"));
+  const files = join(root, "source-objects"), restoredFiles = join(root, "restored-objects");
   const source = new DatabaseSync(":memory:");
   try {
     source.exec("PRAGMA foreign_keys=ON");
@@ -29,20 +30,67 @@ test("actual local SQLite restore retains every table, long JSON, wallet, foreig
     await mkdir(join(files, "synthetic"), { recursive: true }); await writeFile(join(files, "synthetic", "original.png"), new Uint8Array([1, 2, 3, 4]));
     const manifest = await backupInventory(source, files);
     const destination = join(root, "restored.sqlite"); await backup(source, destination);
+    await cp(files, restoredFiles, { recursive: true, errorOnExist: true, force: false });
     const restored = new DatabaseSync(destination, { readOnly: true });
     try {
-      const result = verifyInventory(manifest, await backupInventory(restored, files));
+      const result = verifyInventory(manifest, await backupInventory(restored, restoredFiles));
       assert.equal(result.offlineInventoryMatches, true); assert.equal(result.hostedRestoreVerified, false); assert.equal(result.sourceCompletenessVerified, false);
+      assert.equal(result.r2MetadataMatches, false, "Version 1 manifests attest only to bytes");
       assert.ok(result.tableCount >= 27); assert.equal(result.objectCount, 1);
       assert.equal(restored.prepare("SELECT payload_json FROM offline_long_values").get().payload_json, payload);
       assert.equal(restored.prepare("SELECT token_balance FROM accounts").get().token_balance, 73);
     } finally { restored.close(); }
     const manifestFile = join(root, "inventory.json"); await writeFile(manifestFile, JSON.stringify(manifest));
-    assert.equal((await verifyBackupFiles({ database: destination, objects: files, manifest: manifestFile })).offlineInventoryMatches, true);
-    await writeFile(join(files, "synthetic", "original.png"), new Uint8Array([1, 2, 3, 5]));
-    await assert.rejects(verifyBackupFiles({ database: destination, objects: files, manifest: manifestFile }), /backup_object_mismatch/);
+    const restoredInputs = { database: destination, objects: restoredFiles, manifest: manifestFile };
+    assert.equal((await verifyBackupFiles(restoredInputs)).offlineInventoryMatches, true);
+    await writeFile(join(restoredFiles, "synthetic", "original.png"), new Uint8Array([1, 2, 3, 5]));
+    await assert.rejects(verifyBackupFiles(restoredInputs), /backup_object_mismatch/);
+    assert.deepEqual(await readFile(join(files, "synthetic", "original.png")), Buffer.from([1, 2, 3, 4]));
     const changed = new DatabaseSync(destination); changed.exec("UPDATE accounts SET token_balance=74"); changed.close();
-    await assert.rejects(verifyBackupFiles({ database: destination, objects: files, manifest: manifestFile }), /backup_table_mismatch/);
+    await assert.rejects(verifyBackupFiles(restoredInputs), /backup_table_mismatch/);
+  } finally { source.close(); await removeFixture(root); }
+});
+test("R2 metadata is verified against a separate restored inventory and cannot be silently omitted", async () => {
+  const root = await mkdtemp(join(tmpdir(), "ab3d-offline-metadata-")), source = new DatabaseSync(":memory:");
+  try {
+    const original = join(root, "source-objects"), objects = join(root, "restored-objects");
+    const database = join(root, "restored.sqlite"), manifest = join(root, "inventory.json"), r2Metadata = join(root, "restored-metadata.json");
+    const key = "original.png", expiry = "2026-12-25T09:00:00.000Z";
+    await mkdir(original);
+    await writeFile(join(original, key), Buffer.from([1, 2, 3]));
+    source.exec("CREATE TABLE payloads (value TEXT); INSERT INTO payloads VALUES ('synthetic')");
+    const expected = await backupInventory(source, original, [{
+      key, httpMetadata: { contentType: "image/png", cacheExpiry: expiry }, customMetadata: { purpose: "fixture", grade: "private" },
+    }]);
+    assert.equal(expected.schemaVersion, 2);
+    assert.doesNotMatch(JSON.stringify(expected), /image\/png|"private"/);
+    await writeFile(manifest, JSON.stringify(expected));
+    await backup(source, database);
+    await cp(original, objects, { recursive: true, errorOnExist: true, force: false });
+    const inputs = { database, objects, manifest, r2Metadata };
+    const restoredMetadata = {
+      key, httpMetadata: { cacheExpiry: expiry, contentType: "image/png" }, customMetadata: { grade: "private", purpose: "fixture" },
+    };
+    await writeFile(r2Metadata, JSON.stringify([restoredMetadata]));
+    const result = await verifyBackupFiles(inputs);
+    assert.equal(result.r2MetadataMatches, true);
+    assert.equal(result.hostedRestoreVerified, false);
+    assert.equal(result.sourceCompletenessVerified, false);
+    const cli = spawnSync(process.execPath, ["scripts/verify-backup.mjs", "--r2-metadata", r2Metadata,
+      "--manifest", manifest, "--objects", objects, "--database", database], { encoding: "utf8" });
+    assert.equal(cli.status, 0, cli.stderr);
+    assert.equal(JSON.parse(cli.stdout).r2MetadataMatches, true);
+    await assert.rejects(verifyBackupFiles({ database, objects, manifest }), /backup_metadata_scope_mismatch/);
+    for (const [entry, reason] of [
+      [[], /backup_metadata_coverage_mismatch/],
+      [[{ ...restoredMetadata, key: "extra.png" }], /backup_metadata_coverage_mismatch/],
+      [[{ ...restoredMetadata, httpMetadata: { cacheExpiry: "invalid" } }], /invalid_r2_metadata/],
+      [[{ ...restoredMetadata, httpMetadata: {} }], /backup_object_mismatch/],
+      [[{ ...restoredMetadata, customMetadata: { purpose: "changed" } }], /backup_object_mismatch/],
+    ]) {
+      await writeFile(r2Metadata, JSON.stringify(entry));
+      await assert.rejects(verifyBackupFiles(inputs), reason);
+    }
   } finally { source.close(); await removeFixture(root); }
 });
 test("same row counts cannot hide truncation, a changed wallet, missing tables or duplicate-row loss", async () => {

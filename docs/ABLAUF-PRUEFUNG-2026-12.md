@@ -856,3 +856,19 @@ für bekannte lokale Secretwerte.
   Berk hat die Sicherungsanfrage abgeschickt. Der Support-Nachweis, die
   isolierte Rückspielung und GitHub-CI bleiben offen. Kein Push und keine
   Veröffentlichung.
+
+## Nachtrag 14.12.2026 · Backup-Prüfung nach Sites-Support-Antwort
+
+- **Hosting:** Die vom Betreiber übermittelte Antwort und die offizielle
+  Sites-Hilfe bestätigen den fehlenden eingebauten kombinierten D1-/R2-Weg.
+  Der erlaubte Lesezugang zu den bestehenden Hosting-Speichern ist offen.
+  Die Rückfrage im bestehenden Support-Fall ist vorbereitet. Keine
+  Produktionsdaten gelesen und keinen gehosteten Export ausgelöst.
+- **Offline:** `pnpm check` bestanden, einschliesslich TypeScript, ESLint,
+  Produktionsbuild und 1’312 von 1’312 Tests. Der Sicherungsprüfer testet
+  Byte- und Metadatenvergleich auch mit getrennten Objektverzeichnissen.
+- **Lokale Rückspielprobe:** Synthetische SQLite-Daten und ein Objekt aus
+  einem lokalen R2-Bucket in eine getrennte SQLite-Datei und einen getrennten
+  Miniflare-R2-Bucket übertragen. Metadaten erneut aus beiden Buckets gelesen.
+  Übereinstimmung bestätigt und anschliessend fehlenden Cache-Header bei
+  gleichen Bytes erkannt. Gehostete Sicherung und Restore bleiben offen.

@@ -19,10 +19,10 @@ Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
 ### Jetzt parallel anstossen
 
-1. **B-01, Sicherung:** Abschn. 2 mit der bestehenden Sites-/Hosting-Verwaltung
-   abarbeiten. Der Text für die Anfrage ist vorbereitet. Zurück benötigt werden
-   nur Sicherungskennung, UTC-Zeitpunkt, Umfang und Nachweis eines isolierten
-   Restores. Produktionsdaten und Schlüssel bleiben in der geschützten Ablage.
+1. **B-01, Sicherung:** In der bestehenden Support-Unterhaltung den verfügbaren
+   Leseweg für beide vorhandenen Bindings klären. Der Text für die Rückfrage
+   steht in Abschnitt 2. Produktionsdaten und Schlüssel bleiben in geschützter
+   Ablage.
 2. **B-03, Printify:** Den Lesezugang für den bestehenden CAPPATEX-Shop bestätigen.
    Codex kann dann den Katalog- und Versand-Audit ohne Shopify ausführen.
    Die erste Bestandsprüfung läuft am 21.12.2026, 23:26 UTC ab. Ergebnisse lassen
@@ -78,22 +78,19 @@ Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst 
 
 ### Einfacher Ablauf für die vollständige Sicherung (14.12.2026, B-01)
 
-**Stand 14.12.2026:** Berk hat die Anfrage an den Support abgeschickt.
-Die Antwort zum unterstützten Verfahren und der isolierte Restore-Beleg stehen aus.
+**Stand 14.12.2026:** Berk hat die Support-Antwort übermittelt. Sites bietet
+keine eingebaute gemeinsame Sicherung und Rückspielung für D1 und R2.
+Ein freigegebener Leseweg für die bestehenden Bindings und der Nachweis
+einer isolierten Wiederherstellung stehen aus.
 
 1. **Die Site identifizieren.** In ChatGPT Sites nach «AB3D Swiss Design» suchen
    und ihren Site-Link für die Anfrage verwenden. [ChatGPT Sites](https://chatgpt.com/sites)
-2. **Den Support kontaktieren.** Im OpenAI Help Center unten rechts «Chat öffnen»
-   wählen, den Text unten in «Stellen Sie eine Support-Frage …» einfügen und auf
-   «Nachricht senden» klicken. Um Weiterleitung an das Sites-Hosting-Team bitten.
-   Die Sites-Hilfe nennt keine eingebaute gemeinsame Sicherung und Rückspielung
-   für D1-Daten und R2-Dateien. Der Betreiber braucht einen vom Support bestätigten
-   Weg für `DB` und `BUCKET` zum selben konsistenten Zeitpunkt.
+2. **Dieselbe Support-Unterhaltung fortsetzen.** Im OpenAI Help Center unten
+   rechts «Chat öffnen» wählen. Die Rückfrage unten klärt den Zugriff auf die
+   bereits laufende Site, bevor ein Exporter bereitgestellt werden müsste.
    [OpenAI Help Center](https://help.openai.com/de-de) ·
    [Support kontaktieren](https://help.openai.com/en/articles/6614161-how-can-i-contact-support)
-3. **Erst nach deren Antwort sichern lassen:** Die Verwaltung soll den unterstützten
-   Export im bestehenden Hosting anstossen oder dir den tatsächlich verfügbaren Weg
-   zeigen. Vorher Umfang und lesenden Zugriff bestätigen. D1 enthält alle Tabellen,
+3. **Freigegebenen Zugriff und Umfang bestätigen.** D1 enthält alle Tabellen,
    Schema, Migrationshistorie, vollständige lange JSON-/BLOB-Werte; R2 enthält die
    Originalbytes aller referenzierten Objekte samt notwendiger Metadaten. Keine
    tabellarische Vorschau und keine gespeicherte Site-Version als Ersatz akzeptieren.
@@ -132,9 +129,7 @@ keine Anweisung, diesen alten Stand bereitzustellen.
 
 #### Text für den Support
 
-> Hallo OpenAI-Support, bitte leiten Sie diese Anfrage an das ChatGPT-Sites-Hosting-Team weiter. Für meine Site «AB3D Swiss Design» (https://ab3d-swiss-design.berk-ermis.chatgpt.site) benötige ich vor einem Update eine vollständige Sicherung zum selben UTC-Zeitpunkt. Sie soll D1 (`DB`) mit allen Tabellen, Schema, Migrationshistorie und ungekürzten Feldern sowie R2 (`BUCKET`) mit sämtlichen Originaldateien und Metadaten enthalten.
->
-> Gibt es dafür einen unterstützten Weg? Bitte prüfen Sie die Wiederherstellung in einer getrennten Testumgebung und dokumentieren Sie den Rückspielweg für den Ernstfall. Bitte bestätigen Sie Sicherungskennung, UTC-Zeitpunkt, Tabellen-, Zeilen- und Objektzahlen, SHA-256-Prüfsummen und das Testergebnis. Bitte keine Kundendaten oder Schlüssel in den Support-Chat senden. Lassen Sie die Produktions-Site unverändert und nennen Sie etwaige Kosten vorab.
+> Danke für die Klärung zur fehlenden integrierten Sicherung. Für «AB3D Swiss Design» (https://ab3d-swiss-design.berk-ermis.chatgpt.site) brauchen wir die erste vollständige Datensicherung vor jeder neuen Bereitstellung. Gibt es für den Site-Inhaber einen von OpenAI erlaubten, rein lesenden Zugriff auf die bestehenden Speicher D1 (`DB`) und R2 (`BUCKET`), über den sich ungekürzte Daten und sämtliche Dateien samt Metadaten exportieren lassen, ohne zuvor eine neue Version bereitzustellen? Falls ja, nennen Sie bitte den Zugangsweg und die Voraussetzungen. Falls nur neuer Code in der laufenden Site Zugriff erhalten kann, bestätigen Sie das bitte ausdrücklich. Bitte keine Änderungen, Datenübertragung oder kostenpflichtigen Schritte auslösen.
 
 Die Wiederherstellung einer gespeicherten Site-Version betrifft den Quellcode.
 Der Sicherungs- und Wiederherstellungsweg für Daten und Dateien braucht eine
