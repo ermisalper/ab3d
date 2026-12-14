@@ -2,6 +2,8 @@ import type { Placement, ProfileVariant } from "./cappatex-print-profile";
 import type { PreparedCheckoutStatus } from "./cappatex-prepared-checkout";
 import { printProofDimensions } from "./cappatex-print-raster";
 
+export const CAPPATEX_MAX_ORDER_QUANTITY = 5;
+
 export type PrintSide = "front" | "back";
 export type PreparationInput = { requestId: string; profileId: string; profileVersion: string; shopifyVariantId: string;
   quantity: number; country: "CH" | "LI"; sides: Array<{ position: PrintSide; designId: string; placement: Placement }> };
@@ -25,7 +27,7 @@ export function preparationInput(body: unknown): PreparationInput {
   if (!/^[a-f0-9-]{36}$/.test(b.requestId) || typeof b.profileId !== "string" || !b.profileId || b.profileId.length > 160
     || typeof b.profileVersion !== "string" || !b.profileVersion || b.profileVersion.length > 160
     || !/^gid:\/\/shopify\/ProductVariant\/\d+$/.test(b.shopifyVariantId)
-    || !Number.isInteger(b.quantity) || b.quantity < 1 || b.quantity > 5 || !["CH", "LI"].includes(b.country)
+    || !Number.isInteger(b.quantity) || b.quantity < 1 || b.quantity > CAPPATEX_MAX_ORDER_QUANTITY || !["CH", "LI"].includes(b.country)
     || !Array.isArray(b.sides) || b.sides.length < 1 || b.sides.length > 2) throw new Error("invalid_input");
   const seen = new Set<string>();
   const sides = b.sides.map(s => {

@@ -4,6 +4,7 @@ import { customerDesignCatalog, designCatalog, preparationAudience, samePrintVar
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { getChatGPTUser } from "../../../chatgpt-auth";
 import { moneyCents } from "../../../cappatex-snapshot";
+import { hasSingleVariantShippingRelease } from "../../../cappatex-shipping";
 
 export async function GET() {
   try {
@@ -41,7 +42,8 @@ export async function GET() {
     const catalogProducts = products.map(product => ({
       ...product,
       orderable: checkoutConfigured && product.purchaseReady && product.variants.some(variant =>
-        variant.available && variant.price?.currencyCode === "CHF" && (moneyCents(variant.price.amount) ?? 0) > 0),
+        variant.available && variant.price?.currencyCode === "CHF" && (moneyCents(variant.price.amount) ?? 0) > 0
+        && hasSingleVariantShippingRelease({ profileId: product.id, profileVersion: product.profileVersion, shopifyVariantId: variant.shopifyVariantId })),
     }));
     const checkoutEnabled = catalogProducts.some(product => product.orderable);
     const catalogState = checkoutEnabled ? "orderable" : products.length ? "design_only" : "empty";

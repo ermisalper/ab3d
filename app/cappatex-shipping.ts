@@ -1,6 +1,7 @@
 import { CAPPATEX_SHIPPING_RELEASES } from "./cappatex-shipping-releases";
 import { sha256 } from "./cappatex-artwork";
 import { moneyCents, type CheckoutSnapshot } from "./cappatex-snapshot";
+import { CAPPATEX_MAX_ORDER_QUANTITY } from "./cappatex-preparation";
 
 export type ShippingBasketItem = { profileId: string; profileVersion: string; shopifyVariantId: string; quantity: number };
 export type ShippingRelease = {
@@ -73,6 +74,16 @@ export function shippingReleaseForBasket(items: ShippingBasketItem[], country: s
       && same(release.basket, basket) && CAPPATEX_SHIPPING_RELEASES.filter(r => r.id === release.id && r.version === release.version).length === 1);
     return matches.length === 1 ? matches[0] : null;
   } catch { return null; }
+}
+
+/** There must be at least one exact basket the customer can submit for this variant. */
+export function hasSingleVariantShippingRelease(variant: Omit<ShippingBasketItem, "quantity">) {
+  return CAPPATEX_SHIPPING_RELEASES.some(release => {
+    const item = release.basket?.[0];
+    return release.basket?.length === 1 && item && item.profileId === variant.profileId && item.profileVersion === variant.profileVersion
+      && item.shopifyVariantId === variant.shopifyVariantId && item.quantity <= CAPPATEX_MAX_ORDER_QUANTITY
+      && shippingReleaseForBasket([item], release.country) !== null;
+  });
 }
 
 /** Stable key order makes a change to service, evidence, amount or validity invalidate a saved snapshot. */

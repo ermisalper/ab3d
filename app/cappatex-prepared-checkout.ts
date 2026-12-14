@@ -8,7 +8,7 @@ import { pngSize, sha256 } from "./cappatex-artwork";
 import { readPreparation } from "./cappatex-preparation-storage";
 import { assertPreparedRaster } from "./cappatex-print-raster";
 import { printFileProof } from "./cappatex-print-proof";
-import type { PreparedDesign, PrintSide } from "./cappatex-preparation";
+import { CAPPATEX_MAX_ORDER_QUANTITY, type PreparedDesign, type PrintSide } from "./cappatex-preparation";
 import { moneyCents, type PreparedCheckoutSnapshot } from "./cappatex-snapshot";
 import { shippingReleaseForBasket, shippingReleaseBinding, type ShippingReleaseBinding } from "./cappatex-shipping";
 
@@ -59,7 +59,7 @@ export async function validatePreparedCheckout(saved: PreparedDesign, email: str
     const variant = profile.variants.find(v => v.shopifyVariantId === saved.variant.shopifyVariantId);
     if (!variant || !equal(identity(variant), saved.variant) || saved.shopId !== profile.shopId
       || saved.printifyProductId !== profile.printifyProductId || saved.blueprintId !== profile.blueprintId || saved.providerId !== profile.providerId
-      || !Number.isInteger(saved.quantity) || saved.quantity < 1 || saved.quantity > 5 || !["CH", "LI"].includes(saved.country))
+      || !Number.isInteger(saved.quantity) || saved.quantity < 1 || saved.quantity > CAPPATEX_MAX_ORDER_QUANTITY || !["CH", "LI"].includes(saved.country))
       return rejected("preparation_changed", "Die gespeicherte Variante ist nicht mehr bestätigt.");
     if (!Array.isArray(saved.sides) || saved.sides.length < 1 || saved.sides.length > 2
       || new Set(saved.sides.map(s => s.position)).size !== saved.sides.length || saved.sides.some(s => !["front", "back"].includes(s.position)))

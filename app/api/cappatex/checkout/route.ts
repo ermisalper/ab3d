@@ -14,6 +14,7 @@ import { validatedShopifyCheckoutUrl } from "../../../shopify-checkout-url";
 import { readPreparation } from "../../../cappatex-preparation-storage";
 import { validatePreparedCheckout } from "../../../cappatex-prepared-checkout";
 import { shippingReleaseBinding, shippingReleaseForBasket } from "../../../cappatex-shipping";
+import { CAPPATEX_MAX_ORDER_QUANTITY } from "../../../cappatex-preparation";
 import { checkoutPending } from "../../../checkout-pending";
 
 const CART_CREATE = `mutation CappatexCartCreate($input: CartInput!) {
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
     } else {
     if (body?.sides !== undefined || body?.schemaVersion === 2 || body?.side === "back")
       return error(409, "multiside_checkout_pending", "Druckseiten können nur als vollständig gespeicherter Gestaltungsstand bestellt werden.");
-    if (!/^CPX-[A-Z0-9]{12}$/.test(body.designId || "") || !Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > 5
+    if (!/^CPX-[A-Z0-9]{12}$/.test(body.designId || "") || !Number.isInteger(body.quantity) || body.quantity < 1 || body.quantity > CAPPATEX_MAX_ORDER_QUANTITY
       || !["CH", "LI"].includes(body.country)) return error(400, "invalid_checkout", "Design, Menge oder Lieferland ist ungültig.");
     const design = await env.DB.prepare(
       "SELECT artwork_key, artwork_sha256, artwork_width, artwork_height FROM cappatex_designs WHERE id = ? AND email = ? AND status = 'preview_ready'",

@@ -755,6 +755,36 @@ describe("offline private design catalog without sales approval", { concurrency:
     assert.equal(body.checkoutEnabled, false);
   });
 
+  test("catalogue orderability requires an unambiguous shipping release for a supported variant and quantity", async () => {
+    const release = runtime.shippingReleases.find(item => item.country === "LI" && item.basket[0].quantity === 5);
+    const [line] = release.basket;
+    const blocked = [
+      ["absent", []],
+      ["expired", [{ ...release, validUntil: new Date(NOW).toISOString() }]],
+      ["different variant", [{ ...release, basket: [{ ...line, shopifyVariantId: "gid://shopify/ProductVariant/999" }] }]],
+      ["different profile version", [{ ...release, basket: [{ ...line, profileVersion: "old-version" }] }]],
+      ["unsupported quantity", [{ ...release, basket: [{ ...line, quantity: 6 }] }]],
+      ["multiple variants", [{ ...release, basket: [line, { ...line, shopifyVariantId: "gid://shopify/ProductVariant/999" }] }]],
+      ["two rates for the same basket", [release, { ...release, id: "other-synthetic-rate" }]],
+    ];
+    for (const [label, releases] of blocked) {
+      runtime.shippingReleases.splice(0, runtime.shippingReleases.length, ...releases);
+      const response = await getDesignCatalog();
+      assert.equal(response.status, 200, label);
+      const body = await response.json();
+      assert.equal(body.catalogState, "design_only", label);
+      assert.equal(body.checkoutEnabled, false, label);
+      assert.equal(body.products[0].purchaseReady, true, label);
+      assert.equal(body.products[0].orderable, false, label);
+    }
+    runtime.shippingReleases.splice(0, runtime.shippingReleases.length, release);
+    const body = await (await getDesignCatalog()).json();
+    assert.equal(body.catalogState, "orderable");
+    assert.equal(body.checkoutEnabled, true);
+    assert.equal(body.products[0].orderable, true);
+    assert.equal(fixture.carts.length + fixture.orders.length + fixture.uploads.length, 0);
+  });
+
   test("a Shopify placeholder price or non-CHF currency cannot reach checkout", async () => {
     const design = await seedDesign();
     for (const price of [{ amount: "0.00", currencyCode: "CHF" }, { amount: "30.00", currencyCode: "EUR" }]) {
