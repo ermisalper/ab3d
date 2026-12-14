@@ -3,6 +3,7 @@ import { customerDesignCatalog, designCatalog, preparationAudience, samePrintVar
   type CappatexBlockedDesignProduct, type CappatexDesignProduct } from "../../../cappatex-design-catalog";
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { getChatGPTUser } from "../../../chatgpt-auth";
+import { moneyCents } from "../../../cappatex-snapshot";
 
 export async function GET() {
   try {
@@ -36,16 +37,24 @@ export async function GET() {
     const previewsExpired = !products.length && privateOwner
       && Boolean(shopId) && CAPPATEX_DESIGN_PROFILES.length > 0 && CAPPATEX_DESIGN_PROFILES.every(profile =>
         profile.shopId === shopId && Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now);
-    return Response.json({ products, checkoutEnabled: process.env.CAPPATEX_CHECKOUT_ENABLED === "true" && products.some(product => product.purchaseReady),
+    const checkoutConfigured = process.env.CAPPATEX_CHECKOUT_ENABLED === "true";
+    const catalogProducts = products.map(product => ({
+      ...product,
+      orderable: checkoutConfigured && product.purchaseReady && product.variants.some(variant =>
+        variant.available && variant.price?.currencyCode === "CHF" && (moneyCents(variant.price.amount) ?? 0) > 0),
+    }));
+    const checkoutEnabled = catalogProducts.some(product => product.orderable);
+    const catalogState = checkoutEnabled ? "orderable" : products.length ? "design_only" : "empty";
+    return Response.json({ products: catalogProducts, catalogState, checkoutEnabled,
       ...(privateOwner ? { blockedProducts } : {}),
       ...(previewsExpired ? { code: "design_profiles_expired" } : {}),
       message: previewsExpired ? "Die Produktprüfung für die Blanko-Vorschau ist abgelaufen. Varianten und Druckflächen müssen erneut geprüft werden, bevor du wieder ein Produkt auswählen kannst. Bestellungen bleiben gesperrt."
-        : products.some(product => !product.purchaseReady) ? "Echtes Blanko für deine Gestaltung: Farbe, Grösse und Platzierung sind wählbar. Bestellungen sind noch gesperrt."
-        : products.length ? `${products.length} geprüfte Blanko-Produkte. Versand in die Schweiz und nach Liechtenstein.`
+        : catalogState === "orderable" ? "Für bestellbare Produkte werden Lieferland und Versand bei der Bestellung geprüft."
+        : catalogState === "design_only" ? "Du kannst verfügbare Blanko-Produkte gestalten. Bestellungen sind derzeit gesperrt."
         : "Die Blanko-Produkte werden noch geprüft. Selbst gestaltete Artikel sind derzeit nicht bestellbar. Die fertige Kollektion findest du im normalen Katalog." },
     { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return Response.json({ products: [], checkoutEnabled: false, message: "Die Verfügbarkeit der Blanko-Produkte konnte gerade nicht bestätigt werden." },
+    return Response.json({ products: [], checkoutEnabled: false, code: "catalog_unavailable", message: "Die Verfügbarkeit der Blanko-Produkte konnte gerade nicht bestätigt werden." },
       { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

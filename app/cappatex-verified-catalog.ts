@@ -8,13 +8,15 @@ export async function verifiedCatalog() {
   const shopId = process.env.PRINTIFY_SHOP_ID?.trim() || "";
   const token = process.env.PRINTIFY_CATALOG_API_TOKEN?.trim() || process.env.PRINTIFY_API_TOKEN?.trim();
   const profiles = CAPPATEX_PRINT_PROFILES.filter(profile => profileIsVerified(profile, shopId));
-  if (!token || !profiles.length) return [];
+  if (!profiles.length) return [];
+  if (!token) throw new Error("catalog_unavailable");
   const [catalog, products] = await Promise.all([
     fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatexBlanks), fetchPrintifyProducts(token, shopId),
   ]);
   const duplicates = duplicateShopifySkus(catalog.products);
   const index = uniquePrintifySkuIndex(products);
   const result = [];
+  let readUnavailable = false;
   for (const profile of profiles) {
     const optionKey = profile.optionKey || "color";
     if (!["color", "paper", "surface"].includes(optionKey)) continue;
@@ -27,9 +29,16 @@ export async function verifiedCatalog() {
       fetch(`${root}/variants.json`, { headers, signal: AbortSignal.timeout(20_000) }),
       fetch(`${root}/shipping.json`, { headers, signal: AbortSignal.timeout(20_000) }),
     ]);
-    if (!variantResponse.ok || !shippingResponse.ok) continue;
+    if (!variantResponse.ok || !shippingResponse.ok) {
+      readUnavailable = true;
+      continue;
+    }
     const variantData = await variantResponse.json() as { variants?: Array<{ id: number; options?: { color?: string; size?: string; paper?: string; surface?: string }; placeholders?: Array<{ position: string; width: number; height: number; decoration_method?: string }> }> };
     const shippingData = await shippingResponse.json() as { profiles?: Array<{ variant_ids: number[]; countries: string[]; first_item: { cost: number; currency: string }; additional_items: { cost: number; currency: string } }> };
+    if (!Array.isArray(variantData?.variants) || !Array.isArray(shippingData?.profiles)) {
+      readUnavailable = true;
+      continue;
+    }
     const variants = profile.variants.flatMap(verified => {
       const shopify = product.variants.find(item => item.id === verified.shopifyVariantId && item.sku === verified.sku);
       const printify = index.get(verified.sku);
@@ -51,6 +60,7 @@ export async function verifiedCatalog() {
     if (variants.length) result.push({ id: profile.id, name: profile.name, kind: profile.kind,
       profileVersion: profile.version, profile, variants });
   }
+  if (!result.length && readUnavailable) throw new Error("catalog_unavailable");
   return result;
 }
 

@@ -76,7 +76,8 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
   const shopId = process.env.PRINTIFY_SHOP_ID?.trim() || "";
   const token = process.env.PRINTIFY_CATALOG_API_TOKEN?.trim() || process.env.PRINTIFY_API_TOKEN?.trim();
   const profiles = registered.filter(profile => profileGeometryIsVerified(profile, shopId));
-  if (!token || !profiles.length) return [];
+  if (!profiles.length) return [];
+  if (!token) throw new Error("catalog_unavailable");
   // Required by https://developers.printify.com/#authentication, also on Worker fetch.
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "AB3D-CAPPATEX/1.0" };
   async function readJson<T>(url: string): Promise<T | null> {
@@ -108,6 +109,7 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
     if (!pending) { pending = readJson<ProviderVariants>(url); providers.set(url, pending); }
     return pending;
   }
+  let readUnavailable = false;
   async function inspectProduct(profile: DesignProfile): Promise<CappatexDesignProduct | null> {
     try {
       // Both reads settle before this worker takes another profile, including on failure.
@@ -115,9 +117,14 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
         readJson<ProviderProduct>(`https://api.printify.com/v1/shops/${encodeURIComponent(shopId)}/products/${encodeURIComponent(profile.printifyProductId)}.json`),
         providerVariants(profile),
       ]);
-      if (!product || !provider || product.id !== profile.printifyProductId || product.blueprint_id !== profile.blueprintId
+      if (!product || !provider || !Array.isArray(product.variants) || !Array.isArray(product.images) || !Array.isArray(provider.variants)) {
+        readUnavailable = true;
+        console.warn("cappatex_catalog_product", { profile: profile.id, issue: "read_unavailable" });
+        return null;
+      }
+      if (product.id !== profile.printifyProductId || product.blueprint_id !== profile.blueprintId
         || product.print_provider_id !== profile.providerId || product.visible !== false) {
-        console.warn("cappatex_catalog_product", { profile: profile.id, issue: !product || !provider ? "read_unavailable" : "identity_or_visibility" });
+        console.warn("cappatex_catalog_product", { profile: profile.id, issue: "identity_or_visibility" });
         return null;
       }
       const rejected: Record<string, number> = {};
@@ -159,7 +166,11 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
         purchaseReady: false, blockedReason: "Für deine Gestaltung freigegeben. Verkaufspreis, Versand und Bestellablauf werden noch geprüft.",
         mockupReferenceSize: profile.mockupReferenceSize,
         optionLabel: profile.optionKey === "paper" ? "Papier" : profile.optionKey === "surface" ? "Oberfläche" : "Farbe", variants } : null;
-    } catch { console.warn("cappatex_catalog_product", { profile: profile.id, issue: "invalid_product_data" }); return null; }
+    } catch {
+      readUnavailable = true;
+      console.warn("cappatex_catalog_product", { profile: profile.id, issue: "invalid_product_data" });
+      return null;
+    }
   }
   const result: Array<CappatexDesignProduct | null> = new Array(profiles.length).fill(null);
   let next = 0;
@@ -169,5 +180,7 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
       result[index] = await inspectProduct(profiles[index]);
     }
   }));
-  return result.filter((product): product is CappatexDesignProduct => product !== null);
+  const products = result.filter((product): product is CappatexDesignProduct => product !== null);
+  if (!products.length && readUnavailable) throw new Error("catalog_unavailable");
+  return products;
 }

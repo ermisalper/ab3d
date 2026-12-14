@@ -410,9 +410,11 @@ describe("offline private design catalog without sales approval", { concurrency:
     const response = await getDesignCatalog(), body = await response.json();
     assert.equal(response.status, 200);
     assert.equal(body.checkoutEnabled, false, "Even an enabled global flag cannot sell a design-only candidate");
+    assert.equal(body.catalogState, "design_only");
     assert.equal(body.products.length, 1);
     assert.equal(body.products[0].id, candidate.id);
     assert.equal(body.products[0].purchaseReady, false);
+    assert.equal(body.products[0].orderable, false);
     assert.match(body.products[0].blockedReason, /noch geprüft/);
     assert.equal(body.products[0].variants[0].price, null);
     assert.equal(body.code, undefined, "An available preview must not report expired product evidence");
@@ -431,6 +433,7 @@ describe("offline private design catalog without sales approval", { concurrency:
       assert.equal(candidate.validUntil, profile.validUntil, "The diagnostic never renews a profile");
       if (offset < 0) {
         assert.equal(body.products.length, 1);
+        assert.equal(body.catalogState, "design_only");
         assert.equal(body.products[0].purchaseReady, false);
         assert.equal(body.code, undefined);
         assert.deepEqual(body.blockedProducts, []);
@@ -438,6 +441,7 @@ describe("offline private design catalog without sales approval", { concurrency:
         assert.ok(fixture.requests.every(request => request.method === "GET" && request.url.startsWith("https://api.printify.com/")));
       } else {
         assert.deepEqual(body.products, []);
+        assert.equal(body.catalogState, "empty");
         assert.equal(body.code, "design_profiles_expired");
         assert.deepEqual(body.blockedProducts, [{ id: candidate.id, name: candidate.name, kind: candidate.kind, reasonCode: "profile_expired" }]);
         assert.match(body.message, /Produktprüfung.*abgelaufen/);
@@ -660,6 +664,7 @@ describe("offline private design catalog without sales approval", { concurrency:
     const response = await getDesignCatalog(), body = await response.json();
     assert.equal(response.status, 200);
     assert.deepEqual(body.products.map(product => product.id), [working.id]);
+    assert.equal(body.catalogState, "design_only");
     assert.equal(body.checkoutEnabled, false);
     assert.ok(fixture.requests.every(request => request.method === "GET"));
   });
@@ -691,8 +696,63 @@ describe("offline private design catalog without sales approval", { concurrency:
         attempts++; return new Response("Unauthorized fixture", { status: 401 });
       }
     };
-    assert.deepEqual((await (await getDesignCatalog()).json()).products, []);
+    const response = await getDesignCatalog(), body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.equal(body.code, "catalog_unavailable");
+    assert.equal(body.catalogState, undefined);
+    assert.deepEqual(body.products, []);
+    assert.equal(body.checkoutEnabled, false);
     assert.equal(attempts, 1);
+  });
+
+  test("a successful HTTP response with an unreadable provider result cannot prove an empty catalogue", async () => {
+    const candidate = previewOnly();
+    fixture.interceptFetch = (url, method) => method === "GET" && url.pathname === candidatePath(candidate)
+      ? Response.json({ ...candidateProduct(candidate), images: {} }) : undefined;
+    const response = await getDesignCatalog(), body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.code, "catalog_unavailable");
+    assert.deepEqual(body.products, []);
+    assert.ok(fixture.requests.every(request => request.method === "GET"));
+  });
+
+  test("the catalogue reports purchase status per product with no false country or checkout promises", async () => {
+    let data = await (await getDesignCatalog()).json();
+    assert.equal(data.catalogState, "orderable");
+    assert.equal(data.products[0].orderable, true);
+    assert.equal(data.checkoutEnabled, true);
+
+    process.env.CAPPATEX_CHECKOUT_ENABLED = "false";
+    data = await (await getDesignCatalog()).json();
+    assert.equal(data.catalogState, "design_only");
+    assert.equal(data.products[0].purchaseReady, true, "Existing sales verification remains visible to older clients");
+    assert.equal(data.products[0].orderable, false);
+    assert.equal(data.checkoutEnabled, false);
+    assert.match(data.message, /Bestellungen sind derzeit gesperrt/);
+
+    const preview = anotherPreview(1);
+    runtime.profiles.push(profile);
+    process.env.CAPPATEX_CHECKOUT_ENABLED = "true";
+    fixture.interceptFetch = (url, method) => method === "GET" && url.pathname === candidatePath(preview)
+      ? Response.json(candidateProduct(preview)) : undefined;
+    data = await (await getDesignCatalog()).json();
+    assert.equal(data.catalogState, "orderable");
+    assert.equal(data.checkoutEnabled, true);
+    assert.deepEqual(data.products.map(({ id, orderable }) => [id, orderable]), [[profile.id, true], [preview.id, false]]);
+    assert.doesNotMatch(data.message, /Bestellungen.*gesperrt|Liechtenstein/);
+    assert.equal(fixture.carts.length + fixture.orders.length + fixture.uploads.length, 0);
+  });
+
+  test("an unreadable sales shipping response does not confirm an empty catalogue for guests", async () => {
+    runtime.actor = null;
+    fixture.interceptFetch = (url, method) => method === "GET" && url.pathname.endsWith("/shipping.json")
+      ? new Response(null, { status: 503 }) : undefined;
+    const response = await getDesignCatalog(), body = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(body.code, "catalog_unavailable");
+    assert.equal(body.blockedProducts, undefined);
+    assert.equal(body.checkoutEnabled, false);
   });
 
   test("at most three profiles run together, results stay ordered and provider reads are shared only per request", { timeout: 2000 }, async () => {
@@ -1593,7 +1653,9 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.deepEqual(catalog.products.map(product => product.id), [candidate.id]);
     assert.equal(catalog.blockedProducts, undefined);
     assert.equal(catalog.checkoutEnabled, false);
+    assert.equal(catalog.catalogState, "design_only");
     assert.equal(catalog.products[0].purchaseReady, false);
+    assert.equal(catalog.products[0].orderable, false);
     assert.equal(catalog.products[0].mockupReferenceSize, "M");
     assert.deepEqual(catalog.products[0].variants[0].back.area, candidate.backVariants[0].area);
     assert.ok(catalog.products[0].variants[0].photos.some(photo => photo.url === candidate.backVariants[0].mockup.url));
@@ -1613,6 +1675,23 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(savedRow(saved.id).email, runtime.actor);
     assert.equal((await preparedCheckout(saved.id)).status, 503);
     assert.equal(fixture.carts.length + fixture.uploads.length + fixture.orders.length, 0);
+  });
+
+  test("a real motif owned by another account is rejected on either side before any print files are saved", async () => {
+    prepareProfile();
+    const own = await seedDesign(), foreign = await seedDesign("B");
+    const other = "other@example.test";
+    fixture.db.sqlite.prepare("INSERT INTO accounts(email,token_balance,created_at,updated_at) VALUES(?,0,?,?)").run(other, NOW, NOW);
+    fixture.db.sqlite.prepare("UPDATE cappatex_designs SET email = ? WHERE id = ?").run(other, foreign.id);
+    const originalKeys = [...fixture.bucket.objects.keys()];
+    for (const [front, back] of [[foreign, own], [own, foreign]]) {
+      const response = await post(input(front, back));
+      assert.equal(response.status, 409);
+      assert.equal((await response.json()).code, "design_not_ready");
+    }
+    assert.equal(fixture.db.sqlite.prepare("SELECT COUNT(*) AS total FROM cappatex_preparations").get().total, 0);
+    assert.deepEqual([...fixture.bucket.objects.keys()], originalKeys);
+    assert.ok(fixture.requests.every(request => request.method === "GET"));
   });
 
   test("customer back geometry must also be approved in the sales profile", async () => {
