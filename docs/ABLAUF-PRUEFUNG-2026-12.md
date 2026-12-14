@@ -903,6 +903,11 @@ für bekannte lokale Secretwerte.
   Tarif. In Printify stimmen die zehn Pilot-SKUs mit der vorhandenen
   Zuordnung überein. Der Shop sendet Bestellungen manuell in Produktion.
   [Nachweise und offene Versand-/Importprüfung](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-14122026)
+- **Webhook-Konfiguration:** Shopify zeigt in der Admin-Übersicht für das
+  dort angezeigte Secret keine Abonnements. Sites-Umgebungsrevision 11 führt
+  kein `SHOPIFY_WEBHOOK_SECRET`. Die Sites-Schalter für CAPPATEX-Checkout,
+  Fulfillment und automatische Produktion stehen auf `false`. Printify steht
+  auf manueller Freigabe. Beim Anbieter wurde keine Zustellung ausgelöst.
 - **Claude:** Im Chat «main cloud ab3d» wurden der Entwurfszustand während
   des Kontowechsels, die UI zum Katalogvertrag und der Marken-/Mobilcheck
   beauftragt. Übernahme nach Eingang und Prüfung des privaten Bundles.

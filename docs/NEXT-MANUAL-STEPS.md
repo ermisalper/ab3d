@@ -179,6 +179,12 @@ Kanäle, LI steht auf Entwurf und hat im allgemeinen Profil keinen Tarif.
 
 ## 8. Einzigen Fulfillment-Weg und Webhook-Zustellung extern belegen
 
+**Lesestand 14.12.2026:** Die Shopify-Admin-Liste zeigt keine
+Webhook-Abonnements für das dort angezeigte Secret. Sites-Umgebungsrevision 11
+führt kein `SHOPIFY_WEBHOOK_SECRET`. Appverwaltete Abonnements lassen sich aus
+dieser Shopify-Ansicht nicht ableiten. Printify zeigt manuelle Produktion.
+[Shopify-Webhooks](https://admin.shopify.com/store/1hagfh-b0/settings/notifications/webhooks)
+
 - **Fehlt:** Tatsächliche Schreibrechte, Trennung individueller Produkte vom nativen Printify-Import und signierte Zustellung an die private Site.
 - **Wo:** Bestehender Printify-Shop, Shopify-Webhooks und Sites-Zugangsverwaltung.
 - **Benötigt:** Vorhandene Berechtigungen prüfen; notwendige Erweiterungen nur später ausdrücklich freigeben. Beide `orders/paid`-Ziele (`/api/cappatex/webhooks/shopify` und `/api/token-purchases/webhooks/shopify`) korrekt einrichten. Unterstützten Zugang zur privaten Site klären, ohne den öffentlichen Zugriff zu erweitern. Der beabsichtigte individuelle Bestellweg ist ausschliesslich AB3D → Printify API; Produktionsfreigabe bleibt manuell.
