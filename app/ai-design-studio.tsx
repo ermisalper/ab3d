@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { DesignPlan } from "./design-planner";
 import ModelViewer from "./model-viewer";
+import NewTabHint from "./new-tab-hint";
 import { printReportVerified, type Printability } from "./meshy-policy";
 import GalleryConsent from "./gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
@@ -1008,7 +1009,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           {error && <div className="ai-error" role="alert">{error}</div>}
           {(mode === "image" || plannerApproved) && <><div className="generation-actions"><button className="generate-button" onClick={generate} disabled={busy||!galleryChoiceValid(galleryChoice,"ab3d")}>{busy ? <><i className="spinner" /> KI arbeitet · {formatElapsed(elapsedSeconds)}</> : signedIn ? <><span>✦</span> {generationMode === "fast" ? "Schnellvorschau erstellen" : "3D-Design in bester Qualität"}{unlimited ? " · Launch-Pass" : ` · ${tokenCost} Token`}</> : <>Anmelden & Design starten</>}</button>{busy && <button type="button" className="stop-generation" onClick={stopWatching}>Überwachung stoppen</button>}</div>
           <p className="credit-note">{signedIn ? unlimited ? <><b>Launch-Pass aktiv · kein Tokenabzug</b></> : <>Dein Guthaben: <b>{tokenBalance ?? "–"} Design-Tokens</b> · Exakte Grössenskalierung: 1 Token{tokenBalance === 0 && <> · Eigene KI-Designs benötigen Tokens. <Link href="/konto#tokens-kaufen">Tokenpakete im Konto ansehen</Link>.</>}</> : <>Beispiele kannst du kostenlos ansehen. Eigene KI-Designs benötigen Tokens; neue Konten erhalten kein automatisches Gratisguthaben.</>}</p></>}
-          <p className="studio-personal-help">Fragen zu deiner Idee oder zum Ergebnis? <a href="/kontakt" target="_blank" rel="noopener noreferrer">Persönliche 3D-Hilfe ↗</a><small>Öffnet einen neuen Tab. Dein Studio bleibt hier geöffnet.</small></p>
+          <p className="studio-personal-help">Fragen zu deiner Idee oder zum Ergebnis? <a href="/kontakt" target="_blank" rel="noopener noreferrer">Persönliche 3D-Hilfe<NewTabHint /></a><small>Öffnet einen neuen Tab. Dein Studio bleibt hier geöffnet.</small></p>
         </div>
 
         <div className={`ai-output-panel state-${state}`}>
@@ -1061,14 +1062,15 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
               </fieldset>
               <p>Die vollständige Lieferadresse wird erst vor einer späteren verbindlichen Bestellung benötigt.</p>
             </details>
-            <div className="production-inquiry-disclosure">Mit „Unverbindlich bei AB3D anfragen“ sendest du dein Druckpaket und diese Angaben an AB3D zur persönlichen Prüfung. Dein Modell wird dadurch nicht öffentlich. <Link href="/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz ↗</Link></div>
+            <div className="production-inquiry-disclosure">Mit „Unverbindlich bei AB3D anfragen“ sendest du dein Druckpaket und diese Angaben an AB3D zur persönlichen Prüfung. Dein Modell wird dadurch nicht öffentlich. <Link href="/recht/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutz<NewTabHint /></Link></div>
             {orderError && <p className="production-inquiry-error" role="alert">{orderError}</p>}
             <div className="result-actions">
               <div>{modelUrls.glb && <a href={modelUrls.glb} download>{scaledHeight === heightCm ? `GLB · ${heightCm} cm` : "GLB herunterladen"}</a>}{printFilesReady && canDownload3d && modelUrls.stl && <a href={modelUrls.stl} download>STL · {heightCm} cm</a>}{printFilesReady && canDownload3d && modelUrls["3mf"] && <a href={modelUrls["3mf"]} download>3MF · {heightCm} cm</a>}{printFilesReady && !canDownload3d && <Link href="/konto#plaene">STL selbst laden · Abo wählen</Link>}</div>
               <button className="button light" type="button" onClick={createProductionOrder} disabled={!printFilesReady || scaledHeight !== heightCm || !quote || orderBusy || Boolean(productionOrderId)}>{orderBusy ? "Anfrage wird gespeichert …" : productionOrderId ? `Anfrage gespeichert · ${productionOrderId}` : printFilesReady ? "Unverbindlich bei AB3D anfragen" : "Zuerst Druckpaket vorbereiten"}</button>
             </div>{generationMode === "fast" && <div className="quality-upgrade"><div><b>Gefällt dir die Grundform?</b><span>Erstelle jetzt Material, Farben und die druckbaren STL-/3MF-Dateien.</span></div><button type="button" onClick={() => { setGenerationMode("quality"); workspaceRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); }}>Beste Qualität vorbereiten</button></div>}</>
           )}
-          {state === "complete" && <div className="file-access-note"><b>Erst prüfen lassen, später fertigen.</b><span>Deine Anfrage ist unverbindlich und löst keine Zahlung oder Produktion aus. AB3D prüft zuerst Modell und Richtpreis. Eigene STL-/3MF-Downloads sind im 3D-Studio- oder Complete-Abo enthalten.</span>{orderMessage && <small role="status">✓ {orderMessage}</small>}</div>}
+          {state === "complete" && <div className="file-access-note"><b>Erst prüfen lassen, später fertigen.</b><span>Deine Anfrage ist unverbindlich und löst keine Zahlung oder Produktion aus. AB3D prüft zuerst Modell und Richtpreis. Eigene STL-/3MF-Downloads sind im 3D-Studio- oder Complete-Abo enthalten.</span>{/* Present before the inquiry is sent, so screen readers announce the confirmation; empty, it takes no space. */}
+            <small role="status">{orderMessage ? `✓ ${orderMessage}` : null}</small></div>}
           {modelTaskId&&<Link className="gallery-collection-link" href="/sammlung">Deine gespeicherten 3D-Modelle ansehen →</Link>}
         </div>
       </div>

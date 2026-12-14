@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { usePathname } from "next/navigation";
 import { contactPageHref } from "./contact-details";
 import BrandLogo from "./brand-logo";
@@ -36,12 +36,31 @@ const cappatexLinks = [
 
 export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const keepStudioOpen = pathname === "/" || pathname === "/cappatex";
   const current = (href: string) => !href.includes("#") && href === pathname ? "page" as const : undefined;
   const isObjects = area === "objects";
   const links = isObjects ? objectLinks : cappatexLinks;
   const accountHref = userName ? "/konto" : signInHref("/konto", isObjects ? "ab3d" : "cappatex");
+  // The open mobile menu lies over the page. Escape closes it and returns to its button if the focus was inside it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const inside = menu.current?.contains(document.activeElement) ?? false;
+      setMenuOpen(false);
+      if (inside) menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+  // Tab past the last entry would focus page content hidden under the open menu: the menu closes as soon as the focus
+  // moves to an element outside it. Its own button toggles it itself; a window losing the focus keeps it open.
+  const leaveMenu = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next) && next !== menuButton.current) setMenuOpen(false);
+  };
 
   return (
     <>
@@ -76,6 +95,7 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
               </button>
             )}
             <button
+              ref={menuButton}
               className="header-menu-button"
               type="button"
               aria-label={menuOpen ? "Menü schliessen" : "Menü öffnen"}
@@ -95,9 +115,9 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
           <span>{isObjects ? "Entworfen & gefertigt in Zürich" : "KI-Motiv · Print on Demand"}</span>
         </div>
 
-        <div id="mobile-site-navigation" className={`mobile-site-navigation ${menuOpen ? "open" : ""}`}>
+        <div id="mobile-site-navigation" ref={menu} className={`mobile-site-navigation ${menuOpen ? "open" : ""}`} onBlur={leaveMenu}>
           <nav className="mobile-section-links" aria-label="Seitennavigation mobil">
-            {links.map(([label, href]) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setMenuOpen(false)}>{label}<span>↗</span></Link>)}
+            {links.map(([label, href]) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setMenuOpen(false)}>{label}<span aria-hidden="true">↗</span></Link>)}
           </nav>
           <Link className="mobile-account-link" href={accountHref} onClick={() => setMenuOpen(false)}>
             {userName ? `Konto von ${userName.split(" ")[0]}` : isObjects ? "Anmelden & 3D-Modelle speichern" : "Anmelden & Motive speichern"}
