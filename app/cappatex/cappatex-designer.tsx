@@ -7,6 +7,8 @@ import CappatexPromptHelper from "./cappatex-prompt-helper";
 import GalleryConsent from "../gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "../gallery-policy";
 import { initialPlacement, placementGeometry, type ArtworkSize, type Placement } from "../cappatex-print-profile";
+import { clampPlacement, formatCm, motifBoxStyle, photoPrintAreaBox, placementSummary, printAreaChanged } from "../cappatex-placement-view";
+import { deliveredGroups, designProductStatus, productGroup, variantSummary } from "./design-product-groups";
 import { maximumPrintSizeCm, printSizeHelp } from "../cappatex-print-size";
 import { compositionKey, emptyCompositionDraft, ownedMotif, preparationDesignIds, resumePreparation,
   type CompositionDraft, type OwnedMotif, type WorkingSide } from "../cappatex-resume";
@@ -70,26 +72,14 @@ async function readCreatedMotif(response: Response, source: "generated" | "uploa
   return ownedMotif({ ...data, previewUrl: data.image, source, canDownloadOriginal }, data.designId);
 }
 
-function photoPrintArea(variant: DesignVariant): CSSProperties {
-  const photo = variant.mockup;
-  return { left: `${100 * photo.left / photo.width}%`, top: `${100 * photo.top / photo.height}%`,
-    width: `${100 * photo.printWidth / photo.width}%`, height: `${100 * photo.printHeight / photo.height}%` };
-}
-
-/** Keeps a manual move inside the verified print area; scale stays within the profile limits. */
-function clampPlacement(variant: DesignVariant, artwork: ArtworkSize, next: Placement): Placement {
-  const scale = Math.min(variant.area.maxScale, Math.max(variant.area.minScale, next.scale));
-  const halfWidth = scale / 2;
-  const halfHeight = scale * variant.area.widthPx / variant.area.heightPx * artwork.height / artwork.width / 2;
-  const clamp = (value: number, half: number) => half >= .5 ? .5 : Math.min(1 - half, Math.max(half, value));
-  return { x: clamp(next.x, halfWidth), y: clamp(next.y, halfHeight), scale };
-}
+// The calibrated rectangle and the motif box come from one shared projection
+// (app/cappatex-placement-view.ts, based on placementGeometry). No local formula.
+const photoPrintArea = (variant: DesignVariant): CSSProperties => photoPrintAreaBox(variant.mockup);
 
 function placedArtwork(variant: DesignVariant, artwork: ArtworkSize, placement: Placement): CSSProperties {
-  return { position: "absolute", maxWidth: "none", width: `${placement.scale * 100}%`,
-    height: `${100 * placement.scale * variant.area.widthPx / variant.area.heightPx * artwork.height / artwork.width}%`,
-    left: `${placement.x * 100}%`, top: `${placement.y * 100}%`, transform: "translate(-50%, -50%)" };
+  return { position: "absolute", maxWidth: "none", ...(motifBoxStyle(variant.area, artwork, placement) || { display: "none" }) };
 }
+
 
 function MockupForeground({ variant, src }: { variant: DesignVariant; src: string }) {
   const photo = variant.mockup;
@@ -98,8 +88,8 @@ function MockupForeground({ variant, src }: { variant: DesignVariant; src: strin
       clipPath: `polygon(${polygon.map(([x, y]) => `${100 * x / photo.width}% ${100 * y / photo.height}%`).join(",")})` }} />)}</>;
 }
 
-function ProductComparisonCard({ product, variant, placement, image, artwork, previewSize, active, disabled, onSelect }: {
-  product: CappatexDesignProduct; variant: DesignVariant; placement: Placement; image: string | null;
+function ProductComparisonCard({ product, checkoutEnabled, variant, placement, image, artwork, previewSize, active, disabled, onSelect }: {
+  product: CappatexDesignProduct; checkoutEnabled: boolean; variant: DesignVariant; placement: Placement; image: string | null;
   artwork: ArtworkSize; previewSize: ArtworkSize; active: boolean; disabled: boolean; onSelect: () => void;
 }) {
   const [loadedPhoto, setLoadedPhoto] = useState("");
@@ -110,8 +100,10 @@ function ProductComparisonCard({ product, variant, placement, image, artwork, pr
   const legacy = knownLegacyMockup(variant.mockup);
   const photoSrc = asset.verified ? asset.src : legacy ? variant.mockup.url : null;
   const geometry = placementGeometry(variant.area, artwork, placement);
+  const summary = placementSummary(variant.area, artwork, placement);
+  const status = designProductStatus(product, checkoutEnabled);
   return <button type="button" className={`cappatex-product-card${active ? " active" : ""}`} aria-pressed={active}
-    disabled={disabled} onClick={onSelect}>
+    data-group={productGroup(product).id} disabled={disabled} onClick={onSelect}>
     <span className="cappatex-product-card-photo" style={{ aspectRatio: `${variant.mockup.width}/${variant.mockup.height}` }}>
       {photoSrc && <img key={identity} className="cappatex-card-blank" src={photoSrc} alt="" loading="lazy"
         onLoad={event => { if (event.currentTarget.naturalWidth === variant.mockup.width && event.currentTarget.naturalHeight === variant.mockup.height) {
@@ -127,10 +119,16 @@ function ProductComparisonCard({ product, variant, placement, image, artwork, pr
     </span>
     <span className="cappatex-product-card-name">{product.name}</span>
     <span className="cappatex-product-card-variant">Vorderseite · {variant.color} · {variant.size}</span>
+    <span className="cappatex-product-card-range">{variantSummary(product).text}</span>
+    <span className="cappatex-product-badges" aria-label="Status">
+      <span data-state={status.designable ? "yes" : "no"}>{status.designable ? "Gestaltbar" : "Nur ansehbar"}</span>
+      <span data-state={status.orderable ? "yes" : "no"}>{status.orderable ? "Bestellbar" : "Noch nicht bestellbar"}</span>
+    </span>
     <small className={image && !geometry.ok ? "cappatex-card-warning" : "cappatex-card-status"}>
       {!photoSrc ? "Produktfoto noch nicht bestätigt" : failedPhoto === identity ? "Produktfoto nicht verfügbar" : legacy ? "Ältere Anbieteransicht · noch nicht fest bestätigt" : image && !geometry.ok ? "Platzierung prüfen"
         : active ? "Wird angepasst" : "Ansehen & anpassen"}
-      {image && geometry.dpi !== undefined && <> · {Math.floor(geometry.dpi)} dpi</>}
+      {image && summary.motifCm && <> · {summary.motifCm}</>}
+      {image && summary.dpi !== null && <> · {summary.dpi} dpi</>}
     </small>
   </button>;
 }
@@ -141,7 +139,13 @@ export default function CappatexDesigner() {
   const captureSide = useRef<CaptureSideHandle | null>(null);
   const [products, setProducts] = useState<CappatexDesignProduct[]>([]);
   const [blockedProducts, setBlockedProducts] = useState<CappatexBlockedDesignProduct[]>([]);
-  const [message, setMessage] = useState("Blanko-Produkte werden geprüft …");
+  // Notes about the restored design state; the catalogue answer is kept apart in `catalog`.
+  const [message, setMessage] = useState("");
+  // Last answer of /api/cappatex/catalog. "unavailable" (no readable answer) is never shown as an empty catalogue.
+  // The flags only label products; ordering stays with the server-checked preparation and checkout.
+  const [catalog, setCatalog] = useState<{ status: "loading" | "unavailable" | "loaded"; message: string; checkoutEnabled: boolean }>(
+    { status: "loading", message: "", checkoutEnabled: false });
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [generationEnabled, setGenerationEnabled] = useState(false);
   const [pilotOwner, setPilotOwner] = useState(false);
   const [uploadEnabled, setUploadEnabled] = useState(false);
@@ -177,6 +181,7 @@ export default function CappatexDesigner() {
   const [error, setError] = useState("");
   const [creationError, setCreationError] = useState<{ source: "prompt" | "upload"; message: string } | null>(null);
   const previewPanel = useRef<HTMLElement | null>(null);
+  const productTools = useRef<HTMLDivElement | null>(null);
   const [loadedArtwork, setLoadedArtwork] = useState("");
   const [loadedBlank, setLoadedBlank] = useState("");
   const [restorationComplete, setRestorationComplete] = useState(false);
@@ -192,6 +197,16 @@ export default function CappatexDesigner() {
   const recoveryRaw = useRef<string | null | undefined>(undefined);
   const [missingColor, setMissingColor] = useState<(MissingColorChoice & { profileId: string; profileVersion: string }) | null>(null);
   const localRecoveryBlocked = Boolean(restoreProblem?.hasLocalDraft);
+  const [productFilter, setProductFilter] = useState("all");
+  const groups = useMemo(() => deliveredGroups(products), [products]);
+  // What the product step tells the customer: unreachable, confirmed empty, design-only (ordering locked) or orderable.
+  // Like the server message, the catalogue only counts as orderable when every delivered product is; badges stay per product.
+  const catalogView = catalog.status !== "loaded" ? catalog.status : !products.length ? "empty"
+    : products.every(item => designProductStatus(item, catalog.checkoutEnabled).orderable) ? "orderable" : "design-only";
+  // A filter for a group the server no longer delivers falls back to all products.
+  const visibleFilter = groups.some(group => group.id === productFilter) ? productFilter : "all";
+  // Print area of the variant/side before the last switch; shown until the customer confirms the new placement.
+  const [areaNotice, setAreaNotice] = useState<{ key: string; text: string } | null>(null);
 
   const product = products.find(p => p.id === productId) || (selectionNeedsReview ? undefined : products[0]);
   const baseVariant = product?.variants.find(v => v.shopifyVariantId === variantId) || (selectionNeedsReview ? undefined : product?.variants[0]);
@@ -201,6 +216,7 @@ export default function CappatexDesigner() {
   const placement = useMemo(() => selectedPlacement || (variant ? initialPlacement(variant.area, artwork) : { x: .5, y: .5, scale: .5 }),
     [selectedPlacement, variant, artwork]);
   const geometry = variant ? placementGeometry(variant.area, artwork, placement) : null;
+  const placementInfo = variant ? placementSummary(variant.area, artwork, placement) : null;
   const printHelp = image && variant ? printSizeHelp(artwork, variant.area) : null;
   const uploadExampleDpi = variant?.area.minDpi || 300;
   const uploadExample = maximumPrintSizeCm({ width: 2048, height: 3072 }, uploadExampleDpi)!;
@@ -228,7 +244,8 @@ export default function CappatexDesigner() {
     const merge = coalesce && now - lastPlacementEdit.current < 700 && history.past.length > 0;
     lastPlacementEdit.current = coalesce ? now : 0;
     setPlacementHistory({ key: historyKey, past: merge ? history.past : [...history.past.slice(-29), placement], future: [] });
-    setPlacement(clampPlacement(variant, artwork, next));
+    setPlacement(clampPlacement(variant.area, artwork, next));
+    setAreaNotice(null);
   };
   const undoPlacement = () => { const previous = history.past.at(-1); if (!previous) return;
     setPlacementHistory({ key: historyKey, past: history.past.slice(0, -1), future: [placement, ...history.future] }); setPlacement(previous); };
@@ -295,7 +312,7 @@ export default function CappatexDesigner() {
   }, []);
 
   useEffect(() => {
-    let active = true;
+    let active = true, catalogUnavailable = false;
     async function restore() {
       const query = new URLSearchParams(window.location.search), restored = readDesignState(window.location.search);
       const [catalogResponse, account] = await Promise.all([
@@ -316,15 +333,21 @@ export default function CappatexDesigner() {
       }
       const recovery = { kind: "load" as const, hasLocalDraft: inspection.kind !== "empty", pending: Boolean(inspection.reference?.pendingSignature) };
       if (recovery.hasLocalDraft) setRestoreProblem({ ...recovery, kind: inspection.kind === "invalid" ? "invalid" : "load" });
-      if (!catalogResponse?.ok) {
-        setMessage("Die Blanko-Produkte sind vorübergehend nicht erreichbar. Produktwahl und Druckvorbereitung bleiben gesperrt.");
-        setRestoreProblem({ ...recovery, kind: inspection.kind === "invalid" ? "invalid" : "load" });
+      const data = catalogResponse?.ok ? await catalogResponse.json().catch(() => null) : null;
+      if (!active) return;
+      if (!data || typeof data !== "object" || !Array.isArray(data.products)) {
+        // No readable answer is not an empty catalogue. Product choice stays locked; a local tab draft stays untouched
+        // until the catalogue answers. An owned motif from the link stays visible (read only, no placement on a product).
+        catalogUnavailable = true;
+        setProducts([]); setBlockedProducts([]); setCatalog({ status: "unavailable", message: "", checkoutEnabled: false });
+        const motif = inspection.kind === "empty" && restored.designId ? await readOwnMotif(restored.designId).catch(() => null) : null;
+        if (motif && active) { setMotifs({ [motif.designId]: motif }); showMotif(motif, null); }
         throw new Error("Der Produktkatalog konnte nicht bestätigt werden. Bereits freigegebene Motiv-Erstellung und Bildupload bleiben verfügbar; es wird nichts automatisch erstellt.");
       }
-      const data = await catalogResponse.json(), catalogProducts: CappatexDesignProduct[] = Array.isArray(data.products) ? data.products : [];
-      if (!active) return;
-      setProducts(catalogProducts); setMessage(data.message || "Die Blanko-Produkte sind derzeit nicht verfügbar.");
-      setBlockedProducts(catalogResponse.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
+      const catalogProducts: CappatexDesignProduct[] = data.products;
+      setProducts(catalogProducts);
+      setCatalog({ status: "loaded", message: typeof data.message === "string" ? data.message : "", checkoutEnabled: data.checkoutEnabled === true });
+      setBlockedProducts(catalogResponse?.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
         ? checkedBlockedProducts(data.blockedProducts, catalogProducts) : []);
       if (inspection.kind === "invalid" && !/^CPP-[a-f0-9]{32}$/.test(query.get("preparationId") || "")) {
         setRestoreProblem({ ...recovery, kind: "invalid" });
@@ -429,10 +452,12 @@ export default function CappatexDesigner() {
       }
       if (active) setRestoreProblem(null);
     }
-    restore().catch(caught => { if (active) { setRestoreProblem(current => current || { kind: "load", hasLocalDraft: false, pending: false }); setSelectionNeedsReview(true); setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden."); } })
+    // An unreachable catalogue is explained in the product step with its own "Erneut prüfen"; the recovery panel stays for
+    // local-draft decisions and for sources that failed after the catalogue answered.
+    restore().catch(caught => { if (active) { if (!catalogUnavailable) setRestoreProblem(current => current || { kind: "load", hasLocalDraft: false, pending: false }); setSelectionNeedsReview(true); setError(caught instanceof Error ? caught.message : "Der Gestaltungsstand konnte nicht sicher geladen werden."); } })
       .finally(() => { if (active) { setBusy(""); setRestorationComplete(true); } });
     return () => { active = false; };
-  }, [showMotif]);
+  }, [showMotif, restoreAttempt]);
 
   useEffect(() => {
     if (!restorationComplete || !sessionKey || localRecoveryBlocked || selectionNeedsReview || !product || !baseVariant || !designId) return;
@@ -460,6 +485,14 @@ export default function CappatexDesigner() {
     setBusy("restore");
     const target = recoveryUrl(window.location.href, action, motifs[designId]?.designId || "");
     window.history.replaceState(window.history.state, "", target);
+    if (action === "retry" && catalog.status === "unavailable") {
+      // Nothing after the catalogue check ran. Repeat the same restore in this tab from the same link and the unchanged
+      // tab draft: the motif shown here, the current step and unsent inputs stay. Only reads; nothing is created or saved.
+      setError(""); setMessage(""); setRestorationComplete(false); setSelectionNeedsReview(false);
+      setCatalog({ status: "loading", message: "", checkoutEnabled: false });
+      setRestoreAttempt(attempt => attempt + 1);
+      return;
+    }
     window.location.reload();
   }
 
@@ -480,6 +513,31 @@ export default function CappatexDesigner() {
 
   function rememberDraft() {
     return draftKey && designId ? { ...drafts, [draftKey]: currentDraft } : drafts;
+  }
+
+  // After a change that replaces the photo or the print area (side, colour, size, product) bring the
+  // shown photo back into view when it is covered (phones: the inspector sheet slides over the sticky
+  // photo) or cut off by the window (desktop: after choosing in the long product list), but only when
+  // scrolling to the editor can improve that; a photo taller than the window does not make it jump.
+  function revealPhoto() {
+    window.requestAnimationFrame(() => {
+      const tools = productTools.current, canvas = tools?.querySelector<HTMLElement>(".cappatex-canvas");
+      const photo = Array.from(canvas?.querySelectorAll<HTMLElement>(".cappatex-blank-photo, .cappatex-provider-photo") || [])
+        .find(item => item.getBoundingClientRect().width > 0);
+      if (!tools || !canvas || !photo) return;
+      const rect = photo.getBoundingClientRect(), x = rect.left + rect.width / 2;
+      const covered = [rect.top + 2, rect.top + rect.height / 2, rect.bottom - 2].some(y => {
+        if (y < 0 || y > window.innerHeight) return false;
+        const hit = document.elementFromPoint(x, y);
+        return !hit || !photo.contains(hit);
+      });
+      if (!covered && rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+      // Where the photo sits once the editor is scrolled to its start: below the sticky header, at the canvas's sticky top.
+      const settledTop = Math.max(parseFloat(window.getComputedStyle(tools).scrollMarginTop) || 0, parseFloat(window.getComputedStyle(canvas).top) || 0)
+        + rect.top - canvas.getBoundingClientRect().top;
+      if (!covered && Math.abs(settledTop - rect.top) < 2) return;
+      tools.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+    });
   }
 
   function goToStage(next: 1 | 2 | 3) {
@@ -516,6 +574,10 @@ export default function CappatexDesigner() {
     setConfigurations(updated); setProductId(nextProduct.id); setVariantId(next.shopifyVariantId); setSide("front"); setPhotoUrl("");
     if (working) showMotif(motifs[working.designId], working.placement); else setPlacement(saved?.placement || null);
     setSelectionNeedsReview(false); setMissingColor(null); setError("");
+    // Another product has its own print area: a placement is never carried over silently.
+    setAreaNotice(working && !choice.remembered && !saved?.placement ? { key: `${key}:front`,
+      text: `Eigene Druckfläche für ${nextProduct.name} (${next.size}): ${formatCm(next.area.widthMm)} × ${formatCm(next.area.heightMm)} cm. Dein Motiv wurde passend und zentriert eingefügt.` } : null);
+    revealPhoto();
   }
 
   function selectVariant(nextProduct: CappatexDesignProduct, nextId: string) {
@@ -527,8 +589,11 @@ export default function CappatexDesigner() {
     const nextSide = side === "back" && !next.back ? "front" : side;
     const target = remembered[key] || { ...emptyCompositionDraft(), working: next.back ? { ...currentDraft.working }
       : { ...(currentDraft.working.front ? { front: currentDraft.working.front } : {}) } };
+    const nextArea = nextSide === "back" && next.back ? next.back.area : next.area;
+    // Only the same product side keeps its relative placement (Printify scales per size).
+    // A back placement is never moved onto a front print area.
     const working = target.working[nextSide] || (designId ? { designId,
-      placement: retainedPlacement(product?.id, nextProduct.id, placement) || initialPlacement(nextSide === "back" && next.back ? next.back.area : next.area, artwork) } : undefined);
+      placement: (nextSide === side ? retainedPlacement(product?.id, nextProduct.id, placement) : null) || initialPlacement(nextArea, artwork) } : undefined);
     if (working && !motifs[working.designId]) { setError("Das Motiv dieses Entwurfs muss erneut für dein Konto geladen werden."); return; }
     setDrafts({ ...remembered, [key]: { ...target, working: { ...target.working, ...(working ? { [nextSide]: working } : {}) } } });
     selectDraftLink(target);
@@ -538,9 +603,14 @@ export default function CappatexDesigner() {
     setPlacement(nextPlacement);
     if (working) showMotif(motifs[working.designId], working.placement);
     setConfigurations(current => rememberConfiguration(current, { ...nextProduct, id: nextSide === "back" ? `${nextProduct.id}:back` : nextProduct.id }, next.shopifyVariantId,
-      nextPlacement || initialPlacement(nextSide === "back" && next.back ? next.back.area : next.area, artwork)));
-    setSelectionNeedsReview(false); setError(nextSide !== side ? "Für diese Variante ist nur die Vorderseite geprüft. Der bisherige Entwurf mit Rückseite bleibt bei seiner ursprünglichen Variante erhalten."
-      : "Farbe oder Grösse gewechselt: Motive und Positionen bleiben erhalten. Prüfe die neue Druckfläche und übernimm die gewünschten Seiten erneut.");
+      nextPlacement || initialPlacement(nextArea, artwork)));
+    setSelectionNeedsReview(false); setError("");
+    const previousArea = variant?.area;
+    setAreaNotice({ key: `${compositionKey(nextProduct.id, nextProduct.profileVersion, next.shopifyVariantId)}:${nextSide}`,
+      text: nextSide !== side ? "Für diese Variante ist nur die Vorderseite geprüft. Der Entwurf mit Rückseite bleibt bei seiner bisherigen Variante erhalten."
+        : printAreaChanged(previousArea, nextArea) ? `Neue Druckfläche für ${next.size}: ${formatCm(nextArea.widthMm)} × ${formatCm(nextArea.heightMm)} cm statt ${formatCm(previousArea!.widthMm)} × ${formatCm(previousArea!.heightMm)} cm. Position und relative Grösse bleiben gleich. Bitte prüfen und die Seite erneut übernehmen.`
+        : `${next.color} · ${next.size}: gleiche Druckfläche, Position und Grösse bleiben erhalten. Bitte die Seite erneut übernehmen.` });
+    revealPhoto();
   }
   function selectSide(nextSide: "front" | "back") {
     if (!product || !baseVariant || !variant || (nextSide === "back" && !baseVariant.back)) return;
@@ -557,6 +627,7 @@ export default function CappatexDesigner() {
     if (working) showMotif(motifs[working.designId], working.placement);
     else setPlacement(saved?.variantId === variant.shopifyVariantId ? saved.placement : null);
     setError("");
+    revealPhoto();
   }
   async function generate() {
     if (!confirmed || !generationEnabled || busy || !galleryChoiceValid(galleryChoice,"cappatex")) return;
@@ -599,6 +670,9 @@ export default function CappatexDesigner() {
   const editSide = (position: "front" | "back") => { selectSide(position); goToStage(2); };
   const reviewSummary = <div className="cappatex-review-summary">
         <div className="cappatex-review-product"><strong>{product?.name}</strong><span>{variant?.color} · {variant?.size}</span><button type="button" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt ändern</button></div>
+        {variant && <p className="cappatex-reference-note">Druckfläche {variant.size}: {formatCm(baseVariant!.area.widthMm)} × {formatCm(baseVariant!.area.heightMm)} cm vorne
+          {baseVariant?.back ? <>, {formatCm(baseVariant.back.area.widthMm)} × {formatCm(baseVariant.back.area.heightMm)} cm hinten</> : null}
+          {product?.mockupReferenceSize ? <> · Produktfotos in Referenzgrösse {product.mockupReferenceSize}</> : null}</p>}
         {image && geometry && !geometry.ok && <p className="cappatex-error" role="alert">{geometry.reason} Öffne „Produkt ändern“, um die Platzierung zu korrigieren.</p>}
         {legacyBlank && <p className="cappatex-profile-note">Ältere Anbieteransicht · Verkauf bis zur Bestätigung gesperrt.</p>}
         {variant && <div className="cappatex-order-config">
@@ -645,10 +719,36 @@ export default function CappatexDesigner() {
     {["generation", "upload", "preparation"].includes(busy) && <p className="cappatex-operation" role="status">{busy === "generation" ? "Dein Motiv wird erstellt …" : busy === "upload" ? "Dein Bild wird geprüft …" : "Deine Druckdateien werden gespeichert …"} Bitte lasse diese Seite geöffnet.</p>}
     {sessionNotice && <p className="cappatex-action-hint" role="status">{sessionNotice}</p>}
     {autosaveNotice && <p className="cappatex-action-hint" role="status">{autosaveNotice}</p>}
-    <details className="cappatex-comparison" ref={productPicker} hidden={stage !== 2} open={!product}>
+    <section className="cappatex-catalog-notice" data-catalog-state={catalogView} hidden={stage !== 2}
+      aria-labelledby={catalogView === "loading" || catalogView === "orderable" ? undefined : "cappatex-catalog-heading"}>
+      {catalogView === "loading" ? <p role="status">Blanko-Produkte werden geprüft …</p>
+        : catalogView === "unavailable" ? <>
+          <h3 id="cappatex-catalog-heading">Produkte gerade nicht erreichbar</h3>
+          <p role="status">Die Blanko-Produkte konnten gerade nicht geladen werden. Bis sie bestätigt sind, bleiben Produktwahl und Druckvorbereitung gesperrt.
+            Bereits erstellte Motive und dein Tab-Entwurf bleiben erhalten.</p>
+          <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => recheckStudio()}>Erneut prüfen</button>
+          <small>Lädt nur Produkte, Konto und gespeicherte Quellen neu. Es wird kein Motiv erstellt und nichts gespeichert.</small>
+        </>
+        : catalogView === "empty" ? <>
+          <h3 id="cappatex-catalog-heading">Noch keine Blanko-Produkte freigegeben</h3>
+          <p role="status">{catalog.message || "Selbst gestaltete Artikel sind derzeit nicht verfügbar."}{designId ? " Dein Motiv bleibt in deiner Sammlung gespeichert." : ""}</p>
+          <a className="text-link" href="#kollektion">Fertige Motive im Katalog ansehen →</a>
+        </>
+        : catalogView === "design-only" ? <>
+          <h3 id="cappatex-catalog-heading">Gestalten möglich · Bestellen noch gesperrt</h3>
+          {catalog.message && <p role="status">{catalog.message}</p>}
+        </>
+        : <p role="status">{catalog.message}</p>}
+    </section>
+    <details className="cappatex-comparison" ref={productPicker} hidden={stage !== 2 || (!products.length && !blockedProducts.length)} open={!product}>
       <summary><span><small>Dein Produkt</small><b id="cappatex-compare-heading">{product?.name || "Produkt auswählen"}</b></span><span className="cappatex-picker-action">Produkt wechseln <span aria-hidden="true">＋</span></span></summary>
-      <p className="cappatex-catalog-state" role="status">{message}</p>
-      <div className="cappatex-products">{products.map(item => {
+      {message && <p className="cappatex-catalog-state" role="status">{message}</p>}
+      {groups.length > 1 && <div className="cappatex-product-filter" role="group" aria-label="Produktart">
+        <button type="button" aria-pressed={visibleFilter === "all"} onClick={() => setProductFilter("all")}>Alle <span>{products.length}</span></button>
+        {groups.map(group => <button type="button" key={group.id} aria-pressed={visibleFilter === group.id}
+          onClick={() => setProductFilter(group.id)}>{group.label} <span>{group.count}</span></button>)}
+      </div>}
+      <div className="cappatex-products">{products.filter(item => visibleFilter === "all" || productGroup(item).id === visibleFilter).map(item => {
         const saved = rememberedConfiguration(item, configurations);
         const choice = productFrontChoice(item, item.id === product?.id ? baseVariant?.shopifyVariantId : saved?.variantId,
           draftKey && designId ? { ...drafts, [draftKey]: currentDraft } : drafts, motifs,
@@ -656,7 +756,7 @@ export default function CappatexDesigner() {
         if (!choice.ok) return <p className="cappatex-action-hint" key={item.id}>{item.name}: {choice.reason}</p>;
         const cardMotif = choice.motif;
         const isActive = product?.id === item.id && side === "front" && baseVariant?.shopifyVariantId === choice.variant.shopifyVariantId;
-        return <ProductComparisonCard key={item.id} product={item} variant={choice.variant} placement={choice.placement}
+        return <ProductComparisonCard key={item.id} product={item} checkoutEnabled={catalog.checkoutEnabled} variant={choice.variant} placement={choice.placement}
           image={cardMotif?.previewUrl || null} artwork={cardMotif ? { width: cardMotif.width, height: cardMotif.height } : artwork}
           previewSize={cardMotif ? { width: cardMotif.previewWidth, height: cardMotif.previewHeight } : previewSize}
           active={isActive} disabled={Boolean(busy) || localRecoveryBlocked} onSelect={() => { selectProduct(item); if (productPicker.current) productPicker.current.open = false; }} />;
@@ -671,7 +771,6 @@ export default function CappatexDesigner() {
           <small id={`cappatex-blocked-${item.id}`}>{blockedReasons[item.reasonCode]}</small>
         </button>)}</div>
       </section>}
-      {!products.length && <a className="text-link" href="#kollektion">Fertige Motive im Katalog ansehen →</a>}
     </details>
     <div className={`cappatex-workspace${image ? " has-artwork" : ""}`}>
       <div className="cappatex-controls" hidden={stage !== 1}>
@@ -744,21 +843,23 @@ export default function CappatexDesigner() {
           </div>}
           {image && <button type="button" className="button primary" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Produkt dazu auswählen →</button>}
         </div>
-        <div className="cappatex-product-tools" hidden={stage !== 2}>
+        <div className="cappatex-product-tools" ref={productTools} hidden={stage !== 2}>
         <div className="cappatex-canvas">
           <div className="cappatex-canvas-bar">
             {baseVariant && <fieldset className="cappatex-photo-options cappatex-view-mode"><legend>Ansicht</legend>
           <button type="button" disabled={Boolean(busy)} aria-pressed={!galleryPhoto} onClick={() => setPhotoUrl("")}>Dein Design</button>
-          {!!baseVariant.photos?.length && <button type="button" disabled={Boolean(busy)} aria-pressed={Boolean(galleryPhoto)} onClick={() => setPhotoUrl(baseVariant.photos![0].url)}>Produktfotos</button>}
+          {!!baseVariant.photos?.length && <button type="button" disabled={Boolean(busy)} aria-pressed={Boolean(galleryPhoto)} onClick={() => setPhotoUrl(baseVariant.photos![0].url)}>Weitere Fotos</button>}
         </fieldset>}
             {variant && image && <div className="cappatex-history" role="group" aria-label="Platzierung">
               <button type="button" disabled={!history.past.length || Boolean(busy) || Boolean(galleryPhoto)} onClick={undoPlacement} title="Rückgängig">↶<span>Rückgängig</span></button>
               <button type="button" disabled={!history.future.length || Boolean(busy) || Boolean(galleryPhoto)} onClick={redoPlacement} title="Wiederholen">↷<span>Wiederholen</span></button>
             </div>}
           </div>
-          {galleryPhoto && <div className="cappatex-photo-strip" role="group" aria-label="Produktfotos auswählen">{baseVariant?.photos?.map(photo => <button type="button" disabled={Boolean(busy)} key={photo.url} aria-pressed={galleryPhoto.url === photo.url} onClick={() => setPhotoUrl(photo.url)}><img src={photo.url} alt="" loading="lazy" /><span>{photo.label}</span></button>)}</div>}
-          {galleryPhoto && <figure className="cappatex-provider-photo"><img src={galleryPhoto.url} alt={`${product?.name}, ${baseVariant?.color} – ${galleryPhoto.label}, unbedrucktes Anbieterfoto`} />
-          <figcaption>Unbedrucktes Produkt · {galleryPhoto.label}. Dein Motiv siehst du unter „Dein Design“.</figcaption></figure>}
+          {galleryPhoto && <div className="cappatex-photo-strip" role="group" aria-label="Weitere Produktfotos ohne Motiv auswählen">{baseVariant?.photos?.map(photo => <button type="button" disabled={Boolean(busy)} key={photo.url} aria-pressed={galleryPhoto.url === photo.url} onClick={() => setPhotoUrl(photo.url)}><img src={photo.url} alt="" loading="lazy" /><span>{photo.label}</span></button>)}</div>}
+          {galleryPhoto && <figure className="cappatex-provider-photo"><span className="cappatex-photo-badge">Ohne Motiv · Zusatzansicht</span>
+          <img src={galleryPhoto.url} alt={`${product?.name}, ${baseVariant?.color} – ${galleryPhoto.label}, unbedrucktes Anbieterfoto`} />
+          <figcaption>{galleryPhoto.label}: unbedrucktes Anbieterfoto. Für dieses Foto ist keine Druckfläche vermessen, darum zeigen wir dein Motiv hier nicht.
+            Platzieren und prüfen kannst du unter „Dein Design“ auf dem vermessenen Produktfoto.</figcaption></figure>}
           <div hidden={Boolean(galleryPhoto)} className={`cappatex-placement-workbench${variant ? " has-product" : ""}`}>
           <div className="cappatex-verified-preview">
           {variant ? <div className="cappatex-blank-photo" style={{ aspectRatio: `${variant.mockup.width}/${variant.mockup.height}` }}>
@@ -798,11 +899,23 @@ export default function CappatexDesigner() {
         {legacyBlank && <p className="cappatex-profile-note" role="note">Ältere Rückseitenansicht: Dieses Anbieterfoto ist noch nicht als feste Referenz bestätigt.
           Die Gestaltung bleibt für deinen Entwurf nutzbar; der Verkauf bleibt bis zur Freigabe gesperrt.</p>}
           </div>
+          {variant && !galleryPhoto && <p className="cappatex-reference-note">{variant.area.position === "back" ? "Rückseite" : "Vorderseite"} · Druckfläche {variant.size}: {formatCm(variant.area.widthMm)} × {formatCm(variant.area.heightMm)} cm
+            {product?.mockupReferenceSize && product.mockupReferenceSize !== variant.size ? <> · Foto zeigt Referenzgrösse {product.mockupReferenceSize}</> : null}</p>}
           {image && variant && !galleryPhoto && <p className="cappatex-canvas-hint">Motiv in der gestrichelten Fläche ziehen, um es zu verschieben.</p>}
-          {image && geometry && <div className={`cappatex-quality ${geometry.ok ? "cappatex-quality-ok" : "cappatex-error"}`} role="status">
+          {image && variant && !galleryPhoto && areaNotice && areaNotice.key === `${draftKey}:${side}` && <div className="cappatex-area-notice" role="status">
+            <p>{areaNotice.text}</p>
+            <div><button type="button" disabled={!canEditPlacement} onClick={() => editPlacement(initialPlacement(variant.area, artwork))}>Passend einfügen</button>
+              <button type="button" disabled={!canEditPlacement} onClick={() => editPlacement({ ...placement, x: .5, y: .5 })}>Zentrieren</button>
+              <button type="button" disabled={Boolean(busy)} onClick={() => setAreaNotice(null)}>Passt so</button></div>
+          </div>}
+          {image && geometry && placementInfo && <div className={`cappatex-quality ${geometry.ok ? "cappatex-quality-ok" : "cappatex-error"}`} role="status">
           {printQuality && <span className={`cappatex-quality-meter is-${printQuality}`} aria-hidden="true"><i /><i /><i /></span>}
-          <p><b>{printQuality === "excellent" ? "Druckqualität: sehr gut" : printQuality === "good" ? "Druckqualität: gut" : printQuality === "low" ? "Druckqualität: zu niedrig" : "Druckprüfung"}</b>
-            <span>{geometry.reason}{geometry.dpi !== undefined && <> · {Math.floor(geometry.dpi)} dpi · {Math.round(geometry.widthMm!)} × {Math.round(geometry.heightMm!)} mm</>}</span></p></div>}
+          <p><b>{!placementInfo.boundsOk ? "Ausserhalb der Druckfläche" : printQuality === "excellent" ? "Druckqualität: sehr gut" : printQuality === "good" ? "Druckqualität: gut"
+            : printQuality === "low" ? `Zu wenig Auflösung: ${placementInfo.dpi} dpi` : "Druckprüfung"}</b>
+            <span>{placementInfo.motifCm && <>Motiv {placementInfo.motifCm}</>}{placementInfo.dpi !== null && <> · {placementInfo.dpi} dpi</>}
+              {!placementInfo.boundsOk ? <> · Verkleinere oder verschiebe das Motiv.</> : !placementInfo.resolutionOk ? <> · Mindestens {placementInfo.minDpi} dpi nötig: Motiv verkleinern.</> : null}</span></p>
+          {!geometry.ok && <div className="cappatex-quality-fix"><button type="button" disabled={!canEditPlacement} onClick={() => editPlacement(initialPlacement(variant!.area, artwork))}>Passend einfügen</button>
+            <button type="button" disabled={!canEditPlacement} onClick={() => editPlacement({ ...placement, x: .5, y: .5 })}>Zentrieren</button></div>}</div>}
         </div>
         <div className="cappatex-inspector">
           <div className="cappatex-tool-group">
@@ -858,10 +971,10 @@ export default function CappatexDesigner() {
                 : " Stofffalten werden vereinfacht dargestellt. Stoffstruktur und Bildschirmfarben können vom Druck abweichen."}</p>
         </>}
         </details>
-          {!image && <p className="cappatex-stage-hint">Wähle dein Produkt schon jetzt. Dein Motiv erstellst du in Schritt 1.</p>}
+          {!image && products.length > 0 && <p className="cappatex-stage-hint">Wähle dein Produkt schon jetzt. Dein Motiv erstellst du in Schritt 1.</p>}
         {image && <div className="cappatex-capture-status" role="status"><strong>{side === "front" ? "Vorderseite" : "Rückseite"}</strong><span>{capturedSide ? capturedSideChanged ? "Geändert · erneut übernehmen" : "Übernommen ✓" : "Noch nicht übernommen"}</span></div>}
         <div className="cappatex-stage-actions"><button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => goToStage(1)}>← Motiv bearbeiten</button>
-          {pilotOwner && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => captureSide.current?.capture()}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
+          {pilotOwner && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => { captureSide.current?.capture(); setAreaNotice(null); }}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
           <button type="button" className="button primary" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} onClick={() => goToStage(3)}>Druckseiten prüfen →</button></div>
         <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Persönliche Designhilfe ↗</a>
         </div>

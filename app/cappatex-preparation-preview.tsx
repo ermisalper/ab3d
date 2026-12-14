@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { DraftSelection } from "./cappatex-resume";
 import { knownLegacyMockup, resolveMockupAsset } from "./cappatex-mockup-assets";
+import { motifBoxStyle, photoPrintAreaBox } from "./cappatex-placement-view";
 
 type ImageState = "loading" | "loaded" | "failed" | "dimensions" | "timeout";
 export type PreparationPrintPreview = { url: string; width: number; height: number; sha256: string };
@@ -59,15 +60,14 @@ export default function PreparationPreview({ selection, printPreview, onReadyCha
           style={{ visibility: photo === "loaded" ? "visible" : "hidden" }}
           onLoad={event => setPhoto(event.currentTarget.naturalWidth === m.width && event.currentTarget.naturalHeight === m.height ? "loaded" : "dimensions")}
           onError={() => setPhoto("failed")} />
-        <span style={{ position: "absolute", left: `${m.left / m.width * 100}%`, top: `${m.top / m.height * 100}%`, width: `${m.printWidth / m.width * 100}%`, height: `${m.printHeight / m.height * 100}%` }}>
+        <span style={{ position: "absolute", ...photoPrintAreaBox(m) }}>
           {motifSrc && <img key={`motif:${attempt}`} src={motifSrc} alt={printPreview ? `Gespeicherte Druckdatei für die ${side}` : `Gespeichertes Motiv für die ${side}`}
             onLoad={event => setMotif(event.currentTarget.naturalWidth === (printPreview ? printPreview.width : Math.ceil(artwork.width / 4))
               && event.currentTarget.naturalHeight === (printPreview ? printPreview.height : Math.ceil(artwork.height / 4)) ? "loaded" : "dimensions")}
             onError={() => setMotif("failed")}
             style={printPreview ? { position: "absolute", maxWidth: "none", visibility: loaded ? "visible" : "hidden", inset: 0, width: "100%", height: "100%" }
-              : { position: "absolute", maxWidth: "none", visibility: loaded ? "visible" : "hidden",
-              left: `${p.x * 100}%`, top: `${p.y * 100}%`, width: `${p.scale * 100}%`,
-              height: `${p.scale * area.widthPx / area.heightPx * artwork.height / artwork.width * 100}%`, transform: "translate(-50%, -50%)" }} />}
+              // Same shared projection as the editor (placementGeometry), no separate formula.
+              : { position: "absolute", maxWidth: "none", visibility: loaded ? "visible" : "hidden", ...(motifBoxStyle(area, artwork, p) || { display: "none" }) }} />}
         </span>
         {photo === "loaded" && m.foreground?.map((polygon, i) => <img key={`${attempt}:${i}`} src={photoSrc} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0,
           clipPath: `polygon(${polygon.map(([x, y]) => `${100 * x / m.width}% ${100 * y / m.height}%`).join(",")})` }} />)}
