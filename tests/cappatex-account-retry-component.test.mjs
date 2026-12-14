@@ -6,7 +6,7 @@
 // no image service). No provider is contacted and nothing is saved on a server.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import { closeHarness, deferred, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
+import { closeHarness, deferred, emulateFocus, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
@@ -17,22 +17,12 @@ after(closeHarness);
 // The studio asks for scrolling and focus; the simulator has no viewport (see component-dom.mjs), so the requests are
 // only recorded here. Whether the explanation is really visible is checked by cappatex-account-retry-browser-check.mjs.
 const viewCalls = [];
-// The simulator does not track focus either. Like a browser, focus() only moves it to a focusable element that is shown
-// and not inert, and a focused element that is removed, hidden or made inert leaves the focus to the body.
-const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]";
-let focused = null;
-const moveFocus = element => { if (element.matches(FOCUSABLE) && !element.closest("[hidden], [inert]")) focused = element; };
+// The simulator does not track focus either; emulateFocus moves it like a browser (see component-dom.mjs).
+emulateFocus(element => viewCalls.push({ kind: "focus", element }));
 {
-  const prototype = window.HTMLElement.prototype, focus = prototype.focus, scroll = prototype.scrollIntoView;
-  prototype.focus = function (...args) {
-    viewCalls.push({ kind: "focus", element: this });
-    moveFocus(this);
-    return focus?.apply(this, args);
-  };
-  prototype.scrollIntoView = function (options) { viewCalls.push({ kind: `scroll:${options?.block}`, element: this }); return scroll.call(this, options); };
+  const scroll = window.HTMLElement.prototype.scrollIntoView;
+  window.HTMLElement.prototype.scrollIntoView = function (options) { viewCalls.push({ kind: `scroll:${options?.block}`, element: this }); return scroll.call(this, options); };
 }
-Object.defineProperty(document, "activeElement", { configurable: true,
-  get: () => focused?.isConnected && !focused.closest("[hidden], [inert]") ? focused : document.body });
 const viewRequests = (start, element) => viewCalls.slice(start).filter(call => call.element === element).map(call => call.kind);
 // Plain text, never DOM nodes: an assertion diff of a node would print the whole simulated document.
 const explanationRequests = start => viewCalls.slice(start).filter(call => call.element.matches?.("[data-restart], .cappatex-account-notice"))

@@ -161,4 +161,24 @@ export async function mount(Component, props = {}, { url = "https://ab3d.example
   };
 }
 
+// Opt-in focus model for tests that check where the focus goes; LinkeDOM tracks no focus. Like a browser, focus() only
+// moves the focus to a connected, focusable element that is shown and not inert, and a focused element that is removed,
+// hidden, made inert or disabled leaves the focus to the body (focus fixup). Never a claim about visible focus styles.
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]";
+export function emulateFocus(onFocus = () => {}) {
+  let focused = null;
+  const focusable = element => Boolean(element?.isConnected && element.matches(FOCUSABLE) && !element.closest("[hidden], [inert]"));
+  const take = element => { if (focusable(element)) focused = element; };
+  const focus = window.HTMLElement.prototype.focus;
+  window.HTMLElement.prototype.focus = function (...args) {
+    onFocus(this);
+    take(this);
+    return focus?.apply(this, args);
+  };
+  Object.defineProperty(document, "activeElement", { configurable: true, get: () => {
+    if (!focusable(focused)) focused = null;
+    return focused ?? document.body;
+  } });
+}
+
 export function closeHarness() { hooks.deregister(); }

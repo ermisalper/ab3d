@@ -42,12 +42,49 @@ export function deliveredGroups(products: Array<Pick<CappatexDesignProduct, "kin
 
 /**
  * «ansehbar», «gestaltbar», «bestellbar» strictly from the server response. «Bestellbar» needs an available variant,
- * the product's purchaseReady and the catalogue's checkoutEnabled. It only labels the product; whether a checkout
- * opens is decided by the server-checked preparation, never by this status.
+ * the product's purchaseReady and `orderingOpen` (the catalogue's checkoutEnabled in an older answer, the product's own
+ * label from catalogLabels otherwise). It only labels the product; whether a checkout opens is decided by the
+ * server-checked preparation, never by this status.
  */
-export function designProductStatus(product: Pick<CappatexDesignProduct, "purchaseReady" | "variants">, checkoutEnabled: boolean): ProductStatus {
+export function designProductStatus(product: Pick<CappatexDesignProduct, "purchaseReady" | "variants">, orderingOpen: boolean): ProductStatus {
   const designable = product.variants.some(variant => variant.available === true);
-  return { viewable: true, designable, orderable: designable && product.purchaseReady === true && checkoutEnabled === true };
+  return { viewable: true, designable, orderable: designable && product.purchaseReady === true && orderingOpen === true };
+}
+
+/** What the product step says about the catalogue as a whole; "unavailable" (no readable answer) is decided before. */
+export type CatalogView = "empty" | "design-only" | "orderable";
+export type CatalogLabels = { contract: "current" | "legacy" | "invalid"; view: CatalogView; orderable: string[] };
+// catalogState on the wire for each state of the step.
+const CATALOG_STATES: Record<CatalogView, string> = { empty: "empty", "design-only": "design_only", orderable: "orderable" };
+type LabelledProduct = Pick<CappatexDesignProduct, "id" | "purchaseReady" | "variants"> & { orderable?: unknown };
+
+/**
+ * Ordering labels of a readable catalogue answer (HTTP 200 with a product list): the products labelled «Bestellbar»
+ * and the state of the product step. Labels only, never a checkout path or a purchase approval.
+ * - Current contract: `catalogState` (empty | design_only | orderable) and a boolean `orderable` on every product,
+ *   consistent with each other, with `checkoutEnabled` (at least one product orderable) and, for an orderable product,
+ *   with its purchaseReady and an available variant. Each product keeps its own label; one orderable product makes
+ *   the step «orderable», also in a mixed list.
+ * - Older complete answer without both new fields: the previous rule (available variant, purchaseReady and
+ *   checkoutEnabled per product; the step only counts as orderable when every product is).
+ * - Anything partial, invalid or contradictory: no product and no step is labelled orderable.
+ */
+export function catalogLabels(answer: { products: LabelledProduct[]; catalogState?: unknown; checkoutEnabled?: unknown }): CatalogLabels {
+  const { products } = answer;
+  const locked: CatalogLabels = { contract: "invalid", view: products.length ? "design-only" : "empty", orderable: [] };
+  if (new Set(products.map(product => product.id)).size !== products.length) return locked;
+  if (!Object.hasOwn(answer, "catalogState") && !products.some(product => Object.hasOwn(product, "orderable"))) {
+    const orderable = products.filter(product => designProductStatus(product, answer.checkoutEnabled === true).orderable).map(product => product.id);
+    return { contract: "legacy", orderable, view: !products.length ? "empty" : orderable.length === products.length ? "orderable" : "design-only" };
+  }
+  if (products.some(product => typeof product.orderable !== "boolean")) return locked;
+  const orderable = products.filter(product => product.orderable === true);
+  const view: CatalogView = !products.length ? "empty" : orderable.length ? "orderable" : "design-only";
+  // catalogState names the same state, checkoutEnabled is exactly its alias, and an orderable product is purchaseReady
+  // with an available variant. Anything else is contradictory.
+  if (answer.catalogState !== CATALOG_STATES[view] || answer.checkoutEnabled !== orderable.length > 0
+    || orderable.some(product => !designProductStatus(product, true).orderable)) return locked;
+  return { contract: "current", view, orderable: orderable.map(product => product.id) };
 }
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
