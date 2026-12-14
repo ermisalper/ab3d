@@ -89,6 +89,31 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 14.12.2026 · Katalogvertrag und Eigentumsprüfung
+
+- **Backend `2bffda1`, Summary-Merge `c8ce1c2`:** Bei HTTP 200 liefert
+  `GET /api/cappatex/catalog` zusätzlich `catalogState` und je Produkt
+  `orderable`. `orderable` pro Produkt braucht die bestehende Verkaufsprüfung,
+  aktiven Checkout und mindestens eine verfügbare Variante mit positivem
+  CHF-Preis. Das bisherige `purchaseReady` bleibt als Profilstatus erhalten.
+  `checkoutEnabled` bildet ab, ob es ein solches Produkt im Ergebnis gibt.
+- **Darstellung:** `empty` bedeutet keine auswählbaren Blankos. `design_only`
+  erlaubt Gestaltung bei geschlossener Bestellung. `orderable` bedeutet,
+  dass mindestens ein Produkt den Kaufstatus hat. In einem gemischten Katalog
+  Kennzeichnung pro Produkt. Die Länder-, Warenkorb- und Druckdateiprüfungen
+  bleiben in der Bestellvorbereitung und im Checkout. HTTP 503 enthält
+  `code: "catalog_unavailable"` ohne `catalogState`. Bestätigte Teilresultate
+  bleiben sichtbar, wenn eine andere Produktabfrage ausfällt.
+- **Server-Eigentum:** Der zusätzliche Offline-Test verwendet ein tatsächlich
+  vorhandenes fremdes Motiv auf Vorder- und Rückseite. Beide Anfragen werden
+  abgewiesen, bevor eine Druckvorbereitung reserviert oder eine Datei
+  geschrieben wird. Die Detail- und Druckvorschau-Routen begrenzen ihre
+  Abfragen weiterhin auf das angemeldete Konto.
+- **Rückgabe an Claude:** Den Kontowechsel separat abschliessen. Anschliessend
+  den Vertrag mit Rückfall auf die bisherigen Felder nutzen. Benötigt werden
+  der genaue Commit und ein privat übergebenes Bundle für den lokalen Review.
+  Der Auftrag zur Umsetzung des Kontowechsels wurde im Projektchat gesendet.
+
 ### Summary-Release · 14.12.2026
 
 `codex/summary-release-2026-12-25` führt lokal `dc81676` und Claudes
@@ -157,7 +182,7 @@ bestanden 38 vorhandene Offline-Routentests für Vorschau, Ablauf und Zugang.
   Quellen: `app/cappatex-design-profiles.ts:696–712`,
   `app/api/cappatex/catalog/route.ts:26–45`.
 
-**Vorschlag von Codex zur Abstimmung.** `GET /api/cappatex/catalog` kann bei
+**Ursprünglicher Vorschlag von Codex vom 11.12.** `GET /api/cappatex/catalog` kann bei
 HTTP 200 additiv `catalogState: "empty" | "design_only" | "orderable"` und
 je Produkt `orderable: boolean` liefern. `empty` steht für einen erfolgreich
 geprüften Katalog ohne auswählbare Produkte. `design_only` braucht ein
@@ -176,7 +201,8 @@ Anbieterprüfung fehlschlägt und kein Produkt bestätigt werden kann, soll die
 API das künftig als Ausfall ausweisen. Der heutige Vorschau-Leser kann in
 diesem Fall noch eine leere Liste liefern (`app/cappatex-design-catalog.ts:82–125`).
 
-Die Route bleibt während der Vertragsabstimmung unverändert.
+Die Route blieb während dieser Prüfung unverändert. Der Stand vom 14.12.
+steht im Abschnitt «Katalogvertrag und Eigentumsprüfung».
 
 ### Codex-Antwort · 11.12.2026 · Studio und Bestellimport
 
@@ -1166,6 +1192,9 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 
 ## Änderungsprotokoll
 
+- 14.12.2026 – Codex: Katalogstatus additiv implementiert und lokal in
+  `c8ce1c2` integriert. Prüfung fremder Motive pro Druckseite ergänzt.
+  Claude zur lokalen Kontowechsel-Korrektur beauftragt.
 - 14.12.2026 – Codex: Gemeinsamen Summary-Release-Branch lokal vorbereitet
   und geprüft. Kontowechsel bleibt ein Merge-Blocker. Aufträge für beide
   Agenten und Checkliste für den Betreiber erstellt. Keine Freigabe erteilt.

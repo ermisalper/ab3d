@@ -782,3 +782,31 @@ für bekannte lokale Secretwerte.
   Shopify-/Printify-Abgleich, die Checkout-Abnahme, der D1-/R2-Restore
   und GitHub-CI aus. Alles blieb lokal. Die Aufteilung und nächsten Freigaben
   stehen in den [Release-Aufträgen](RELEASE-AUFTRAEGE-2026-12-25.md).
+
+## Nachtrag 14.12.2026 · Katalog, Motiv-Eigentum und Shopify
+
+- **Git und Offline:** Backend `2bffda1` konfliktfrei in Summary-Merge
+  `c8ce1c2` integriert. `pnpm check` mit Node 24.24.0 und pnpm 11.9.0
+  bestanden. Typen, ESLint, Build und 1’278/1’278 Tests, 0 übersprungen.
+  Anbieterfehler, ein gemischter Katalog und gesperrter Checkout sind
+  am echten Routenhandler mit Testdaten geprüft. Der neue Eigentumstest
+  verweigert dasselbe vorhandene fremde Motiv auf beiden Druckseiten ohne
+  Reservierung oder Dateiablage.
+- **Lokale Datenbank und Dateispeicher:** Die vier bestehenden Offline-Tests
+  des Sicherungsprüfers bestanden, einschliesslich isoliertem SQLite-Restore
+  und Vergleich der Objektdateien. Der vollständige Sites-Sicherungs- und
+  Restore-Nachweis bleibt offen.
+- **Shopify nur lesend, 15:55 UTC:** 10 AB3D-Produkte und 6 fertige
+  CAPPATEX-Produkte gelesen. `cappatex-selbst-gestalten` bleibt für die
+  Storefront unbestätigt. Länderabfrage: CH in CHF, LI nicht gelistet.
+  Der Teilbericht bestätigt keine Admin-Einstellungen, Versandpreise,
+  Zahlung oder Kaufbarkeit. Lokaler Audit-Bericht
+  `outputs/shopify-readiness-2026-12-14T15-55-52.029Z.json`, SHA-256
+  `46e56073cf5a40163ca50dfc60da73471391d137f589bce3660e01309e63ad5d`.
+- **Printify:** Der dedizierte Katalog-Lesetoken fehlt in der lokalen
+  Konfiguration. Der eigenständige Audit stoppt vor Anbieteraufrufen.
+  Druck-, Versand- und Ablaufnachweise bleiben unverändert.
+- **Abstimmung:** Claude hat die lokale Umsetzung des Kontowechsel-Fixes
+  begonnen. Seine neue Fassung war noch nicht im Summary-Branch. GitHub-CI,
+  Merge und private Abnahme bleiben offen. Keine Anbieteränderung,
+  Bestellung, Produktionsfreigabe oder Bereitstellung.
