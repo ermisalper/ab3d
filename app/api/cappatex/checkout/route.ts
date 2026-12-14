@@ -6,7 +6,7 @@ import { verifiedCatalog } from "../../../cappatex-verified-catalog";
 import { placementGeometry } from "../../../cappatex-print-profile";
 import { sha256 } from "../../../cappatex-artwork";
 import { boundedBody } from "../../../cappatex-upload";
-import type { CheckoutSnapshot } from "../../../cappatex-snapshot";
+import { moneyCents, type CheckoutSnapshot } from "../../../cappatex-snapshot";
 import { cartMatchesSnapshot, type CappatexCheckoutCart } from "../../../cappatex-checkout-cart";
 import { shopifyStorefrontConfig, shopifyStorefrontRequest } from "../../../shopify-catalog";
 import { shopifyCheckoutHosts } from "../../../shopify-checkout-config";
@@ -89,6 +89,9 @@ export async function POST(request: Request) {
     const variant = product?.variants.find(v => v.shopifyVariantId === body.shopifyVariantId);
     if (!product || !variant) return error(409, "catalog_mismatch", "Diese Variante ist derzeit nicht für die Produktion freigegeben.");
     if (product.profile.preparedCheckout) return error(409, "prepared_checkout_required", "Bitte bestelle dieses Produkt über den gespeicherten Gestaltungsstand mit allen Druckseiten.");
+    const unitPriceCents = moneyCents(variant.price.amount);
+    if (variant.price.currencyCode !== "CHF" || unitPriceCents === null || unitPriceCents <= 0)
+      return error(409, "price_or_stock_changed", "Für diese Variante fehlt ein bestätigter Preis in CHF.");
     const shipping = shippingReleaseForBasket([{ profileId: product.id, profileVersion: product.profileVersion,
       shopifyVariantId: variant.shopifyVariantId, quantity: body.quantity }], body.country);
     if (!shipping) return error(409, "shipping_unapproved", "Für diese Variante, Menge und dieses Lieferland fehlt eine bestätigte Shopify-Versandfreigabe.");
@@ -100,7 +103,7 @@ export async function POST(request: Request) {
     if (!object || await sha256(new Uint8Array(await object.arrayBuffer())) !== artwork.sha256) return error(409, "artwork_changed", "Die Druckdatei konnte nicht bestätigt werden.");
     snapshot = { id: `CPS-${crypto.randomUUID().replaceAll("-", "")}`, email: user.email,
       designId: body.designId, artwork, profile: product.profile, variant, placement, quantity: body.quantity, country: body.country,
-      unitPriceCents: Math.round(Number(variant.price.amount) * 100), currency: variant.price.currencyCode,
+      unitPriceCents, currency: variant.price.currencyCode,
       shippingRelease: await shippingReleaseBinding(shipping), legalVersion: LEGAL_VERSION, consentAt: Date.now() };
     motifLabel = `${Math.round(geometry.widthMm!)} × ${Math.round(geometry.heightMm!)} mm · ${variant.area.position}`;
     }
