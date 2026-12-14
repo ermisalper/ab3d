@@ -22,8 +22,9 @@ export async function getProductionOffer(orderId: string): Promise<ProductionOff
   if (!payload || !Number.isSafeInteger(row.version) || row.version < 1) throw new Error("Invalid offer record");
   const result = dto(orderId, payload, row);
   const events = await env.DB.prepare(`SELECT version,actor_email AS actorEmail,created_at AS createdAt
-    FROM production_offer_events WHERE order_id=? ORDER BY version DESC LIMIT 50`).bind(orderId)
+    FROM production_offer_events WHERE order_id=? AND version<=? ORDER BY version DESC LIMIT 50`).bind(orderId, row.version)
     .all<{ version: number; actorEmail: string; createdAt: number }>();
+  if (events.success !== true || events.results[0]?.version !== row.version) throw new Error("Unconfirmed offer history");
   result.events = events.results;
   return result;
 }
@@ -39,12 +40,14 @@ export async function saveProductionOffer(orderId: string, input: ProductionOffe
       .bind(json, hash, nonce, actorEmail, now, orderId)
     : env.DB.prepare(`UPDATE production_offer_drafts SET version=version+1,payload_json=?,payload_sha256=?,write_nonce=?,updated_by=?,updated_at=?
         WHERE order_id=? AND version=?`).bind(json, hash, nonce, actorEmail, now, orderId, version);
-  const results = await env.DB.batch([
+  const [saved, audited] = await env.DB.batch([
     write,
     env.DB.prepare(`INSERT INTO production_offer_events(id,order_id,version,actor_email,created_at)
       SELECT ?,order_id,version,updated_by,updated_at FROM production_offer_drafts WHERE order_id=? AND write_nonce=?`).bind(nonce, orderId, nonce),
   ]);
-  if (!results[0].meta.changes) return null;
+  if (saved?.success !== true || audited?.success !== true || ![0, 1].includes(saved.meta?.changes)
+    || audited.meta?.changes !== saved.meta.changes) throw new Error("Unconfirmed offer write");
+  if (saved.meta.changes === 0) return null;
   // Return this write, not a later editor's revision that might already have committed.
   const result = dto(orderId, payload, { version: version + 1, updatedAt: now, updatedBy: actorEmail });
   result.events = [{ version: version + 1, actorEmail, createdAt: now }];

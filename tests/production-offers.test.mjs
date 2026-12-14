@@ -37,6 +37,7 @@ const migrations = migrationNames.map(name => ({ name, sql: readFileSync(new URL
 class D1 {
   constructor() {
     this.db = new DatabaseSync(":memory:"); this.writes = 0; this.queries = []; this.failBatchAt = -1; this.afterBatch = null;
+    this.reportedAuditChanges = null;
     this.db.exec("PRAGMA foreign_keys=ON");
     for (const migration of migrations) this.db.exec(migration.sql);
   }
@@ -62,6 +63,7 @@ class D1 {
       this.db.exec("COMMIT");
     } catch (failure) { this.db.exec("ROLLBACK"); throw failure; }
     if (this.afterBatch) { const fn = this.afterBatch; this.afterBatch = null; await fn(); }
+    if (this.reportedAuditChanges !== null) results[1].meta.changes = this.reportedAuditChanges;
     return results;
   }
 }
@@ -259,6 +261,24 @@ test("audit failures atomically roll back both initial and subsequent draft save
   assert.deepEqual(rows("production_offer_drafts"), beforeDraft); assert.deepEqual(rows("production_offer_events"), beforeAudit);
   assert.equal((await put({ version: 1, payload })).status, 200, "Only an explicit retry may save after rollback");
   assert.equal(rows("production_offer_drafts")[0].version, 2); assert.equal(rows("production_offer_events").length, 2);
+});
+
+test("an ambiguous batch acknowledgement cannot confirm an offer draft without its audit", async () => {
+  db.reportedAuditChanges = 0;
+  const response = await put();
+  assert.equal(response.status, 503);
+  privateHeaders(response);
+  assert.equal((await response.json()).code, "unavailable");
+  assert.equal(rows("production_orders")[0].status, "inquiry");
+  // The database committed both rows before the acknowledgement was lost.
+  const recovered = await (await get()).json();
+  assert.equal(recovered.version, 1);
+  assert.equal(recovered.events[0].version, 1);
+  db.reportedAuditChanges = null;
+  assert.equal((await put()).status, 409);
+  assert.equal(rows("production_offer_events").length, 1);
+  db.db.prepare("DELETE FROM production_offer_events WHERE order_id=?").run(id);
+  assert.equal((await get()).status, 503);
 });
 
 test("invalid API envelopes, forged totals, payment fields and cross-origin writes fail before persistence", async () => {
