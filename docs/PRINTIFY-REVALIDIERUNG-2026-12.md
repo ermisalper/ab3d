@@ -50,6 +50,37 @@ Die Ablaufzeiten unten bleiben bis zur vollständigen Abnahme bestehen.
 Lokaler bereinigter Nachweis `outputs/cappatex-catalog-audit-2026-12-11T16-54-19.391Z.json`.
 SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
 
+### Lesende Kontrolle am 14.12.2026
+
+- **Shopify:** Die Blankokollektion enthält weiterhin vier Produktentwürfe und
+  ist auf null Kanälen veröffentlicht. Alle zehn Pilotvarianten zeigen CHF 0.00
+  als Platzhalterpreis und Shopify-Verfügbarkeit 0. Der aktive Tarif ist
+  «Pause and Build». [Kollektion](https://admin.shopify.com/store/1hagfh-b0/collections/703531843958) · [Pilotprodukt](https://admin.shopify.com/store/1hagfh-b0/products/15925915418998) · [Tarif](https://admin.shopify.com/store/1hagfh-b0/settings/plan)
+- **Printify:** Die über Shopify geöffnete App zeigt den verbundenen Shop
+  `1hagfh-b0.myshopify.com`. Beim Gildan-64000-Pilotprodukt
+  `6ac927b73b3a3e64620a53a3` wurden alle zehn SKU-Zeilen einzeln gelesen.
+  Farbe, Grösse und SKU passen zur [bestehenden Zuordnung](CAPPATEX-FIRST-BLANK.md),
+  alle zehn sind bei Printify auf Lager und kosten dort USD 8.90 in der
+  Standard-Konfiguration. Das Produkt ist unveröffentlicht. Der weitere
+  Katalog zeigt beim Tanktop und Sweatshirt jeweils eine Variante als nicht
+  verfügbar. Für das Sweatshirt wurde die konkrete SKU nicht erneut geprüft.
+- **Versand:** Shopify zeigt für CH CHF 9.00 bei CHF 0.00–79.99 und gratis
+  ab genau CHF 80.00 im allgemeinen Profil. LI ist ein Entwurfsmarkt mit
+  einer Zone ohne Tarif. OPT OnDemand veröffentlicht für «Unisex Softstyle
+  T-Shirt» in der Zone inklusive CH und LI USD 8.49 für das erste und
+  USD 1.19 für jedes weitere Stück. Die vollständige variantenbezogene
+  API-Abfrage und die genehmigten CHF-Raten für konkrete CAPPATEX-Warenkörbe
+  stehen aus. [Märkte](https://admin.shopify.com/store/1hagfh-b0/markets) · [Versandprofil](https://admin.shopify.com/store/1hagfh-b0/settings/shipping/profiles/127390384502) · [Printify-Anbietertabelle](https://printify.com/shipping-rates/opt-ondemand/)
+- **Produktion:** Die Printify-Optionen für normale und personalisierte
+  Bestellungen stehen auf «Manual». Ob ein bezahlter Pilotartikel zusätzlich
+  nativ importiert würde, braucht einen getrennten Nachweis. [Printify-Einstellungen](https://admin.shopify.com/store/1hagfh-b0/apps/printify/app/store/settings/order-settings)
+- **Erneute Profilabnahme:** Der erste Beleg endet am 21.12.2026 um
+  23:26 UTC, in Zürich am 22.12. um 00:26 Uhr. Diese lesende Kontrolle
+  verlängert ihn nicht. Für den vollständigen API-Audit fehlt lokal das
+  separat konfigurierte Feld `PRINTIFY_CATALOG_API_TOKEN`. Druckflächen,
+  Fotokalibrierung, Pflichtetiketten und autorisierte Raten bleiben bis
+  zur jeweiligen Abnahme gesperrt.
+
 ### Blankokollektion, Varianten und Versand am 11.12.2026
 
 **Shopify-Kollektion.** Der Admin zeigt `CAPPATEX Selbst gestalten` unter

@@ -165,6 +165,13 @@ eigene Bestätigung. [Offizielle Sites-Hilfe](https://help.openai.com/en/article
 
 ## 7. Shopify-Verkaufsbetrieb und Rechtstexte bestätigen
 
+**Lesestand 14.12.2026:** Der Shopify-Admin zeigt «Pause and Build». Der
+Wechsel folgt erst nach Prüfung von Sicherung, Preisen und Versand und nach
+Bestätigung des gewählten Tarifs. Laut Shopify kann dieser Alt-Tarif nach
+dem Wechsel nicht wieder gewählt werden. Die Blankokollektion hat null
+Kanäle, LI steht auf Entwurf und hat im allgemeinen Profil keinen Tarif.
+[Aktueller Tarif](https://admin.shopify.com/store/1hagfh-b0/settings/plan) · [Shopify-Hilfe zum Tarifwechsel](https://help.shopify.com/de/manual/your-account/manage-orgs-and-stores/manage-pricing-plan/pause-store)
+
 - **Fehlt:** Aktuelle Konto-, Markt-, Zahlungs- und Geschäftsabnahme für einen späteren Verkaufsstart sowie benannter verantwortlicher Anbieter und veröffentlichbare Kontaktadresse. Es besteht laut Betreiber noch keine Firma; das Projekt wird derzeit neu aufgebaut.
 - **Wo:** Bestehende Shopify-Einstellungen sowie Impressum, Datenschutz und Verkaufs-/Rückgabebedingungen beider Bereiche.
 - **Benötigt:** Festlegen, wer beim Verkaufsstart tatsächlich als Anbieter auftritt (verantwortliche Person beziehungsweise später gegründeter Rechtsträger), und vollständigen Namen sowie veröffentlichbare Kontaktadresse bestätigen. Keine Firma, Rechtsform, UID oder MWST-Nummer erfinden oder automatisch ein Einzelunternehmen annehmen. Persönliche Geschäftsentscheidung zu Tarifwechsel aus „Pause and Build“, Zahlungsmethoden, Steuern und anwendbaren Kundenbedingungen separat treffen. Diese Änderungen benötigen eine ausdrückliche Genehmigung.

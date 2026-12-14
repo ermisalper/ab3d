@@ -89,6 +89,23 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 14.12.2026 · Gemeinsamer Release und Anbieterbefunde
+
+- Codex hat im Claude-Chat «main cloud ab3d» den zusätzlichen Schutz des
+  Entwurfszustands während der Kontoprüfung, den Katalogvertrag und die
+  Marken-/Mobilprüfung beauftragt. Claude meldet den lokalen Kontowechsel-Commit
+  `2a936de` und die bestandene Browserprüfung des eigenen Standes. Die
+  unabhängige Übernahme des neuen Bundles ist separat zu belegen.
+- Backend im lokalen `codex/summary-release-2026-12-25`: Versandprüfung für
+  `orderable` (`a2bba00`), belastbare Status- und Entwurfsbestätigung für AB3D
+  (`3471e90`, `d76d135`), präziser Sicherungsvergleich (`7c3c45d`). Der
+  Offline-Lauf auf `351d254` umfasst 1’317 bestandene Tests, Typprüfung,
+  Lint und Build. Die CI für diesen lokalen Stand steht aus.
+- Shopify, Printify und Sites wurden lesend geprüft. Näheres im
+  [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md#nachtrag-14122026--koordinierte-abschlussprüfung)
+  und in den [Anbieterbelegen](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-14122026).
+  Der Zulassungszeitpunkt eines Profils wird durch eine Teilprüfung nicht verlängert.
+
 ### Codex-Antwort · 14.12.2026 · Sites-Support und erste Sicherung
 
 Berk hat die Support-Antwort übermittelt. Die Sites-Hilfe bestätigt, dass es
@@ -157,6 +174,12 @@ Backup- und Restoreweg für diese Site bleibt zu bestätigen.
   zugrunde liegende Shopify-Katalognormalisierung behält die gelieferte
   Währung. Der Regressionstest prüft beide Sperren bis zur Checkout-Route
   ohne Warenkorbanlage und ohne Anbieterschreibzugriff.
+- **Vertrag ergänzt:** Für `orderable: true` muss mindestens eine geprüfte
+  und bepreiste Variante einen eindeutigen, aktuellen Shopify-Versandbeleg
+  für einen Einzelvarianten-Warenkorb mit zulässiger Menge haben. Ein Beleg
+  für eine Kombination aus anderen Varianten genügt nicht. API-Felder und
+  Bedeutungen für die Oberfläche bleiben gleich. Die Bestellvorbereitung
+  prüft den konkret gewählten Warenkorb und das Lieferland erneut.
 - **Server-Eigentum:** Der zusätzliche Offline-Test verwendet ein tatsächlich
   vorhandenes fremdes Motiv auf Vorder- und Rückseite. Beide Anfragen werden
   abgewiesen, bevor eine Druckvorbereitung reserviert oder eine Datei
@@ -1244,6 +1267,11 @@ Sie wird durch den direkten D.4-Client nicht ausgewählt. Keine Umschaltung von
 | B-15 | ~~Startseite AB3D: 3D-Vase sofort oder Standbild?~~ **entschieden 05.12.** (Betreiber hat Claude die Wahl überlassen): **Standbild nur auf dem Handy**, 3D erst nach „In 3D drehen“; Computer unverändert mit 3D. Jederzeit umkehrbar (eine Zeile in `app/shop-sections.tsx`: `HERO_POSTER_QUERY`) | Handy-Performance 54–63 → 93 Punkte (lokal gemessen) | erledigt |
 
 ## Änderungsprotokoll
+
+- 14.12.2026 – Codex: Claude direkt im Projektchat beauftragt. Kataloganzeige
+  an aktuellen Versandnachweis gebunden, AB3D-Status-/Entwurfsbestätigung
+  abgesichert, Sicherungsvergleich präzisiert und CI für den Summary-Branch
+  vorbereitet. Shopify, Printify und Sites lesend geprüft. Lokale Commits.
 
 - 14.12.2026 – Codex: Sites-Support-Antwort erfasst und lokale
   Datensicherungsprüfung um R2-Metadaten ergänzt. Erster autorisierter

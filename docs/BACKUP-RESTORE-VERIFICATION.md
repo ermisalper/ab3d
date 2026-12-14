@@ -15,6 +15,12 @@ Version 68 und 21 sichtbaren Tabellen. `production_offer_drafts`,
 `ai_usage_admissions` und neue Auth-Tabellen sind nicht in der Übersicht.
 Das ersetzt weder eine Migrationshistorie noch `PRAGMA table_info(accounts)`.
 
+Die erneute Sites-Abfrage vom 14.12. bestätigt den Inhaberzugang, Cloudflare
+als Hosting-Anbieter und 21 Tabellen im Binding `DB`, ohne gekürzte
+Tabellenliste. Version 65 (`6e36c1d`) ist erfolgreich bereitgestellt. Version
+68 (`0cd2edd`) ist gespeichert. Abgefragt wurden Metadaten und die
+Tabellenübersicht. Ein vollständiger D1-/R2-Export ist weiterhin offen.
+
 Die bisherige Tabellenansicht kürzt lange Felder. Für die erste Sicherung
 brauchen wir bestätigten Lesezugriff auf die vorhandenen Bindings `DB` und
 `BUCKET` ausserhalb dieser Ansicht. Ein separat verfügbarer Cloudflare-Zugang
@@ -51,6 +57,8 @@ Prüfungen:
 - Jede Zeile einschliesslich langer JSON-/BLOB-Werte, NULL und64Bit-Ganzzahlen;
   Multiset-Hashes erkennen geänderte Inhalte auch bei unveränderter Zeilenanzahl
   und berücksichtigen doppelte Zeilen. Keine Kürzung, keine Werte im Bericht.
+  Fehlerhaft kodierte SQLite-Texte werden über ihre Originalbytes geprüft.
+  Unendliche REAL-Werte und negatives Null behalten eine eindeutige Darstellung.
 - Jedes Objekt als Rohbytes: relativer Schlüssel, Grösse und SHA-256. Zusätzliche,
   fehlende oder geänderte Dateien werden abgewiesen. Symlinks/Junctions innerhalb
   des Objektbaums, ungeeignete Dateitypen und während des Lesens erkennbare

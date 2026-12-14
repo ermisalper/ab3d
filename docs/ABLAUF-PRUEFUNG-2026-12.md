@@ -872,3 +872,37 @@ für bekannte lokale Secretwerte.
   Miniflare-R2-Bucket übertragen. Metadaten erneut aus beiden Buckets gelesen.
   Übereinstimmung bestätigt und anschliessend fehlenden Cache-Header bei
   gleichen Bytes erkannt. Gehostete Sicherung und Restore bleiben offen.
+
+## Nachtrag 14.12.2026 · Koordinierte Abschlussprüfung
+
+- **Codex, Katalog `a2bba00`:** Die Bestellanzeige verlangt einen eindeutigen
+  aktuellen Shopify-Versandbeleg für mindestens eine tatsächlich anbietbare
+  Menge einer verfügbaren, bepreisten Variante. Die Offline-Route prüft
+  fehlende, abgelaufene, doppelte und unpassende Belege und einen zulässigen
+  Eintrag. Der konkrete Checkout prüft Warenkorb und Lieferland erneut.
+- **Codex, AB3D `3471e90`:** Die Alt-Route für Produktionsstatus begrenzt
+  den Request und meldet eine unbestätigte Datenbankantwort neutral. Lokale
+  SQLite-Tests prüfen ausbleibende und nach dem Schreiben verlorene
+  Antworten sowie die Wiederaufnahme. Neue Anfragen bleiben von Zahlung
+  und Fertigung getrennt. Für verbindliche Angebote, Annahme, Anschrift,
+  Zahlungsnachweis und separate Produktionsfreigabe stehen die Geschäfts- und
+  Betreiberentscheidungen aus Abschnitt D.3 der Übergabe noch aus.
+- **Codex, Entwurfsprüfung `d76d135`:** Ein Angebotsentwurf wird erst bestätigt,
+  wenn die Datenbank einen übereinstimmenden Audit-Eintrag bestätigt. Der lokale
+  Wiederholungs- und Lesetest prüft die gespeicherte Fassung nach einer unklaren
+  Antwort. Die CI-Konfiguration (`351d254`) deckt künftig Pushes des Summary-Branches
+  und weiterhin Pull Requests ab. GitHub-CI für diesen lokalen Stand steht aus.
+- **Codex, Sicherung `7c3c45d`:** Der lokale Prüfer unterscheidet beschädigte
+  Textbytes sowie unterschiedliche REAL-Werte mit identischer JSON-Darstellung.
+  Die SQLite- und Sicherungstests liefen mit synthetischen Daten. Die native
+  Sites-Abfrage bestätigte 21 Tabellen, bereitgestellte Version 65 (`6e36c1d`)
+  und gespeicherte Version 68 (`0cd2edd`). Der Export der Live-Daten und die
+  isolierte Wiederherstellung beider Bindings stehen aus.
+- **Externe Leseprüfung:** Shopify-Tarif «Pause and Build», vier Entwürfe in
+  der unveröffentlichten Blankokollektion, CH-Schwelle CHF 80.00 und LI ohne
+  Tarif. In Printify stimmen die zehn Pilot-SKUs mit der vorhandenen
+  Zuordnung überein. Der Shop sendet Bestellungen manuell in Produktion.
+  [Nachweise und offene Versand-/Importprüfung](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-14122026)
+- **Claude:** Im Chat «main cloud ab3d» wurden der Entwurfszustand während
+  des Kontowechsels, die UI zum Katalogvertrag und der Marken-/Mobilcheck
+  beauftragt. Übernahme nach Eingang und Prüfung des privaten Bundles.
