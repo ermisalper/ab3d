@@ -32,7 +32,7 @@ const { POST } = await import("../app/api/shopify/checkout/route.ts");
 const { LEGAL_VERSION } = await import("../app/legal-version.ts");
 
 const CHECKOUT_HOST = "checkout.example.test";
-const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture", SHOPIFY_CHECKOUT_DOMAIN: CHECKOUT_HOST };
+const configured = { AB3D_CHECKOUT_ENABLED: "true", SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture", SHOPIFY_CHECKOUT_DOMAIN: CHECKOUT_HOST };
 const previousEnv = Object.fromEntries(Object.keys(configured).map(name => [name, process.env[name]]));
 const originalFetch = globalThis.fetch;
 let sqlite, calls, writes, available, warnings, checkoutUrl, writeResult, changeCart, cartTimeout, cartStatus, uncertainCommit;

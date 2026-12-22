@@ -15,6 +15,63 @@ Dieser Punkt benötigt keine erneute Repository-Einladung. Die separate
 Claude-Verbindung muss das richtige Repository `ermisalper/ab3d` verwenden.
 Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
+## Reihenfolge ab 22.12.2026
+
+Diese fünf Schritte gelten zuerst. Die Abschnitte danach enthalten die Details.
+Jeder Schritt hat eine eigene Freigabe. Zugangsdaten, Bankdaten und Codes gibst du nur
+beim Anbieter ein, nie im Chat.
+
+### Schritt 1: Sicherung (jetzt)
+
+1. Öffne [help.openai.com](https://help.openai.com/de-de) und melde dich an.
+2. Klicke unten rechts auf den Chat und öffne die bestehende Unterhaltung zur Site
+   «AB3D Swiss Design».
+3. Gibt es eine Antwort auf die Frage nach dem lesenden Zugriff, kopiere nur diesen
+   Text in den Chat. Gibt es keine, sende den Text aus
+   [Abschnitt 2](#text-für-den-support).
+4. Fertig ist der Schritt, wenn die Antwort einen von zwei Fällen bestätigt:
+
+| Antwort von OpenAI | Folge |
+| --- | --- |
+| Es gibt einen erlaubten Lesezugriff auf `DB` und `BUCKET` | Export, Prüfsummen und Rückspielung in getrennter Umgebung planen |
+| Es gibt keinen Zugriff ohne neuen Code auf der laufenden Site | Kein unterstützter Weg für die erste Sicherung. Du entscheidest dann neu über den Hostingweg. Migration und Veröffentlichung bleiben gesperrt |
+
+### Schritt 2: Startumfang
+
+Entscheide diese Punkte. Der Vorschlag steht in der
+[Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
+
+- CAPPATEX: nur Gildan 64000, nur Vorderseite, nur Schweiz? Welcher Preis in CHF?
+- Lesezugang zu Printify für die neue Prüfung freigeben. Alle Vorschaunachweise sind
+  spätestens am 22.12.2026 um 19:43 UTC abgelaufen.
+- Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
+- AB3D: beim Start nur unverbindliche Anfragen im Studio?
+- Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
+  Rundung und Marge, Lieferzusage, Umgang mit Fehldrucken, Aufbewahrung der Druckdatei.
+- Steuern und Rückgabe für beide Marken.
+
+### Schritt 3: Betreiber und Marken
+
+- Wer ist der Anbieter? Vollständiger Name und Adresse, die öffentlich stehen dürfen.
+- Welche Domain gehört zu welcher Marke? Die Hostliste im Code ist noch leer.
+- Login beim Start: Empfehlung ist Besuch ohne Konto und ChatGPT-Login für
+  Betreiber und Konten. Der E-Mail-Code folgt später, weil er eigene Domains,
+  Absender, einen Mailanbieter und zwei Migrationen braucht. Der Shopify-Login ist freiwillig.
+- Darf «Swiss made» im Kopf der AB3D-Seite stehen? Diese Aussage hat rechtliche
+  Voraussetzungen. Bitte bestätigen oder ersetzen lassen.
+
+### Schritt 4: Shopify und Printify
+
+Erst nach Schritt 1 bis 3. Tarif, Zahlungsanbieter, Kanäle und signierte Zustellung
+werden einzeln freigegeben. Ein Tarifwechsel öffnet den AB3D-Checkout nicht mehr von
+selbst, dafür gibt es jetzt den Schalter `AB3D_CHECKOUT_ENABLED`.
+
+### Schritt 5: Endabnahme und Start
+
+Codex prüft den Stand unabhängig. Danach folgen private Bereitstellung, eine
+freigegebene Testbestellung und zuletzt dein Entscheid zum öffentlichen Start. Die
+Screenreader-Prüfung steht in [SCREENREADER-ANLEITUNG-NVDA.md](SCREENREADER-ANLEITUNG-NVDA.md).
+
 ## 1. Browserabnahme und Kontozugang
 
 ### Jetzt parallel anstossen

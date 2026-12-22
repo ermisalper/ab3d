@@ -184,6 +184,46 @@ test("CAPPATEX passes a failed collection read through as unavailable and preser
   }
 });
 
+test("a storefront that does not answer holds a page once for five seconds, not once per server render", async t => {
+  const { fetchCollectionForPage } = await import("../app/shopify-catalog.ts");
+  const limits = [], timeout = AbortSignal.timeout;
+  let now = Date.now(), requests = 0;
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(AbortSignal, "timeout", limit => { limits.push(limit); return timeout.call(AbortSignal, 60_000); });
+  const hang = () => { globalThis.fetch = async () => { requests++; throw new DOMException("The operation timed out.", "TimeoutError"); }; };
+  process.env.SHOPIFY_STORE_DOMAIN = "hanging-fixture.myshopify.com";
+  for (const [brand, perRead] of [["ab3d", 1], ["cappatex", 2]]) {
+    requests = 0; limits.length = 0; hang();
+    // The server runs one page view two or three times; only the first run may wait.
+    for (let run = 0; run < 3; run++) await assert.rejects(fetchCollectionForPage(brand));
+    assert.equal(requests, perRead, `${brand}: later runs of the same view do not wait again`);
+    assert.deepEqual(limits, Array(perRead).fill(5_000));
+    now += 5_001;
+    await assert.rejects(fetchCollectionForPage(brand));
+    assert.equal(requests, perRead * 2, `${brand}: read again after a few seconds`);
+    now += 5_001;
+  }
+});
+
+test("page reads repeat other failures at once, share a good answer briefly and leave checkout reads alone", async t => {
+  const { fetchCollectionForPage } = await import("../app/shopify-catalog.ts");
+  let now = Date.now(), requests = 0;
+  t.mock.method(Date, "now", () => now);
+  const answer = response => { process.env.SHOPIFY_STORE_DOMAIN = "memo-fixture.myshopify.com"; globalThis.fetch = async () => { requests++; return response(); }; };
+  answer(() => Response.json({}, { status: 503 }));
+  await assert.rejects(fetchCollectionForPage("ab3d"), /shopify_http_503/);
+  answer(() => Response.json(collection(SHOPIFY_COLLECTIONS.ab3d, [ab3dVase])));
+  assert.equal((await fetchCollectionForPage("ab3d")).products.length, 1, "A quick failure is not remembered");
+  await fetchCollectionForPage("ab3d");
+  assert.equal(requests, 2, "The second run of a page view uses the same answer");
+  await fetchShopifyCollection(SHOPIFY_COLLECTIONS.ab3d);
+  assert.equal(requests, 3, "Checkout and API reads always ask Shopify");
+  now += 5_001;
+  answer(() => Response.json(collection(SHOPIFY_COLLECTIONS.ab3d, [])));
+  assert.deepEqual((await fetchCollectionForPage("ab3d")).products, [], "A changed collection shows after a few seconds");
+  assert.match(await readFile(new URL("../app/api/shopify/checkout/route.ts", import.meta.url), "utf8"), /fetchShopifyCollection\(SHOPIFY_COLLECTIONS\.ab3d\)/);
+});
+
 test("the product page lets customers pick every Shopify option and offers no Shopify link or checkout", async () => {
   storefront({ [SHOPIFY_COLLECTIONS.cappatex]: collection(SHOPIFY_COLLECTIONS.cappatex, [phoneCase, hoodie]) });
   const { products: [caseProduct, hoodieProduct] } = await fetchShopifyCollection(SHOPIFY_COLLECTIONS.cappatex);

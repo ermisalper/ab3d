@@ -271,8 +271,8 @@ function normalizeProduct(product: StorefrontProduct): ShopifyCatalogProduct | n
   };
 }
 
-export async function fetchShopifyCollection(handle: string, { requireCompleteResponse = false } = {}): Promise<ShopifyCollectionCatalog> {
-  const payload = await shopifyStorefrontRequest<StorefrontCollectionPayload>(COLLECTION_QUERY, { handle });
+export async function fetchShopifyCollection(handle: string, { requireCompleteResponse = false, timeoutMs }: { requireCompleteResponse?: boolean; timeoutMs?: number } = {}): Promise<ShopifyCollectionCatalog> {
+  const payload = await shopifyStorefrontRequest<StorefrontCollectionPayload>(COLLECTION_QUERY, { handle }, timeoutMs);
   if (payload.errors?.length) throw new Error("shopify_graphql_error");
   const collection = payload.data?.collection;
   if (!collection?.id || !collection.handle || !collection.title) throw new Error("shopify_collection_missing");
@@ -296,8 +296,8 @@ export async function fetchShopifyCollection(handle: string, { requireCompleteRe
 }
 
 /** Display only. A draft or a newly listed item must not take the place of a confirmed finished product. */
-export async function fetchCappatexFinishedCollection(): Promise<ShopifyCollectionCatalog> {
-  const options = { requireCompleteResponse: true };
+export async function fetchCappatexFinishedCollection({ timeoutMs }: { timeoutMs?: number } = {}): Promise<ShopifyCollectionCatalog> {
+  const options = { requireCompleteResponse: true, timeoutMs };
   const evidence = CAPPATEX_FINISHED_CATALOG_EVIDENCE;
   const confirmed = shopifyStorefrontConfig().domain === evidence.shopDomain ? new Set<string>(evidence.productIds) : null;
   const [finished, blanks] = await Promise.all([
@@ -311,4 +311,32 @@ export async function fetchCappatexFinishedCollection(): Promise<ShopifyCollecti
   const blankHandles = new Set(blanks?.products.map(product => product.handle));
   return { ...finished, products: finished.products.filter(product =>
     (!confirmed || confirmed.has(product.shopifyId)) && !blankIds.has(product.shopifyId) && !blankHandles.has(product.handle)) };
+}
+
+const DISPLAY_TIMEOUT_MS = 5_000, DISPLAY_MEMO_MS = 5_000;
+const displayReads = new Map<string, { until: number; catalog: ShopifyCollectionCatalog | null }>();
+
+/**
+ * Collection for a server-rendered page, never for checkout or prices that are charged (those read afresh).
+ * One page view runs the page two or three times on the server, so without this a storefront that does not answer
+ * held an empty page for 30 to 45 seconds. A short limit applies, and an answer or a timeout counts for the next
+ * few seconds. Any other failure is thrown at once and read again next time.
+ */
+export async function fetchCollectionForPage(brand: "ab3d" | "cappatex"): Promise<ShopifyCollectionCatalog> {
+  const key = `${shopifyStorefrontConfig().domain}:${brand}`, known = displayReads.get(key);
+  if (known && known.until > Date.now()) {
+    if (!known.catalog) throw new Error("shopify_timeout");
+    return known.catalog;
+  }
+  const remember = (catalog: ShopifyCollectionCatalog | null) => displayReads.set(key, { until: Date.now() + DISPLAY_MEMO_MS, catalog });
+  try {
+    const options = { timeoutMs: DISPLAY_TIMEOUT_MS };
+    const catalog = await (brand === "ab3d" ? fetchShopifyCollection(SHOPIFY_COLLECTIONS.ab3d, options) : fetchCappatexFinishedCollection(options));
+    remember(catalog);
+    return catalog;
+  } catch (error) {
+    displayReads.delete(key);
+    if ((error as { name?: unknown } | null)?.name === "TimeoutError") remember(null);
+    throw error;
+  }
 }

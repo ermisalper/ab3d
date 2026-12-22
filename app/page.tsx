@@ -1,7 +1,7 @@
 import ShopExperience from "./shop-experience";
 import StructuredData from "./structured-data";
 import { getChatGPTUser } from "./chatgpt-auth";
-import { fetchShopifyCollection, SHOPIFY_COLLECTIONS } from "./shopify-catalog";
+import { fetchCollectionForPage } from "./shopify-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function Home({ searchParams }: { searchParams?: Promise<Re
   const productHandle = typeof requested === "string" && /^[a-z0-9][a-z0-9-]{0,254}$/.test(requested) ? requested : null;
   const [user, catalog] = await Promise.all([
     getChatGPTUser(),
-    fetchShopifyCollection(SHOPIFY_COLLECTIONS.ab3d).catch((error) => {
+    fetchCollectionForPage("ab3d").catch((error) => {
       console.error("AB3D Shopify catalog unavailable", { type: error instanceof Error ? error.message : "unknown" });
       return null;
     }),

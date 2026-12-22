@@ -46,6 +46,7 @@ export default function ShopExperience({ user, products: delivered, initialProdu
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  const heroHeading = useRef<HTMLHeadingElement>(null);
   const [cartRestored, setCartRestored] = useState(false);
   const checkoutAttempts = useRef<ReturnType<typeof createCheckoutAttempts> | null>(null);
   const [openAttemptSince, setOpenAttemptSince] = useState<number | null>(null);
@@ -253,7 +254,8 @@ export default function ShopExperience({ user, products: delivered, initialProdu
     const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown; state?: unknown } | null = await response.json().catch(() => null);
     if (!response.ok) {
       // Validation errors happen before any reservation; pending, server errors and unreadable answers may follow one.
-      if (!data || data.state === CHECKOUT_PENDING_STATE || response.status >= 500) keepVisible();
+      // A closed shop ("checkout_disabled") answers before anything is reserved, so there is no open attempt to show.
+      if (!data || data.state === CHECKOUT_PENDING_STATE || (response.status >= 500 && data.code !== "checkout_disabled")) keepVisible();
       // Codes and messages come from the checkout route (handoff D.2); the UI only adds the matching next step.
       fail(data ? ab3dCheckoutProblem(data.code, data.error, data.state) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
       return;
@@ -298,9 +300,10 @@ export default function ShopExperience({ user, products: delivered, initialProdu
       {missingLink && <div className="ab-link-notice" role="status">
         <p>{catalogUnavailable ? "Dieser Produktlink lässt sich gerade nicht öffnen, weil die Kollektion nicht erreichbar ist. Bitte versuche es in einigen Minuten erneut."
           : "Dieses Produkt ist gerade nicht in der Kollektion verfügbar. Die übrigen Objekte findest du in der Kollektion."}</p>
-        <button type="button" onClick={() => setMissingLink(false)}>Hinweis schliessen</button>
+        {/* The button disappears with the notice: keep keyboard and screen-reader users at the top of the page. */}
+        <button type="button" onClick={() => { heroHeading.current?.focus({ preventScroll: true }); setMissingLink(false); }}>Hinweis schliessen</button>
       </div>}
-      <ShopHero productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
+      <ShopHero headingRef={heroHeading} productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
       <TrustBar />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} unavailable={catalogUnavailable} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
       <StudioTeaser />

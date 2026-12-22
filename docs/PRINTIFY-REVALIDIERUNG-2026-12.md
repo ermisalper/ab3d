@@ -81,15 +81,20 @@ SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
   Fotokalibrierung, Pflichtetiketten und autorisierte Raten bleiben bis
   zur jeweiligen Abnahme gesperrt.
 
-### Kontrolle der Gültigkeitsdaten am 22.12.2026
+### Lesende Kontrolle am 22.12.2026, 17:42 UTC
 
-Im lokalen Release-Kandidaten sind die Vorschau-Nachweise für Poster,
-Gildan-Langarmshirt und Bella+Canvas-Tanktop abgelaufen. Der letzte der vier
-erneuerten Nachweise betrifft das Gildan-64000-Pilotshirt und endet um
-20:43:51 Uhr Schweizer Zeit. Die bisher eingetragenen Gültigkeitsdaten
-bleiben massgeblich. 35 Offline-Prüfungen zu Katalog, Ablauf und Versand
-bestanden. Für den vollständigen lesenden Printify-Audit fehlt die separate
-lokale Katalogberechtigung `PRINTIFY_CATALOG_API_TOKEN`.
+- **Shopify:** Alle 75 im Register geführten Varianten stimmen mit ID, SKU, Farbe und
+  Grösse überein. Sieben Blanko-Produkte stehen auf Entwurf, vier davon in der
+  Blankokollektion mit null Kanälen. Der Pilot hat weiterhin CHF 0.00 und Bestand 0.
+  Tarif «Pause and Build», keine Bestellungen, LI im Entwurf ohne Tarif.
+  [Bereinigter Beleg](evidence/cappatex-shopify-admin-2026-12-22.json)
+- **Printify:** Für den vollständigen neuen Audit fehlt die separate lokale
+  Katalogberechtigung `PRINTIFY_CATALOG_API_TOKEN`.
+- **Fristen:** Poster, Gildan 2400 und Tanktop sind am 21.12. abgelaufen, der Pilot
+  endet am 22.12. um 19:43:51 UTC (20:43:51 Uhr Schweizer Zeit).
+  35 Offline-Prüfungen zu Ablauf, Katalog und Versand bestanden.
+- Die Übersicht je Seite steht in der
+  [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
 
 ### Blankokollektion, Varianten und Versand am 11.12.2026
 

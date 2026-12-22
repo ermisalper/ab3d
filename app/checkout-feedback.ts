@@ -18,6 +18,8 @@ export const CHECKOUT_PENDING_STATE = "checkout_pending";
 const KEEP = "Deine Auswahl bleibt erhalten.";
 
 const AB3D: Record<string, { action: CheckoutAction; message?: string }> = {
+  // The operator has not opened sales yet: trying again cannot help, a question can.
+  checkout_disabled: { action: "contact", message: `Bestellungen sind noch nicht freigeschaltet. Es wurde nichts bestellt oder bezahlt. ${KEEP}` },
   terms_required: { action: "terms", message: "Bitte bestätige zuerst die AGB und die Datenschutzerklärung." },
   // The server names the exact product, size and colour – keep its sentence and add the way out.
   variant_unavailable: { action: "cart" },
