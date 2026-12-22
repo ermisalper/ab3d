@@ -5,9 +5,10 @@ gesonderte Freigabe. Sie aktivieren durch diese Dokumentation keinen Verkauf.
 
 Für die gemeinsame Abnahme zuerst Browser-/Kontozugang klären, danach die
 Produkt-, Preis-, Versand-, Rechts- und Zahlungsnachweise prüfen. Bereitstellung
-und Migration setzen eine bestätigte vollständige Sicherung und einen nutzbaren
-Restoreweg voraus. Die private Bereitstellung ist bereits autorisiert; ein kostenpflichtiger Ende-zu-Ende-Test
-folgt erst mit den dafür notwendigen eigenen Freigaben. Individuelle
+und Migration setzen eine bestätigte vollständige Sicherung, einen nutzbaren
+Restoreweg und die jeweilige Freigabe des Betreibers voraus. Der Prüfauftrag
+vom 22.12.2026 umfasst lokale Arbeit und Leseprüfungen. Ein kostenpflichtiger
+Ende-zu-Ende-Test benötigt eine eigene Freigabe. Individuelle
 AB3D-Fertigungsanfragen zusätzlich separat nach Punkt 3 und 4 abnehmen.
 
 Stand02.12.2026: `berkermis-cmd` besitzt bestätigten GitHub-Schreibzugriff.
@@ -181,7 +182,7 @@ keine Anweisung, diesen alten Stand bereitzustellen.
 
 - **Fehlt:** Vollständige Hosting-Datenbanksicherung samt nutzbarem Wiederherstellungsweg, anschliessend unterstützte Produktionsanwendung der vorbereiteten Migrationen `0014_third_expediter.sql`, `0015_brief_onslaught.sql` und `0016_powerful_tenebrous.sql` sowie ein neuer geprüfter privater Bereitstellungskandidat aus dem aktuellen Entwicklungsbranch. Gespeicherte Version68 (`0cd2edd`) ist historisch und enthält die späteren CI-/Katalogkorrekturen nicht; nicht als neuesten Quellstand bereitstellen.
 - **Wo:** Bestehende D1-/Sites-Verwaltung, nach Prüfung des Branches `codex/cappatex-production`.
-- **Benötigt:** Sicherungskennung/-datei, Zeitpunkt und unterstützten Rückspielweg des Hostings bereitstellen. Die private Bereitstellung ist bereits autorisiert; eine erneute allgemeine Freigabe fehlt nicht. Der native Tabellenleser kürzt selbst bei einer einzelnen Gestaltungszeile ein langes Datenfeld und ist kein vollständiger Export. Vorher vorhandene Tabellen und Migrationsstand erneut prüfen; keine SQL-Datei blind erneut ausführen. Atomare, unterstützte Ausführung der Guthabenspaltenkopie in 0016 klären. Die gemeinsame KI-Anfragegrenze vor Bereitstellung prüfen: Standard 12/Konto/10 Minuten, 30/Konto/UTC-Tag und 100/gesamt/UTC-Tag; optionale Serverwerte dürfen nur ganzzahlig 0–100000 sein, 0 sperrt. Diese Werte begrenzen Anfragen, kein CHF-Budget. Keine neuen Schlüssel erforderlich.
+- **Benötigt:** Sicherungskennung/-datei, Zeitpunkt und unterstützten Rückspielweg des Hostings bereitstellen. Die private Bereitstellung für den geprüften Kandidaten separat freigeben. Der native Tabellenleser kürzt selbst bei einer einzelnen Gestaltungszeile ein langes Datenfeld und ist kein vollständiger Export. Vorher vorhandene Tabellen und Migrationsstand erneut prüfen; keine SQL-Datei blind erneut ausführen. Atomare, unterstützte Ausführung der Guthabenspaltenkopie in 0016 klären. Die gemeinsame KI-Anfragegrenze vor Bereitstellung prüfen: Standard 12/Konto/10 Minuten, 30/Konto/UTC-Tag und 100/gesamt/UTC-Tag; optionale Serverwerte dürfen nur ganzzahlig 0–100000 sein, 0 sperrt. Diese Werte begrenzen Anfragen, kein CHF-Budget. Keine neuen Schlüssel erforderlich.
 - **Erfolgreich:** Zwei neue interne Angebotstabellen und Versionsindex, zwei optionale Anfrage-ID-/Hashspalten mit Eindeutigkeitsindex sowie `ai_usage_admissions` mit beiden Zeitindizes vorhanden; alte Anfragen, Kontoguthaben und Zuordnungen unverändert. Neue Konten starten auch beim Datenbankdefault mit 0 Tokens. Betreiber können Entwürfe speichern und Kunden erhalten keinen Zugriff. Eine wiederholte Studio-Anfrage mit derselben ID erzeugt genau einen Datensatz. Eine erlaubte simulierte Grenzprüfung bestätigt den zentralen KI-Stopp ohne kostenpflichtigen Anbieteraufruf. Neue Site-Version und zugehöriger Git-Commit sind dokumentiert. Bis dahin sind die neuen Funktionen nur lokal implementiert.
 
 #### Text für den Support

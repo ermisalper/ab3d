@@ -964,3 +964,50 @@ für bekannte lokale Secretwerte.
   Schreibanfragen des Browsers waren synthetisch abgefangen. Der
   Galerieabruf `/api/creations` blieb ausserhalb der abgebildeten Antworten.
   Screenreader, echte Domains und gehosteter Restore bleiben offen.
+
+### Ergänzende Freigabeprüfung auf demselben Anwendungscode
+
+- Chrome bei 320, 390 und 1440 px: zusätzlich 123 AB3D-, 68 Marken-,
+  129 Katalogvertrags-, 54 Katalogzustands- und 111 Platzierungsprüfungen
+  bestanden. Zusammen mit den vorigen Läufen sind das 791 Einzelprüfungen.
+  Die Platzierungsprüfung verglich die Vorschau mit Druckdateien aus Testdaten.
+  API-Antworten und Konten waren synthetisch. Keine externe Browseranfrage
+  ausgeführt. Der reale NVDA-Durchgang bleibt offen.
+- 203 gezielte, netzwerkgesperrte Prüfungen bestanden. Darunter isolierte
+  Rückspielung, R2-Metadaten, Migrationen, Angebotsentwürfe, Checkout-Sperren,
+  Variante und Versand, doppelte Zahlungsereignisse und Fulfillment.
+  Ein wiederholtes Zahlungsereignis kann keinen zweiten Printify-Entwurf und
+  keine zweite Tokengutschrift erzeugen. Physische und digitale Bestellungen
+  bleiben getrennt. AB3D-Angebotsannahme, Zahlung, Dateifreigabe, QS und Versand
+  sind weiterhin offen (X-06).
+- Die gespeicherte [Shopify-Leseprüfung vom 22.12. um 17:42 UTC](evidence/cappatex-shopify-admin-2026-12-22.json)
+  wurde Zeile für Zeile mit dem aktuellen Register abgeglichen: 75 von 75 IDs,
+  SKUs und Optionen stimmen. Sieben Produkte sind Entwürfe. Vier stehen in
+  der Blankokollektion ohne veröffentlichten Kanal. Der Pilot hat CHF 0.00
+  und Bestand 0. Der CH-Tarif im allgemeinen Profil beträgt CHF 9.00 und
+  ab CHF 80.00 CHF 0.00. LI ist ein Entwurfsmarkt ohne Tarif. Diese
+  Momentaufnahme belegt weder einen aktiven Checkout noch einen für die
+  Pilotvariante freigegebenen Versand. Die Webhook-Zahl 0 betrifft die lesende
+  App. Keine neue Admin-Abfrage.
+- Mit vorgestellter Uhr hat die tatsächliche Katalogroute beim Ablauf
+  des letzten Profils am 22.12. um 19:43:51.146 UTC für Gäste und Betreiber
+  null wählbare Blankos und geschlossenen Checkout geliefert. Die
+  Betreiberantwort markiert sechs Profile als abgelaufen. Verkauf und Versand
+  haben weiterhin leere Freigaberegister. Für Printify fehlen der separate
+  Lesezugang und ein neuer Beleg für Bestand, Druckflächen, Fotos, Etiketten,
+  Versand und Importtrennung.
+- Die [offizielle Sites-Hilfe](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites#review-versions-and-saved-data)
+  bestätigt den begrenzten Umfang der Versionsrückspielung und das Fehlen eines
+  integrierten gemeinsamen D1-/R2-Backups mit Rückspielung in eine Test-Site.
+  Der erlaubte Zugriff für den ersten vollständigen Export der bestehenden
+  Site und ein gehosteter Probe-Restore sind weiterhin unbelegt.
+- Beide Impressumsansichten verwenden den bestätigten Geschäftskontakt. Name
+  oder Rechtsform des Betreibers und vollständige freigegebene Adresse fehlen.
+  Steuer- und Rückgaberegeln, echte Hosts und signierte Zustellung an beide
+  `orders/paid`-Ziele bleiben offen.
+
+**Freigabeentscheid:** Lokaler Prüfstand angenommen. Push, Merge nach `main`,
+Produktionsmigration, Bereitstellung und Verkauf bleiben gesperrt. Nächster
+Betreiberschritt ist die Antwort zur lesenden D1-/R2-Sicherung vor einem
+Update. Separat folgen Printify-Lesezugang und Entscheidungen für den
+Startumfang laut [Betreiberschritten](NEXT-MANUAL-STEPS.md).

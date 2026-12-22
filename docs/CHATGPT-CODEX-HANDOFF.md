@@ -106,6 +106,14 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 - Die [Pilotliste](PILOT-FREIGABELISTE-2026-12-22.md) bleibt ein Vorschlag
   zur Betreiberentscheidung. Für einen Start fehlen vollständige Sites-Sicherung
   mit geprüftem Restore, aktuelle Printify-Nachweise und ausdrückliche Freigaben.
+- Ergänzende Endabnahme: alle sieben Browserläufe auf dem integrierten
+  Anwendungscode bestanden (791 Prüfungen). Im gespeicherten Admin-Beleg
+  stimmen alle 75 registrierten Varianten. Die tatsächliche Katalogroute
+  liefert nach simuliertem Fristablauf null wählbare Blankos und gesperrten
+  Checkout. 203 gezielte Offline-Prüfungen bestanden. Die
+  [Betreiberschritte](NEXT-MANUAL-STEPS.md) halten die Freigaben für den
+  aktuellen Kandidaten getrennt. Freigabeentscheid und Nachweisgrenzen im
+  [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md#ergänzende-freigabeprüfung-auf-demselben-anwendungscode).
 
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 
