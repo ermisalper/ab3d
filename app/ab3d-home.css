@@ -357,6 +357,10 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .printability-report > div > span { background: #1f7a4d; }
 .brand-ab3d .printability-report dl { background: #e2dfd9; }
 .brand-ab3d .printability-report dl > div { background: #faf9f7; }
+/* Notes around the finished model: readable contrast (WCAG 1.4.3) and no 9 px labels. */
+.brand-ab3d .advanced-settings > summary span, .brand-ab3d .generation-mode-picker button small, .brand-ab3d .credit-note, .brand-ab3d .size-config small,
+.brand-ab3d .price-total small, .brand-ab3d .quality-upgrade span, .brand-ab3d .printability-report dt, .brand-ab3d .printability-report p small { color: var(--muted); }
+.brand-ab3d .printability-report dt { font-size: 12px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 .brand-ab3d .printability-report > p { grid-column: 1 / -1; font-size: 13px; line-height: 1.55; color: #5b6068; }
 @media (max-width: 640px) {
   /* Viewer controls as one compact row instead of three full-width bars covering the model. */

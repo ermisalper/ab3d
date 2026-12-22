@@ -47,8 +47,13 @@ test("a product link opens the product, or says why it cannot", async () => {
   const missing = await mount(ShopExperience, { user: null, products: [synthetic], initialProductHandle: "gibt-es-nicht" });
   try {
     assert.match(missing.container.querySelector(".ab-link-notice").textContent, /nicht in der Kollektion verfügbar/);
+    // The button leaves with the notice: focus moves to the page heading instead of being lost (component harness: focus is recorded).
+    const heading = missing.container.querySelector(".ab-hero h1"), focused = [];
+    heading.focus = options => focused.push(options);
+    assert.equal(heading.getAttribute("tabindex"), "-1", "The heading takes focus only from the page, not with Tab");
     await missing.click(missing.button("Hinweis schliessen"));
     assert.equal(missing.container.querySelector(".ab-link-notice"), null);
+    assert.deepEqual(focused, [{ preventScroll: true }]);
   } finally { await missing.close(); }
 
   const outage = await mount(ShopExperience, { user: null, products: null, initialProductHandle: synthetic.handle });

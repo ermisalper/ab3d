@@ -46,6 +46,7 @@ export default function ShopExperience({ user, products: delivered, initialProdu
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  const heroHeading = useRef<HTMLHeadingElement>(null);
   const [cartRestored, setCartRestored] = useState(false);
   const checkoutAttempts = useRef<ReturnType<typeof createCheckoutAttempts> | null>(null);
   const [openAttemptSince, setOpenAttemptSince] = useState<number | null>(null);
@@ -298,9 +299,10 @@ export default function ShopExperience({ user, products: delivered, initialProdu
       {missingLink && <div className="ab-link-notice" role="status">
         <p>{catalogUnavailable ? "Dieser Produktlink lässt sich gerade nicht öffnen, weil die Kollektion nicht erreichbar ist. Bitte versuche es in einigen Minuten erneut."
           : "Dieses Produkt ist gerade nicht in der Kollektion verfügbar. Die übrigen Objekte findest du in der Kollektion."}</p>
-        <button type="button" onClick={() => setMissingLink(false)}>Hinweis schliessen</button>
+        {/* The button disappears with the notice: keep keyboard and screen-reader users at the top of the page. */}
+        <button type="button" onClick={() => { heroHeading.current?.focus({ preventScroll: true }); setMissingLink(false); }}>Hinweis schliessen</button>
       </div>}
-      <ShopHero productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
+      <ShopHero headingRef={heroHeading} productCount={products.length} live3d={hero3dLive} onActivate3d={activateHero3d} />
       <TrustBar />
       <ProductCollection categories={categories} filter={filter} products={shownProducts} unavailable={catalogUnavailable} selectionFor={selectionFor} onFilter={setFilter} onSelect={updateSelection} onQuickView={setQuickProduct} onAdd={addToCart} />
       <StudioTeaser />

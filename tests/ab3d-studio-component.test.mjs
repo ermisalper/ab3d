@@ -112,6 +112,10 @@ test("actual AB3D studio announces the saved inquiry from a status region that e
   const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true }, mock);
   try {
     await prepareInquiry(ui);
+    // The size slider has a visible name and says its value in centimetres.
+    const slider = ui.container.querySelector('.size-config input[type="range"]');
+    assert.match(ui.container.querySelector(`label[for="${slider.id}"]`).textContent, /^Zielhöhe 20 cm$/);
+    assert.equal(slider.getAttribute("aria-valuetext"), "20 Zentimeter");
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
     const region = ui.container.querySelector('.file-access-note [role="status"]');
     assert.ok(region, "the status region is in the page before the inquiry is sent");

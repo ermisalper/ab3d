@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import Link from "next/link";
 import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
@@ -9,12 +10,12 @@ import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 export const HERO_POSTER_QUERY = "(max-width: 760px)";
 const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export function ShopHero({ productCount, live3d = true, onActivate3d }: { productCount: number; live3d?: boolean; onActivate3d?: () => void }) {
+export function ShopHero({ headingRef, productCount, live3d = true, onActivate3d }: { headingRef?: Ref<HTMLHeadingElement>; productCount: number; live3d?: boolean; onActivate3d?: () => void }) {
   return (
     <section className="ab-hero" id="top">
       <div className="ab-hero-copy">
         <p className="ab-kicker"><span>AB3D Swiss</span>3D-Studio &amp; Shop</p>
-        <h1>Deine Idee.<br /><em>Präzise</em> gefertigt.</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Deine Idee.<br /><em>Präzise</em> gefertigt.</h1>
         <p className="ab-lead">Wähle ein Objekt aus dem Shop oder gestalte dein eigenes mit KI. Jedes Modell wird technisch geprüft und erst auf Bestellung in der Schweiz gefertigt.</p>
         <div className="ab-actions"><Link className="button primary" href="/studio">Objekt gestalten</Link><a className="button ghost" href="#kollektion">Shop entdecken</a></div>
         <dl className="ab-specs">

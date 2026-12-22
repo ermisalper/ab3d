@@ -1028,8 +1028,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
           {modelUrls.glb && (
             <div className="production-config">
               <div className="size-config">
-                <label>Zielhöhe <b>{heightCm} cm</b></label>
-                <input type="range" min={selectedTemplate.minHeight} max={selectedTemplate.maxHeight} step="1" value={heightCm} onChange={(event) => { if (inquiryPendingRef.current) return; setHeightCm(Number(event.target.value)); setScaledHeight(null); setPrintFilesReady(false); setPrintability(null); setProductionOrderId(""); setOrderMessage(""); }} disabled={busy || orderBusy} />
+                <label htmlFor="studio-target-height">Zielhöhe <b>{heightCm} cm</b></label>
+                <input id="studio-target-height" aria-valuetext={`${heightCm} Zentimeter`} type="range" min={selectedTemplate.minHeight} max={selectedTemplate.maxHeight} step="1" value={heightCm} onChange={(event) => { if (inquiryPendingRef.current) return; setHeightCm(Number(event.target.value)); setScaledHeight(null); setPrintFilesReady(false); setPrintability(null); setProductionOrderId(""); setOrderMessage(""); }} disabled={busy || orderBusy} />
                 <small>{printFilesReady && scaledHeight === heightCm ? "✓ GLB, STL und 3MF sind exakt skaliert und geprüft." : `Empfohlener Bereich für ${selectedTemplate.name}: ${selectedTemplate.minHeight}–${selectedTemplate.maxHeight} cm.`}</small>
                 <button onClick={preparePrintFiles} disabled={busy || (printFilesReady && scaledHeight === heightCm)}>{busy && printPipeline ? "Druckpaket wird vorbereitet …" : `Druckpaket für ${heightCm} cm vorbereiten`}{unlimited ? " · Launch-Pass" : " · 2–3 Token"}</button>
               </div>
