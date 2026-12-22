@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CappatexStudio from "./cappatex-studio";
 import StructuredData from "../structured-data";
 import { getChatGPTUser } from "../chatgpt-auth";
-import { fetchCappatexFinishedCollection } from "../shopify-catalog";
+import { fetchCollectionForPage } from "../shopify-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function CappatexPage() {
   const [user, catalog] = await Promise.all([
-    getChatGPTUser(), fetchCappatexFinishedCollection().catch(() => null),
+    getChatGPTUser(), fetchCollectionForPage("cappatex").catch(() => null),
   ]);
   return <><StructuredData brand="cappatex" /><CappatexStudio userName={user?.fullName || null} finishedProducts={catalog ? catalog.products : null} /></>;
 }

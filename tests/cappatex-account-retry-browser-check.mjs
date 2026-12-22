@@ -26,7 +26,10 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
-const OUT = new URL(`../outputs/produktstart-${process.env.RUN_DATE || "2026-12-14"}/kontowechsel/`, import.meta.url);
+// Optional: repeat single cases (ONLY_VIEWPORT=desktop ONLY_SCENARIO=unbestaetigt REPEAT=10); RUN_TAG keeps parallel reports apart.
+const only = name => (process.env[name] || "").split(",").map(item => item.trim()).filter(Boolean);
+const [ONLY_VIEWPORT, ONLY_SCENARIO] = [only("ONLY_VIEWPORT"), only("ONLY_SCENARIO")], REPEAT = Math.max(1, Number(process.env.REPEAT) || 1);
+const OUT = new URL(`../outputs/produktstart-${process.env.RUN_DATE || "2026-12-14"}/kontowechsel${process.env.RUN_TAG ? `-${process.env.RUN_TAG}` : ""}/`, import.meta.url);
 mkdirSync(OUT, { recursive: true });
 
 const DESIGN = "CPX-QUERFORMAT01";
@@ -78,8 +81,8 @@ const record = entry => { results.push(entry); console.log(`${entry.ok ? "OK  " 
 
 const browser = await chromium.launch();
 try {
-  for (const viewport of VIEWPORTS) {
-    for (const scenario of SCENARIOS) {
+  for (const viewport of VIEWPORTS.filter(item => !ONLY_VIEWPORT.length || ONLY_VIEWPORT.includes(item.name))) {
+    for (const scenario of SCENARIOS.filter(item => !ONLY_SCENARIO.length || ONLY_SCENARIO.includes(item.name)).flatMap(item => Array(REPEAT).fill(item))) {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 2 });
       const page = await context.newPage(), errors = [], writes = [], failedLoads = [], expectedLoads = new Set(), ownedReads = [];
       // account: who /api/account confirms ("error" = 500); session: whose cookie the motif routes see.
@@ -330,6 +333,7 @@ try {
   }
 } finally { await browser.close(); }
 
+if (!results.length) throw new Error("no case matches ONLY_VIEWPORT/ONLY_SCENARIO");
 const failed = results.filter(entry => !entry.ok);
 const table = ["| Viewport | Fall | Prüfung | Ergebnis |", "|---|---|---|---|", ...results.map(entry => `| ${entry.viewport} | ${entry.scenario} | ${entry.check} | ${entry.ok ? "OK" : "FEHLER"}: ${entry.detail.replace(/\|/g, "/")} |`)];
 writeFileSync(new URL("kontowechsel-report.json", OUT), JSON.stringify({ date: new Date().toISOString(), base: BASE, checks: results.length, failed: failed.length,

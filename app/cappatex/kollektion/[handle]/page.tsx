@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../site-header";
 import { getChatGPTUser } from "../../../chatgpt-auth";
-import { fetchCappatexFinishedCollection, type ShopifyCatalogProduct } from "../../../shopify-catalog";
+import { fetchCollectionForPage, type ShopifyCatalogProduct } from "../../../shopify-catalog";
 import FinishedProductDetail from "./finished-product-detail";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ const HANDLE = /^[a-z0-9][a-z0-9-]{0,254}$/;
 /** Fertiger CAPPATEX-Artikel aus der Shopify-Sammlung `cappatex`, ohne Blanko-Produkte. Einmal je Anfrage geladen. */
 const finishedProduct = cache(async (handle: string): Promise<ShopifyCatalogProduct | null | "unavailable"> => {
   if (!HANDLE.test(handle)) return null;
-  const catalog = await fetchCappatexFinishedCollection().catch(() => null);
+  const catalog = await fetchCollectionForPage("cappatex").catch(() => null);
   if (!catalog) return "unavailable";
   return catalog.products.find(product => product.handle === handle) || null;
 });
