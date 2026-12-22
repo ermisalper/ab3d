@@ -99,7 +99,8 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
   `22777af` konfliktfrei in `7f4d815` übernommen. Claude hat den separaten
   Marken- und Mobilcheck danach auf `98d26a1` abgeschlossen. Er meldete
   1’308 Offline-Tests und 644 Browserprüfungen auf seinem Cloud-Stand.
-  Die lokale Übernahme des Marken-Commits steht bis zum Bundle-Abgleich aus.
+  Codex hat den Marken-Commit nach Bundle- und SHA-256-Prüfung
+  konfliktfrei in den lokalen Release-Kandidaten `3bf29d4` übernommen.
 - Backend im lokalen `codex/summary-release-2026-12-25`: Versandprüfung für
   `orderable` (`a2bba00`), belastbare Status- und Entwurfsbestätigung für AB3D
   (`3471e90`, `d76d135`), präziser Sicherungsvergleich (`7c3c45d`). Der
@@ -112,6 +113,10 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 - Claude hat im Projektchat den Folgeauftrag für axe, die Screenreader-Anleitung,
   den Checkout-Rücksprung beider Marken und die Begleitung des Betreibers
   beim ausstehenden Sicherungsnachweis erhalten.
+- Auf `3bf29d4` bestanden Typprüfung, ESLint, Build und 1’332 Offline-Tests.
+  Die zusätzliche lokale Markenprüfung bestand mit 68 Chrome-Prüfungen
+  bei 320, 360, 390 und 1440 Pixeln mit synthetischen Daten. Prüfungen auf
+  den tatsächlichen Domains und mit einem Screenreader stehen aus.
 - Shopify, Printify und Sites wurden lesend geprüft. Näheres im
   [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md#nachtrag-14122026--koordinierte-abschlussprüfung)
   und in den [Anbieterbelegen](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-14122026).

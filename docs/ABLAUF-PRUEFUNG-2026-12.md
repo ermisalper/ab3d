@@ -916,7 +916,7 @@ für bekannte lokale Secretwerte.
   Auf dem gemeinsamen Stand bestanden mit Node 24 und pnpm 11.9.0 Typprüfung,
   ESLint, Produktionsbuild und 1’326 von 1’326 netzgesperrten Tests.
 
-### Fortsetzung der lokalen Release-Prüfung
+## Nachtrag 22.12.2026 · Lokale Release-Prüfung
 
 - Der erste Chrome-Durchlauf zum Kontowechsel auf `7f4d815` hatte einen
   Navigations-Timeout im Desktop-Szenario «unbestätigt». Der vollständige
@@ -928,3 +928,15 @@ für bekannte lokale Secretwerte.
   seinen Cloud-Stand. Im Chat «main cloud ab3d» erhielt er den Folgeauftrag
   für axe, Screenreader-Anleitung, Checkout-Rücksprung und das geführte
   Betreiberverfahren für die Sites-Sicherung.
+- Codex hat `ab3d-claude-schritt3-c24dd14-98d26a1.bundle` gegen die
+  gemeldete SHA-256 `969a69494b09c2213e0f1182424cfb039fb17dccbb964f013e8690137584d055`
+  geprüft. Es enthält den einzelnen Commit `98d26a1` auf `c24dd14`.
+  Der konfliktfreie lokale Merge ist `3bf29d4`.
+- Auf `3bf29d4` bestanden mit Node 24 und pnpm 11.9.0 Typprüfung, ESLint,
+  Produktionsbuild und 1’332 von 1’332 Offline-Tests. Im lokalen Chrome
+  bestanden 68 von 68 Markenprüfungen bei 320, 360, 390 und 1440 Pixeln.
+  Geprüft sind unter anderem Tastaturfokus im Menü, Hinweise auf neue Tabs,
+  die Produktvorschau und die vorbereitete Statuszeile der AB3D-Anfrage.
+  Der Galerieabruf `/api/creations` fiel im Browser-Stub auf HTTP 404;
+  er ist nicht Bestandteil dieser Markenabnahme. Echte Domains und ein
+  echter Screenreader waren nicht Bestandteil der Prüfung.
