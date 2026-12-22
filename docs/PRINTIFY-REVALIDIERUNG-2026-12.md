@@ -81,6 +81,16 @@ SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
   Fotokalibrierung, Pflichtetiketten und autorisierte Raten bleiben bis
   zur jeweiligen Abnahme gesperrt.
 
+### Kontrolle der Gültigkeitsdaten am 22.12.2026
+
+Im lokalen Release-Kandidaten sind die Vorschau-Nachweise für Poster,
+Gildan-Langarmshirt und Bella+Canvas-Tanktop abgelaufen. Der letzte der vier
+erneuerten Nachweise betrifft das Gildan-64000-Pilotshirt und endet um
+20:43:51 Uhr Schweizer Zeit. Die bisher eingetragenen Gültigkeitsdaten
+bleiben massgeblich. 35 Offline-Prüfungen zu Katalog, Ablauf und Versand
+bestanden. Für den vollständigen lesenden Printify-Audit fehlt die separate
+lokale Katalogberechtigung `PRINTIFY_CATALOG_API_TOKEN`.
+
 ### Blankokollektion, Varianten und Versand am 11.12.2026
 
 **Shopify-Kollektion.** Der Admin zeigt `CAPPATEX Selbst gestalten` unter

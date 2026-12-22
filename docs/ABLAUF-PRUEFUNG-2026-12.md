@@ -908,6 +908,23 @@ für bekannte lokale Secretwerte.
   kein `SHOPIFY_WEBHOOK_SECRET`. Die Sites-Schalter für CAPPATEX-Checkout,
   Fulfillment und automatische Produktion stehen auf `false`. Printify steht
   auf manueller Freigabe. Beim Anbieter wurde keine Zustellung ausgelöst.
-- **Claude:** Im Chat «main cloud ab3d» wurden der Entwurfszustand während
-  des Kontowechsels, die UI zum Katalogvertrag und der Marken-/Mobilcheck
-  beauftragt. Übernahme nach Eingang und Prüfung des privaten Bundles.
+- **Claude und Codex:** Im Chat «main cloud ab3d» wurden der Entwurfszustand
+  während des Kontowechsels, die UI zum Katalogvertrag und der Marken-/Mobilcheck
+  beauftragt. Die ersten beiden Commits (`2a936de`, `c24dd14`) wurden nach
+  SHA-256-Prüfung des privaten Bundles in `7f4d815` integriert. SHA-256
+  `895e133a37d62faf3b8c1fdaabfcf42c0f8c7ff94e8839c1c427ff1c82ac0756`.
+  Auf dem gemeinsamen Stand bestanden mit Node 24 und pnpm 11.9.0 Typprüfung,
+  ESLint, Produktionsbuild und 1’326 von 1’326 netzgesperrten Tests.
+
+### Fortsetzung der lokalen Release-Prüfung
+
+- Der erste Chrome-Durchlauf zum Kontowechsel auf `7f4d815` hatte einen
+  Navigations-Timeout im Desktop-Szenario «unbestätigt». Der vollständige
+  Wiederholungslauf bestand mit 159 von 159 Prüfungen. Katalogvertrag und
+  Katalogzustände bestanden mit 129 und 54 Prüfungen. Getestet wurde bei
+  320, 390 und 1440 Pixeln mit synthetischen Anbieterantworten.
+- Claude meldete die Markenprüfung bis `98d26a1` als abgeschlossen. Seine
+  gemeldeten 1’308 Offline-Tests und 644 Browserprüfungen beziehen sich auf
+  seinen Cloud-Stand. Im Chat «main cloud ab3d» erhielt er den Folgeauftrag
+  für axe, Screenreader-Anleitung, Checkout-Rücksprung und das geführte
+  Betreiberverfahren für die Sites-Sicherung.

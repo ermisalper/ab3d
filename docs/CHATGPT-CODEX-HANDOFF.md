@@ -94,13 +94,24 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 - Codex hat im Claude-Chat «main cloud ab3d» den zusätzlichen Schutz des
   Entwurfszustands während der Kontoprüfung, den Katalogvertrag und die
   Marken-/Mobilprüfung beauftragt. Claude meldet den lokalen Kontowechsel-Commit
-  `2a936de` und die bestandene Browserprüfung des eigenen Standes. Die
-  unabhängige Übernahme des neuen Bundles ist separat zu belegen.
+  `2a936de` und den Katalog-Commit `c24dd14`. Codex hat das private Bundle
+  gegen die gemeldete SHA-256 geprüft und beide Commits auf Basis von
+  `22777af` konfliktfrei in `7f4d815` übernommen. Claude hat den separaten
+  Marken- und Mobilcheck danach auf `98d26a1` abgeschlossen. Er meldete
+  1’308 Offline-Tests und 644 Browserprüfungen auf seinem Cloud-Stand.
+  Die lokale Übernahme des Marken-Commits steht bis zum Bundle-Abgleich aus.
 - Backend im lokalen `codex/summary-release-2026-12-25`: Versandprüfung für
   `orderable` (`a2bba00`), belastbare Status- und Entwurfsbestätigung für AB3D
   (`3471e90`, `d76d135`), präziser Sicherungsvergleich (`7c3c45d`). Der
-  Offline-Lauf auf `351d254` umfasst 1’317 bestandene Tests, Typprüfung,
-  Lint und Build. Die CI für diesen lokalen Stand steht aus.
+  gemeinsame Offline-Lauf auf `7f4d815` umfasst 1’326 bestandene Tests,
+  Typprüfung, Lint und Build. Die CI für diesen lokalen Stand steht aus.
+- Die lokale Chrome-Gegenprüfung auf `7f4d815` bestand bei 320, 390 und
+  1440 Pixeln mit 159 Kontowechsel-, 129 Katalogvertrags- und 54
+  Katalogzustandsprüfungen. Der erste Kontowechsel-Lauf hatte einen
+  Desktop-Navigations-Timeout, der im vollständigen zweiten Lauf ausblieb.
+- Claude hat im Projektchat den Folgeauftrag für axe, die Screenreader-Anleitung,
+  den Checkout-Rücksprung beider Marken und die Begleitung des Betreibers
+  beim ausstehenden Sicherungsnachweis erhalten.
 - Shopify, Printify und Sites wurden lesend geprüft. Näheres im
   [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md#nachtrag-14122026--koordinierte-abschlussprüfung)
   und in den [Anbieterbelegen](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-14122026).
