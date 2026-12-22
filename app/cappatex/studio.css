@@ -126,6 +126,9 @@
 .cappatex-guided .cappatex-account-check { margin: 0 0 18px; padding: 10px 24px; border: 1px solid var(--studio-line); border-left: 4px solid var(--studio-copper);
   border-radius: 12px; background: #fdf6f2; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .cappatex-guided .cappatex-catalog-notice .text-link { display: inline-block; margin-top: 10px; }
+/* Server message and the hint for a mixed list stay two paragraphs, also on narrow screens. */
+.cappatex-guided .cappatex-catalog-notice p + p,
+.cappatex-guided .cappatex-account-notice p + p { margin-top: 8px; }
 .cappatex-guided .cappatex-catalog-notice[data-catalog-state="unavailable"] { border-left-color: var(--studio-copper); background: #fdf6f2; }
 .cappatex-guided .cappatex-catalog-notice[data-catalog-state="empty"] { border-left-color: #8b938c; background: var(--studio-surface); }
 .cappatex-guided .cappatex-catalog-notice[data-catalog-state="design-only"] { border-left-color: #c58a3c; }
@@ -449,4 +452,10 @@
 @media (max-width: 600px) {
   .cappatex-guided .cappatex-product-filter { padding-inline: 12px; }
   .cappatex-guided .cappatex-product-filter button { min-height: 36px; padding: 6px 11px; font-size: 12px; }
+}
+/* Narrowest phones (320 px): price or «Gestaltungsvorschau» moves under the product name, which would otherwise break inside a word. */
+@media (max-width: 359px) {
+  .cappatex-guided .cappatex-preview-head { flex-wrap: wrap; row-gap: 6px; }
+  .cappatex-guided .cappatex-preview-head > div { flex: 1 1 100%; min-width: 0; }
+  .cappatex-guided .cappatex-preview-head > b { flex: 1 1 100%; text-align: left; }
 }

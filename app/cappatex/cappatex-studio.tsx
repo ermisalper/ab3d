@@ -67,8 +67,8 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
           </form>
           <div className="cx-hero-links">
             <button type="button" className="cx-link-button" onClick={() => openStudio({ source: "upload" })}>Eigenes Bild verwenden</button>
-            <Link href="/cappatex/designs">Designgalerie ↗</Link>
-            <Link href="/cappatex/sammlung">Meine Motive ↗</Link>
+            <Link href="/cappatex/designs">Designgalerie<span aria-hidden="true">{"\u00a0"}↗</span></Link>
+            <Link href="/cappatex/sammlung">Meine Motive<span aria-hidden="true">{"\u00a0"}↗</span></Link>
           </div>
         </div>
         <div className="cx-hero-media">

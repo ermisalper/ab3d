@@ -108,6 +108,22 @@ test("actual AB3D studio validates contact fields before an explicit inquiry and
   } finally { await ui.close(); }
 });
 
+test("actual AB3D studio announces the saved inquiry from a status region that exists before the inquiry is sent", async () => {
+  const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  try {
+    await prepareInquiry(ui);
+    await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
+    const region = ui.container.querySelector('.file-access-note [role="status"]');
+    assert.ok(region, "the status region is in the page before the inquiry is sent");
+    assert.equal(region.childNodes.length, 0, "and empty, so nothing is announced and it takes no space");
+    await ui.click(ui.button("Unverbindlich bei AB3D anfragen"));
+    await until(() => assert.equal(mock.inquiries.length, 1));
+    await until(() => assert.equal(region.textContent, "✓ Unverbindliche Anfrage gespeichert; keine Zahlung oder Produktion"));
+    assert.ok(ui.container.querySelector('.file-access-note [role="status"]') === region, "the same region announces the confirmation");
+    assert.equal(ui.container.querySelectorAll('.file-access-note [role="status"]').length, 1);
+  } finally { await ui.close(); }
+});
+
 test("actual AB3D studio preserves each inquiry UUID across failures, explicit retries and reverting edits", async () => {
   const pending = deferred();
   const mock = fixture({ inquiry: async (_body, attempt) => attempt === 1 ? pending.promise : attempt <= 4
