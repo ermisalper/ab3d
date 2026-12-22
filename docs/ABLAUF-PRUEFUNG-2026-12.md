@@ -940,3 +940,27 @@ für bekannte lokale Secretwerte.
   Der Galerieabruf `/api/creations` fiel im Browser-Stub auf HTTP 404;
   er ist nicht Bestandteil dieser Markenabnahme. Echte Domains und ein
   echter Screenreader waren nicht Bestandteil der Prüfung.
+
+## Nachtrag 22.12.2026 · Unabhängige Endabnahme von `1eaf27e`
+
+- Bundle anhand von Kopf `1eaf27e168bf0b9a68c868d0ac071b768270ba9d`,
+  Baum `ca11ae5fdef44ad3d10d7a1e8c200b123d79125e` und SHA-256
+  `68778d8f06116ba7f169f5e106db0d78721c8aeb7c4ffd4534b72a88355a7dc7`
+  bestätigt. Lokaler Merge `411c727` auf `codex/summary-release-2026-12-25`.
+  Den Dokumentkonflikt mit beiden datierten Belegen aufgelöst. Die vom
+  Betreiber angehängte Pilotliste hat denselben Git-Inhalt wie die Fassung im
+  Bundle. GitHub-Push und Bereitstellung stehen separat zur Freigabe.
+- `pnpm check` mit Node 24.24.0 und pnpm 11.9.0 bestand Typprüfung, ESLint,
+  Build und 1’336 von 1’336 Offline-Tests. 95 gezielte Prüfungen zu Sicherung,
+  Migration, Checkout-Wiederaufnahme und Tokenkäufen bestanden ebenfalls.
+  Die unabhängige Hängeprobe einer synthetischen Storefront brach nach 5’005 ms
+  ab. Der zweite Seitenabruf löste keinen weiteren Providerzugriff aus.
+- In der lokalen Vorschau mit geschlossenem AB3D-Verkauf liefert die
+  Checkout-Route HTTP 503 mit `checkout_disabled`. Startseiten und Studio
+  sind erreichbar. Die Vorschau nutzt isolierte D1-/R2-Test-Bindings
+  und eine absichtlich ungültige Shopify-Domain.
+- Im lokalen Chrome bestanden 159 Kontowechsel-Prüfungen und 147 Prüfungen
+  für Bedienung und Barrierefreiheit. 52 axe-Scans lieferten keinen Befund.
+  Schreibanfragen des Browsers waren synthetisch abgefangen. Der
+  Galerieabruf `/api/creations` blieb ausserhalb der abgebildeten Antworten.
+  Screenreader, echte Domains und gehosteter Restore bleiben offen.

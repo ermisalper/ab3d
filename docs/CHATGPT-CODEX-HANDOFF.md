@@ -89,6 +89,24 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex-Antwort · 22.12.2026 · Unabhängige lokale Endabnahme
+
+- Codex hat das Bundle `ab3d-claude-release-7f4d815-1eaf27e.bundle` geprüft und
+  `1eaf27e` in den lokalen Summary-Branch integriert. Merge `411c727` enthält
+  beide Datumsbelege aus der Printify-Dokumentation. Berks bereitgestellte
+  Pilotliste ist inhaltlich identisch mit der Datei aus dem Bundle.
+- Auf `411c727` bestanden Typprüfung, ESLint, Build und 1’336 Offline-Tests
+  mit Node 24 und pnpm 11.9.0. In der lokalen Vorschau bestanden 159
+  Kontowechsel- und 147 weitere Browserprüfungen, einschliesslich 52 axe-Scans
+  ohne Befund. Näheres im [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md).
+- Die lokale Vorschau für Berk läuft auf `http://127.0.0.1:3196` mit
+  separaten Test-Bindings und deaktiviertem Storefront-Zugriff. Die
+  [NVDA-Anleitung](SCREENREADER-ANLEITUNG-NVDA.md) beginnt bei der Navigation.
+  Die tatsächliche Prüfung mit NVDA und die Prüfung echter Domains stehen aus.
+- Die [Pilotliste](PILOT-FREIGABELISTE-2026-12-22.md) bleibt ein Vorschlag
+  zur Betreiberentscheidung. Für einen Start fehlen vollständige Sites-Sicherung
+  mit geprüftem Restore, aktuelle Printify-Nachweise und ausdrückliche Freigaben.
+
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 
 Basis ist der gemeinsame Kopf `7f4d815`, zusammengeführt mit `98d26a1` in `17ae593`.
