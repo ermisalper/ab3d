@@ -47,6 +47,8 @@ function error(status: number, code: string, message: string) {
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return error(403, "invalid_origin", "Unzulässige Anfrage.");
+  // Own sales switch, off by default: a paused Shopify plan alone must not be what keeps this checkout closed.
+  if (process.env.AB3D_CHECKOUT_ENABLED !== "true") return error(503, "checkout_disabled", "Bestellungen sind noch nicht freigeschaltet. Es wurde nichts bestellt oder bezahlt.");
   let body: Record<string, unknown>;
   try {
     const parsed = await readRequestJson(request, 20_000);

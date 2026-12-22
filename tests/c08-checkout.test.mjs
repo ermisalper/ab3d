@@ -17,7 +17,9 @@ test("every AB3D checkout code from the route gets its own wording and a next st
   for (const code of codes) {
     const problem = ab3dCheckoutProblem(code, "Serverfehler-Platzhalter");
     assert.equal(problem.code, code);
-    assert.ok(["retry", "cart", "reload", "terms"].includes(problem.action), `${code} → ${problem.action}`);
+    // Only a closed shop leads to a question; every other code keeps an action the customer can take.
+    if (code === "checkout_disabled") assert.equal(problem.action, "contact");
+    else assert.ok(["retry", "cart", "reload", "terms"].includes(problem.action), `${code} → ${problem.action}`);
     assert.ok(problem.message.length > 20, `${code} has a customer sentence`);
   }
   // The server sentence names the exact product/size/colour; it is kept and the way out is added.

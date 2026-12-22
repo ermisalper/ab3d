@@ -142,6 +142,7 @@ CAPPATEX_GENERATION_ENABLED=false
 CAPPATEX_GENERATION_AUDIENCE=owner
 CAPPATEX_GENERATION_ALLOWED_EMAILS=
 CAPPATEX_UPLOAD_ENABLED=false
+AB3D_CHECKOUT_ENABLED=false
 CAPPATEX_CHECKOUT_ENABLED=false
 CAPPATEX_FULFILLMENT_ENABLED=false
 CAPPATEX_AUTO_PRODUCTION_ENABLED=false
@@ -150,7 +151,8 @@ CAPPATEX_AUTO_PRODUCTION_ENABLED=false
 `CAPPATEX_GENERATION_ENABLED` erlaubt nach separater API-Kostenfreigabe die
 Bildgenerierung für die konfigurierte Zielgruppe. Der Betreiber-Pilot benötigt
 eine bestätigte E-Mail-Adresse in `CAPPATEX_GENERATION_ALLOWED_EMAILS`.
-Upload und Checkout werden unabhängig freigegeben. Vor jedem Warenkorb wird
+Upload und Checkout werden unabhängig freigegeben. `AB3D_CHECKOUT_ENABLED`
+öffnet nur den Shop-Checkout für fertige AB3D-Produkte. Vor jedem Warenkorb wird
 ein unveränderlicher Snapshot von Originaldatei, Profil, Variante, Preis,
 Menge, Land und bestätigter Platzierung gespeichert.
 

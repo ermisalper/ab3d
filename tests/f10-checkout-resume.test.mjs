@@ -138,6 +138,22 @@ test("F10 AB3D storefront keeps one requestId across reloads, shows the open att
   } finally { await ui.close(); delete window.localStorage; }
 });
 
+test("AB3D storefront says that sales are closed, offers contact and shows no open attempt", async () => {
+  const { default: ShopExperience } = await import("../app/shop-experience.tsx");
+  window.requestIdleCallback = () => 1; window.cancelIdleCallback = () => {};
+  globalThis.IntersectionObserver = window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+  window.localStorage = new MemoryStorage();
+  const ui = await mount(ShopExperience, { user: null, products }, { fetch: async () => json({ error: "Gesperrt.", code: "checkout_disabled" }, 503) });
+  try {
+    await openCheckout(ui);
+    await ui.click(ui.button("Zahlung bei Shopify öffnen →"));
+    await until(() => assert.match(ui.text(), /Bestellungen sind noch nicht freigeschaltet\. Es wurde nichts bestellt oder bezahlt/));
+    assert.equal(ui.container.querySelector(".checkout-problem a.checkout-problem-action").getAttribute("href"), "/kontakt");
+    assert.equal(ui.container.querySelector(".checkout-attempt-note"), null, "nothing was reserved");
+    assert.equal(ui.redirects.length, 0);
+  } finally { await ui.close(); delete window.localStorage; }
+});
+
 test("F10 AB3D storefront does not start a checkout when the browser cannot keep the attempt", async () => {
   const { default: ShopExperience } = await import("../app/shop-experience.tsx");
   window.requestIdleCallback = () => 1; window.cancelIdleCallback = () => {};

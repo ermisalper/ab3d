@@ -254,7 +254,8 @@ export default function ShopExperience({ user, products: delivered, initialProdu
     const data: { checkoutUrl?: unknown; code?: unknown; error?: unknown; state?: unknown } | null = await response.json().catch(() => null);
     if (!response.ok) {
       // Validation errors happen before any reservation; pending, server errors and unreadable answers may follow one.
-      if (!data || data.state === CHECKOUT_PENDING_STATE || response.status >= 500) keepVisible();
+      // A closed shop ("checkout_disabled") answers before anything is reserved, so there is no open attempt to show.
+      if (!data || data.state === CHECKOUT_PENDING_STATE || (response.status >= 500 && data.code !== "checkout_disabled")) keepVisible();
       // Codes and messages come from the checkout route (handoff D.2); the UI only adds the matching next step.
       fail(data ? ab3dCheckoutProblem(data.code, data.error, data.state) : ab3dCheckoutProblem(CLIENT_CHECKOUT_CODES.invalidResponse));
       return;

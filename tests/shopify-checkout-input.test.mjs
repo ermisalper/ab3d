@@ -31,7 +31,7 @@ const hooks = registerHooks({
 const { POST } = await import("../app/api/shopify/checkout/route.ts");
 const { LEGAL_VERSION } = await import("../app/legal-version.ts");
 
-const configured = { SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture" };
+const configured = { AB3D_CHECKOUT_ENABLED: "true", SHOPIFY_STORE_DOMAIN: DOMAIN, SHOPIFY_API_VERSION: "2026-07", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "offline-storefront-fixture" };
 const previousEnv = Object.fromEntries(Object.keys(configured).map(name => [name, process.env[name]]));
 const originalFetch = globalThis.fetch;
 let sqlite, calls, writes, available, warnings, checkoutUrl, writeResult, changeCart, cartTimeout, cartStatus, uncertainCommit;
@@ -90,6 +90,15 @@ function request(value, extraHeaders = {}) {
     headers: { Origin: ORIGIN, Host: "checkout.example.test", "Content-Type": "application/json", ...extraHeaders } });
 }
 function noEffects() { assert.equal(calls.length, 0); assert.equal(writes, 0); }
+
+test("ordinary checkout stays closed without its own exact sales switch, before any storage or Shopify effect", async () => {
+  for (const value of [undefined, "", "false", "TRUE", "1"]) {
+    if (value === undefined) delete process.env.AB3D_CHECKOUT_ENABLED; else process.env.AB3D_CHECKOUT_ENABLED = value;
+    const response = await POST(request(body()));
+    assert.equal(response.status, 503); assert.equal((await response.json()).code, "checkout_disabled");
+    noEffects();
+  }
+});
 
 for (const declared of [undefined, "1", "20001"]) test(`ordinary checkout bounds actual streamed bytes (declared length ${declared ?? "absent"})`, async () => {
   const state = { reads: 0, cancelled: false };
