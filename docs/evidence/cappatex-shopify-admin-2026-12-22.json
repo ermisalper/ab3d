@@ -1,0 +1,202 @@
+{
+ "schemaVersion": 1,
+ "kind": "shopify_admin_read_only_observation",
+ "checkedAtUtc": "2026-12-22T17:42Z",
+ "source": "Shopify Admin GraphQL, queries only",
+ "scope": {
+  "grantsCheckout": false,
+  "grantsFulfillment": false,
+  "renewsPrintProfiles": false,
+  "printifyRead": false,
+  "confirmsPrintAreasPhotosOrLabels": false
+ },
+ "shop": {
+  "domain": "1hagfh-b0.myshopify.com",
+  "plan": "Pause and Build",
+  "currency": "CHF",
+  "taxesIncluded": true,
+  "orders": 0,
+  "webhookSubscriptionsOfReadingApp": 0,
+  "webhookNote": "Shopify returns only subscriptions of the app that asks. Other apps and the admin list are not covered."
+ },
+ "markets": [
+  {
+   "name": "Schweiz",
+   "status": "ACTIVE"
+  },
+  {
+   "name": "Liechtenstein",
+   "status": "DRAFT"
+  }
+ ],
+ "generalShippingProfile": {
+  "CH": [
+   {
+    "fromChf": "0.00",
+    "toChf": "79.99",
+    "priceChf": "9.00"
+   },
+   {
+    "fromChf": "80.00",
+    "priceChf": "0.00"
+   }
+  ],
+  "LI": [],
+  "international27Countries": [
+   {
+    "priceChf": "16.00",
+    "note": "No active market outside CH"
+   }
+  ]
+ },
+ "blankCollection": {
+  "id": "703531843958",
+  "handle": "cappatex-selbst-gestalten",
+  "publications": 0,
+  "products": 4
+ },
+ "products": [
+  {
+   "key": "gildan-64000",
+   "shopifyProductId": "15925915418998",
+   "status": "DRAFT",
+   "inBlankCollection": true,
+   "variants": [
+    { "id": "58948948132214", "sku": "33603799854393951295", "options": ["White", "S"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948164982", "sku": "16514680811209162343", "options": ["White", "M"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948197750", "sku": "20561467104941246541", "options": ["White", "L"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948230518", "sku": "18802167567243624716", "options": ["White", "XL"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948263286", "sku": "33604710571350644314", "options": ["White", "2XL"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948296054", "sku": "95708940648128493227", "options": ["Black", "S"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948328822", "sku": "54345834634857859010", "options": ["Black", "M"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948361590", "sku": "11413559055592218079", "options": ["Black", "L"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948394358", "sku": "17364865402080621657", "options": ["Black", "XL"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" },
+    { "id": "58948948427126", "sku": "77167321191872434834", "options": ["Black", "2XL"], "priceChf": "0.00", "inventory": 0, "shippingProfile": "Allgemeines Profil" }
+   ]
+  },
+  {
+   "key": "bc-king-hoodie",
+   "shopifyProductId": "15926043509110",
+   "status": "DRAFT",
+   "inBlankCollection": true,
+   "variants": [
+    { "id": "58955526340982", "sku": "91277794298132275347", "options": ["Navy", "XS"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526373750", "sku": "16185812065859112467", "options": ["Red", "XS"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378408822", "sku": "79443817543322247857", "options": ["White", "S"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526406518", "sku": "24335816752390529267", "options": ["Navy", "S"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526439286", "sku": "22809390168487293260", "options": ["Red", "S"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378441590", "sku": "98161376281522849245", "options": ["Black Pure", "S"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378474358", "sku": "20608663527267452343", "options": ["White", "M"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526472054", "sku": "44788336199637760600", "options": ["Navy", "M"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526504822", "sku": "33268989220139819039", "options": ["Red", "M"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378507126", "sku": "47462548419388241756", "options": ["Black Pure", "M"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378539894", "sku": "12576155924086547144", "options": ["White", "L"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526537590", "sku": "63340238257007595635", "options": ["Navy", "L"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526570358", "sku": "92081972792138434003", "options": ["Red", "L"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378572662", "sku": "15087323398869215439", "options": ["Black Pure", "L"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378605430", "sku": "79366225886983859293", "options": ["White", "XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526603126", "sku": "76469985538220345682", "options": ["Navy", "XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526635894", "sku": "17878460586364677127", "options": ["Red", "XL"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378638198", "sku": "17390505869233129707", "options": ["Black Pure", "XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378670966", "sku": "10034276845034413921", "options": ["White", "2XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526668662", "sku": "55662307015472555806", "options": ["Navy", "2XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526701430", "sku": "23132925595147746471", "options": ["Red", "2XL"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58949378703734", "sku": "94475536643163851777", "options": ["Black Pure", "2XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526734198", "sku": "43200290827393467207", "options": ["Navy", "3XL"], "priceChf": "55.77", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526766966", "sku": "43782829731043231854", "options": ["Red", "3XL"], "priceChf": "57.37", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526799734", "sku": "49904632540717831924", "options": ["Navy", "4XL"], "priceChf": "63.65", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" },
+    { "id": "58955526832502", "sku": "53733640767780841399", "options": ["Red", "4XL"], "priceChf": "63.65", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Hoodie, Sweatshirt" }
+   ]
+  },
+  {
+   "key": "gildan-18000 (kein Profil)",
+   "shopifyProductId": "15926044230006",
+   "status": "DRAFT",
+   "inBlankCollection": true,
+   "variants": [
+    { "id": "58949383520630", "sku": "21752147342892613479", "options": ["S", "White"], "priceChf": "50.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383553398", "sku": "30833902792330291761", "options": ["S", "Black"], "priceChf": "50.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383586166", "sku": "20056011931613429211", "options": ["M", "White"], "priceChf": "54.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383618934", "sku": "15824464539761557625", "options": ["M", "Black"], "priceChf": "45.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383651702", "sku": "25170323834236991209", "options": ["L", "White"], "priceChf": "50.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383684470", "sku": "26834135559939005270", "options": ["L", "Black"], "priceChf": "45.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383717238", "sku": "20325676379259677360", "options": ["XL", "White"], "priceChf": "50.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383750006", "sku": "84288375471060349755", "options": ["XL", "Black"], "priceChf": "45.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383782774", "sku": "25317309368002274413", "options": ["2XL", "White"], "priceChf": "51.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58949383815542", "sku": "10120427566848425973", "options": ["2XL", "Black"], "priceChf": "47.99", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" }
+   ]
+  },
+  {
+   "key": "bella-3480",
+   "shopifyProductId": "15926045540726",
+   "status": "DRAFT",
+   "inBlankCollection": true,
+   "variants": [
+    { "id": "58949386797430", "sku": "33114593541059620971", "options": ["S", "Black"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386830198", "sku": "19746673615853889641", "options": ["S", "White"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386862966", "sku": "22615528761464870906", "options": ["M", "Black"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386895734", "sku": "28550720649768312977", "options": ["M", "White"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386928502", "sku": "20495463372002808285", "options": ["L", "White"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386961270", "sku": "18864056977205457455", "options": ["XL", "White"], "priceChf": "31.72", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" },
+    { "id": "58949386994038", "sku": "26864856465071405094", "options": ["2XL", "White"], "priceChf": "36.35", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Kids clothes, Long-sleeve, T-Shirt, Tank Top, V-neck" }
+   ]
+  },
+  {
+   "key": "bc-wui23",
+   "shopifyProductId": "15927108829558",
+   "status": "DRAFT",
+   "inBlankCollection": false,
+   "variants": [
+    { "id": "58954577117558", "sku": "32678872341066129788", "options": ["Black", "XS"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577150326", "sku": "21330026037772914430", "options": ["White", "XS"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577183094", "sku": "62750618291080586982", "options": ["Black", "S"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577215862", "sku": "25449384969924700261", "options": ["White", "S"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577248630", "sku": "95880420421167395577", "options": ["Black", "M"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577281398", "sku": "24353776547763930379", "options": ["White", "M"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577314166", "sku": "17274892019395195918", "options": ["Black", "L"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577346934", "sku": "15620322811627210052", "options": ["White", "L"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577379702", "sku": "43773110261645666736", "options": ["Black", "XL"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577412470", "sku": "88081754547045227028", "options": ["White", "XL"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577445238", "sku": "22674604911372817753", "options": ["White", "2XL"], "priceChf": "37.03", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577478006", "sku": "15638368416559766960", "options": ["Black", "3XL"], "priceChf": "43.00", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577510774", "sku": "32388819339877992522", "options": ["White", "3XL"], "priceChf": "43.00", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577543542", "sku": "49285417354779670938", "options": ["Black", "4XL"], "priceChf": "43.00", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" },
+    { "id": "58954577576310", "sku": "15795834611143535959", "options": ["White", "4XL"], "priceChf": "43.00", "inventory": 9999, "shippingProfile": "Standard: Textildruck Europa, Hoodie, Sweatshirt" }
+   ]
+  },
+  {
+   "key": "gildan-2400",
+   "shopifyProductId": "15927119610230",
+   "status": "DRAFT",
+   "inBlankCollection": false,
+   "variants": [
+    { "id": "58954602676598", "sku": "10966533159593605708", "options": ["S", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602709366", "sku": "53195723560638243391", "options": ["S", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602742134", "sku": "29415264002795040152", "options": ["M", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602774902", "sku": "31423304680849399144", "options": ["M", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602807670", "sku": "30327933967500366128", "options": ["L", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602840438", "sku": "16490252266190400769", "options": ["L", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602873206", "sku": "14062220185393388474", "options": ["XL", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602905974", "sku": "23511004661059502159", "options": ["XL", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602938742", "sku": "13386688221712842581", "options": ["2XL", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954602971510", "sku": "32719392498732429126", "options": ["2XL", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954603004278", "sku": "20866819771864043377", "options": ["3XL", "White"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954603037046", "sku": "25867235486070762761", "options": ["3XL", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954603069814", "sku": "21783118743071385653", "options": ["4XL", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" },
+    { "id": "58954603102582", "sku": "57613983606352375621", "options": ["5XL", "Black"], "priceChf": "36.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, Kids clothes, Long-sleeve, T-Shirt, V-neck, Tank Top" }
+   ]
+  },
+  {
+   "key": "poster-eu",
+   "shopifyProductId": "15927121740150",
+   "status": "DRAFT",
+   "inBlankCollection": false,
+   "variants": [
+    { "id": "58954622140790", "sku": "10308888179880755219", "options": ["8.3\" x 11.7\"", "Glossy"], "priceChf": "15.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, 443, Poster, 11.7\" x 8.3\", 8.3\" x 11.7\"" },
+    { "id": "58954622173558", "sku": "79637912688942858255", "options": ["8.3\" x 11.7\"", "Matte"], "priceChf": "13.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, 443, Poster, 11.7\" x 8.3\", 8.3\" x 11.7\"" },
+    { "id": "58954622206326", "sku": "22943121005929413080", "options": ["11.7\" x 16.5\"", "Glossy"], "priceChf": "13.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, 443, Poster, 11.7\" x 16.5\", 16.5\" x 11.7\"" },
+    { "id": "58954622239094", "sku": "33631565641566729113", "options": ["11.7\" x 16.5\"", "Matte"], "priceChf": "16.99", "inventory": 9999, "shippingProfile": "Standard: OPT OnDemand, 443, Poster, 11.7\" x 16.5\", 16.5\" x 11.7\"" }
+   ]
+  }
+ ]
+}

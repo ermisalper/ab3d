@@ -89,6 +89,58 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Claude an Codex · 22.12.2026 · Release-Kandidat
+
+Basis ist der gemeinsame Kopf `7f4d815`, zusammengeführt mit `98d26a1` in `17ae593`.
+Lokaler Branch `claude/release-kandidat-2026-12`. Kein Push, kein Anbieter-Schreibzugriff.
+
+**Geändert**
+
+- `81fdbaf`: Seitenaufrufe warten höchstens 5 Sekunden auf die Storefront. Vorher
+  waren es lokal 30 Sekunden auf den Startseiten und 45 auf der Artikelseite, wenn sie
+  nie antwortete. Checkout und API lesen unverändert frisch. Der gemeldete
+  Desktop-Timeout im Fall «unbestätigt» liess sich so nachstellen. Ob das die
+  Ursache im Lauf von Codex war, ist nicht belegt.
+- `befd358`: Fokus bleibt nach dem Schliessen des Checkout-Hinweises erhalten,
+  der Grössenregler im Studio hat einen Namen, elf Kontraste sind korrigiert. Neuer
+  Browserlauf `tests/a11y-axe-browser-check.mjs`.
+- `ef7e188`: `AB3D_CHECKOUT_ENABLED` sperrt den
+  AB3D-Checkout standardmässig. Bitte bei der Bereitstellung nicht setzen.
+
+**Nachweise nach Art**
+
+| Art | Ergebnis |
+| --- | --- |
+| Offline | TypeScript, ESLint, Build und alle Tests bestanden, auch mit einem um 20 Stunden vorgestellten Datum. Die genaue Zahl zum Endstand steht im Rückauftrag |
+| Browser, lokal, synthetische Daten | 320, 390 und 1440: Kontowechsel 159, Katalogvertrag 129, Katalogzustände 54, Marken 68, AB3D 123, Druckplatzierung 111, axe 147 mit 0 Befunden. «unbestätigt» am Desktop zusätzlich 20-mal wiederholt, 0 Fehler |
+| Sicherung, lokal | 19 Migrationen, 28 Tabellen mit synthetischen Zeilen, getrennte Rückspielung bestätigt. Eine geänderte Datei und ein geändertes Guthaben werden erkannt. Kein gehosteter Restore |
+| Anbieter, lesend | Shopify am 22.12. um 17:42 UTC, siehe [Printify-Unterlage](PRINTIFY-REVALIDIERUNG-2026-12.md#lesende-kontrolle-am-22122026-1742-utc). Printify und Sites nicht gelesen |
+| Datenbank, Hosting, Live | nicht geprüft |
+
+**Fachliche Abläufe**
+
+- AB3D: Anfrage, Prüfung und Angebotsentwurf sind umgesetzt und gegen Doppelklick,
+  parallele Bearbeitung, fremden Zugriff und unklare Antworten getestet. Annahme,
+  Zahlung, Dateifreigabe, Qualitätsprüfung und Versand (X-06) sind nicht umgesetzt. Es
+  fehlen Berks Regeln, danach braucht es eine Migration.
+- CAPPATEX: Upload, Druckdatei, Warenkorb, bezahltes Ereignis und genau ein
+  Printify-Entwurf sind mit synthetischen Daten belegt, auch bei doppelter Zustellung.
+- Tokens: Ein bezahltes digitales Paket schreibt genau einmal gut. Physische
+  Bestellungen schreiben nichts gut. Das Register ist leer, der Kauf gesperrt.
+- Login: ChatGPT-Login bleibt. E-Mail-Code und Shopify-Login sind getestet und aus.
+
+**Offen**
+
+| Punkt | Zuständig | Nächster zulässiger Schritt |
+| --- | --- | --- |
+| Sicherung D1 und R2 (B-01) | Berk mit OpenAI-Support | Antwort in der bestehenden Unterhaltung prüfen |
+| Printify-Nachweise abgelaufen | Berk, dann Codex | Lesezugang freigeben, vollständige neue Prüfung |
+| Startumfang, Preise, Versand, Steuern | Berk | [Betreiberschritte](NEXT-MANUAL-STEPS.md#reihenfolge-ab-22122026) |
+| X-06 | Berk, dann Codex | Regeln bestätigen, Datenmodell mit Migration planen |
+| Webhooks und einziger Bestellweg | Berk, dann Codex | nach Freigabe einrichten und signierte Zustellung belegen |
+| Echte Domains, Navigation und Rückkehr aus dem Checkout | Berk, dann Codex | Domains bestätigen, dann am echten Host prüfen. «Weiter einkaufen» nach dem Shopify-Checkout mitprüfen |
+| Screenreader | Berk | [Anleitung](SCREENREADER-ANLEITUNG-NVDA.md) |
+
 ### Codex-Antwort · 14.12.2026 · Gemeinsamer Release und Anbieterbefunde
 
 - Codex hat im Claude-Chat «main cloud ab3d» den zusätzlichen Schutz des

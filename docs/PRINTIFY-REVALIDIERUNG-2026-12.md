@@ -81,6 +81,19 @@ SHA-256 `1762cb2252ce0c5f90dcdc2f16831c20343cecadc9e75f76eb76036766c4550f`.
   Fotokalibrierung, Pflichtetiketten und autorisierte Raten bleiben bis
   zur jeweiligen Abnahme gesperrt.
 
+### Lesende Kontrolle am 22.12.2026, 17:42 UTC
+
+- **Shopify:** Alle 75 im Register geführten Varianten stimmen mit ID, SKU, Farbe und
+  Grösse überein. Sieben Blanko-Produkte stehen auf Entwurf, vier davon in der
+  Blankokollektion mit null Kanälen. Der Pilot hat weiterhin CHF 0.00 und Bestand 0.
+  Tarif «Pause and Build», keine Bestellungen, LI im Entwurf ohne Tarif.
+  [Bereinigter Beleg](evidence/cappatex-shopify-admin-2026-12-22.json)
+- **Printify:** nicht gelesen. In der Prüfumgebung fehlt ein Lesezugang.
+- **Fristen:** Poster, Gildan 2400 und Tanktop sind am 21.12. abgelaufen, der Pilot
+  läuft am 22.12. um 19:43 UTC ab. Keine Frist wurde geändert.
+- Die Übersicht je Seite steht in der
+  [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
+
 ### Blankokollektion, Varianten und Versand am 11.12.2026
 
 **Shopify-Kollektion.** Der Admin zeigt `CAPPATEX Selbst gestalten` unter
