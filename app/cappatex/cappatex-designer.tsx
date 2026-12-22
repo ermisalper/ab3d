@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import Link from "next/link";
 import CappatexPreparationPanel, { type CaptureSideHandle } from "./cappatex-preparation-panel";
 import CappatexPromptHelper from "./cappatex-prompt-helper";
+import NewTabHint from "../new-tab-hint";
 import GalleryConsent from "../gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "../gallery-policy";
 import { initialPlacement, placementGeometry, type ArtworkSize, type Placement } from "../cappatex-print-profile";
@@ -963,7 +964,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
             </details>
           </div>}
           {image && <button type="button" className="button secondary cappatex-stage-next" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Mit meinem Motiv weiter →</button>}
-          <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Hilfe bei deiner Idee ↗</a>
+          <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Hilfe bei deiner Idee<NewTabHint /></a>
         </section>
       </div>
       <section className="cappatex-preview-panel" id="cappatex-product" ref={previewPanel} tabIndex={-1} aria-labelledby="cappatex-product-heading">
@@ -1110,7 +1111,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         <div className="cappatex-stage-actions"><button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => goToStage(1)}>← Motiv bearbeiten</button>
           {pilotOwner && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => { captureSide.current?.capture(); setAreaNotice(null); }}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
           <button type="button" className="button primary" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} onClick={() => goToStage(3)}>Druckseiten prüfen →</button></div>
-        <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Persönliche Designhilfe ↗</a>
+        <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Persönliche Designhilfe<NewTabHint /></a>
         </div>
         </div>
         <section className="cappatex-save-step" id="cappatex-save" hidden={stage !== 3} tabIndex={-1} aria-labelledby="cappatex-save-heading">

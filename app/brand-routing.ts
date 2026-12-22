@@ -42,11 +42,13 @@ export function brandOrigin(brand: BrandId): string {
 
 /**
  * Öffentliche URL für einen internen Pfad der Marke.
- * Interne CAPPATEX-Pfade beginnen mit `/cappatex`; auf eigener Domain entfällt das Präfix.
+ * Interne CAPPATEX-Seiten beginnen mit `/cappatex`; auf eigener Domain entfällt das Präfix.
+ * Dateien (Logo, Vorschaubild, Mockups unter public/cappatex/) behalten ihren Pfad, wie in resolveBrandRouting.
  */
 export function brandUrl(brand: BrandId, internalPath: string): string {
   const path = internalPath.startsWith("/") ? internalPath : `/${internalPath}`;
-  if (brand === "cappatex" && BRANDS.cappatex.hosts.length && (path === CAPPATEX_PREFIX || path.startsWith(`${CAPPATEX_PREFIX}/`))) {
+  if (brand === "cappatex" && BRANDS.cappatex.hosts.length && !FILE_EXTENSION.test(path)
+    && (path === CAPPATEX_PREFIX || path.startsWith(`${CAPPATEX_PREFIX}/`))) {
     const stripped = path.slice(CAPPATEX_PREFIX.length) || "/";
     return `${brandOrigin("cappatex")}${stripped === "/" ? "" : stripped}`;
   }
