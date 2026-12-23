@@ -11,6 +11,7 @@ import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
 import { productionQuote } from "./production-quote";
 import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
 import { signInHref } from "./sign-in-link";
+import { parseStudioDraft, serializeStudioDraft, STUDIO_DRAFT_KEY } from "./ab3d-studio-draft";
 
 type InputMode = "text" | "image";
 type GenerationMode = "fast" | "quality";
@@ -191,6 +192,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const [plannerBusy, setPlannerBusy] = useState(false);
   const [plannerError, setPlannerError] = useState("");
   const [plannerApproved, setPlannerApproved] = useState(false);
+  const [draftChecked, setDraftChecked] = useState(false);
+  const [draftNotice, setDraftNotice] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const templateRailRef = useRef<HTMLDivElement>(null);
@@ -247,6 +250,57 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     generationRef.current += 1;
     pendingRunRef.current = null;
   }, []);
+
+  useEffect(() => {
+    // Signing in leaves the page. Bring back what the visitor entered before, without any AI request.
+    let active = true;
+    const restore = async () => {
+      let raw: string | null = null;
+      try { raw = window.sessionStorage.getItem(STUDIO_DRAFT_KEY); } catch { /* blocked storage: start empty */ }
+      const draft = parseStudioDraft(raw, Date.now());
+      const template = draft && templates.find((item) => item.id === draft.templateId);
+      const plan = draft?.planned && template && draft.mode === "text"
+        ? (await import("./design-planner")).buildDesignPlan(template.id, draft.idea, draft.answers) : null;
+      if (!active) return;
+      if (draft && template) {
+        setSelectedTemplate(template);
+        setMode(draft.mode);
+        setHeightCm(template.defaultHeight);
+        setCustomerWish(draft.idea);
+        setGenerationMode(draft.generationMode);
+        setImageStrategy(draft.imageStrategy);
+        if (Object.hasOwn(styles, draft.style)) setStyle(draft.style as keyof typeof styles);
+        if (Object.hasOwn(surfaces, draft.surface)) setSurface(draft.surface as keyof typeof surfaces);
+        if (Object.hasOwn(colorMoods, draft.colorMood)) setColorMood(draft.colorMood as keyof typeof colorMoods);
+        setPrintReady(draft.printReady);
+        if (plan) {
+          const open = plan.questions.findIndex((question) => !plan.answers[question.id]);
+          setDesignPlan(plan);
+          setPlannerAnswers(plan.answers);
+          setPlannerStep(open < 0 ? plan.questions.length : open);
+          setPlannerApproved(plan.complete && draft.approved);
+        }
+        setDraftNotice(draft.mode === "image"
+          ? "Deine Auswahl ist wieder da. Bitte wähle dein Foto noch einmal aus, es wurde nicht zwischengespeichert."
+          : "Deine Angaben sind wieder da. Du kannst direkt weitermachen.");
+      }
+      if (signedIn || (raw && !draft)) try { window.sessionStorage.removeItem(STUDIO_DRAFT_KEY); } catch { /* nothing stored */ }
+      setDraftChecked(true);
+    };
+    void restore().catch(() => { if (active) setDraftChecked(true); });
+    return () => { active = false; };
+  }, [signedIn]);
+
+  useEffect(() => {
+    if (signedIn || !draftChecked) return;
+    try {
+      if (selectedTemplate.id === templates[0].id && !customerWish.trim()) window.sessionStorage.removeItem(STUDIO_DRAFT_KEY);
+      else window.sessionStorage.setItem(STUDIO_DRAFT_KEY, serializeStudioDraft({ templateId: selectedTemplate.id, mode, idea: customerWish,
+        answers: plannerAnswers, planned: Boolean(designPlan), approved: plannerApproved, generationMode, imageStrategy,
+        style, surface, colorMood, printReady }, Date.now()));
+    } catch { /* Without storage the studio still works; only the return after sign-in starts empty. */ }
+  }, [colorMood, customerWish, designPlan, draftChecked, generationMode, imageStrategy, mode, plannerAnswers, plannerApproved,
+    printReady, selectedTemplate, signedIn, style, surface]);
 
   useEffect(() => {
     if (!busy || !startedAt) return;
@@ -335,6 +389,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
   const updateCustomerIdea = (value: string) => {
     setCustomerWish(value.slice(0, 240));
+    setDraftNotice("");
     resetPlanner();
     resetResult();
   };
@@ -357,6 +412,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     setInterpretedPreview("");
     setHeightCm(template.defaultHeight);
     setCustomerWish("");
+    setDraftNotice("");
     resetPlanner();
     resetResult();
     workspaceRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
@@ -872,6 +928,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             <button type="button" onClick={() => document.querySelector(".creation-browser")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>Ändern</button>
           </div>
           <div className="product-guidance"><span>1</span><div><b>{selectedTemplate.inputHint}</b><small>{selectedTemplate.printRule}</small></div></div>
+          {!signedIn && <p className="studio-account-note">Planen geht ohne Konto. Für die Erstellung des 3D-Modells meldest du dich am Schluss an. Deine Angaben bleiben dabei erhalten, nur ein Foto wählst du danach neu aus.</p>}
+          <p className="studio-draft-note" role="status">{draftNotice}</p>
           <div className="ai-mode-tabs" role="group" aria-label="Eingabeart">
             <button type="button" aria-pressed={mode === "text"} className={mode === "text" ? "active" : ""} onClick={() => switchMode("text")}><span>Aa</span> Idee eingeben</button>
             <button type="button" aria-pressed={mode === "image"} className={mode === "image" ? "active" : ""} onClick={() => switchMode("image")}><span>▧</span> Foto verwenden</button>

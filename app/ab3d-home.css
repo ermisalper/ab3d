@@ -280,6 +280,9 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .process-stages span.active { color: var(--brand-graphite); }
 .brand-ab3d .process-stages span.active i { background: var(--brand-signal); border-color: var(--brand-signal); }
 .brand-ab3d .process-stages span.done i { background: var(--brand-graphite); border-color: var(--brand-graphite); }
+.studio-account-note, .studio-draft-note { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #4b5058; }
+.studio-draft-note { padding: 10px 12px; border-left: 3px solid #1d7a4a; background: #eaf5ee; color: #14532f; font-weight: 600; }
+.studio-draft-note:empty { margin: 0; padding: 0; border: 0; } /* stays in the accessibility tree so the later text is announced */
 .brand-ab3d .product-guidance { background: var(--brand-paper); border-left-color: var(--brand-graphite); color: var(--brand-graphite); }
 .brand-ab3d .ai-mode-tabs button span { background: #e6e7e9; color: var(--brand-graphite); }
 .brand-ab3d .ai-mode-tabs button.active { border-color: var(--brand-graphite); }
