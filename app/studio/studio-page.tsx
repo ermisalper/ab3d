@@ -11,9 +11,9 @@ export default function StudioPage({ user }: { user: { displayName: string } | n
     <main id="main-content" className="ab-studio-page">
       <SiteHeader area="objects" userName={user?.displayName} />
       <header className="ab-page-intro">
-        <p className="ab-kicker"><span>KI-3D-Studio</span>Idee → Modell → Angebot</p>
+        <p className="ab-kicker"><span>KI-3D-Studio</span>Idee → Plan → Anfrage</p>
         <h1>Gestalte dein eigenes Objekt.</h1>
-        <p>Beschreibe deine Idee oder lade ein Foto hoch. Du siehst das Modell sofort in 3D, wählst Grösse und Material und erhältst nach unserer technischen Prüfung ein verbindliches Angebot.</p>
+        <p>Beschreibe deine Idee oder lade ein Foto hoch. Du planst dein Objekt Schritt für Schritt und fragst unverbindlich an. Wir prüfen deine Idee persönlich und nennen dir den Preis.</p>
       </header>
       <AIDesignStudio signedIn={Boolean(user)} />
       <ShopFooter />

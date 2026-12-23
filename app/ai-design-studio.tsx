@@ -11,6 +11,8 @@ import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
 import { productionQuote } from "./production-quote";
 import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
 import { signInHref } from "./sign-in-link";
+import { directInquiryOnly, directInquiryText } from "./ab3d-direct-inquiry";
+import { contactEmailUrl, contactWhatsAppUrl } from "./contact-details";
 import { parseStudioDraft, serializeStudioDraft, STUDIO_DRAFT_KEY } from "./ab3d-studio-draft";
 
 type InputMode = "text" | "image";
@@ -865,8 +867,13 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const displayedActiveStage = printPipeline
     ? state === "resizing" ? 0 : state === "analyzing" ? 1 : state === "repairing" ? 2 : state === "converting" ? 3 : 4
     : activeStage;
-  const studioSteps = ["Vorlage", "Idee oder Foto", "3D-Modell", "Grösse & Anfrage"];
-  const studioStep = state === "complete" ? 3 : busy || state === "error" ? 2 : customerWish.trim() || imageData || designPlan ? 1 : 0;
+  const inquiryOnly = state === "idle" && directInquiryOnly({ signedIn, unlimited, tokenBalance });
+  const inquiryText = directInquiryText({ product: selectedTemplate.name, idea: customerWish, photo: mode === "image",
+    choices: mode === "text" ? plannerQuestions.flatMap((question) => question.options.find((entry) => entry.value === plannerAnswers[question.id])?.label ?? []) : [],
+    // A creative photo template has no style choice, so none is claimed here.
+    look: mode === "image" && imageStrategy === "creative" && isCreativeTemplate(selectedTemplate.id) ? [] : [style, surface, colorMood] });
+  const studioSteps = inquiryOnly ? ["Vorlage", "Idee oder Foto", "Aufbau planen", "Anfrage senden"] : ["Vorlage", "Idee oder Foto", "3D-Modell", "Grösse & Anfrage"];
+  const studioStep = inquiryOnly ? plannerApproved || (mode === "image" && imageData) ? 3 : designPlan ? 2 : customerWish.trim() ? 1 : 0 : state === "complete" ? 3 : busy || state === "error" ? 2 : customerWish.trim() || imageData || designPlan ? 1 : 0;
   const scrollTemplates = (direction: 1 | -1) => {
     const rail = templateRailRef.current;
     if (!rail) return;
@@ -879,7 +886,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
     <section className="ai-studio section" id="studio">
       <div className="ai-studio-heading">
         <div><p className="eyebrow">AB3D AI Design Studio</p><h2>Deine Idee wird<br /><em>dreidimensional.</em></h2></div>
-        <p>Wähle dein Produkt und starte mit einem Foto oder einer kurzen Idee. Unsere Design Engine übersetzt deine Auswahl in ein echtes 3D-Modell und führt dich bis zur drehbaren, druckgeprüften Datei.</p>
+        <p>{inquiryOnly ? "Wähle dein Produkt und starte mit einem Foto oder einer kurzen Idee. Du planst den Aufbau Schritt für Schritt und schickst deine Anfrage direkt an AB3D."
+          : "Wähle dein Produkt und starte mit einem Foto oder einer kurzen Idee. Unsere Design Engine übersetzt deine Auswahl in ein echtes 3D-Modell und führt dich bis zur drehbaren, druckgeprüften Datei."}</p>
       </div>
 
       <ol className="ab-studio-steps" aria-label="Dein Fortschritt im 3D-Studio">
@@ -928,7 +936,8 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             <button type="button" onClick={() => document.querySelector(".creation-browser")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>Ändern</button>
           </div>
           <div className="product-guidance"><span>1</span><div><b>{selectedTemplate.inputHint}</b><small>{selectedTemplate.printRule}</small></div></div>
-          {!signedIn && <p className="studio-account-note">Planen geht ohne Konto. Für die Erstellung des 3D-Modells meldest du dich am Schluss an. Deine Angaben bleiben dabei erhalten, nur ein Foto wählst du danach neu aus.</p>}
+          {!signedIn && <p className="studio-account-note">{inquiryOnly ? <>Planen ist kostenlos und geht ohne Konto. Am Schluss schickst du deinen Plan per WhatsApp oder E-Mail an AB3D.</>
+            : <>Planen geht ohne Konto. Für die Erstellung des 3D-Modells meldest du dich am Schluss an. Deine Angaben bleiben dabei erhalten, nur ein Foto wählst du danach neu aus.</>}</p>}
           <p className="studio-draft-note" role="status">{draftNotice}</p>
           <div className="ai-mode-tabs" role="group" aria-label="Eingabeart">
             <button type="button" aria-pressed={mode === "text"} className={mode === "text" ? "active" : ""} onClick={() => switchMode("text")}><span>Aa</span> Idee eingeben</button>
@@ -1055,7 +1064,17 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             </div>
           </details>}
 
-          {(mode === "image" || plannerApproved) && <div className="generation-mode-picker">
+          {inquiryOnly && (mode === "image" || plannerApproved) && <section className="studio-direct-inquiry" aria-labelledby="studio-direct-inquiry-heading">
+            <h3 id="studio-direct-inquiry-heading">Schick deine Idee an AB3D.</h3>
+            <p>Das 3D-Modell hier selbst zu erstellen ist für neue Kunden noch nicht offen. Berk prüft deine Idee persönlich und nennt dir den Preis. Deine Anfrage ist unverbindlich.</p>
+            <pre aria-label="Vorbereiteter Text deiner Anfrage" tabIndex={0}>{inquiryText}</pre>
+            <div><a className="button primary" href={contactWhatsAppUrl("objects", inquiryText)} target="_blank" rel="noopener noreferrer">Per WhatsApp anfragen<NewTabHint /></a>
+              <a className="button secondary" href={contactEmailUrl("objects", inquiryText)}>Per E-Mail anfragen</a></div>
+            <small>Mit dem Klick geht dieser Text an WhatsApp oder dein E-Mail-Programm. Abgeschickt wird er erst, wenn du dort auf Senden drückst.{mode === "image" ? " Dein Foto fügst du dort selbst an." : ""}</small>
+            {!signedIn && <small>Du hast schon ein Konto mit Tokens? <a href={signInHref("/studio", "ab3d")}>Anmelden und selbst gestalten</a></small>}
+          </section>}
+
+          {!inquiryOnly && (mode === "image" || plannerApproved) && <div className="generation-mode-picker">
             <div><span>Wie möchtest du starten?</span></div>
             <div>
               <button type="button" aria-pressed={generationMode === "fast"} className={generationMode === "fast" ? "active" : ""} onClick={() => setGenerationMode("fast")} disabled={busy || creativeImage}><b>Schnelle Vorschau</b><small>{creativeImage ? "Im Kreativmodus nicht verfügbar" : mode === "image" && imageDatas.length > 1 ? "Alle Ansichten, ohne Texturen" : "Leichtes Netz, ohne Texturen"}</small></button>
@@ -1063,9 +1082,9 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             </div>
           </div>}
 
-          {(mode==="image"||plannerApproved)&&<GalleryConsent studio="ab3d" value={galleryChoice} onChange={setGalleryChoice} disabled={busy}/>}
+          {!inquiryOnly&&(mode==="image"||plannerApproved)&&<GalleryConsent studio="ab3d" value={galleryChoice} onChange={setGalleryChoice} disabled={busy}/>}
           {error && <div className="ai-error" role="alert">{error}</div>}
-          {(mode === "image" || plannerApproved) && <><div className="generation-actions"><button className="generate-button" onClick={generate} disabled={busy||!galleryChoiceValid(galleryChoice,"ab3d")}>{busy ? <><i className="spinner" /> KI arbeitet · {formatElapsed(elapsedSeconds)}</> : signedIn ? <><span>✦</span> {generationMode === "fast" ? "Schnellvorschau erstellen" : "3D-Design in bester Qualität"}{unlimited ? " · Launch-Pass" : ` · ${tokenCost} Token`}</> : <>Anmelden & Design starten</>}</button>{busy && <button type="button" className="stop-generation" onClick={stopWatching}>Überwachung stoppen</button>}</div>
+          {!inquiryOnly && (mode === "image" || plannerApproved) && <><div className="generation-actions"><button className="generate-button" onClick={generate} disabled={busy||!galleryChoiceValid(galleryChoice,"ab3d")}>{busy ? <><i className="spinner" /> KI arbeitet · {formatElapsed(elapsedSeconds)}</> : signedIn ? <><span>✦</span> {generationMode === "fast" ? "Schnellvorschau erstellen" : "3D-Design in bester Qualität"}{unlimited ? " · Launch-Pass" : ` · ${tokenCost} Token`}</> : <>Anmelden & Design starten</>}</button>{busy && <button type="button" className="stop-generation" onClick={stopWatching}>Überwachung stoppen</button>}</div>
           <p className="credit-note">{signedIn ? unlimited ? <><b>Launch-Pass aktiv · kein Tokenabzug</b></> : <>Dein Guthaben: <b>{tokenBalance ?? "–"} Design-Tokens</b> · Exakte Grössenskalierung: 1 Token{tokenBalance === 0 && <> · Eigene KI-Designs benötigen Tokens. <Link href="/konto#tokens-kaufen">Tokenpakete im Konto ansehen</Link>.</>}</> : <>Beispiele kannst du kostenlos ansehen. Eigene KI-Designs benötigen Tokens; neue Konten erhalten kein automatisches Gratisguthaben.</>}</p></>}
           <p className="studio-personal-help">Fragen zu deiner Idee oder zum Ergebnis? <a href="/kontakt" target="_blank" rel="noopener noreferrer">Persönliche 3D-Hilfe<NewTabHint /></a><small>Öffnet einen neuen Tab. Dein Studio bleibt hier geöffnet.</small></p>
         </div>
@@ -1078,10 +1097,11 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
             ) : busy ? (
               <div className="generation-visual"><div className="scan-object"><span /><span /><span /><span /><span /></div><div className="scan-line" /><p>{state === "transforming" ? "Eigenständiges Design wird entwickelt" : state === "resizing" ? "Reale Abmessungen werden gesetzt" : "Form wird Schicht für Schicht aufgebaut"}</p></div>
             ) : (
-              <div className="empty-viewer"><div className="wire-vase"><i /><i /><i /><i /><i /></div><p>Dein echtes 3D-Modell erscheint hier</p><small>Mit der Maus drehen · Scrollen zum Zoomen</small></div>
+              <div className="empty-viewer"><div className="wire-vase"><i /><i /><i /><i /><i /></div>{inquiryOnly ? <><p>Wir besprechen dein Modell persönlich</p><small>Du planst hier, AB3D prüft deine Anfrage</small></>
+                : <><p>Dein echtes 3D-Modell erscheint hier</p><small>Mit der Maus drehen · Scrollen zum Zoomen</small></>}</div>
             )}
           </div>
-          <div className="progress-area"><div><span>{statusText}</span><b>{Math.round(progress)}%</b></div><div className="process-stages">{displayedStages.map((stage, index) => <span key={stage} className={index < displayedActiveStage ? "done" : index === displayedActiveStage ? "active" : ""}><i>{index < displayedActiveStage ? "✓" : index + 1}</i>{stage}</span>)}</div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><small className="progress-note">{printPipeline ? "Die Druckprüfung kontrolliert Wasserdichtheit, Löcher, fehlerhafte Kanten und Wandstärken bei deiner Zielhöhe für FDM-Druck. Die finale Freigabe erfolgt vor der Fertigung." : "Du kannst diesen Tab geöffnet lassen. AB3D baut zuerst die Geometrie und danach – falls gewählt – Material und Farbe."}</small></div>
+          <div className="progress-area" hidden={inquiryOnly}><div><span>{statusText}</span><b>{Math.round(progress)}%</b></div><div className="process-stages">{displayedStages.map((stage, index) => <span key={stage} className={index < displayedActiveStage ? "done" : index === displayedActiveStage ? "active" : ""}><i>{index < displayedActiveStage ? "✓" : index + 1}</i>{stage}</span>)}</div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div><small className="progress-note">{printPipeline ? "Die Druckprüfung kontrolliert Wasserdichtheit, Löcher, fehlerhafte Kanten und Wandstärken bei deiner Zielhöhe für FDM-Druck. Die finale Freigabe erfolgt vor der Fertigung." : "Du kannst diesen Tab geöffnet lassen. AB3D baut zuerst die Geometrie und danach – falls gewählt – Material und Farbe."}</small></div>
 
           {modelUrls.glb && (
             <div className="production-config">

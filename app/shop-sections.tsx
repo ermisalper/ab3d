@@ -58,9 +58,9 @@ export function TrustBar() {
 
 const studioSteps = [
   ["01", "Idee beschreiben", "Text eingeben oder Foto hochladen – Vorlagen helfen beim Start."],
-  ["02", "3D-Modell ansehen", "Die KI erstellt dein Modell. Du drehst und prüfst es direkt im Browser."],
-  ["03", "Grösse & Material", "Höhe in Zentimetern, PLA oder PETG, Menge – der Richtpreis passt sich sofort an."],
-  ["04", "Prüfen & anfragen", "Wir prüfen Druckbarkeit und Wandstärken und senden dir ein verbindliches Angebot."],
+  ["02", "Aufbau planen", "Der Produktplaner fragt Zweck und Aufbau ab – kostenlos und ohne Konto."],
+  ["03", "Anfrage senden", "Du schickst deinen Plan unverbindlich per WhatsApp oder E-Mail an AB3D."],
+  ["04", "Preis erhalten", "Wir prüfen Druckbarkeit und Aufwand und nennen dir den Preis. Erst danach entscheidest du."],
 ] as const;
 
 export function StudioTeaser() {
@@ -78,7 +78,7 @@ export function StudioTeaser() {
       <div className="ab-path-compare" data-reveal>
         <article><h3>Shopartikel</h3><p>Fester Preis. Farbe und Grösse wählst du direkt am Objekt, bezahlt wird im Shopify-Checkout. Gefertigt wird erst nach deiner Bestellung.</p>
           <a className="text-link" href="#kollektion">Zur Kollektion →</a></article>
-        <article><h3>Eigenes Objekt</h3><p>Unverbindliche Anfrage mit Richtpreis. AB3D prüft Modell, Herstellbarkeit und Preis persönlich. Die Anfrage löst keine Zahlung und keine Fertigung aus: Angebot, Zahlung und Fertigung sind eigene Schritte.</p>
+        <article><h3>Eigenes Objekt</h3><p>Unverbindliche Anfrage per WhatsApp oder E-Mail. AB3D prüft Modell, Herstellbarkeit und Preis persönlich. Die Anfrage löst keine Zahlung und keine Fertigung aus: Angebot, Zahlung und Fertigung sind eigene Schritte.</p>
           <Link className="text-link" href="/studio">Im 3D-Studio gestalten →</Link></article>
       </div>
       <div className="ab-studio-cta" data-reveal>

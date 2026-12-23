@@ -282,6 +282,14 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .process-stages span.done i { background: var(--brand-graphite); border-color: var(--brand-graphite); }
 .studio-account-note, .studio-draft-note { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #4b5058; }
 .studio-draft-note { padding: 10px 12px; border-left: 3px solid #1d7a4a; background: #eaf5ee; color: #14532f; font-weight: 600; }
+.progress-area[hidden] { display: none; }
+.studio-direct-inquiry { margin: 26px 0 0; padding: 22px; border: 1px solid #c9ccd1; border-radius: 16px; background: #fff; color: #141619; }
+.studio-direct-inquiry h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; }
+.studio-direct-inquiry p { margin: 0 0 14px; font-size: 15px; line-height: 1.55; }
+.studio-direct-inquiry pre { max-height: 240px; margin: 0 0 16px; padding: 14px 16px; overflow: auto; border-radius: 10px; background: #f1f2f4; font: 400 14px/1.55 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.studio-direct-inquiry > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.studio-direct-inquiry small { display: block; margin-top: 12px; font-size: 13px; line-height: 1.5; color: #4b5058; }
+.studio-direct-inquiry small a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .studio-draft-note:empty { margin: 0; padding: 0; border: 0; } /* stays in the accessibility tree so the later text is announced */
 .brand-ab3d .product-guidance { background: var(--brand-paper); border-left-color: var(--brand-graphite); color: var(--brand-graphite); }
 .brand-ab3d .ai-mode-tabs button span { background: #e6e7e9; color: var(--brand-graphite); }
@@ -480,3 +488,4 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
   .brand-ab3d .checkout-form { padding: 14px 20px 20px; }
   .brand-ab3d .cart-drawer > .button, .brand-ab3d .cart-drawer > .cart-note { margin-left: 20px; margin-right: 20px; width: calc(100% - 40px); }
 }
+.brand-ab3d .upload-zone > p, .brand-ab3d .upload-zone > small { color: #4b5058; }

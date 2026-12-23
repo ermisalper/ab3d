@@ -122,8 +122,18 @@ try {
           await page.waitForFunction(before => document.querySelector(".agent-question-title")?.textContent !== before, question);
         }
         await page.locator(".approve-plan").click();
-        await page.locator(".gallery-consent input[type=radio]").first().check();
-        await page.locator(".generate-button").click();
+        const inquiry = await page.evaluate(() => {
+          const box = document.querySelector(".studio-direct-inquiry"), [chat, mail] = box ? [...box.querySelectorAll("a.button")] : [];
+          const text = box?.querySelector("pre")?.textContent || "";
+          return { text, chat: chat ? new URL(chat.href).searchParams.get("text") === text && chat.href.startsWith("https://wa.me/") : false, mail: mail?.href.startsWith("mailto:") ?? false,
+            generate: document.querySelectorAll(".generate-button").length, overflow: document.documentElement.scrollWidth - innerWidth };
+        });
+        record({ ...meta, check: "Abgemeldet: Plan geht per WhatsApp oder E-Mail statt in die Modellerstellung", ok: /Produkt: Blumentopf/.test(inquiry.text) && inquiry.chat && inquiry.mail && inquiry.generate === 0 && inquiry.overflow <= 1,
+          detail: inquiry.text.replace(/\s+/g, " ").slice(0, 90) });
+        await page.locator(".studio-direct-inquiry").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: fileURLToPath(new URL(`studio-anfrage-${viewport.name}.png`, OUT)) });
+        await page.locator(".studio-direct-inquiry small a").click();
         await page.waitForURL(url => url.pathname === "/signin-with-chatgpt");
         await page.goto(`${BASE}/studio`, { waitUntil: "load" });
         await page.locator(".approve-plan.approved").waitFor({ timeout: 5000 }).catch(() => {});
