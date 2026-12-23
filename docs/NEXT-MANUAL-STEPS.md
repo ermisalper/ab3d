@@ -49,6 +49,8 @@ Entscheide diese Punkte. Der Vorschlag steht in der
 - Entschieden am 23.12.2026: AB3D startet mit unverbindlichen Anfragen über WhatsApp und E-Mail.
 - Entschieden am 23.12.2026: CAPPATEX startet mit eigenen Bildern und KI-Motiven. Der Tokenkauf
   gehört damit zum CAPPATEX-Start (Abschnitt 9). AB3D bleibt beim Start bei Anfragen über WhatsApp und E-Mail.
+- Entschieden am 23.12.2026: Tokenpakete einmalig und ohne Abo, 5 Tokens CHF 5.00, 15 Tokens CHF 12.00,
+  40 Tokens CHF 28.00. Der Kauf bleibt gesperrt, bis Abschnitt 9 erfüllt ist.
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
   Rundung und Marge, Lieferzusage, Umgang mit Fehldrucken, Aufbewahrung der Druckdatei.
 - Steuern und Rückgabe für beide Marken.
