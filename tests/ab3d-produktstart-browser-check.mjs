@@ -104,7 +104,11 @@ try {
           detail: notice ? `${notice.inside ? "im Fenster" : "ausserhalb"}, ${notice.uncovered ? "frei" : "verdeckt"}: ${notice.text.slice(0, 80)}` : "kein Hinweis" });
         await page.screenshot({ path: fileURLToPath(new URL(`direktlink-${viewport.name}.png`, OUT)) });
       }
-      if (entry.path === "/studio") await page.screenshot({ path: fileURLToPath(new URL(`studio-${viewport.name}.png`, OUT)) });
+      if (entry.path === "/studio") {
+        const gaps = await page.$$eval(".creation-card", cards => cards.map(card => card.querySelector(".creation-art").getBoundingClientRect().top - card.getBoundingClientRect().top));
+        record({ ...meta, check: "Vorlagenbilder beginnen alle oben an der Karte", ok: gaps.length === 14 && gaps.every(gap => gap <= 2), detail: `${gaps.length} Karten, grösster Abstand ${Math.max(...gaps).toFixed(1)}px` });
+        await page.screenshot({ path: fileURLToPath(new URL(`studio-${viewport.name}.png`, OUT)) });
+      }
       record({ ...meta, check: "Keine Skriptfehler", ok: errors.length === 0, detail: errors.join(" | ").slice(0, 160) || "keine" });
       await page.close();
     }

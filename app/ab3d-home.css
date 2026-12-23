@@ -310,7 +310,8 @@ body:has(.quick-modal) .assistant-widget, body:has(.cart-drawer.open) .assistant
 .brand-ab3d .free-idea-start { margin-bottom: 14px; }
 .creation-rail { position: relative; }
 .brand-ab3d .creation-grid { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 196px; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; padding: 2px 2px 12px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 25%) transparent; }
-.brand-ab3d .creation-card { scroll-snap-align: start; }
+/* A button centres shorter content, so the picture must start at the top explicitly. */
+.brand-ab3d .creation-card { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; scroll-snap-align: start; }
 .brand-ab3d .creation-art { height: 132px; aspect-ratio: auto; }
 .brand-ab3d .creation-card-copy small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .creation-rail-nav { position: absolute; top: 56px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 25%); border-radius: 50%; background: rgb(12 13 15 / 88%); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
