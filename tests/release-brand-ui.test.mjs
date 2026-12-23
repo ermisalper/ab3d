@@ -111,6 +111,16 @@ async function navigationOf(area) {
   return [...found];
 }
 
+test("signing in from the header leads back to the same brand", async () => {
+  for (const [area, base, target] of [["cappatex", "/cappatex", "/cappatex#studio"], ["objects", "/", "/konto"]]) {
+    const ui = await mount(SiteHeader, { area }, { url: `https://shared.example.test${base}` });
+    try {
+      const links = [...ui.container.querySelectorAll(".account-button, .mobile-account-link")].map(link => new URL(link.getAttribute("href"), "https://local.example.test"));
+      assert.deepEqual(links.map(link => [link.pathname, link.searchParams.get("return_to")]), Array(2).fill(["/signin-with-chatgpt", target]));
+    } finally { await ui.close(); }
+  }
+});
+
 test("header, footer and 404 navigation keep each brand on its own synthetic host and end on an existing page", async () => {
   const ab3d = await navigationOf("objects"), cappatex = await navigationOf("cappatex");
   assert.ok(ab3d.length >= 15 && cappatex.length >= 15, "the whole navigation is collected");

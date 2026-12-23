@@ -9,7 +9,7 @@ import type { BrandId } from "./brand";
  */
 export const EMAIL_CODE_LOGIN_LIVE = false;
 
-const LEGACY_SIGN_IN_PATH = "/signin-with-chatgpt";
+export const LEGACY_SIGN_IN_PATH = "/signin-with-chatgpt";
 
 export function signInHref(returnTo: string, brand?: BrandId, live = EMAIL_CODE_LOGIN_LIVE): string {
   const target = returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/konto";

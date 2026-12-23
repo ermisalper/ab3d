@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { BrandId } from "./brand";
+import { usePathname, useSearchParams } from "next/navigation";
+import { brandIdForPath, type BrandId } from "./brand";
+import { LEGACY_SIGN_IN_PATH } from "./sign-in-link";
 import SiteHeader from "./site-header";
 
 const WAYS: Record<BrandId, ReadonlyArray<readonly [string, string, string]>> = {
@@ -22,7 +23,9 @@ const WAYS: Record<BrandId, ReadonlyArray<readonly [string, string, string]>> = 
 
 export default function NotFoundView({ hostBrand }: { hostBrand: BrandId | null }) {
   const pathname = usePathname() || "";
-  const brand: BrandId = hostBrand ?? (pathname === "/cappatex" || pathname.startsWith("/cappatex/") ? "cappatex" : "ab3d");
+  // The platform sign-in is missing in a local preview. Its address names no brand, only the way back does.
+  const returnTo = useSearchParams()?.get("return_to") || "";
+  const brand: BrandId = hostBrand ?? brandIdForPath(pathname === LEGACY_SIGN_IN_PATH ? returnTo.split(/[?#]/)[0] : pathname);
   const page = <div className={`not-found-page not-found-${brand}`}>
     <SiteHeader area={brand === "cappatex" ? "cappatex" : "objects"} />
     <main id="main-content" className="not-found-main">
