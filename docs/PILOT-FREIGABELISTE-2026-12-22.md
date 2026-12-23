@@ -41,7 +41,7 @@ einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 | Zuordnung Shopify | belegt, 10 von 10 | erledigt |
 | Printify-Bestand, Druckfläche, Foto | letzter vollständiger Beleg läuft am 22.12. ab | Berk gibt den Lesezugang frei, Codex prüft |
 | Pflichtetiketten | kein Beleg | Codex mit Printify-Lesezugang |
-| Verkaufspreis | CHF 0.00 in Shopify, Platzhalter | Berk entscheidet |
+| Verkaufspreis | entschieden am 23.12.2026: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify steht weiter der Platzhalter CHF 0.00 | Codex prüft die Printify-Kosten neu, Eintrag in Shopify nur mit Freigabe |
 | Verfügbarkeit | Bestand 0 und Verkauf ohne Bestand ausgeschaltet | Berk entscheidet, Änderung mit Freigabe |
 | Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Berk bestätigt den Tarif für diesen Artikel |
 | Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | nicht im Pilot (Entscheid 23.12.2026) |

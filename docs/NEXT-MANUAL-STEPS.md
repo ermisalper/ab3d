@@ -42,7 +42,7 @@ Entscheide diese Punkte. Der Vorschlag steht in der
 [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
 
 - Entschieden am 23.12.2026: CAPPATEX startet nur mit Gildan 64000, nur Vorderseite, nur Schweiz.
-  Offen: Welcher Preis in CHF?
+  Preis: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify noch nicht eingetragen.
 - Lesezugang zu Printify für die neue Prüfung freigeben. Alle Vorschaunachweise sind
   spätestens am 22.12.2026 um 19:43 UTC abgelaufen.
 - Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
