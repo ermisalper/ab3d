@@ -9,6 +9,13 @@ Sites-Hilfe bestätigt, dass die gemeinsame Sicherung und Rückspielung von
 Datenbank und Uploads keine eingebaute Funktion ist. Die Versionsfunktion
 stellt den Code wieder her. [Offizielle Sites-Hilfe](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites)
 
+Die nachgereichte Antwort des OpenAI-KI-Supports nennt für den vollständigen
+Export eine eigene Exportlogik in der Site, die zuerst bereitgestellt werden
+müsste. Sie nennt keinen gesonderten Leseweg für die bereits laufenden Bindings.
+Der beschriebene Ablauf erfüllt daher die Voraussetzung einer vollständigen
+Sicherung vor jeder neuen Bereitstellung nicht. Es liegt weiterhin weder
+ein vollständiger Produktions-Export noch ein gehosteter Probe-Restore vor.
+
 Historische Sites-Abfrage vom 02.12. für diese Site und `DB`: private Custom-Audience
 mit einem erlaubten Nutzer, keinen externen Besuchern, neuester gespeicherter
 Version 68 und 21 sichtbaren Tabellen. `production_offer_drafts`,

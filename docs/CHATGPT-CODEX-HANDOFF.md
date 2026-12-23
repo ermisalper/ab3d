@@ -114,6 +114,11 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
   [Betreiberschritte](NEXT-MANUAL-STEPS.md) halten die Freigaben für den
   aktuellen Kandidaten getrennt. Freigabeentscheid und Nachweisgrenzen im
   [Ablaufbericht](ABLAUF-PRUEFUNG-2026-12.md#ergänzende-freigabeprüfung-auf-demselben-anwendungscode).
+- Die nachgereichte Antwort des OpenAI-KI-Supports setzt eine Bereitstellung
+  eigener Exportlogik voraus. Ein vollständiger Leseexport vor einem Update
+  bleibt unbelegt. B-01 und die Sperren für die bestehende Site bleiben bestehen.
+  Die [Betreiberschritte](NEXT-MANUAL-STEPS.md#schritt-1-sicherung-update-blockiert)
+  verlangen keine weitere gleichlautende Supportanfrage.
 
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 

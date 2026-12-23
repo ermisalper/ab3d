@@ -22,20 +22,17 @@ Diese fünf Schritte gelten zuerst. Die Abschnitte danach enthalten die Details.
 Jeder Schritt hat eine eigene Freigabe. Zugangsdaten, Bankdaten und Codes gibst du nur
 beim Anbieter ein, nie im Chat.
 
-### Schritt 1: Sicherung (jetzt)
+### Schritt 1: Sicherung (Update blockiert)
 
-1. Öffne [help.openai.com](https://help.openai.com/de-de) und melde dich an.
-2. Klicke unten rechts auf den Chat und öffne die bestehende Unterhaltung zur Site
-   «AB3D Swiss Design».
-3. Gibt es eine Antwort auf die Frage nach dem lesenden Zugriff, kopiere nur diesen
-   Text in den Chat. Gibt es keine, sende den Text aus
-   [Abschnitt 2](#text-für-den-support).
-4. Fertig ist der Schritt, wenn die Antwort einen von zwei Fällen bestätigt:
+Die übermittelte Antwort des OpenAI-KI-Supports nennt für den vollständigen
+Export der Datenbank und Uploads eigene Exportlogik, die zuerst auf der Site
+bereitgestellt werden müsste. Ein vollständiger Leseexport vor dieser
+Bereitstellung ist nicht belegt. Die Sicherung B-01 bleibt offen.
 
-| Antwort von OpenAI | Folge |
-| --- | --- |
-| Es gibt einen erlaubten Lesezugriff auf `DB` und `BUCKET` | Export, Prüfsummen und Rückspielung in getrennter Umgebung planen |
-| Es gibt keinen Zugriff ohne neuen Code auf der laufenden Site | Kein unterstützter Weg für die erste Sicherung. Du entscheidest dann neu über den Hostingweg. Migration und Veröffentlichung bleiben gesperrt |
+Das Update der bestehenden Site bleibt gesperrt, bis ein vollständiger
+Export samt isolierter Wiederherstellung nachgewiesen ist. Eine weitere
+gleichlautende Rückfrage ist nicht erforderlich. Für Besichtigung und
+Bedienungsprüfung steht die lokale Vorschau mit Testdaten zur Verfügung.
 
 ### Schritt 2: Startumfang
 
@@ -77,10 +74,10 @@ Screenreader-Prüfung steht in [SCREENREADER-ANLEITUNG-NVDA.md](SCREENREADER-ANL
 
 ### Jetzt parallel anstossen
 
-1. **B-01, Sicherung:** In der bestehenden Support-Unterhaltung den verfügbaren
-   Leseweg für beide vorhandenen Bindings klären. Der Text für die Rückfrage
-   steht in Abschnitt 2. Produktionsdaten und Schlüssel bleiben in geschützter
-   Ablage.
+1. **B-01, Sicherung:** Das Update der laufenden Site bleibt blockiert.
+   [Schritt 1](#schritt-1-sicherung-update-blockiert) enthält den aktuellen
+   Stand. Die technische Prüfliste in Abschnitt 2 gilt, sobald ein
+   unterstützter Exportweg verfügbar ist.
 2. **B-03, Printify:** Den Lesezugang für den bestehenden CAPPATEX-Shop bestätigen.
    Codex kann dann den Katalog- und Versand-Audit ohne Shopify ausführen.
    Die erste Bestandsprüfung läuft am 21.12.2026, 23:26 UTC ab. Ergebnisse lassen
@@ -135,6 +132,11 @@ Du musst keine Zugangsdaten in diesen Chat kopieren und das Skript nicht selbst 
 ## 2. Sicherung bereitstellen und private Bereitstellung fortsetzen
 
 ### Einfacher Ablauf für die vollständige Sicherung (14.12.2026, B-01)
+
+Die folgende Prüfliste gilt bei einem bestätigten vollständigen Exportweg.
+Die ersten beiden Punkte und der Supporttext dokumentieren die bereits
+gestellte Rückfrage. Der aktuelle Stand steht unter
+[Schritt 1](#schritt-1-sicherung-update-blockiert).
 
 **Stand 14.12.2026:** Berk hat die Support-Antwort übermittelt. Sites bietet
 keine eingebaute gemeinsame Sicherung und Rückspielung für D1 und R2.
