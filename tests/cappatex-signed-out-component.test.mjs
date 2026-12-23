@@ -42,3 +42,25 @@ test("signed in without a release: no sign-in note, the button stays locked and 
     assert.equal(action.tagName, "BUTTON"); assert.equal(action.disabled, true);
   } finally { await ui.close(); }
 });
+
+test("signed in without tokens: the note comes before the inputs and names the way without a token", async () => {
+  const account = changes => () => json({ account: { email: "kundin@example.test", unlimited: false, tokenBalance: 0,
+    cappatexGeneration: { enabled: true, pilotOwner: false }, cappatexUpload: { enabled: true }, capabilities: {}, ...changes } });
+  const ui = await open(account({}));
+  try {
+    const note = await until(() => { const found = ui.container.querySelector(".cappatex-token-note"); assert.ok(found); return found; });
+    assert.match(note.textContent, /brauchst du 1 Design-Token.*Guthaben ist 0.*eigenes Bild kannst du ohne Token/);
+    assert.equal(note.querySelector("a").getAttribute("href"), "/konto#tokens-kaufen");
+    assert.ok(note.nextElementSibling.classList.contains("cappatex-prompt"));
+    assert.match(ui.container.querySelector("#cappatex-generation-hint").textContent, /Guthaben ist 0/);
+    await ui.click(ui.container.querySelector('button[aria-label="Eigenes Bild verwenden"]'));
+    assert.equal(ui.container.querySelector(".cappatex-token-note"), null, "uploads need no token");
+  } finally { await ui.close(); }
+  for (const changes of [{ tokenBalance: 2 }, { unlimited: true }, { cappatexGeneration: { enabled: true, pilotOwner: true } }, { tokenBalance: undefined }]) {
+    const other = await open(account(changes));
+    try {
+      await until(() => assert.match(other.container.querySelector("#cappatex-generation-hint").textContent, /mindestens 12 Zeichen/));
+      assert.equal(other.container.querySelector(".cappatex-token-note"), null, JSON.stringify(changes));
+    } finally { await other.close(); }
+  }
+});

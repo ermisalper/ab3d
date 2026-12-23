@@ -186,6 +186,8 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const [generationEnabled, setGenerationEnabled] = useState(false);
   const [pilotOwner, setPilotOwner] = useState(false);
   const [uploadEnabled, setUploadEnabled] = useState(false);
+  // The account answer said: no token left. The server still decides on every request.
+  const [noTokens, setNoTokens] = useState(false);
   const [source, setSource] = useState("prompt");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   // Local thumbnail of the chosen file only; nothing is uploaded until "Eigenes Bild übernehmen".
@@ -314,6 +316,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     : !generationEnabled ? "Die KI-Erstellung ist für dein Konto noch nicht freigegeben."
     : busy === "generation" ? "Dein Motiv entsteht. Bitte lasse diese Seite geöffnet."
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
+    : noTokens ? "Dein Guthaben ist 0. Für ein KI-Motiv brauchst du 1 Design-Token."
     : prompt.trim().length < 12 ? "Beschreibe deine Idee mit mindestens 12 Zeichen."
     : galleryHint || (!confirmed ? "Bitte bestätige vor der Erstellung die angezeigten Kosten." : "Alles bereit – du kannst dein Motiv erstellen.");
   const uploadHint = busy === "restore" ? "Dein Studio wird geladen …"
@@ -393,6 +396,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       accountHd = account?.account?.capabilities?.canDownloadHd === true;
       setAccountState(identity.state);
       setGenerationEnabled(account?.account?.cappatexGeneration?.enabled === true); setPilotOwner(account?.account?.cappatexGeneration?.pilotOwner === true);
+      setNoTokens(account?.account?.cappatexGeneration?.pilotOwner !== true && account?.account?.unlimited !== true && account?.account?.tokenBalance === 0);
       setUploadEnabled(account?.account?.cappatexUpload?.enabled === true); setCanDownloadHd(accountHd); setAccountCanDownloadHd(accountHd);
       let storageKey = "", inspection: ReturnType<typeof inspectLocalDraft> = { kind: "empty", reference: null };
       if (identity.state === "confirmed") {
@@ -920,6 +924,10 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
             <button type="button" aria-pressed={source === "prompt"} className={source === "prompt" ? "active" : ""} aria-label="Mit KI gestalten" data-hint="Idee beschreiben, KI erstellt das Motiv" data-icon="✦" disabled={Boolean(busy)} onClick={() => setSource("prompt")}>Mit KI gestalten</button>
             <button type="button" aria-pressed={source === "upload"} className={source === "upload" ? "active" : ""} aria-label="Eigenes Bild verwenden" data-hint="PNG oder JPG hochladen, ohne KI" data-icon="↑" disabled={Boolean(busy)} onClick={() => setSource("upload")}>Eigenes Bild verwenden</button>
           </fieldset>
+          {source === "prompt" && noTokens && generationEnabled && <div className="cappatex-sign-in-note cappatex-token-note">
+            <p><b>Für ein KI-Motiv brauchst du 1 Design-Token.</b> Dein Guthaben ist 0.{uploadEnabled ? " Ein eigenes Bild kannst du ohne Token verwenden." : ""}</p>
+            <a className="button secondary" href="/konto#tokens-kaufen">Tokenpakete ansehen</a>
+          </div>}
           {source === "prompt" ? <>
           <label className="cappatex-prompt"><span>Idee beschreiben</span><textarea aria-describedby="cappatex-prompt-help" value={prompt} maxLength={500} disabled={Boolean(busy)}
             onChange={e => setPrompt(e.target.value)} placeholder="Zum Beispiel: Eine alpine Blume als ruhige Linienzeichnung in Terracotta und Creme, ohne Text" />

@@ -1,13 +1,19 @@
-// AB3D starts with inquiries by WhatsApp or e-mail: without released token packs a new customer cannot create a model.
+// AB3D starts with inquiries by WhatsApp or e-mail. Releasing token packs for CAPPATEX motifs does not change that.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { closeHarness, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: AIDesignStudio } = await import("../app/ai-design-studio.tsx");
-const { directInquiryOnly, directInquiryText, TOKEN_SALES_OPEN } = await import("../app/ab3d-direct-inquiry.ts");
+const { directInquiryOnly, directInquiryText, AB3D_SELF_SERVICE_OPEN } = await import("../app/ab3d-direct-inquiry.ts");
 const { serializeStudioDraft, STUDIO_DRAFT_KEY } = await import("../app/ab3d-studio-draft.ts");
 const { buildDesignPlan } = await import("../app/design-planner.ts");
 after(closeHarness);
+
+test("the AB3D start does not depend on token packs", async () => {
+  const source = await readFile(new URL("../app/ab3d-direct-inquiry.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /import |TOKEN_PACK_RELEASES/);
+});
 
 const IDEA = "Breite Form & Untersetzer, 100 % rund", answers = {}, labels = [];
 for (let plan = buildDesignPlan("planter", IDEA, answers); !plan.complete; plan = buildDesignPlan("planter", IDEA, answers)) {
@@ -22,13 +28,13 @@ const studio = (account, draft) => mount(AIDesignStudio, { signedIn: Boolean(acc
 } });
 const inquiry = ui => ui.container.querySelector(".studio-direct-inquiry");
 
-test("only accounts that can create a model keep the studio path while no token pack is released", () => {
-  assert.equal(TOKEN_SALES_OPEN, false);
+test("only accounts that can create a model keep the studio path until the self service is opened", () => {
+  assert.equal(AB3D_SELF_SERVICE_OPEN, false);
   const cases = [[{ signedIn: false, unlimited: false, tokenBalance: null }, true], [{ signedIn: true, unlimited: false, tokenBalance: 0 }, true],
     [{ signedIn: true, unlimited: false, tokenBalance: null }, false], [{ signedIn: true, unlimited: false, tokenBalance: 3 }, false], [{ signedIn: true, unlimited: true, tokenBalance: 0 }, false]];
   for (const [account, expected] of cases) {
     assert.equal(directInquiryOnly(account), expected, JSON.stringify(account));
-    assert.equal(directInquiryOnly(account, true), false, "released token packs open the normal path for everyone");
+    assert.equal(directInquiryOnly(account, true), false, "an opened self service gives everyone the normal path");
   }
 });
 

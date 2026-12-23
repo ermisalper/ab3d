@@ -47,6 +47,7 @@ einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 | Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | nicht im Pilot (Entscheid 23.12.2026) |
 | Einziger Bestellweg | Verknüpfung zuletzt am 11.12. leer, Import nicht getestet | Codex prüft erneut mit Lesezugang |
 | Zahlungsmeldung | in Sites fehlt `SHOPIFY_WEBHOOK_SECRET` (Stand 14.12.) | Berk gibt die Einrichtung frei |
+| Motive | entschieden am 23.12.2026: eigene Bilder und KI-Motive | Tokenkauf fehlt: digitale Shopify-Pakete, Zahlungsmeldung, Abnahme, Regeln für Erstattung. Upload und KI sind nur für das Betreiberkonto frei |
 | Druckfreigabe | Printify stand am 14.12. auf manuell | Berk gibt jeden Druck einzeln frei |
 
 Hoodie, Sweatshirt und Tanktop sind in Printify nativ mit Shopify verknüpft

@@ -1,14 +1,12 @@
-import { TOKEN_PACK_RELEASES } from "./token-pack-releases";
-
 /**
  * Start von AB3D (Entscheid des Betreibers vom 23.12.2026): Neue Kunden fragen per WhatsApp oder E-Mail an.
- * Ohne freigegebenes Tokenpaket kann ein neues Konto kein Modell erstellen. Sobald ein Paket freigegeben ist,
- * zeigt das Studio wieder den normalen Weg; Konten mit Guthaben oder Launch-Pass haben ihn immer.
+ * Bewusst nicht an die Tokenpakete gekoppelt: Diese werden für die KI-Motive von CAPPATEX vorbereitet, und ihre
+ * Freigabe soll den Start von AB3D nicht nebenbei ändern. Konten mit Guthaben oder Launch-Pass behalten die Modellerstellung.
  */
-export const TOKEN_SALES_OPEN = TOKEN_PACK_RELEASES.length > 0;
+export const AB3D_SELF_SERVICE_OPEN: boolean = false;
 
-export function directInquiryOnly(account: { signedIn: boolean; unlimited: boolean; tokenBalance: number | null }, salesOpen = TOKEN_SALES_OPEN): boolean {
-  if (salesOpen) return false;
+export function directInquiryOnly(account: { signedIn: boolean; unlimited: boolean; tokenBalance: number | null }, selfServiceOpen = AB3D_SELF_SERVICE_OPEN): boolean {
+  if (selfServiceOpen) return false;
   return !account.signedIn || (!account.unlimited && account.tokenBalance === 0);
 }
 
