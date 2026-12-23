@@ -43,7 +43,7 @@ einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 | Pflichtetiketten | kein Beleg | Codex mit Printify-Lesezugang |
 | Verkaufspreis | entschieden am 23.12.2026: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify steht weiter der Platzhalter CHF 0.00 | Codex prüft die Printify-Kosten neu, Eintrag in Shopify nur mit Freigabe |
 | Verfügbarkeit | Bestand 0 und Verkauf ohne Bestand ausgeschaltet | Berk entscheidet, Änderung mit Freigabe |
-| Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Berk bestätigt den Tarif für diesen Artikel |
+| Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Tarif von Berk am 23.12.2026 für diesen Artikel übernommen, Codex prüft den Checkout und die Printify-Versandkosten |
 | Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | nicht im Pilot (Entscheid 23.12.2026) |
 | Einziger Bestellweg | Verknüpfung zuletzt am 11.12. leer, Import nicht getestet | Codex prüft erneut mit Lesezugang |
 | Zahlungsmeldung | in Sites fehlt `SHOPIFY_WEBHOOK_SECRET` (Stand 14.12.) | Berk gibt die Einrichtung frei |

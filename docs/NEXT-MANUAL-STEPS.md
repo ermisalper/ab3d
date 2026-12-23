@@ -45,7 +45,7 @@ Entscheide diese Punkte. Der Vorschlag steht in der
   Preis: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify noch nicht eingetragen.
 - Lesezugang zu Printify für die neue Prüfung freigeben. Alle Vorschaunachweise sind
   spätestens am 22.12.2026 um 19:43 UTC abgelaufen.
-- Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
+- Entschieden am 23.12.2026: CHF 9.00 und gratis ab CHF 80.00 gelten in der Schweiz auch für CAPPATEX.
 - Entschieden am 23.12.2026: AB3D startet mit unverbindlichen Anfragen über WhatsApp und E-Mail.
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
   Rundung und Marge, Lieferzusage, Umgang mit Fehldrucken, Aufbewahrung der Druckdatei.
