@@ -31,7 +31,8 @@ Blanko-Produkte mehr zur Auswahl. Das ist die vorgesehene Sperre.
 
 ## CAPPATEX: kleinster sinnvoller Pilot
 
-Vorschlag zur Bestätigung durch Berk: Gildan 64000, nur Vorderseite, nur Schweiz.
+Von Berk am 23.12.2026 bestätigt: Gildan 64000, nur Vorderseite, nur Schweiz.
+Das legt den Umfang fest und ist keine Verkaufsfreigabe. Die Nachweise unten bleiben offen.
 Der Pilot hat keine native Printify-Verknüpfung (Stand 11.12.2026). Damit ist er der
 einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 
@@ -43,7 +44,7 @@ einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 | Verkaufspreis | CHF 0.00 in Shopify, Platzhalter | Berk entscheidet |
 | Verfügbarkeit | Bestand 0 und Verkauf ohne Bestand ausgeschaltet | Berk entscheidet, Änderung mit Freigabe |
 | Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Berk bestätigt den Tarif für diesen Artikel |
-| Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | Berk entscheidet, für den Pilot weglassen |
+| Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | nicht im Pilot (Entscheid 23.12.2026) |
 | Einziger Bestellweg | Verknüpfung zuletzt am 11.12. leer, Import nicht getestet | Codex prüft erneut mit Lesezugang |
 | Zahlungsmeldung | in Sites fehlt `SHOPIFY_WEBHOOK_SECRET` (Stand 14.12.) | Berk gibt die Einrichtung frei |
 | Druckfreigabe | Printify stand am 14.12. auf manuell | Berk gibt jeden Druck einzeln frei |

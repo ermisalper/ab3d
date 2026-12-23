@@ -41,11 +41,12 @@ beim Anbieter ein, nie im Chat.
 Entscheide diese Punkte. Der Vorschlag steht in der
 [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
 
-- CAPPATEX: nur Gildan 64000, nur Vorderseite, nur Schweiz? Welcher Preis in CHF?
+- Entschieden am 23.12.2026: CAPPATEX startet nur mit Gildan 64000, nur Vorderseite, nur Schweiz.
+  Offen: Welcher Preis in CHF?
 - Lesezugang zu Printify für die neue Prüfung freigeben. Alle Vorschaunachweise sind
   spätestens am 22.12.2026 um 19:43 UTC abgelaufen.
 - Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
-- AB3D: beim Start nur unverbindliche Anfragen im Studio?
+- Entschieden am 23.12.2026: AB3D startet mit unverbindlichen Anfragen über WhatsApp und E-Mail.
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
   Rundung und Marge, Lieferzusage, Umgang mit Fehldrucken, Aufbewahrung der Druckdatei.
 - Steuern und Rückgabe für beide Marken.
