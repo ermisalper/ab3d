@@ -11,7 +11,7 @@ import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
 import { productionQuote } from "./production-quote";
 import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
 import { signInHref } from "./sign-in-link";
-import { directInquiryOnly, directInquiryText } from "./ab3d-direct-inquiry";
+import { AB3D_SELF_SERVICE_OPEN, directInquiryOnly, directInquiryText } from "./ab3d-direct-inquiry";
 import { contactEmailUrl, contactWhatsAppUrl } from "./contact-details";
 import { parseStudioDraft, serializeStudioDraft, STUDIO_DRAFT_KEY } from "./ab3d-studio-draft";
 
@@ -145,7 +145,8 @@ function proxiedModelUrls(urls: ModelUrls | undefined, taskId: string, taskType:
   };
 }
 
-export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
+/** `selfServiceOpen` keeps the token path testable while the operator has it closed; pages never pass it. */
+export default function AIDesignStudio({ signedIn, selfServiceOpen = AB3D_SELF_SERVICE_OPEN }: { signedIn: boolean; selfServiceOpen?: boolean }) {
   const [category, setCategory] = useState("Alle");
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [mode, setMode] = useState<InputMode>(templates[0].mode);
@@ -867,7 +868,7 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
   const displayedActiveStage = printPipeline
     ? state === "resizing" ? 0 : state === "analyzing" ? 1 : state === "repairing" ? 2 : state === "converting" ? 3 : 4
     : activeStage;
-  const inquiryOnly = state === "idle" && directInquiryOnly({ signedIn, unlimited, tokenBalance });
+  const inquiryOnly = state === "idle" && directInquiryOnly({ signedIn, unlimited, tokenBalance }, selfServiceOpen);
   const inquiryText = directInquiryText({ product: selectedTemplate.name, idea: customerWish, photo: mode === "image",
     choices: mode === "text" ? plannerQuestions.flatMap((question) => question.options.find((entry) => entry.value === plannerAnswers[question.id])?.label ?? []) : [],
     // A creative photo template has no style choice, so none is claimed here.
@@ -1066,12 +1067,12 @@ export default function AIDesignStudio({ signedIn }: { signedIn: boolean }) {
 
           {inquiryOnly && (mode === "image" || plannerApproved) && <section className="studio-direct-inquiry" aria-labelledby="studio-direct-inquiry-heading">
             <h3 id="studio-direct-inquiry-heading">Schick deine Idee an AB3D.</h3>
-            <p>Das 3D-Modell hier selbst zu erstellen ist für neue Kunden noch nicht offen. Berk prüft deine Idee persönlich und nennt dir den Preis. Deine Anfrage ist unverbindlich.</p>
+            <p>Das 3D-Modell hier selbst zu erstellen ist noch nicht offen, auch nicht mit Tokens. Berk prüft deine Idee persönlich und nennt dir den Preis. Deine Anfrage ist unverbindlich.</p>
             <pre aria-label="Vorbereiteter Text deiner Anfrage" tabIndex={0}>{inquiryText}</pre>
             <div><a className="button primary" href={contactWhatsAppUrl("objects", inquiryText)} target="_blank" rel="noopener noreferrer">Per WhatsApp anfragen<NewTabHint /></a>
               <a className="button secondary" href={contactEmailUrl("objects", inquiryText)}>Per E-Mail anfragen</a></div>
             <small>Mit dem Klick geht dieser Text an WhatsApp oder dein E-Mail-Programm. Abgeschickt wird er erst, wenn du dort auf Senden drückst.{mode === "image" ? " Dein Foto fügst du dort selbst an." : ""}</small>
-            {!signedIn && <small>Du hast schon ein Konto mit Tokens? <a href={signInHref("/studio", "ab3d")}>Anmelden und selbst gestalten</a></small>}
+            {!signedIn && <small>Du hast bereits Zugang zur Modellerstellung? <a href={signInHref("/studio", "ab3d")}>Anmelden</a></small>}
           </section>}
 
           {!inquiryOnly && (mode === "image" || plannerApproved) && <div className="generation-mode-picker">

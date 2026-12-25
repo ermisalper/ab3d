@@ -8,7 +8,7 @@ import type { BrandId } from "../brand";
 type SearchParams = Promise<Record<string, string | string[] | undefined>> | undefined;
 
 const benefits: Record<BrandId, { title: string; items: string[] }> = {
-  ab3d: { title: "Mit deinem Konto", items: ["3D-Modelle im Studio erstellen und speichern", "Tokens und Abo an einem Ort", "Anfragen und Bestellungen verfolgen"] },
+  ab3d: { title: "Mit deinem Konto", items: ["Gespeicherte 3D-Modelle wieder öffnen", "Tokens und Abo an einem Ort", "Anfragen und Bestellungen verfolgen"] },
   cappatex: { title: "Mit deinem Konto", items: ["Motive mit KI gestalten oder eigene Bilder nutzen", "Gestaltungen speichern und später weitermachen", "Bestellungen verfolgen"] },
 };
 

@@ -36,7 +36,7 @@ test("studio draft: only complete, fresh and well-formed drafts are read back", 
 
 test("signed-in return restores product, idea and approved plan without an AI request and clears the draft", async () => {
   const storage = stored(serializeStudioDraft(draft(), Date.now()));
-  const ui = await mount(AIDesignStudio, { signedIn: true }, { fetch: account, storage });
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, { fetch: account, storage });
   try {
     await until(() => assert.ok(ui.container.querySelector(".approve-plan.approved")));
     assert.equal(product(ui), "Blumentopf");

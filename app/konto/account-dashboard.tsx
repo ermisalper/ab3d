@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { creatorPlans, planName, tokenRules } from "../creator-plans";
+import { AB3D_SELF_SERVICE_OPEN, START_TOKEN_NOTE, START_TOKEN_RULES } from "../ab3d-direct-inquiry";
 import TokenShop from "./token-shop";
 
 type Account = {
@@ -252,9 +253,9 @@ function OwnedAccountDashboard({ user }: { user: User }) {
       <section className="token-guide" aria-labelledby="token-guide-title">
         <div><p className="eyebrow">Einfach erklärt</p><h2 id="token-guide-title">Was kostet wie viele Tokens?</h2></div>
         <div className="token-rule-grid">
-          {tokenRules.map(([tokens, use]) => <article key={tokens}><b>{tokens}</b><span>{use}</span></article>)}
+          {(AB3D_SELF_SERVICE_OPEN ? tokenRules : START_TOKEN_RULES).map(([tokens, use]) => <article key={tokens}><b>{tokens}</b><span>{use}</span></article>)}
         </div>
-        <p>Tokens werden nur bei gestarteten KI- oder Druckaufbereitungen eingesetzt. Eine physische Bestellung enthält die interne Produktionsdatei für AB3D – du brauchst dafür kein Abo.</p>
+        <p>{AB3D_SELF_SERVICE_OPEN ? "Tokens werden nur bei gestarteten KI- oder Druckaufbereitungen eingesetzt." : `${START_TOKEN_NOTE} Ein Token wird erst eingesetzt, wenn du eine Erstellung startest.`} Eine physische Bestellung enthält die interne Produktionsdatei für AB3D – du brauchst dafür kein Abo.</p>
       </section>
 
       <section className="order-history" id="3d-anfragen">
