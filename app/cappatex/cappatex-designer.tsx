@@ -180,6 +180,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const veilStatus = useRef<HTMLParagraphElement | null>(null);
   // An in-place «Erneut prüfen» of this session. Its button is disabled or replaced while the pass runs.
   const retried = useRef(false);
+  const refocusAfterRestore = useRef(false);
   // After a restart: the explanation this session shows (another account, signed out, or the account notice).
   const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
   const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
@@ -553,15 +554,21 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         const focused = document.activeElement;
         const refocus = (veilStatus.current !== null && focused === veilStatus.current) || (retried.current && (!focused || focused === document.body));
         retried.current = false;
+        refocusAfterRestore.current = refocus;
         setBusy(""); setRestorationComplete(true); setVeiled(false);
-        if (refocus) window.requestAnimationFrame(() => {
-          const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
-          const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
-          (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
-        });
       });
     return () => { active = false; };
   }, [showMotif, restoreAttempt, onRestart, previousAccount]);
+
+  useEffect(() => {
+    // Runs after the finished pass is on the page. A frame timer could fire before that on a busy device, while the
+    // offered «Erneut prüfen» is still disabled or missing, and the focus was lost.
+    if (busy || !refocusAfterRestore.current) return;
+    refocusAfterRestore.current = false;
+    const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
+    const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
+    (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
+  }, [busy]);
 
   useEffect(() => {
     // The "Erneut prüfen" that started this session left with the previous one. Once this session's first check has
