@@ -1,0 +1,137 @@
+# CAPPATEX zuerst · Startcheckliste für Berk
+
+Stand 26.12.2026. Ziel ist ein kleiner Schweizer Pilot bis Monatsende.
+AB3D bleibt vorerst zurückgestellt. Die Freigabe hängt von den folgenden
+Nachweisen ab. Heute ist das Studio für den Verkauf gesperrt.
+
+## Was ich geprüft habe
+
+- [GitHub main](https://github.com/ermisalper/ab3d/commit/397c3ecc3888e21bf5badfb21e14a081287db3a9)
+  steht seit 10.12. auf `397c3ec`. Die [Frontend-Änderungen von Claude](https://github.com/ermisalper/ab3d/pull/14)
+  und [Katalogtrennung von Codex](https://github.com/ermisalper/ab3d/pull/13)
+  sind Entwürfe. Der gemeinsame lokale Branch `codex/summary-release-2026-12-25`
+  stand bei Prüfungsbeginn auf `659e8c0`. Anwendungscode `411c727`,
+  1’336 Offline-Tests bei der [vorigen Endabnahme](ABLAUF-PRUEFUNG-2026-12.md).
+- Die [gehostete Seite](https://ab3d-swiss-design.berk-ermis.chatgpt.site/cappatex)
+  zeigt die ältere Gestaltung mit AB3D-Navigation. Fertige Artikel sind sichtbar
+  und verlinken direkt zu Shopify. Unter «Produkt» erscheint die Sperrmeldung
+  für Blankos. Der [neue lokale Stand](http://127.0.0.1:3196/cappatex)
+  hat eine eigene CAPPATEX-Navigation, einen klaren Einstieg und drei Schritte.
+  Die lokale Vorschau läuft mit abgeschaltetem Shopify-Zugang.
+- Die Startseite wechselt von Alpine Bloom auf Orbit 03. Das ist eine
+  Beispielanimation. Die eigentliche Druckplatzierung erfolgt im Studio.
+  Im lokalen Browser verschiebt «Produkt» bei etwa 990 px Breite die
+  Sperrmeldung hinter die Kopfzeile. [Claude sollte das Scrollziel prüfen](../app/cappatex/cappatex-designer.tsx#L663).
+  Bei leerem Katalog sollen Hinweis und nächste Aktion sichtbar bleiben.
+  Die Startseite sollte vor dem Erstellen eines kostenpflichtigen Motivs
+  erklären, ob für dieses Motiv aktuell eine Produktwahl möglich ist.
+- Heute erneut 111 Browserprüfungen mit Testdaten bestanden. Die Vorderseite
+  des weissen Gildan 64000 in S wurde bei 320, 390 und 1440 px mit der
+  berechneten Druckposition verglichen. Die grösste Abweichung betrug
+  0,56 CSS-Pixel. Zusätzlich bestanden 40 Geometrieprüfungen für Weiss und
+  Schwarz in S bis 2XL mit vier Bildformaten. Die Rückseite wurde am
+  Tanktop geprüft. Beim Gildan ist nur die Vorderseite registriert.
+  Die [Bildvorschau](../app/cappatex-design-profiles.ts#L38) nutzt ein
+  Referenzfoto in L mit eigener Druckfläche je Grösse. Ausdruck und Waschtest
+  stehen aus.
+- Der letzte Vorschaunachweis ist am 22.12. um 20:43 Uhr Schweizer Zeit
+  abgelaufen. Das Verkaufs- und das Versandregister sind leer. Der Printify-Tab
+  verlangt Anmeldung. Die separate Katalogberechtigung fehlt lokal.
+  Der [Shopify-Beleg vom 22.12.](evidence/cappatex-shopify-admin-2026-12-22.json)
+  zeigt für den Pilot 10 passende Varianten, Entwurf, CHF 0.00, Bestand 0 und
+  «Pause and Build». Dieser Stand muss vor einem Verkauf neu abgeglichen werden.
+
+## Reihenfolge bis zum Start
+
+1. **Berk · Umfang bestätigen.** Ein Gildan 64000, Weiss und Schwarz, S bis
+   2XL, Vorderseite, Direktdruck, Schweiz. Zunächst nur einzeln bestellbar.
+   Alle weiteren Artikel und Verfahren folgen nach eigener Prüfung.
+2. **Berk · Printify anmelden.** Im bestehenden Printify-Tab den Shop
+   CAPPATEX öffnen und den separaten lesenden Katalogzugang freigeben.
+   **Codex** prüft danach [Varianten, Lager, Druckflächen, Fotos,
+   Pflichtetiketten und CH-Versand](PRINTIFY-REVALIDIERUNG-2026-12.md),
+   den manuellen Freigabemodus und die Trennung vom nativen Import.
+3. **Berk und Codex · Hosting entscheiden.** Die bestehende Site braucht vor
+   jedem Update eine vollständige Sicherung von Datenbank und Dateien samt
+   getesteter Rückspielung. Der Support verlangt für seinen Exportweg eine
+   vorherige Bereitstellung eigener Logik. Deshalb bleibt das Update blockiert.
+   Als Alternative einen getrennten CAPPATEX-Start mit eigenem Backup und
+   Wiederherstellung prüfen. Vorher klären, wie bestehende Konten, Guthaben,
+   Abos, Motive und Dateien erhalten und übernommen werden. Eine leere
+   Vorschau übernimmt diese Daten nicht. [Sicherungsstatus](BACKUP-RESTORE-VERIFICATION.md)
+4. **Berk · Geschäftsdaten bestätigen.** Anbietername, Geschäftsadresse,
+   Steuer- und Rückgaberegeln, Lieferangaben, Domain und Kundenlogin festlegen.
+   Nach belegten Kosten Verkaufspreis in CHF und Versand bestimmen.
+   Die bisherige CH-Regel CHF 9.00 bis 79.99, gratis ab 80.00, ist für
+   diesen Pilot noch zu bestätigen. [Betreiberschritte](NEXT-MANUAL-STEPS.md)
+5. **Claude und Codex · Bedienung und Technik.** Claude prüft den
+   sichtbaren Hinweis, die Auswahl und die mobile Ansicht. Codex prüft
+   Login, Upload, verbindliche Druckdatei, Shopify-Zuordnung, Versand und
+   genau einen Weg zur Produktion. Für den separaten Start müssen auch
+   Startseite, Rücksprung, Konto und Navigation sauber bei CAPPATEX bleiben.
+   Der AB3D-Checkout bleibt geschlossen.
+6. **Berk · Shopify separat freigeben.** Erst jetzt Tarif, Zahlungsart,
+   Produktstatus, Preis, Bestand, Verkaufskanal und Versandprofil einrichten.
+   Codex prüft die signierte Zahlungsbenachrichtigung, die Auslieferung
+   an die richtige Adresse und die Trennung von Tokenkäufen. Die automatische
+   Produktion bleibt aus. Ein Tarifwechsel allein genügt nicht.
+7. **Berk · Muster und Testkauf getrennt freigeben.** Kontrollierter
+   End-to-End-Test mit einem eindeutig erkennbaren Motiv. Druckposition,
+   Grösse, Farben, Text, Qualität nach dem Waschen, Lieferzeit, Tracking
+   und tatsächliche Kosten vergleichen. Verkauf erst nach erfolgreicher
+   Abnahme und eigener Freigabe. Ohne diese Nachweise bleibt es bei der Vorschau.
+
+## Printify-Kandidaten für den Schweizer Markt
+
+Die veröffentlichten Versandwerte gelten für die EFTA-Zone in USD, jeweils
+erstes und weiteres Stück desselben Typs. Sie sind weder Verkaufspreise noch
+eine Versandzusage für den eigenen Shop. Für die genaue Variante den Tarif
+im Shop prüfen. Bei mehreren Druckpartnern kann der volle Tarif pro Partner
+anfallen. [Printify zu gemischten Warenkörben](https://help.printify.com/hc/en-us/articles/4483643971473-How-are-shipping-costs-calculated-for-multiple-items)
+
+| Kandidat | Einsatz | EFTA-Versand | Nächste Prüfung |
+| --- | --- | --- | --- |
+| [OPT OnDemand](https://printify.com/shipping-rates/opt-ondemand/) · Tschechien | Bestehendes Gildan 64000, DTG vorne | 8.49 / 1.19 | Pilot neu prüfen |
+| [Textildruck Europa](https://printify.com/shipping-rates/textildruck-europa/) · Halle, Deutschland | [Gildan 64000](https://printify.com/app/print-provider/26/textildruck-europa), zweiter Kandidat für dasselbe Modell | 7.29 / 1.99 | Eigenes Profil, Druckverfahren und Muster vergleichen |
+| [Printful](https://printify.com/shipping-rates/printful/) · mehrere Länder | Oversized Tie-Dye T-Shirt mit Stickerei | 10.39 / 1.10 | Produktionsort, Stickfläche, Garn und Muster klären |
+
+## So soll die Auswahl im Shop funktionieren
+
+Kunden wählen «Direktdruck», «Transferdruck» oder «Stickerei». Der Shop
+zeigt nur passende Produkte, Farben, Grössen und Druckseiten. Zu jeder
+Kombination gehören eigene Fotos, Preis, Lieferzeit und ein fester Anbieter.
+Bei Wechsel des Verfahrens muss der Kunde die neue Platzierung bestätigen.
+Das Studio sollte den **Druckpartner intern** auswählen. Ein Wechsel nach
+der Freigabe erfordert eine neue Prüfung von Motiv und Preis.
+[Printify zu mehreren Anbietern](https://help.printify.com/hc/en-us/articles/4483625778577-How-can-I-use-multiple-Print-Providers-for-a-single-listing)
+
+- **DTG** eignet sich für detaillierte, farbige Motive auf Baumwolle.
+  Für das Gildan-Profil gelten 300 dpi bei der tatsächlichen Motivgrösse.
+  Ein quadratisches Motiv mit 2’048 px ist dabei höchstens rund 17,3 cm breit.
+  Die volle Druckfläche in S misst 29,3 × 33,5 cm. Ein kleineres Bild
+  muss entsprechend verkleinert werden. [Dateianforderungen](https://help.printify.com/hc/en-us/articles/4483617936657-What-type-of-print-files-does-Printify-require)
+- **DTF** überträgt das Motiv über Folie und Hitze. Das ergibt einen
+  spürbaren Aufdruck und kräftige Farben. **Sublimation** eignet sich für
+  vollflächige Motive auf geeigneten Textilien. **Puff- und Metallic-Druck**
+  sind weitere Spezialeffekte. [Printify-Verfahren](https://help.printify.com/hc/en-us/articles/4483609561233-What-decoration-methods-does-Printify-use)
+- **Stickerei** setzt Garn auf ein fertiges Kleidungsstück. Beim Stricken
+  entsteht das Muster im Stoff selbst. Für ein gestricktes Wunschmotiv
+  liegt hier kein bestätigter Partner vor. Für Stickerei gelten bis zu sechs
+  Garnfarben, mindestens 6,35 mm hohe Schrift und 1,27 mm starke Linien.
+  Fotos und Farbverläufe eignen sich schlecht. Printify wandelt das Bild in
+  eine Stichdatei um. Die Stickvorschau und ein Muster müssen separat geprüft
+  werden. [Stickregeln](https://help.printify.com/hc/en-us/articles/4483608843921-How-do-I-prepare-my-design-for-embroidery)
+  · [Digitalisierung](https://help.printify.com/hc/en-us/articles/4483629986321-How-does-embroidery-digitization-work)
+
+## Was an den Druckpartner geht
+
+Die [vorbereitete Druckdatei](../app/cappatex-prepared-draft.ts#L6) enthält
+das Motiv bereits an seiner endgültigen Stelle auf einer transparenten
+Fläche je Druckseite. Die Bilddatei wird als Ganzes mittig und in Originalgrösse
+übergeben. Der Anbieter, das Modell, die genaue Variante, die Seite und das
+Verfahren müssen zum bestätigten Entwurf passen. Beim [Bestellereignis](../app/api/cappatex/webhooks/shopify/route.ts#L203)
+kommen Auftragsreferenz, Menge, Lieferadresse, Kontaktdaten und Versandart
+hinzu. Die API prüft die gewählte Druckfläche. Die Methode ist an diese
+Fläche gebunden. Für Stickerei braucht es deshalb einen eigenen Ablauf.
+Vorab den manuellen Freigabemodus im richtigen Printify-Shop bestätigen.
+[Printify API](https://developers.printify.com/)
