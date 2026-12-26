@@ -35,22 +35,61 @@ Nachweisen ab. Heute ist das Studio für den Verkauf gesperrt.
   Referenzfoto in L mit eigener Druckfläche je Grösse. Ausdruck und Waschtest
   stehen aus.
 - Der letzte Vorschaunachweis ist am 22.12. um 20:43 Uhr Schweizer Zeit
-  abgelaufen. Das Verkaufs- und das Versandregister sind leer. Der Printify-Tab
-  verlangt Anmeldung. Die separate Katalogberechtigung fehlt lokal.
+  abgelaufen. Das Verkaufs- und das Versandregister sind leer. Die separate
+  Katalogberechtigung für den API-Audit fehlt lokal.
   Der [Shopify-Beleg vom 22.12.](evidence/cappatex-shopify-admin-2026-12-22.json)
   zeigt für den Pilot 10 passende Varianten, Entwurf, CHF 0.00, Bestand 0 und
   «Pause and Build». Dieser Stand muss vor einem Verkauf neu abgeglichen werden.
+
+## Printify nach der Anmeldung · 26.12.2026, 19:41 Uhr Schweizer Zeit
+
+- Der [CAPPATEX-Pilot](https://printify.com/app/product-details/6ac927b73b3a3e64620a53a3?fromProductsPage=1)
+  im Shop `23104859` ist unveröffentlicht und im Shop ausgeblendet. Das
+  Produkt ist Gildan 64000 (Modell 145) bei OPT OnDemand (Anbieter 30).
+  Alle zehn ausgewählten Varianten sind auf Lager. Die 10 SKUs, Farben und
+  Grössen stimmen mit dem lokalen Register und dem Shopify-Beleg vom 22.12.
+  überein. Das ist ein aktueller Printify-Abgleich mit einem älteren
+  Shopify-Stand. Die Printify-Varianten-IDs waren in der Tabelle nicht sichtbar.
+- Der Einkaufspreis beträgt je Variante USD 8.90. Der Anbieter nennt für
+  die Schweiz Standardversand mit 5–15 Werktagen, USD 8.49 für das erste
+  und USD 1.19 für jedes weitere Shirt. Das ergibt USD 17.39 für ein
+  Shirt inklusive Anbieterversand vor weiteren Kosten. Der Printify-
+  Versandrechner für Shopify ist aus. Der Shopify-Tarif bleibt separat
+  zu prüfen. [OPT OnDemand, EFTA](https://printify.com/shipping-rates/opt-ondemand/)
+- Der Editor zeigt für L vorne und hinten 4’200 × 4’800 px, beide Ärmel
+  je 1’181 × 1’050 px und das Innenetikett 750 × 750 px bei 300 dpi.
+  Die Vorderseite verwendet die transparente Blanko-Datei. Printify
+  verkleinert das Motiv bei S und M. Die [Skalierungsregel](https://help.printify.com/hc/en-us/articles/4483635618961-Will-my-design-be-scaled-up-or-down-based-on-the-garment-size)
+  ersetzt keine Einzelprüfung der exakten Pixelmasse je Variante.
+  Beide Frontfotos in L (Weiss und Schwarz) stimmen per SHA-256 und
+  Abmessungen mit den lokal hinterlegten Referenzdateien überein.
+- Die Schicht «Care Instructions» ist beim bedruckten Innenetikett als
+  Pflichtschicht markiert. Printify beschreibt diese Vorgabe für ein
+  [individuell bedrucktes Innenetikett](https://help.printify.com/hc/en-us/articles/9691640023185-How-can-I-create-a-custom-neck-label).
+  Für den Pilot bleibt das vorhandene Herstelleretikett vorgesehen.
+  Ob der API-Entwurf mit ausschliesslich Vorderseitendruck eine weitere
+  Schicht zurückliefert, muss separat belegt werden.
+- [Auftragseinstellungen](https://printify.com/app/store/settings/order-settings)
+  für normale und personalisierte Bestellungen stehen auf manuell.
+  Automatisches Routing ist aus. Das Dashboard zeigt zugleich «Connect your
+  Shopify store». Die laufende Shopify-Verbindung und der Ausschluss
+  eines doppelten Imports müssen gesondert geprüft werden.
+- Der [Gildan-Katalog](https://printify.com/app/products/145/gildan/unisex-softstyle-t-shirt)
+  führt OPT OnDemand mit 9.1 und Textildruck Europa mit 8.4 im Printify-Ranking.
+  Beide bieten DTG. Bei Textildruck Europa beginnt der Preis für Weiss und
+  Schwarz bei USD 9.28. Das Ranking ersetzt keinen Musterdruck.
+  Dieser Leseabgleich erneuert keine Freigabe.
 
 ## Reihenfolge bis zum Start
 
 1. **Berk · Umfang bestätigen.** Ein Gildan 64000, Weiss und Schwarz, S bis
    2XL, Vorderseite, Direktdruck, Schweiz. Zunächst nur einzeln bestellbar.
    Alle weiteren Artikel und Verfahren folgen nach eigener Prüfung.
-2. **Berk · Printify anmelden.** Im bestehenden Printify-Tab den Shop
-   CAPPATEX öffnen und den separaten lesenden Katalogzugang freigeben.
-   **Codex** prüft danach [Varianten, Lager, Druckflächen, Fotos,
-   Pflichtetiketten und CH-Versand](PRINTIFY-REVALIDIERUNG-2026-12.md),
-   den manuellen Freigabemodus und die Trennung vom nativen Import.
+2. **Berk · Printify-Lesezugang.** Die Anmeldung und der Browserabgleich
+   sind erledigt. Für den vollständigen [API-Abgleich](PRINTIFY-REVALIDIERUNG-2026-12.md)
+   braucht Codex den separaten Katalog-Lesezugang. Danach die exakten
+   Varianten-IDs, Druckflächen je Grösse, Bildzuordnung, CH-Versand und
+   Importtrennung prüfen. Keine Zugangsdaten in den Chat kopieren.
 3. **Berk und Codex · Hosting entscheiden.** Die bestehende Site braucht vor
    jedem Update eine vollständige Sicherung von Datenbank und Dateien samt
    getesteter Rückspielung. Der Support verlangt für seinen Exportweg eine
