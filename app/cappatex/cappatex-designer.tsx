@@ -933,7 +933,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           </fieldset>
           {source === "prompt" && noTokens && generationEnabled && <div className="cappatex-sign-in-note cappatex-token-note">
             <p><b>Für ein KI-Motiv brauchst du 1 Design-Token.</b> Dein Guthaben ist 0.{uploadEnabled ? " Ein eigenes Bild kannst du ohne Token verwenden." : ""}</p>
-            <a className="button secondary" href="/konto#tokens-kaufen">Tokenpakete ansehen</a>
+            <a className="button secondary" href="/cappatex/konto#tokens-kaufen">Tokenpakete ansehen</a>
           </div>}
           {source === "prompt" ? <>
           <label className="cappatex-prompt"><span>Idee beschreiben</span><textarea aria-describedby="cappatex-prompt-help" value={prompt} maxLength={500} disabled={Boolean(busy)}

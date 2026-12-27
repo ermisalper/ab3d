@@ -42,8 +42,8 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
   const current = (href: string) => !href.includes("#") && href === pathname ? "page" as const : undefined;
   const isObjects = area === "objects";
   const links = isObjects ? objectLinks : cappatexLinks;
-  // The account page carries the AB3D header, so a CAPPATEX visitor comes back to the CAPPATEX studio after signing in.
-  const accountHref = userName ? "/konto" : isObjects ? signInHref("/konto", "ab3d") : signInHref("/cappatex#studio", "cappatex");
+  // After signing in, a CAPPATEX visitor comes back to the studio; the account itself is one click further.
+  const accountHref = userName ? isObjects ? "/konto" : "/cappatex/konto" : isObjects ? signInHref("/konto", "ab3d") : signInHref("/cappatex#studio", "cappatex");
   // The open mobile menu lies over the page. Escape closes it and returns to its button if the focus was inside it.
   useEffect(() => {
     if (!menuOpen) return;

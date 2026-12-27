@@ -50,7 +50,7 @@ test("signed in without tokens: the note comes before the inputs and names the w
   try {
     const note = await until(() => { const found = ui.container.querySelector(".cappatex-token-note"); assert.ok(found); return found; });
     assert.match(note.textContent, /brauchst du 1 Design-Token.*Guthaben ist 0.*eigenes Bild kannst du ohne Token/);
-    assert.equal(note.querySelector("a").getAttribute("href"), "/konto#tokens-kaufen");
+    assert.equal(note.querySelector("a").getAttribute("href"), "/cappatex/konto#tokens-kaufen");
     assert.ok(note.nextElementSibling.classList.contains("cappatex-prompt"));
     assert.match(ui.container.querySelector("#cappatex-generation-hint").textContent, /Guthaben ist 0/);
     await ui.click(ui.container.querySelector('button[aria-label="Eigenes Bild verwenden"]'));

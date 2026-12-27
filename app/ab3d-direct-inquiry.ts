@@ -13,6 +13,8 @@ export function directInquiryOnly(account: { signedIn: boolean; unlimited: boole
 
 /** Wofür Tokens beim Start gelten. Steht überall, wo Tokens gezeigt oder verkauft werden. */
 export const START_TOKEN_NOTE = "Tokens gelten beim Start nur für KI-Motive bei CAPPATEX. Eigene 3D-Objekte fragst du bei AB3D per WhatsApp oder E-Mail an, ohne Tokens.";
+/** Dieselbe Regel auf CAPPATEX-Seiten, ohne Verweis auf das Angebot von AB3D. */
+export const CAPPATEX_TOKEN_NOTE = "Tokens gelten beim Start nur für KI-Motive bei CAPPATEX: ein Token pro Motiv. Eigene Bilder brauchen keine Tokens.";
 export const START_TOKEN_RULES: ReadonlyArray<readonly [string, string]> = [["1 Token", "KI-Motiv bei CAPPATEX"]];
 
 /** Text, den der Kunde selbst in WhatsApp oder im E-Mail-Programm sieht, ergänzt und abschickt. */
