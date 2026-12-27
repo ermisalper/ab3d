@@ -1,6 +1,6 @@
 # CAPPATEX zuerst · Startcheckliste für Berk
 
-Stand 26.12.2026. Ziel ist ein kleiner Schweizer Pilot bis Monatsende.
+Stand 27.12.2026. Ziel ist ein kleiner Schweizer Pilot bis Monatsende.
 AB3D bleibt vorerst zurückgestellt. Die Freigabe hängt von den folgenden
 Nachweisen ab. Heute ist das Studio für den Verkauf gesperrt.
 
@@ -80,16 +80,35 @@ Nachweisen ab. Heute ist das Studio für den Verkauf gesperrt.
   Schwarz bei USD 9.28. Das Ranking ersetzt keinen Musterdruck.
   Dieser Leseabgleich erneuert keine Freigabe.
 
+## Pilotentscheid und API-Abgleich · 27.12.2026
+
+Berk hat OPT OnDemand, Gildan 64000, Weiss und Schwarz, ausschliesslich
+Vorderseite und Schweiz bestätigt. Das ist der Umfang für die Vorbereitung.
+Preis, Verkauf, Produktion und Veröffentlichung brauchen eigene Freigaben.
+
+Unter [Connections](https://printify.com/app/account/api) ist «CAPPATEX
+Katalogprüfung» vorhanden. Der bereits lokal hinterlegte Lesezugang hat
+funktioniert. Die [Prüfung](PRINTIFY-REVALIDIERUNG-2026-12.md) um 18:47 UTC
+betraf nur dieses Shirt. Alle zehn Varianten sind verfügbar. Die IDs, SKUs,
+Farben, Grössen, Frontflächen und beide Referenzfotos stimmen. Die Schweizer
+Anbietertarife sind für jede Variante bestätigt. Der Shopify-Abgleich beruht
+auf dem Admin-Beleg vom 22.12. Der Pilot hat keine native Produktverknüpfung.
+
+**Pflegeetikett:** Auf dem bestehenden Blanko liefert Printify neben der
+Front eine eigene Nackenebene. Das korrigiert die Annahme vom 26.12.
+Die Kundenauswahl bleibt auf die Vorderseite beschränkt. Beide derzeitigen
+Entwurfsprüfungen blockieren die zusätzliche Ebene. Die vollständige
+Etikettprüfung und die Antwort auf einen individuellen Entwurf fehlen noch.
+[Technischer Befund](CAPPATEX-FIRST-BLANK.md#vorlage-und-gespeicherte-einstellungen)
+
 ## Reihenfolge bis zum Start
 
-1. **Berk · Umfang bestätigen.** Ein Gildan 64000, Weiss und Schwarz, S bis
-   2XL, Vorderseite, Direktdruck, Schweiz. Zunächst nur einzeln bestellbar.
-   Alle weiteren Artikel und Verfahren folgen nach eigener Prüfung.
-2. **Berk · Printify-Lesezugang.** Die Anmeldung und der Browserabgleich
-   sind erledigt. Für den vollständigen [API-Abgleich](PRINTIFY-REVALIDIERUNG-2026-12.md)
-   braucht Codex den separaten Katalog-Lesezugang. Danach die exakten
-   Varianten-IDs, Druckflächen je Grösse, Bildzuordnung, CH-Versand und
-   Importtrennung prüfen. Keine Zugangsdaten in den Chat kopieren.
+1. **Berk · Umfang bestätigt.** Gildan 64000, Weiss und Schwarz, S bis 2XL,
+   Vorderseite, Direktdruck, Schweiz. Einzelversand bleibt der Vorschlag
+   für die erste Tarifprüfung.
+2. **Codex · Printify-Lesezugriff geprüft.** Produkt und Anbieterdaten sind
+   abgeglichen. Offen sind eine aktuelle Shopify-Prüfung, die genaue
+   Behandlung des Pflegeetiketts und die Importtrennung im Bestellablauf.
 3. **Berk und Codex · Hosting entscheiden.** Die bestehende Site braucht vor
    jedem Update eine vollständige Sicherung von Datenbank und Dateien samt
    getesteter Rückspielung. Der Support verlangt für seinen Exportweg eine

@@ -39,9 +39,10 @@ Bedienungsprüfung steht die lokale Vorschau mit Testdaten zur Verfügung.
 Entscheide diese Punkte. Der Vorschlag steht in der
 [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
 
-- CAPPATEX: nur Gildan 64000, nur Vorderseite, nur Schweiz? Welcher Preis in CHF?
-- Lesezugang zu Printify für die neue Prüfung freigeben. Alle Vorschaunachweise sind
-  spätestens am 22.12.2026 um 19:43 UTC abgelaufen.
+- CAPPATEX: Berk hat am 27.12. OPT OnDemand, Gildan 64000, Weiss und Schwarz,
+  nur Vorderseite und nur Schweiz bestätigt. Welcher Preis in CHF?
+- Der vorhandene Lesezugang funktioniert. Der [Pilotabgleich](CAPPATEX-START-2026-12-26.md)
+  ist dokumentiert. Die Freigaben für Vorschau und Verkauf stehen noch aus.
 - Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
 - AB3D: beim Start nur unverbindliche Anfragen im Studio?
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
@@ -78,10 +79,10 @@ Screenreader-Prüfung steht in [SCREENREADER-ANLEITUNG-NVDA.md](SCREENREADER-ANL
    [Schritt 1](#schritt-1-sicherung-update-blockiert) enthält den aktuellen
    Stand. Die technische Prüfliste in Abschnitt 2 gilt, sobald ein
    unterstützter Exportweg verfügbar ist.
-2. **B-03, Printify:** Den Lesezugang für den bestehenden CAPPATEX-Shop bestätigen.
-   Codex kann dann den Katalog- und Versand-Audit ohne Shopify ausführen.
-   Die erste Bestandsprüfung läuft am 21.12.2026, 23:26 UTC ab. Ergebnisse lassen
-   sich auch vor der Shopify-Anmeldung sichern und später mit Shopify abgleichen.
+2. **B-03, Printify:** Der Lesezugang für den Pilot ist bestätigt. Codex hat
+   am 27.12. Bestand, Druckflächen, Fotos, Etikett und CH-Anbieterversand
+   geprüft. Die [Prüfung](PRINTIFY-REVALIDIERUNG-2026-12.md) lässt die
+   Freigaben bis zur vollständigen Abnahme gesperrt.
 3. **B-04, Shopify:** Die gespeicherte Browserberechtigung für
    `accounts.shopify.com` auf lesenden Zugriff korrigieren und beim bestehenden
    Shop anmelden. Alternativ die bereinigten Admin-Angaben aus Tarif, Produkten,

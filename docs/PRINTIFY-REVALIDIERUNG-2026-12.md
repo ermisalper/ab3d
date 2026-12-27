@@ -189,6 +189,47 @@ Prüfung22.11.2026. Das sind historische Registerwerte, keine neue Bestätigung.
 Hoodie (abweichende Fotobytes), Pullover (historischer404), T-Shirt-/Langarmrückseiten
 und Tanktop Black/M24640 bleiben gesperrt. Keine Ergänzung durch blosse Produktähnlichkeit.
 
+### Pilotprüfung am 27.12.2026 · 18:47 UTC
+
+Codex prüfte auf `85f037d` den von Berk bestätigten Pilot mit dem bereits
+lokal hinterlegten Lesetoken «CAPPATEX Katalogprüfung». Der bestehende
+Audit-Helfer war auf den Gildan 64000 bei OPT OnDemand begrenzt. Vier
+Printify-GETs und zwei öffentliche Foto-GETs lieferten HTTP 200. Der
+Shop `23104859` meldet CAPPATEX und Shopify. Produkt
+`6ac927b73b3a3e64620a53a3`, Modell 145, Anbieter 30, unveröffentlicht.
+
+| Grösse | Weiss | Schwarz | Front, DTG bei 300 dpi |
+| --- | --- | --- | --- |
+| S | 38163 | 38164 | 3461 × 3955 px |
+| M | 38177 | 38178 | 3839 × 4387 px |
+| L | 38191 | 38192 | 4200 × 4800 px |
+| XL | 38205 | 38206 | 4200 × 4800 px |
+| 2XL | 38219 | 38220 | 4200 × 4800 px |
+
+Alle zehn Varianten sind aktiviert und verfügbar. Die SKUs, Grössen,
+Farben und hinterlegten Shopify-GIDs stimmen mit dem
+[Admin-Beleg vom 22.12.](evidence/cappatex-shopify-admin-2026-12-22.json)
+überein. Der Shopify-Storefront-Abgleich war nicht Teil dieses Laufs.
+Beide Frontfotos sind korrekt zugeordnet und bytegleich mit den
+[Referenzdateien](evidence/cappatex-mockup-assets.json). Für jede Variante
+bestätigt Printify den CH-Standardversand zu USD 8.49 für das erste und
+USD 1.19 für weitere Exemplare. Der Produktpreis beim Anbieter beträgt
+USD 8.90 gemäss Printify-Ansicht vom 26.12. und erneutem Produkt-GET.
+Der Schweizer Shopify-Tarif bleibt offen. `external.id` fehlt beim
+Pilotprodukt. Die tatsächliche Importtrennung ist noch zu prüfen.
+
+Der weitere Produkt-GET um 18:48 UTC zeigt die bekannte Pflichtschicht
+`text_layer.svg` (100 × 100 px, mittig, Skalierung 1, Winkel 0) unter
+`neck` mit DTF. Die Ebene ist im gespeicherten Blanko für alle zehn
+Varianten enthalten. In 20 lokalen Vergleichen akzeptierten beide
+Entwurfsprüfungen die reine Vorderseite und wiesen dieselbe Antwort mit
+zusätzlicher Nackenebene ab. 243 gezielte Offline-Tests bestanden.
+Vor einer Freigabe sind Inhalt, Layout und die tatsächliche Antwort auf
+einen individuellen Entwurf zu prüfen. Die Profilfrist bleibt abgelaufen.
+
+Lokaler Prüfbericht `outputs/printify-gildan-pilot-2026-12-27T18-47-43-384Z.json`,
+SHA-256 `de34c130f0d5ff3f998f7df0d23e1288c91d5b80e7144651f0643f616c03041e`.
+
 ## Nach bestätigtem Zugang nur lesen
 
 1. `GET /v1/shops.json`: richtige Shop-ID/Verknüpfung, keine fremden Shops übernehmen.
