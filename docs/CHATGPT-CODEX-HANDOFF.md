@@ -89,6 +89,19 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex · CAPPATEX-Architektur und Abnahme
+
+Der [Arbeitsplan für den Schweizer Pilot](CAPPATEX-ARCHITEKTUR-UND-START.md)
+führt Aufgaben, Abhängigkeiten, Betreiberentscheidungen und Testkriterien
+zusammen. Ausgangspunkt `b7125b4`, 329 gezielte Offline-Tests bestanden.
+Der erste technische Schritt ist die durchgehende Kundenprüfung. Bei der
+[Vorbereitung](../app/api/cappatex/preparations/route.ts#L96) gilt der
+Kundenkatalog, für den [Checkout](../app/cappatex-prepared-checkout.ts#L22)
+der Betreiberkatalog. Codex prüft den Rollenwechsel und die CH-Regeln
+mit Testdaten. Claude prüft die sichtbare Bestellbarkeit und das Scrollziel
+im Studio. Den Vertrag für Varianten und Mengen vor Änderungen an der
+Oberfläche abstimmen. Der Plan ist eine Arbeitsgrundlage ohne Freigabe.
+
 ### Codex · 27.12.2026 · CAPPATEX zuerst
 
 Der lokale Summary-Branch enthält `3b9de27`. Berk hat OPT OnDemand,
