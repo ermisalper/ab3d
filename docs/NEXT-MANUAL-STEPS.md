@@ -15,6 +15,11 @@ Dieser Punkt benötigt keine erneute Repository-Einladung. Die separate
 Claude-Verbindung muss das richtige Repository `ermisalper/ab3d` verwenden.
 Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
+## Aktueller Vorrang ab 27.12.2026: nur CAPPATEX
+
+Berk stellt AB3D zurück. Es wird nichts gelöscht. Der gültige Gesamtplan steht in
+[CAPPATEX-START-ARCHITEKTUR.md](CAPPATEX-START-ARCHITEKTUR.md). Die AB3D-Punkte unten bleiben für später stehen.
+
 ## Reihenfolge ab 22.12.2026
 
 Diese fünf Schritte gelten zuerst. Die Abschnitte danach enthalten die Details.

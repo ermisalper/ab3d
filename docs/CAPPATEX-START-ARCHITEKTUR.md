@@ -1,0 +1,149 @@
+# CAPPATEX: Architektur bis zum Start
+
+Stand 27.12.2026. Entscheid von Berk: CAPPATEX kommt zuerst. AB3D wird nicht gelöscht,
+sondern pausiert. Dieser Plan ersetzt keine Freigabe. Verkauf, Tokenkauf und Produktion
+bleiben gesperrt, bis der jeweilige Schritt einzeln freigegeben ist.
+
+## 1. Was zum Start gehört
+
+| Teil | Startumfang | Stand |
+| --- | --- | --- |
+| Produkt | T-Shirt Gildan 64000, nur Vorderseite, zehn Varianten | entschieden |
+| Preis | CHF 29.99, Versand CHF 9.00, gratis ab CHF 80.00 | entschieden, in Shopify noch nicht eingetragen |
+| Lieferland | nur Schweiz | entschieden |
+| Motive | eigenes Bild oder KI-Motiv | entschieden |
+| Tokens | einmalige Pakete: 5 = CHF 5.00, 15 = CHF 12.00, 40 = CHF 28.00, nur für KI-Motive | entschieden, Kauf gesperrt |
+| Abos | keine. Auf CAPPATEX-Seiten werden sie nicht angeboten | umgesetzt |
+| AB3D | pausiert, Code und Daten bleiben erhalten | umgesetzt, umkehrbar |
+
+## 2. Wie alles zusammenspielt
+
+```mermaid
+flowchart LR
+  subgraph Werbung
+    H[Higgsfield: Videos] --> P[Berk prüft und gibt frei] --> S[Instagram, TikTok, Webseite]
+  end
+  S --> W[CAPPATEX Webseite]
+  W --> G[Studio: eigenes Bild oder KI-Motiv]
+  G --> V[Druckvorschau und Bestätigung]
+  V --> C[Shopify: Zahlung]
+  C --> B[Bestätigte Bestellung]
+  B --> R[Printify: Entwurf]
+  R --> F[Berk gibt den Druck frei]
+  F --> L[Druck und Versand]
+  T[Tokenpaket] --> C
+  C --> K[Guthaben im CAPPATEX-Konto] --> G
+```
+
+Zwei Stellen bleiben bewusst von Hand: die Freigabe jedes Videos und die Freigabe jedes Drucks.
+
+## 3. AB3D pausiert, nicht gelöscht
+
+- Die gemeinsame Startadresse `/` führt zu CAPPATEX. Suchmaschinen erhalten nur CAPPATEX-Seiten.
+- Alle AB3D-Seiten bleiben unter ihren direkten Adressen erreichbar, zum Beispiel `/studio`, `/konto` und `/betrieb`.
+- `AB3D_PUBLIC_ENABLED=true` holt die AB3D-Startseite zurück. Dafür ist keine Codeänderung nötig.
+- CAPPATEX hat ein eigenes Konto unter `/cappatex/konto`. Anmeldung, Guthaben und Daten sind dieselben wie bisher.
+
+## 4. Etappen bis zum Ende
+
+| Nr. | Etappe | Wer | Fertig, wenn | Freigabe von Berk |
+| --- | --- | --- | --- | --- |
+| 1 | CAPPATEX-Oberfläche ohne AB3D | Claude | Tests und Browserprüfung grün | erledigt, lokal |
+| 2 | Stände zusammenführen | Codex | ein gemeinsamer geprüfter Commit | Push, danach Merge |
+| 3 | Technischer Startort | Codex, Berk | getrennte Umgebung läuft, siehe Abschnitt 5 | Weg wählen, dann bereitstellen |
+| 4 | Druck und Kosten | Codex | Printify-Nachweise neu, Kosten samt Druck belegt | Lesezugang zu Printify |
+| 5 | Betreiber und Recht | Berk | Name, Adresse, Steuern, Rückgabe und Tokenregeln stehen fest | Angaben und Texte |
+| 6 | Shopify und Zahlung | Codex, Berk | Preis, Versand, Zahlungsart, Bestellmeldung geprüft | Tarif und Zahlungsart |
+| 7 | Tokenkauf | Codex | Testkauf schreibt genau einmal gut, Server sperrt 3D mit Tokens | Verkauf der Pakete |
+| 8 | Probebestellung | alle | ein echtes Shirt bestellt, gedruckt, geprüft | echte Bestellung und Kosten |
+| 9 | Start | Berk | Seite öffentlich, erste Videos veröffentlicht | Veröffentlichung |
+
+Die Werbevideos laufen neben den Etappen 2 bis 8. Veröffentlicht werden sie erst mit Etappe 9,
+damit niemand auf eine Seite kommt, auf der noch nichts bestellbar ist.
+
+## 5. Technischer Startort: der schnellste sichere Weg
+
+Die bestehende Site lässt sich zurzeit nicht vollständig sichern. Deshalb bleibt sie unangetastet.
+
+**Vorschlag:** CAPPATEX startet auf einer neuen, getrennten Site mit leerer Datenbank. Dort gibt
+es keine alten Daten, die eine Umstellung beschädigen könnte. Die Sicherungsregel gilt für die
+bestehende Site unverändert weiter.
+
+| | A: bestehende Site aktualisieren | B: neue Site nur für CAPPATEX |
+| --- | --- | --- |
+| Alte Daten | müssen vorher gesichert sein | sind nicht betroffen |
+| Hindernis | kein bestätigter Exportweg | Konten und Tokens beginnen bei null |
+| AB3D | wäre mit betroffen | bleibt, wie es ist |
+| Empfehlung | nein | ja |
+
+Vor dem Entscheid prüft Codex für Weg B ohne etwas anzulegen:
+
+1. Darf das bestehende Konto eine zweite Site mit eigener Datenbank und Dateiablage führen, und kostet das etwas?
+2. Können Personen in der Schweiz die Site ohne ChatGPT-Konto öffnen?
+3. Funktioniert dort eine eigene Domain?
+4. Wie wird die neue Datenbank ab dem ersten Tag gesichert und zurückgespielt?
+
+Fällt eine Antwort negativ aus, ist eigenes Hosting bei Cloudflare die Alternative. Dafür braucht
+es zuerst den Login per E-Mail-Code, weil der ChatGPT-Login dort nicht verfügbar ist.
+
+## 6. Werbevideos mit Higgsfield
+
+### Ablauf
+
+1. **Idee:** ein Satz pro Video, eine einzige Aussage.
+2. **Standbild:** zuerst ein günstiges Bild. Passt es nicht, wird kein Video erzeugt.
+3. **Entwurf:** kurzer Clip in 720p.
+4. **Fertigstellen:** Logo, Text und Adresse kommen im Schnitt dazu, nicht aus der KI. So bleiben sie lesbar und richtig geschrieben.
+5. **Prüfen:** Shirt, Druckposition, Hände und Text ansehen, dann gibt Berk frei.
+6. **Ablegen:** freigegebene Fassung mit Datum, Aussage und Kosten festhalten.
+7. **Veröffentlichen:** erst mit Etappe 9, jeder Kanal einzeln.
+
+### Erste Serie
+
+Preise sind Abfragen vom 27.12.2026 mit dem Standardmodell. Vor jedem Auftrag wird neu gefragt.
+
+| Nr. | Video | Format | Credits |
+| --- | --- | --- | --- |
+| 0 | Probeclip: leeres Shirt, das Motiv erscheint | hoch, 5 Sekunden, 720p, dazu zwei Standbilder | 36.5 |
+| 1 | «Von der Idee zum Shirt» | hoch, 10 Sekunden, 720p | 70 |
+| 2 | «Dein Bild, dein Shirt» | hoch, 10 Sekunden, 720p | 70 |
+| 3 | «Ein Einzelstück, nur für dich gedruckt» | hoch, 10 Sekunden, 720p | 70 |
+| 4 | Film für die Startseite, ohne Ton | quer, 8 Sekunden, 1080p | 128 |
+| | **Summe ohne Wiederholungen** | | **374.5** |
+
+Ein Clip von 10 Sekunden in 1080p kostet 160 statt 70 Credits. Darum erst nach der Freigabe des Entwurfs in hoher Auflösung.
+
+### Regeln
+
+- Gezeigt wird nur, was es zum Start gibt: ein Shirt, Druck auf der Vorderseite.
+- Keine erfundenen Kunden, Bewertungen, Lieferzeiten, Rabatte oder Verkaufszahlen.
+- Keine bekannten Personen, Marken, Figuren oder fremden Motive.
+- Keine Bilder, Motive oder Daten von Kunden zu Higgsfield hochladen.
+- Als KI-Inhalt kennzeichnen, wo der Kanal oder das Recht es verlangt. Herkunftsangaben in der Datei nicht entfernen.
+- Printify-Produktbilder erst verwenden, wenn ihre Nutzung für Werbung geklärt ist.
+- Nach der Probebestellung ersetzen echte Aufnahmen des gedruckten Shirts die KI-Produktbilder, soweit möglich.
+
+### Einbau auf der Webseite
+
+Der Startseitenfilm wird als eigene Datei ausgeliefert, ohne Ton, mit Standbild und Pausenknopf.
+Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald ein Film freigegeben ist.
+
+## 7. Offene Entscheide von Berk, in dieser Reihenfolge
+
+1. Probeclip mit Higgsfield freigeben.
+2. Neue Site nur für CAPPATEX (Weg B), sobald Codex die vier Fragen beantwortet hat.
+3. Lesezugang zu Printify für die neue Prüfung.
+4. Name und Adresse für das Impressum, Steuern, Rückgabe.
+5. Regel für nicht verbrauchte oder erstattete Tokens.
+6. Domain für CAPPATEX.
+7. Shopify-Tarif und Zahlungsarten.
+8. Probebestellung.
+
+## 8. Auftrag an Codex aus diesem Schritt
+
+- `/cappatex/konto` in `CUSTOMER_PAGES` (`app/chatgpt-auth.ts`) aufnehmen, damit der spätere E-Mail-Login diese Seite kennt.
+- `ACCOUNT_LEGAL_BRAND` für den Start auf CAPPATEX prüfen. AGB, Datenschutz und Tokenregeln vor dem Tokenkauf führen heute noch in den AB3D-Rahmen. Anzeige, Warenkorbangaben und Textversion müssen zusammenpassen.
+- 3D-Erstellung mit Tokens auf dem Server sperren (`app/api/meshy/route.ts`). Die Oberfläche sperrt bereits.
+- `AB3D_PUBLIC_ENABLED` in die Hostingkonfiguration aufnehmen, Standard `false`.
+- Die vier Fragen aus Abschnitt 5 beantworten. Dabei nichts anlegen und nichts bereitstellen.
+- Printify-Nachweise für Gildan 64000 erneuern, sobald der Lesezugang freigegeben ist.
