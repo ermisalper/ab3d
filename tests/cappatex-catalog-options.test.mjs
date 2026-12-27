@@ -24,7 +24,7 @@ const { fetchShopifyCollection, shopifyVariantOption } = await import("../app/sh
 const oldFetch = globalThis.fetch, oldEnv = { ...process.env };
 const envNames = ["PRINTIFY_SHOP_ID", "PRINTIFY_API_TOKEN", "PRINTIFY_CATALOG_API_TOKEN", "SHOPIFY_STORE_DOMAIN", "SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
 const productId = "gid://shopify/Product/303", variantId = "gid://shopify/ProductVariant/202";
-let selectedOptions, providerOptions, requests, priceAmount, currencyCode, changeProvider;
+let selectedOptions, providerOptions, requests, priceAmount, currencyCode, changeProvider, external, printAreas;
 const makeProfile = (optionKey = "paper", value = "Matte") => ({
   id: "offline-options-only", version: "fixture-v1", verifiedAt: "2020-01-01T00:00:00Z", validUntil: "2100-01-01T00:00:00Z",
   shopId: "fixture-shop", printifyProductId: "fixture-blank", blueprintId: 301, providerId: 401, shopifyProductId: productId,
@@ -46,6 +46,8 @@ beforeEach(() => {
   fixture.profiles.splice(0, fixture.profiles.length, makeProfile());
   selectedOptions = [{ name: "Paper", value: "Matte" }, { name: "Size", value: "A4" }];
   providerOptions = { paper: "Matte", size: "A4" }; requests = []; changeProvider = undefined;
+  external = undefined;
+  printAreas = [{ variant_ids: [101], placeholders: [{ position: "front", images: [] }] }];
   priceAmount = "30.00";
   currencyCode = "CHF";
   Object.assign(process.env, { PRINTIFY_SHOP_ID: "fixture-shop", PRINTIFY_API_TOKEN: "offline-placeholder", PRINTIFY_CATALOG_API_TOKEN: "", SHOPIFY_STORE_DOMAIN: "option-fixture.myshopify.com", SHOPIFY_STOREFRONT_ACCESS_TOKEN: "" });
@@ -57,7 +59,8 @@ beforeEach(() => {
       return Response.json(storefront());
     }
     assert.equal(url.origin, "https://api.printify.com", "No live network is allowed"); assert.equal(init.method || "GET", "GET");
-    if (url.pathname === "/v1/shops/fixture-shop/products.json") return Response.json({ last_page: 1, data: [{ id: "fixture-blank", blueprint_id: 301, print_provider_id: 401,
+    if (url.pathname === "/v1/shops/fixture-shop/products.json") return Response.json({ last_page: 1, data: [{ id: "fixture-blank", blueprint_id: 301, print_provider_id: 401, external,
+      visible: false, print_areas: printAreas,
       variants: [{ id: 101, sku: "OFFLINE-PAPER-A4", is_enabled: true, is_available: true }] }] });
     if (url.pathname.endsWith("/variants.json")) {
       const variants = [{ id: 101, options: providerOptions, placeholders: [
@@ -76,6 +79,24 @@ afterEach(() => {
   for (const name of envNames) { if (oldEnv[name] === undefined) delete process.env[name]; else process.env[name] = oldEnv[name]; }
 });
 after(() => { hooks.deregister(); delete globalThis.__catalogOptionsOffline; });
+
+test("only a verified template with no extra artwork can enter the sales catalog", async () => {
+  const placeholders = printAreas[0].placeholders;
+  placeholders.push({ position: "neck", images: [] });
+  assert.equal((await verifiedCatalog()).length, 1);
+  placeholders[1].images.push({ name: "text_layer.svg" });
+  assert.deepEqual(await verifiedCatalog(), []);
+  placeholders[1] = { position: "front", images: [] };
+  assert.deepEqual(await verifiedCatalog(), []);
+  printAreas = undefined;
+  assert.deepEqual(await verifiedCatalog(), []);
+});
+
+test("a native product link blocks the sales catalog even when every variant matches", async () => {
+  assert.equal((await verifiedCatalog()).length, 1);
+  external = { id: "303" };
+  assert.deepEqual(await verifiedCatalog(), []);
+});
 
 for (const name of ["Paper", "Papier"]) test(`poster maps its explicit ${name} option to provider.paper`, async () => {
   selectedOptions[0].name = name;

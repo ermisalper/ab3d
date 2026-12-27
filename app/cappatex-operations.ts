@@ -18,6 +18,7 @@ const reasons: Record<string, string> = {
   order_changed: "Die Bestelldaten haben sich geändert.",
   snapshot_already_consumed: "Dieser gespeicherte Stand wurde bereits einem anderen Auftrag zugeordnet.",
   preparation_failed: "Druckdatei, Variante oder Freigabe konnte nicht bestätigt werden.",
+  template_layers_unverified: "Die Vorlage enthält eine zusätzliche Druckebene. Vor dem Hochladen müssen Etikett und Druckflächen geprüft werden.",
   shipping_unapproved: "Versandart, bezahlter Versandbetrag oder Warenkorbzusammensetzung ist nicht durch eine gültige Freigabe abgedeckt.",
 };
 

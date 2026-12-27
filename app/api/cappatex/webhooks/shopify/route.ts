@@ -7,6 +7,7 @@ import { verifiedCatalog } from "../../../../cappatex-verified-catalog";
 import { sha256, encodeBase64 } from "../../../../cappatex-artwork";
 import { boundedBody } from "../../../../cappatex-upload";
 import { draftProductPayload, draftMatchesSnapshot } from "../../../../cappatex-printify-draft";
+import { checkDraftTemplate, hasNativeProductLink } from "../../../../printify-catalog";
 import { preparedDraftPayload, preparedDraftMatches } from "../../../../cappatex-prepared-draft";
 import { preparedPrintFiles, validatePreparedSnapshot, type PreparedCheckoutContext } from "../../../../cappatex-prepared-checkout";
 import type { PrintSide } from "../../../../cappatex-preparation";
@@ -149,11 +150,29 @@ export async function POST(request: Request) {
         const shipping = shippingReleaseForBasket(snapshots.map(snapshotShippingBasket), order.shipping_address?.country_code);
         if (!shipping || !paidShippingMatchesRelease(order, shipping)) { preparationErrorCode = "shipping_unapproved"; throw new Error("shipping_unapproved"); }
         const live = await verifiedCatalog();
-        const lines = [];
+        const productRoot = `https://api.printify.com/v1/shops/${encodeURIComponent(shopId)}/products`;
+        const prices = new Map<string, number>();
+        // Check the entire basket before uploading any customer's artwork.
         for (const snapshot of snapshots) {
           if (!await snapshotShippingReleaseIsCurrent(snapshot)) { preparationErrorCode = "shipping_unapproved"; throw new Error("shipping_unapproved"); }
           if (!live.some(p => p.id === snapshot.profile.id && p.variants.some(v => v.shopifyVariantId === snapshot.variant.shopifyVariantId)))
             throw new Error("availability_changed");
+          const templateResponse = await fetch(`${productRoot}/${encodeURIComponent(snapshot.profile.printifyProductId)}.json`, {
+            headers: { Authorization: `Bearer ${token}`, "User-Agent": "AB3D-CAPPATEX/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(20_000),
+          });
+          if (templateResponse.status !== 200) throw new Error("template_changed");
+          const template = await templateResponse.json();
+          try {
+            prices.set(snapshot.id, checkDraftTemplate(template, snapshot));
+          } catch (error) {
+            if (error instanceof Error && error.message === "template_layers_unverified") preparationErrorCode = error.message;
+            throw error;
+          }
+        }
+        const lines = [];
+        for (const snapshot of snapshots) {
+          const price = prices.get(snapshot.id);
+          if (price === undefined) throw new Error("template_changed");
           const images: Partial<Record<PrintSide, { id: string; width: number; height: number }>> = {};
           let files;
           if (snapshot.schemaVersion === 2) {
@@ -179,14 +198,6 @@ export async function POST(request: Request) {
               .bind(JSON.stringify({ schemaVersion: 2, images: Object.fromEntries(Object.entries(images).map(([side, value]) => [side, value.id])) }), snapshot.id, id).run();
           }
           const image = images.front;
-          const productRoot = `https://api.printify.com/v1/shops/${encodeURIComponent(shopId)}/products`;
-          const templateResponse = await fetch(`${productRoot}/${encodeURIComponent(snapshot.profile.printifyProductId)}.json`, {
-            headers: { Authorization: `Bearer ${token}`, "User-Agent": "AB3D-CAPPATEX/1.0", Accept: "application/json" }, signal: AbortSignal.timeout(20_000),
-          });
-          const template = await templateResponse.json() as { id?: string; blueprint_id?: number; print_provider_id?: number; variants?: Array<{ id: number; price: number }> };
-          const price = template.variants?.find(variant => variant.id === snapshot.variant.printifyVariantId)?.price;
-          if (templateResponse.status !== 200 || template.id !== snapshot.profile.printifyProductId || template.blueprint_id !== snapshot.profile.blueprintId
-            || template.print_provider_id !== snapshot.profile.providerId || price === undefined) throw new Error("template_changed");
           // Use the uploaded original's ID, never Printify's preview URL. Each snapshot owns its own unpublished draft.
           const draftResponse = await fetch(`${productRoot}.json`, {
             method: "POST", headers: { Authorization: `Bearer ${token}`, "User-Agent": "AB3D-CAPPATEX/1.0", "Content-Type": "application/json" },
@@ -194,7 +205,8 @@ export async function POST(request: Request) {
               : draftProductPayload(snapshot, image!.id, price)), signal: AbortSignal.timeout(60_000),
           });
           const draft = await draftResponse.json();
-          if (![200, 201].includes(draftResponse.status) || !(snapshot.schemaVersion === 2 ? preparedDraftMatches(draft, snapshot.preparation, images)
+          if (![200, 201].includes(draftResponse.status) || hasNativeProductLink(draft)
+            || !(snapshot.schemaVersion === 2 ? preparedDraftMatches(draft, snapshot.preparation, images)
             : draftMatchesSnapshot(draft, snapshot, image!.id))) throw new Error("draft_mismatch");
           await env.DB.prepare("UPDATE cappatex_fulfillment_lines SET printify_product_id = ?, printify_image_id = ? WHERE snapshot_id = ? AND fulfillment_id = ?")
             .bind(draft.id, snapshot.schemaVersion === 2

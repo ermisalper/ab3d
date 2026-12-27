@@ -1,8 +1,10 @@
+import type { CheckoutSnapshot } from "./cappatex-snapshot";
 import type { ShopifyCatalogProduct } from "./shopify-catalog";
 
 export type PrintifyVariant = {
   id?: number;
   sku?: string;
+  price?: number;
   is_enabled?: boolean;
   is_available?: boolean;
 };
@@ -13,7 +15,44 @@ export type PrintifyProduct = {
   print_provider_id?: number;
   variants?: PrintifyVariant[];
   visible?: boolean;
+  external?: { id?: string | number | null } | null;
+  print_areas?: Array<{ variant_ids: number[]; placeholders: Array<{ position: string; images: unknown[] }> }>;
 };
+
+// A native product link can cause a second import alongside the webhook.
+export function hasNativeProductLink(product: PrintifyProduct) {
+  const external = product.external;
+  return external != null && (typeof external !== "object" || Array.isArray(external)
+    || (external.id != null && external.id !== ""));
+}
+
+/** The draft adapters replace the artwork. Never discard a second populated area. */
+export function templateIssue(template: PrintifyProduct, variantId: number) {
+  if (template.visible !== false || hasNativeProductLink(template) || !Array.isArray(template.print_areas))
+    return "template_changed";
+  const areas = template.print_areas.filter(area => Array.isArray(area?.variant_ids) && area.variant_ids.includes(variantId));
+  const placeholders = areas[0]?.placeholders;
+  if (areas.length !== 1 || !Array.isArray(placeholders) || placeholders.some(p =>
+    typeof p?.position !== "string" || !p.position.trim() || !Array.isArray(p.images))
+    || placeholders.filter(p => p.position === "front").length !== 1) return "template_changed";
+  if (placeholders.some(p => p.position !== "front" && p.images.length > 0))
+    return "template_layers_unverified";
+  return null;
+}
+
+export function checkDraftTemplate(template: PrintifyProduct, { profile, variant }: CheckoutSnapshot) {
+  if (template.id !== profile.printifyProductId || template.blueprint_id !== profile.blueprintId
+    || template.print_provider_id !== profile.providerId) throw new Error("template_changed");
+  const variants = template.variants?.filter(item => item.id === variant.printifyVariantId || item.sku === variant.sku);
+  const selected = variants?.[0];
+  if (variants?.length !== 1 || selected?.id !== variant.printifyVariantId || selected.sku !== variant.sku
+    || selected.is_enabled !== true || selected.is_available !== true || typeof selected.price !== "number"
+    || !Number.isSafeInteger(selected.price) || selected.price <= 0) throw new Error("template_changed");
+
+  const issue = templateIssue(template, variant.printifyVariantId);
+  if (issue) throw new Error(issue);
+  return selected.price;
+}
 
 export type PrintifyMatch = { product: PrintifyProduct; variant: PrintifyVariant };
 

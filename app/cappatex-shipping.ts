@@ -59,6 +59,8 @@ export function shippingReleaseIsCurrent(release: ShippingRelease, now = Date.no
       && release.shopifyStoreDomain === process.env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase()
       && release.printifyShopId === process.env.PRINTIFY_SHOP_ID?.trim()
       && ["CH", "LI"].includes(release.country) && release.currency === "CHF" && release.printifyMethod === 1
+      // The Gildan pilot is limited to Switzerland, including mixed baskets.
+      && (release.country === "CH" || !release.basket.some(item => item.profileId === "gildan-64000-opt-front"))
       && Number.isSafeInteger(release.amountCents) && release.amountCents >= 0
       && release.service && (release.service.source === null || typeof release.service.source === "string")
       && (release.service.code === null || typeof release.service.code === "string") && text(release.service.title, 255)

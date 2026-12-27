@@ -1,6 +1,6 @@
 import { CAPPATEX_PRINT_PROFILES } from "./cappatex-profiles";
 import { profileIsVerified, providerPrintAreaMatches, type PrintProfile } from "./cappatex-print-profile";
-import { duplicateShopifySkus, fetchPrintifyProducts, uniquePrintifySkuIndex } from "./printify-catalog";
+import { duplicateShopifySkus, fetchPrintifyProducts, templateIssue, uniquePrintifySkuIndex } from "./printify-catalog";
 import { fetchShopifyCollection, SHOPIFY_COLLECTIONS, shopifyVariantOption } from "./shopify-catalog";
 import { moneyCents } from "./cappatex-snapshot";
 
@@ -49,6 +49,7 @@ export async function verifiedCatalog() {
         && live.first_item.currency === rate.currency && live.first_item.cost === rate.firstCents
         && live.additional_items.currency === rate.currency && live.additional_items.cost === rate.additionalCents));
       if (!shopify?.available || moneyCents(shopify.priceAmount) === null || !printify || duplicates.has(verified.sku) || !shippingMatches
+        || templateIssue(printify.product, verified.printifyVariantId)
         || shopifyVariantOption(shopify, optionKey) !== verified.color || shopifyVariantOption(shopify, "size") !== verified.size
         || providerVariant?.options?.[optionKey] !== verified.color || providerVariant?.options?.size !== verified.size
         || printify.product.id !== profile.printifyProductId || printify.product.blueprint_id !== profile.blueprintId

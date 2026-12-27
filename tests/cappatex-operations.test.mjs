@@ -187,7 +187,7 @@ test("uncertain creation is always reviewable, while stale preparation and creat
 });
 
 test("known review reasons are human-readable and unknown provider messages are not reflected", () => {
-  for (const code of ["order_changed", "snapshot_already_consumed", "preparation_failed", "shipping_unapproved"])
+  for (const code of ["order_changed", "snapshot_already_consumed", "preparation_failed", "shipping_unapproved", "template_layers_unverified"])
     assert.ok(!fulfillmentSummary(row("manual_review", 0, code)).reason.includes(code));
   assert.equal(fulfillmentSummary(row("manual_review", 0, "private-error-payload")).reason, "Weitere Prüfung erforderlich.");
   assert.equal(fulfillmentSummary(row("pending", 0)).reason, null);

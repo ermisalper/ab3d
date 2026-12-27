@@ -131,6 +131,10 @@ function imageBytes(red) {
 function templateProduct() {
   return { id: profile.printifyProductId, blueprint_id: profile.blueprintId, print_provider_id: profile.providerId,
     visible: false, images: [{ src: variant.mockup.url, position: "front", variant_ids: [variant.printifyVariantId] }],
+    print_areas: [{ variant_ids: [variant.printifyVariantId], placeholders: [
+      { position: "front", decoration_method: "dtg", images: [{ id: "local-blank" }] },
+      { position: "back", decoration_method: "dtg", images: [] },
+    ] }],
     variants: [{ id: variant.printifyVariantId, sku: variant.sku, price: 1750, is_enabled: true, is_available: true }] };
 }
 
@@ -1540,6 +1544,40 @@ describe("offline real CAPPATEX checkout and paid-webhook routes", { concurrency
     assert.equal(fulfillment(502).state, "manual_review");
     assert.equal(fixture.orders.length, 1);
     assert.equal(fixture.uploads.length, 1);
+  });
+
+  test("a populated neck layer on the second template holds the whole basket before any upload", async () => {
+    const first = await checkedSnapshot(await seedDesign("A")), second = await checkedSnapshot(await seedDesign("B"));
+    const order = paidOrder([first, second]);
+    let reads = 0;
+    fixture.changeTemplate = template => {
+      if (++reads === 2) template.print_areas[0].placeholders.push({
+        position: "neck", decoration_method: "dtf", images: [{ id: "local-care-label", name: "text_layer.svg" }],
+      });
+    };
+    const response = await callWebhook(order);
+    assert.equal((await response.json()).status, "manual_review");
+    assert.equal(fulfillment().error_code, "template_layers_unverified");
+    await callWebhook(order, "local-repeat-label");
+    assert.equal(reads, 2);
+    assert.equal(fixture.uploads.length + fixture.drafts.length + fixture.orders.length, 0);
+  });
+
+  test("a newly linked native product holds the paid order before upload", async () => {
+    const snapshot = await checkedSnapshot(await seedDesign());
+    fixture.changeTemplate = template => { template.external = { id: "303" }; };
+    const response = await callWebhook(paidOrder(snapshot));
+    assert.equal((await response.json()).status, "manual_review");
+    assert.equal(fixture.uploads.length + fixture.drafts.length + fixture.orders.length, 0);
+  });
+
+  test("a native link returned on the new draft stops order creation", async () => {
+    const snapshot = await checkedSnapshot(await seedDesign());
+    fixture.changeDraft = draft => { draft.external = { id: "303" }; };
+    const response = await callWebhook(paidOrder(snapshot));
+    assert.equal((await response.json()).status, "manual_review");
+    assert.equal(fixture.drafts.length, 1);
+    assert.equal(fixture.orders.length, 0);
   });
 
   test("changed draft print method is held before order creation", async () => {

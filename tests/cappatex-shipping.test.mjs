@@ -85,6 +85,18 @@ test("duplicate matching releases or reused ID/version never choose an arbitrary
   assert.equal(shippingReleaseForBasket([item], "CH"), null);
 });
 
+test("the Swiss Gildan pilot cannot use a Liechtenstein release, even in mixed baskets", () => {
+  const pilot = { ...item, profileId: "gildan-64000-opt-front" };
+  const shipping = { ...release(), basket: [pilot] };
+  assert.equal(shippingReleaseIsCurrent(shipping), true);
+  shipping.country = "LI";
+  assert.equal(shippingReleaseIsCurrent(shipping), false);
+  shipping.basket = normalizedShippingBasket([item, pilot]);
+  assert.equal(shippingReleaseIsCurrent(shipping), false);
+  shipping.basket = [item];
+  assert.equal(shippingReleaseIsCurrent(shipping), true);
+});
+
 test("incomplete, expired, future, mismatched-store and non-CHF releases fail closed", () => {
   assert.equal(shippingReleaseIsCurrent(release()), true);
   for (const mutate of [
