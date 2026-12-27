@@ -1011,3 +1011,32 @@ Produktionsmigration, Bereitstellung und Verkauf bleiben gesperrt. Nächster
 Betreiberschritt ist die Antwort zur lesenden D1-/R2-Sicherung vor einem
 Update. Separat folgen Printify-Lesezugang und Entscheidungen für den
 Startumfang laut [Betreiberschritten](NEXT-MANUAL-STEPS.md).
+
+## Nachtrag 27.12.2026 · Schweizer CAPPATEX-Pilot
+
+**Externe Leseprüfung.** [Printify](PRINTIFY-REVALIDIERUNG-2026-12.md#pilotprüfung-am-27122026--1847-utc)
+bestätigt die zehn Gildan-Varianten mit Frontdruck, zwei Referenzbilder
+und den CH-Anbietertarif. Die Nackenebene bleibt ungeklärt. Der
+[Shopify-Beleg](evidence/cappatex-shopify-admin-2026-12-22.json) ist
+vom 22.12. Die Anmeldeseite war durch die gespeicherte Browserberechtigung
+blockiert. Der aktuelle Admin- und Storefront-Abgleich steht aus.
+
+**Lokal auf `3b9de27`.** Node 24.24.0, pnpm 11.9.0, `pnpm check`.
+Typprüfung, ESLint, Build und 1’342 Offline-Tests bestanden, 0 übersprungen.
+Die neuen Fälle verwenden simulierte Antworten und lokale Daten.
+
+- [Verkaufskatalog](../app/cappatex-verified-catalog.ts#L52) und
+  [Vorlagenprüfung](../app/printify-catalog.ts#L30) halten fehlende,
+  mehrdeutige und zusätzlich bedruckte Flächen sowie native Verknüpfungen
+  zurück. [Tests](../tests/cappatex-catalog-options.test.mjs#L83)
+- [Zahlungswebhook](../app/api/cappatex/webhooks/shopify/route.ts#L155)
+  prüft vor dem ersten Upload den ganzen Warenkorb. Ein Etikett beim
+  zweiten Artikel verhindert beide Uploads. Ein erneut zugestelltes
+  Ereignis löst keinen zweiten Versuch aus. Eine erst beim Entwurf
+  gemeldete Verknüpfung stoppt den Auftrag. [Tests](../tests/cappatex-routes.test.mjs#L1549)
+- [Versand](../app/cappatex-shipping.ts#L62) sperrt LI für den
+  Gildan-Pilot auch in gemischten Warenkörben. [Test](../tests/cappatex-shipping.test.mjs#L88)
+
+**Entscheid.** Der Pilot bleibt gesperrt. Die [Startcheckliste](CAPPATEX-START-2026-12-26.md)
+führt die ausstehenden Nachweise. Die aktualisierte Fassung wurde offline
+geprüft. Keine Produktionsänderung, kein Push und keine Bereitstellung.

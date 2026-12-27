@@ -230,6 +230,15 @@ einen individuellen Entwurf zu prüfen. Die Profilfrist bleibt abgelaufen.
 Lokaler Prüfbericht `outputs/printify-gildan-pilot-2026-12-27T18-47-43-384Z.json`,
 SHA-256 `de34c130f0d5ff3f998f7df0d23e1288c91d5b80e7144651f0643f616c03041e`.
 
+**Ergänzung 27.12.2026, 18:51 UTC.** Ein weiterer Produkt-GET bestätigt
+eine gemeinsame Druckfläche für die zehn aktiven Varianten. Neben Front und
+Nacken sind Rücken und beide Ärmel leer. Für die Nackenebene sind weder
+SVG-Inhalt noch Text im Produktdatensatz enthalten. Die Metadaten bestätigen
+Position und Grösse, aber keinen unveränderten Inhalt. Vor einer Freigabe
+braucht es den belegten Inhalt pro Grösse und die bestätigte Behandlung im
+individuellen Entwurf. Die lokale Prüfung hält solche Vorlagen bereits im
+Verkaufskatalog zurück. [Prüfung](../app/printify-catalog.ts#L30)
+
 ## Nach bestätigtem Zugang nur lesen
 
 1. `GET /v1/shops.json`: richtige Shop-ID/Verknüpfung, keine fremden Shops übernehmen.

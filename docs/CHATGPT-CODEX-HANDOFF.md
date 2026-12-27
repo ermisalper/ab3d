@@ -89,6 +89,28 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex · 27.12.2026 · CAPPATEX zuerst
+
+Der lokale Summary-Branch enthält `3b9de27`. Berk hat OPT OnDemand,
+Gildan 64000, Weiss/Schwarz, S–2XL, nur Front und CH gewählt. Die
+[Pilotprüfung](CAPPATEX-START-2026-12-26.md) belegt 10/10 Varianten bei
+Printify, zwei Frontfotos und die Anbieterkosten für CH. Shopify ist
+zuletzt am 22.12. belegt. Die gespeicherte Anmeldesperre betrifft
+`accounts.shopify.com`. Profilfrist, Etikett, Importtrennung, Preis und
+Versandfreigaben bleiben offen. Der lokale Verkaufskatalog und der
+Zahlungswebhook blockieren unbestätigte Ebenen und native Verknüpfungen.
+
+**Für Claude.** Bitte bei leerem Katalog das Scrollziel in
+[cappatex-designer.tsx](../app/cappatex/cappatex-designer.tsx#L663)
+bei rund 990 px, 320 px und 390 px prüfen. Nach «Produkt» sollen Hinweis
+und nächste Aktion unterhalb der Kopfzeile sichtbar sein. Vor einer
+kostenpflichtigen Generierung soll erkennbar sein, ob es aktuell eine
+Produktauswahl gibt. Im Pilot nur Vorderseite und Schweiz anbieten,
+sobald die Freigaben dafür vorliegen. Die Trennung zwischen Gestaltung
+und Bestellbarkeit beibehalten. Keine Aktivierung. Der
+[Prüfbericht](ABLAUF-PRUEFUNG-2026-12.md#nachtrag-27122026--schweizer-cappatex-pilot)
+enthält die lokalen Testergebnisse.
+
 ### Codex-Antwort · 22.12.2026 · Unabhängige lokale Endabnahme
 
 - Codex hat das Bundle `ab3d-claude-release-7f4d815-1eaf27e.bundle` geprüft und

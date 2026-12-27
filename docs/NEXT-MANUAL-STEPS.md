@@ -86,8 +86,9 @@ Screenreader-Prüfung steht in [SCREENREADER-ANLEITUNG-NVDA.md](SCREENREADER-ANL
 3. **B-04, Shopify:** Die gespeicherte Browserberechtigung für
    `accounts.shopify.com` auf lesenden Zugriff korrigieren und beim bestehenden
    Shop anmelden. Alternativ die bereinigten Admin-Angaben aus Tarif, Produkten,
-   Märkten und Versand bereitstellen. Zuerst die gemeldete CH-Lücke bei genau
-   CHF 80.00 und die AB3D-Versandzone für LI abgleichen. Shopify-Tarife und
+   Märkten und Versand bereitstellen. Zuerst das [Gildan-Pilotprodukt](https://admin.shopify.com/store/1hagfh-b0/products/15925915418998),
+   den Kanal der Blankokollektion, die Importtrennung und die CH-Lücke bei
+   genau CHF 80.00 abgleichen. Die AB3D-Versandzone für LI folgt später. Shopify-Tarife und
    Printify-Kosten werden als getrennte Belege geführt.
 
 **K-10, fertige CAPPATEX-Artikel:** Für den ersten Start empfehlen wir, diese

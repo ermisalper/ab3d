@@ -101,6 +101,24 @@ Entwurfsprüfungen blockieren die zusätzliche Ebene. Die vollständige
 Etikettprüfung und die Antwort auf einen individuellen Entwurf fehlen noch.
 [Technischer Befund](CAPPATEX-FIRST-BLANK.md#vorlage-und-gespeicherte-einstellungen)
 
+## Nächster Schritt für Berk · Shopify lesen
+
+1. In Codex die Browserberechtigungen für `accounts.shopify.com` prüfen.
+   Die gespeicherte Sperre verhindert derzeit die Anmeldung. Den Zugriff
+   für die Shopify-Anmeldung erlauben.
+2. Das [Pilotprodukt im Shopify-Admin](https://admin.shopify.com/store/1hagfh-b0/products/15925915418998)
+   öffnen und bei Bedarf anmelden. «Freigegeben» im Chat genügt.
+3. Codex prüft den Produktstatus, die zehn Varianten, die Blankokollektion,
+   den Verkaufskanal, das CH-Versandprofil und die Importtrennung. Dafür
+   genügt die Ansicht. Die letzte Shopify-Bestätigung stammt vom 22.12.
+
+**Lokale Schutzregeln.** Der Verkaufskatalog schliesst Vorlagen mit
+zusätzlichem Druckinhalt oder nativer Verknüpfung aus. Der Zahlungswebhook
+prüft alle Vorlagen erneut, bevor er das erste Motiv hochlädt. Ein neu
+verknüpfter Entwurf stoppt den Auftrag. Für das Gildan-Profil gilt nur CH,
+auch in gemischten Warenkörben. Die Gestaltungsansicht hat eigene Nachweise.
+Ein erneuter Test von Printify allein verlängert deren Gültigkeit nicht.
+
 ## Reihenfolge bis zum Start
 
 1. **Berk · Umfang bestätigt.** Gildan 64000, Weiss und Schwarz, S bis 2XL,
