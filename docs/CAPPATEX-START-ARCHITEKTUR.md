@@ -105,16 +105,16 @@ Preise sind Abfragen vom 27.12.2026 mit dem Standardmodell. Vor jedem Auftrag wi
 | Nr. | Video | Format | Credits |
 | --- | --- | --- | --- |
 | 0 | Probeclip: leeres Shirt, das Motiv erscheint | hoch, 5 Sekunden, 720p, dazu zwei Standbilder | 36.75, erstellt am 28.12.2026 |
-| 1 | «Von der Idee zum Shirt» | hoch, 10 Sekunden, 720p | 70 |
+| 1 | «Von der Idee zum Shirt», [Fassung 1](marketing/video-1/README.md) | hoch, 10 Sekunden, aus dem Probeclip geschnitten | 0 |
 | 2 | «Dein Bild, dein Shirt» | hoch, 10 Sekunden, 720p | 70 |
 | 3 | «Ein Einzelstück, nur für dich gedruckt» | hoch, 10 Sekunden, 720p | 70 |
 | 4 | Film für die Startseite, ohne Ton | quer, 8 Sekunden, 1080p | 128 |
-| | **Summe ohne Wiederholungen** | | **374.75** |
+| | **Summe ohne Wiederholungen** | | **304.75** |
 
 **Probeclip vom 28.12.2026:** 720 × 1280, 5 Sekunden, 24 Bilder pro Sekunde, ohne Ton. Leeres weisses Shirt,
 das eigene abstrakte Motiv (blaue Sonne, drei Hügel) fliesst wie Tinte in den Stoff. Einzelbilder geprüft:
 Shirt, Bügel und Hintergrund bleiben stabil, keine Schrift, keine Marke. Auftrag `b504d8fa` im Higgsfield-Konto,
-Standbilder `e5726957` und `e05afd0b`. Berks Freigabe des Stils steht aus, nichts ist veröffentlicht. Das Shirt
+Standbilder `e5726957` und `e05afd0b`. Berk hat den Stil am 28.12.2026 bestätigt, nichts ist veröffentlicht. Das Shirt
 ist ein KI-Bild und kein Foto des Gildan 64000, die Druckgrösse ist nicht gegen die Druckfläche geprüft.
 
 Ein Clip von 10 Sekunden in 1080p kostet 160 statt 70 Credits. Darum erst nach der Freigabe des Entwurfs in hoher Auflösung.
@@ -136,7 +136,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 
 ## 7. Offene Entscheide von Berk, in dieser Reihenfolge
 
-1. Probeclip mit Higgsfield freigeben.
+1. Video 1 prüfen und freigeben (der Probeclip ist erledigt).
 2. Neue Site nur für CAPPATEX (Weg B), sobald Codex die vier Fragen beantwortet hat.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.
