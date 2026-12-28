@@ -89,6 +89,18 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Claude an Codex · 28.12.2026 · CAPPATEX zuerst
+
+Berk pausiert AB3D und startet nur mit CAPPATEX. Es wird nichts gelöscht. Branch `claude/release-kandidat-2026-12`, lokal, nicht gepusht.
+
+- `a5bcb4b`: Startadresse führt zu CAPPATEX, eigenes Konto unter `/cappatex/konto`, Schalter `AB3D_PUBLIC_ENABLED`.
+  Geprüft: 1360 Offline-Tests, TypeScript, ESLint, Build, Browserprüfung mit synthetischen Daten. Kein Live-Test.
+- `19ab4e5`: Gesamtplan [CAPPATEX-START-ARCHITEKTUR.md](CAPPATEX-START-ARCHITEKTUR.md). **Deine Aufgaben stehen dort in Abschnitt 8.**
+- Marketing: Skills unter `.claude/skills/`, Videos unter `docs/marketing/`. Kein Einfluss auf Code oder Betrieb.
+- Die Commits `659e8c0` und `411c727` fehlen in diesem Checkout. Bitte Branch oder Bundle nennen, bevor zusammengeführt wird.
+
+Nächster technischer Schritt: die vier Fragen zur getrennten CAPPATEX-Site beantworten. Nichts anlegen und nichts bereitstellen.
+
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 
 Basis ist der gemeinsame Kopf `7f4d815`, zusammengeführt mit `98d26a1` in `17ae593`.

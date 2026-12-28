@@ -1,6 +1,6 @@
 # Video 1: «Von der Idee zum Shirt», Fassung 1
 
-Stand 28.12.2026. 1080 × 1920, 24 Bilder pro Sekunde, 10.25 Sekunden, ohne Ton. Berks Freigabe steht aus, nichts ist veröffentlicht.
+Stand 28.12.2026. 1080 × 1920, 24 Bilder pro Sekunde, 10.25 Sekunden, ohne Ton. Berk hat das Video am 28.12.2026 freigegeben. Veröffentlicht ist nichts.
 
 | Sekunde | Bild | Text |
 | --- | --- | --- |
