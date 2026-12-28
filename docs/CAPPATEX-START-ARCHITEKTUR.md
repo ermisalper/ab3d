@@ -104,12 +104,18 @@ Preise sind Abfragen vom 27.12.2026 mit dem Standardmodell. Vor jedem Auftrag wi
 
 | Nr. | Video | Format | Credits |
 | --- | --- | --- | --- |
-| 0 | Probeclip: leeres Shirt, das Motiv erscheint | hoch, 5 Sekunden, 720p, dazu zwei Standbilder | 36.5 |
+| 0 | Probeclip: leeres Shirt, das Motiv erscheint | hoch, 5 Sekunden, 720p, dazu zwei Standbilder | 36.75, erstellt am 28.12.2026 |
 | 1 | «Von der Idee zum Shirt» | hoch, 10 Sekunden, 720p | 70 |
 | 2 | «Dein Bild, dein Shirt» | hoch, 10 Sekunden, 720p | 70 |
 | 3 | «Ein Einzelstück, nur für dich gedruckt» | hoch, 10 Sekunden, 720p | 70 |
 | 4 | Film für die Startseite, ohne Ton | quer, 8 Sekunden, 1080p | 128 |
-| | **Summe ohne Wiederholungen** | | **374.5** |
+| | **Summe ohne Wiederholungen** | | **374.75** |
+
+**Probeclip vom 28.12.2026:** 720 × 1280, 5 Sekunden, 24 Bilder pro Sekunde, ohne Ton. Leeres weisses Shirt,
+das eigene abstrakte Motiv (blaue Sonne, drei Hügel) fliesst wie Tinte in den Stoff. Einzelbilder geprüft:
+Shirt, Bügel und Hintergrund bleiben stabil, keine Schrift, keine Marke. Auftrag `b504d8fa` im Higgsfield-Konto,
+Standbilder `e5726957` und `e05afd0b`. Berks Freigabe des Stils steht aus, nichts ist veröffentlicht. Das Shirt
+ist ein KI-Bild und kein Foto des Gildan 64000, die Druckgrösse ist nicht gegen die Druckfläche geprüft.
 
 Ein Clip von 10 Sekunden in 1080p kostet 160 statt 70 Credits. Darum erst nach der Freigabe des Entwurfs in hoher Auflösung.
 
