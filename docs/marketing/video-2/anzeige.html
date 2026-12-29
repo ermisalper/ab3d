@@ -1,0 +1,33 @@
+<!doctype html><html lang="de-CH"><meta charset="utf-8"><title>Video 2: Schnitt</title><style>
+@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0c}
+.s{position:absolute;inset:0;overflow:hidden;display:none}img{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1000px}
+.t{position:absolute;left:65px;font:400 200px/1 Anton;white-space:nowrap;text-transform:uppercase}
+.p{padding:14px 34px 22px;clip-path:polygon(0 6%,9% 0,22% 5%,38% 1%,55% 5%,71% 0,88% 4%,100% 1%,99% 38%,100% 70%,98% 96%,83% 100%,66% 95%,48% 100%,31% 96%,14% 100%,1% 95%,2% 60%)}
+.i{background:#0b0b0c;color:#fff}.b{background:#f1eee8;color:#0b0b0c}.y{background:#ffc21a;color:#0b0b0c}
+.n{position:absolute;left:69px;font:600 28px/1.25 Inter;background:#f1eee8;color:#0b0b0c;padding:6px 14px}
+#safe{display:none;position:absolute;left:65px;top:269px;width:950px;height:979px;border:4px dashed #0f0}
+.lg{position:absolute;font:400 84px/1 Anton;letter-spacing:.02em;padding:0 30px}.lg:before,.lg:after{content:"";position:absolute;width:20px;height:20px;border:solid #2f4bff;border-width:6px 0 0 6px;left:0;top:4px}.lg:after{left:auto;top:auto;right:0;bottom:0;border-width:0 6px 6px 0}
+</style>
+<img id="v">
+<div class="s" id="A"><div class="t p i" id="a1" style="top:295px;left:80px;font-size:215px">Raclette-</div><div class="t p y" id="a2" style="top:525px;left:100px;font-size:240px">Vulkan?</div></div>
+<div class="s" id="B"><div class="t p i" id="b1" style="top:290px;font-size:250px">Klar.</div><div class="t p b" id="b2" style="top:555px;font-size:172px">Tipp’s ein.</div><div id="bc" style="position:absolute;left:65px;top:810px;width:950px;height:330px;background:#fff;border:10px solid #0b0b0c;border-radius:46px"><div id="bt" style="position:absolute;left:44px;top:36px;font:700 62px/1.2 Inter;letter-spacing:-.02em"></div><div id="bb" style="position:absolute;right:30px;bottom:28px;background:#2f4bff;color:#fff;font:700 40px/88px Inter;padding:0 44px;border-radius:44px">Gestalten</div><div class="lg" style="left:44px;bottom:40px;font-size:60px">CAPPATEX</div></div></div>
+<div class="s" id="C"><div class="t p y" id="c1" style="top:690px;left:75px;font-size:124px">Zack.</div><div class="t p i" id="c2" style="top:690px;left:380px;font-size:124px">Dein Shirt.</div><div class="n" style="top:1160px">Beispiele:<br>mit KI erstellt</div></div>
+<div class="s" id="D"><div class="t p i" id="d1" style="top:285px"></div><div class="n" style="top:540px">Beispiele: mit KI erstellt</div></div>
+<div class="s" id="E" style="background:#0b0b0c"><div class="t" id="e1" style="top:300px;font-size:250px;color:#f1eee8">Was ist</div><div class="t p y" id="e2" style="top:570px;font-size:232px">deine</div><div class="t p y" id="e3" style="top:815px;left:120px;font-size:232px">Idee?</div><div class="lg" id="e4" style="left:74px;top:1125px;color:#f1eee8;font-size:104px">CAPPATEX</div><svg style="position:absolute;inset:0" width="1080" height="1920"><clipPath id="k"><path id="kp"/></clipPath><image href="a/090.jpg" width="1080" height="1920" clip-path="url(#k)"/></svg></div>
+<div id="safe"></div>
+<script>
+// 24 Bilder pro Sekunde, Schnitte auf dem 120er-Takt: 0 / 1.5 / 3 / 5 / 5.5 / 6 / 6.5 / 9 s
+const $=i=>document.getElementById(i),c=x=>Math.max(0,Math.min(1,x)),out=x=>1-(1-c(x))**3,pop=x=>{x=c(x);return x>=1?1:1+2.7*(x-1)**3+1.7*(x-1)**2},r=n=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)},z3=n=>String(n).padStart(3,"0");
+const cuts=[["Kuh im All?","cow",178],["Toast mit Gefühl?","toast",118],["Gipfeli-Ufo?","ufo",170]],P="Vulkan, aber mit Raclette",HIT=.21;
+window.seek=async n=>{const t=n/24,j=Math.floor(t*8),w=(k,a=1.2)=>(r(j*3+k)-.5)*a,v=$("v");
+const on=t<1.5?"A":t<3?"B":t<5?"C":t<6.5?"D":"E";for(const k of"ABCDE")$(k).style.display=k==on?"block":"none";
+let src="a/001.jpg",tf="none";
+if(on=="A"){src=`a/${z3(1+(n<24?4+n:42+n))}.jpg`;tf=`translate(${w(8,10)}px,${w(9,10)}px) scale(1.03)`;$("a1").style.transform=`rotate(${-4+w(1)}deg) scale(${.94+.06*pop(t/.16)})`;$("a2").style.transform=`rotate(${3+w(2)}deg) scale(${1+.04*Math.sin(t*12.566)})`}
+if(on=="B"){const u=t-1.5;src=`a/${z3(Math.min(97,79+Math.floor((n-36)/2)))}.jpg`;$("b1").style.transform=`rotate(${-3+w(3)}deg) scale(${pop(u/.14)})`;$("b2").style.transform=`rotate(${2+w(4)}deg) scale(${pop((u-.12)/.14)})`;$("bc").style.transform=`translateY(${1100*(1-out((u-.18)/.22))}px)`;$("bt").textContent=P.slice(0,Math.round(c((u-.36)/.62)*P.length))+(u<1.05?"|":"");$("bb").style.transform=u>1.15&&u<1.33?"scale(.9)":"none"}
+if(on=="C"){const u=t-3,q=c(1-(u-HIT)/.25)*(u>=HIT);src=`b/${z3(37+n-72)}.jpg`;tf=`translate(${(r(n)-.5)*44*q}px,${-112+r(n+7)*40*q}px) scale(1.13)`;$("c1").style.transform=`rotate(${-5+w(5)}deg) scale(${u<HIT?0:pop((u-HIT)/.12)})`;$("c2").style.transform=`rotate(${-2+w(6)}deg) scale(${pop((u-1)/.14)})`}
+if(on=="D"){const u=t-5,i=Math.min(2,Math.floor(u/.5)),q=u-i*.5,k=cuts[i];src=k[1]+".jpg";tf=`translateY(-40px) scale(${1.05+.13*(1-out(q/.22))})`;$("d1").textContent=k[0];$("d1").style.fontSize=k[2]+"px";$("d1").style.transform=`rotate(${i%2?3:-3}deg) scale(${.9+.1*pop((q+.04)/.12)})`}
+if(on=="E"){const u=t-6.5;[["e1",0,-3],["e2",.12,2],["e3",.25,-3]].forEach(([k,d,a],i)=>$(k).style.transform=`rotate(${a+w(i+7)}deg) scale(${pop((u-d+.04)/.14)})`);$("e4").style.opacity=c((u-.45)/.12);const y=2500*c((u-1.95)/.5)**2;let g=`M-20-20H1100V${y-300}`;for(let i=0;i<9;i++){const x=1100-i*124,h=y-300+r(i+3)*420;g+=`C${x} ${h+120} ${x-124} ${h+120} ${x-124} ${y-300}`}$("kp").setAttribute("d",y>0?g+"Z":"M0 0")}
+v.style.transform=tf;if(v.getAttribute("src")!=src)v.src=src;await v.decode()};
+const q=new URLSearchParams(location.search);if(q.has("n"))seek(+q.get("n"));
+</script></html>

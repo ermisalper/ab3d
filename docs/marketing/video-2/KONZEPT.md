@@ -1,6 +1,6 @@
 # Video 2 für Meta: «Raclette-Vulkan?»
 
-Stand 28.12.2026. Konzept und bewegte Vorschau sind fertig. Für die Erzeugung mit Higgsfield fehlt Berks Freigabe.
+Stand 28.12.2026. Berk hat die Erzeugung mit höchstens 70 Credits freigegeben. Der Entwurf ist fertig, Angaben dazu in der [README](README.md).
 Grundlage: Skills `cappatex-marketing` und `cappatex-video-ads`.
 
 - **Zielgruppe:** 20 bis 34, Deutschschweiz, Instagram zuerst.
