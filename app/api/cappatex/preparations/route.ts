@@ -1,8 +1,9 @@
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../../../chatgpt-auth";
-import { customerDesignCatalog, designCatalog, preparationAudience } from "../../../cappatex-design-catalog";
+import { designCatalog, preparationAudience } from "../../../cappatex-design-catalog";
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { placementGeometry } from "../../../cappatex-print-profile";
+import { withinShippingScope } from "../../../cappatex-shipping";
 import { boundedBody } from "../../../cappatex-upload";
 import { sha256 } from "../../../cappatex-artwork";
 import { renderPrintFile, PRINT_RENDERER_VERSION } from "../../../cappatex-print-file";
@@ -93,11 +94,13 @@ export async function POST(request: Request) {
       .bind(user.email, Date.now() - PREPARATION_LEASE_MS).run();
     const duplicate = await repeated(); if (duplicate) return duplicate;
     phase = "catalog";
-    const products = audience === "owner" ? await designCatalog(user.email) : await customerDesignCatalog(user.email);
+    const products = await designCatalog(user.email);
     const product = products.find(p => p.id === input.profileId && p.profileVersion === input.profileVersion);
     const variant = product?.variants.find(v => v.shopifyVariantId === input.shopifyVariantId);
     const profile = CAPPATEX_DESIGN_PROFILES.find(p => p.id === product?.id && p.version === product.profileVersion);
     if (!product || !variant || !profile) return fail(409, "catalog_mismatch", "Die Variante oder das Druckprofil ist nicht mehr bestätigt. Bitte lade den Katalog neu.");
+    if (!withinShippingScope(input, input.country))
+      return fail(409, "shipping_unapproved", "Diese Menge oder dieses Lieferland ist für das Produkt nicht vorgesehen. Bitte prüfe deine Auswahl.");
     const selected = [];
     phase = "source_metadata";
     for (const side of input.sides) {

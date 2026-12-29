@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { recordPaidShopifyOrder, type ShopifyOrderPayload } from "../../../../../db/commerce";
 import { CLAIM_FULFILLMENT, BEGIN_CREATE, FINISH_CREATE, createDraftOnce } from "../../../../../db/cappatex-fulfillment";
 import { CAPPATEX_PRINT_PROFILES } from "../../../../cappatex-profiles";
-import { profileIsVerified, placementGeometry } from "../../../../cappatex-print-profile";
+import { profileIsVerified, placementGeometry, SWISS_PILOT_PROFILE } from "../../../../cappatex-print-profile";
 import { verifiedCatalog } from "../../../../cappatex-verified-catalog";
 import { sha256, encodeBase64 } from "../../../../cappatex-artwork";
 import { boundedBody } from "../../../../cappatex-upload";
@@ -91,6 +91,7 @@ export async function POST(request: Request) {
       const snapshot = JSON.parse(row.payload_json) as CheckoutSnapshot;
       if (snapshot.schemaVersion !== undefined && snapshot.schemaVersion !== 1 && snapshot.schemaVersion !== 2) { valid = false; break; }
       const current = CAPPATEX_PRINT_PROFILES.find(p => p.id === snapshot.profile.id && p.version === snapshot.profile.version);
+      if (current?.id === SWISS_PILOT_PROFILE && snapshot.schemaVersion !== 2) { valid = false; break; }
       if (!current || JSON.stringify(current) !== JSON.stringify(snapshot.profile) || !profileIsVerified(current, shopId)
         || !validatePaidLine(snapshot, line, { currency: order.currency, email: order.email, country: order.shipping_address.country_code })) { valid = false; break; }
       if (!await snapshotShippingReleaseIsCurrent(snapshot)) { valid = false; shippingUnapproved = true; break; }

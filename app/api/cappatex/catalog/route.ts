@@ -1,10 +1,12 @@
 import { verifiedCatalog } from "../../../cappatex-verified-catalog";
-import { customerDesignCatalog, designCatalog, preparationAudience, samePrintVariant,
+import { designCatalog, preparationAudience, samePrintVariant,
   type CappatexBlockedDesignProduct, type CappatexDesignProduct } from "../../../cappatex-design-catalog";
 import { CAPPATEX_DESIGN_PROFILES } from "../../../cappatex-design-profiles";
 import { getChatGPTUser } from "../../../chatgpt-auth";
 import { moneyCents } from "../../../cappatex-snapshot";
-import { hasSingleVariantShippingRelease } from "../../../cappatex-shipping";
+import { singleVariantShippingOptions } from "../../../cappatex-shipping";
+import { approvedOffer } from "../../../cappatex-prepared-checkout";
+import { SWISS_PILOT_PROFILE } from "../../../cappatex-print-profile";
 
 export async function GET() {
   try {
@@ -12,7 +14,7 @@ export async function GET() {
     const audience = user ? preparationAudience(user.email) : null;
     const salesRead = verifiedCatalog();
     const designRead = !user ? Promise.resolve([]) : audience === "customer"
-      ? salesRead.then(sales => customerDesignCatalog(user.email, sales)) : designCatalog(user.email);
+      ? salesRead.then(sales => designCatalog(user.email, sales)) : designCatalog(user.email);
     const [sales, designs] = await Promise.allSettled([salesRead, designRead]);
     const products: CappatexDesignProduct[] = audience !== "customer" && sales.status === "fulfilled" ? sales.value.map(({ id, name, kind, profileVersion, variants }) => {
       const design = designs.status === "fulfilled" ? designs.value.find(p => p.id === id && p.profileVersion === profileVersion) : undefined;
@@ -39,12 +41,31 @@ export async function GET() {
       && Boolean(shopId) && CAPPATEX_DESIGN_PROFILES.length > 0 && CAPPATEX_DESIGN_PROFILES.every(profile =>
         profile.shopId === shopId && Number.isFinite(Date.parse(profile.validUntil)) && Date.parse(profile.validUntil) <= now);
     const checkoutConfigured = process.env.CAPPATEX_CHECKOUT_ENABLED === "true";
-    const catalogProducts = products.map(product => ({
-      ...product,
-      orderable: checkoutConfigured && product.purchaseReady && product.variants.some(variant =>
-        variant.available && variant.price?.currencyCode === "CHF" && (moneyCents(variant.price.amount) ?? 0) > 0
-        && hasSingleVariantShippingRelease({ profileId: product.id, profileVersion: product.profileVersion, shopifyVariantId: variant.shopifyVariantId })),
-    }));
+    const catalogProducts = products.map(product => {
+      const sale = sales.status === "fulfilled" ? sales.value.find(p => p.id === product.id && p.profileVersion === product.profileVersion) : undefined;
+      const design = designs.status === "fulfilled" ? designs.value.find(p => p.id === product.id && p.profileVersion === product.profileVersion) : undefined;
+      const variants = product.variants.map(variant => {
+        const blocked = { ...variant, orderOptions: [] };
+        if (!checkoutConfigured || !variant.available || !sale) return blocked;
+        const live = sale.variants.find(v => samePrintVariant(v, variant));
+        const cents = moneyCents(live?.price.amount);
+        if (!live || live.price.currencyCode !== "CHF" || !cents) return blocked;
+        const shipping = singleVariantShippingOptions({ profileId: product.id, profileVersion: product.profileVersion, shopifyVariantId: variant.shopifyVariantId });
+        if (!shipping.length) return blocked;
+        let sideSets: Array<Array<"front" | "back">> = [["front"]];
+        if (sale.profile.preparedCheckout || product.id === SWISS_PILOT_PROFILE || audience === "customer") {
+          const offer = approvedOffer(sale.profile, variant.shopifyVariantId);
+          const current = design?.variants.find(v => samePrintVariant(v, variant));
+          if (!current || !offer || cents !== offer.unitPriceCents) return blocked;
+          sideSets = offer.sideSets.filter(set => !set.includes("back") || Boolean(current.back));
+          if (!sideSets.length) return blocked;
+        }
+        return { ...variant, price: live.price, orderOptions: shipping.map(option => ({ ...option, sideSets })) };
+      });
+      const orderable = variants.some(variant => variant.orderOptions.length > 0);
+      return { ...product, variants, orderable, purchaseReady: product.purchaseReady || orderable,
+        blockedReason: orderable ? null : product.blockedReason };
+    });
     const checkoutEnabled = catalogProducts.some(product => product.orderable);
     const catalogState = checkoutEnabled ? "orderable" : products.length ? "design_only" : "empty";
     return Response.json({ products: catalogProducts, catalogState, checkoutEnabled,

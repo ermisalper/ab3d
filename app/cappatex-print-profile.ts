@@ -14,6 +14,8 @@ export type PrintProfile = {
   name: string;
   evidence: string[];
   fulfillment: { route: "ab3d-api"; nativeImportUnlinked: true; manualApproval: true };
+  /** A narrower sales approval belongs to this exact profile version. */
+  shippingScope?: { country: "CH"; quantities: number[] };
   backVariants?: Array<ProfileVariant>;
   /** Explicit operator approval. A front-only price never implies a second print side. */
   preparedCheckout?: { rendererVersion: string; offers: Array<{ shopifyVariantId: string; unitPriceCents: number;
@@ -95,13 +97,23 @@ export function profileGeometryIsVerified(profile: Omit<PrintProfile, "fulfillme
   });
 }
 
+export const SWISS_PILOT_PROFILE = "gildan-64000-opt-front";
+export const CAPPATEX_MAX_ORDER_QUANTITY = 5;
+
 export function profileIsVerified(profile: PrintProfile, shopId: string, now = Date.now()) {
+  const scope = profile.shippingScope;
+  if (profile.id === SWISS_PILOT_PROFILE && !scope) return false;
+  if (scope !== undefined && (scope?.country !== "CH" || !Array.isArray(scope.quantities)
+    || !scope.quantities.length || new Set(scope.quantities).size !== scope.quantities.length
+    || !scope.quantities.every(quantity => Number.isSafeInteger(quantity) && quantity > 0 && quantity <= CAPPATEX_MAX_ORDER_QUANTITY))) return false;
+  const countries = scope ? [scope.country] : ["CH", "LI"];
   return profileGeometryIsVerified(profile, shopId, now)
     && profile.fulfillment?.route === "ab3d-api" && profile.fulfillment.nativeImportUnlinked === true
     && profile.fulfillment.manualApproval === true
-    && profile.variants.every(variant => ["CH", "LI"].every(country => variant.shipping.some(rate => rate.country === country && rate.method === 1
-      && /^[A-Z]{3}$/.test(rate.currency) && Number.isInteger(rate.firstCents) && rate.firstCents >= 0
-      && Number.isInteger(rate.additionalCents) && rate.additionalCents >= 0)));
+    && profile.variants.every(variant => variant.shipping?.length === countries.length
+      && countries.every(country => variant.shipping.some(rate => rate.country === country && rate.method === 1
+        && /^[A-Z]{3}$/.test(rate.currency) && Number.isInteger(rate.firstCents) && rate.firstCents >= 0
+        && Number.isInteger(rate.additionalCents) && rate.additionalCents >= 0)));
 }
 
 /** Printify defines scale as artwork width / placeholder width and x/y as its centre. */

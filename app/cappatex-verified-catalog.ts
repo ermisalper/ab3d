@@ -44,10 +44,13 @@ export async function verifiedCatalog() {
       const printify = index.get(verified.sku);
       const providerVariants = variantData.variants?.filter(item => item.id === verified.printifyVariantId);
       const providerVariant = providerVariants?.length === 1 ? providerVariants[0] : undefined;
-      const shippingMatches = verified.shipping.every(rate => shippingData.profiles?.some(live =>
-        live.variant_ids.includes(verified.printifyVariantId) && live.countries.includes(rate.country)
-        && live.first_item.currency === rate.currency && live.first_item.cost === rate.firstCents
-        && live.additional_items.currency === rate.currency && live.additional_items.cost === rate.additionalCents));
+      const shippingMatches = verified.shipping.every(rate => {
+        const matches = shippingData.profiles?.filter(live =>
+          live.variant_ids.includes(verified.printifyVariantId) && live.countries.includes(rate.country));
+        const live = matches?.[0];
+        return matches?.length === 1 && live?.first_item.currency === rate.currency && live.first_item.cost === rate.firstCents
+          && live.additional_items.currency === rate.currency && live.additional_items.cost === rate.additionalCents;
+      });
       if (!shopify?.available || moneyCents(shopify.priceAmount) === null || !printify || duplicates.has(verified.sku) || !shippingMatches
         || templateIssue(printify.product, verified.printifyVariantId)
         || shopifyVariantOption(shopify, optionKey) !== verified.color || shopifyVariantOption(shopify, "size") !== verified.size

@@ -1770,6 +1770,111 @@ describe("offline immutable multi-side print preparations", { concurrency: false
     assert.equal(fixture.carts.length + fixture.uploads.length + fixture.orders.length, 0);
   });
 
+  function swissPilot() {
+    const candidate = prepareProfile();
+    approvePrepared(candidate, [["front"]]);
+    const sale = runtime.profiles[0];
+    sale.id = candidate.id = "gildan-64000-opt-front";
+    sale.shippingScope = { country: "CH", quantities: [1] };
+    sale.variants[0].shipping = sale.variants[0].shipping.filter(rate => rate.country === "CH");
+    for (const release of runtime.shippingReleases) release.basket[0].profileId = sale.id;
+    fixture.interceptFetch = url => url.pathname.endsWith("/shipping.json") ? Response.json({ profiles: [{
+      variant_ids: [variant.printifyVariantId], countries: ["CH"],
+      first_item: { cost: 100, currency: "USD" }, additional_items: { cost: 50, currency: "USD" },
+    }] }) : undefined;
+    return sale;
+  }
+
+  test("the Swiss pilot refuses LI and unapproved quantities even with matching tariff entries", async () => {
+    const sale = swissPilot();
+    const motif = await seedDesign();
+    for (const choice of [{ country: "LI", quantity: 1 }, { country: "CH", quantity: 2 }]) {
+      const result = await post({ ...input(motif), profileId: sale.id, ...choice });
+      assert.equal(result.status, 409);
+      assert.equal((await result.json()).code, "shipping_unapproved");
+    }
+    assert.equal(fixture.carts.length, 0);
+    const saved = await post({ ...input(motif), profileId: sale.id, country: "CH", quantity: 1 });
+    const { id } = await saved.json();
+    const snapshot = await preparedSnapshot(id);
+    const order = paidOrder(snapshot);
+    order.shipping_address.country_code = "LI";
+    assert.equal((await (await callWebhook(order)).json()).status, "manual_review");
+    assert.equal(fixture.uploads.length + fixture.drafts.length + fixture.orders.length, 0);
+  });
+
+  test("the customer catalog offers only confirmed Swiss quantities, sides and prices", async () => {
+    const sale = swissPilot();
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    runtime.actor = "customer@example.test";
+    const catalog = await (await getDesignCatalog()).json();
+    assert.equal(catalog.catalogState, "orderable");
+    assert.equal(catalog.products[0].orderable, true);
+    const choice = catalog.products[0].variants[0];
+    assert.equal(choice.back, undefined);
+    assert.deepEqual(choice.orderOptions, [{ country: "CH", quantity: 1, sideSets: [["front"]] }]);
+    assert.deepEqual(choice.price, { amount: "30.00", currencyCode: "CHF" });
+    const offer = sale.preparedCheckout.offers[0];
+    for (const change of [{ unitPriceCents: 3100 }, { sideSets: [["back"]] }, { sideSets: [["front", "back"]] }, { sideSets: [["front"], ["front"]] }]) {
+      sale.preparedCheckout.offers[0] = { ...offer, ...change };
+      const blocked = await (await getDesignCatalog()).json();
+      assert.equal(blocked.catalogState, "design_only");
+      assert.deepEqual(blocked.products[0].variants[0].orderOptions, []);
+      assert.equal(blocked.products[0].variants[0].price, null);
+    }
+    sale.preparedCheckout.offers[0] = offer;
+    process.env.CAPPATEX_CHECKOUT_ENABLED = "false";
+    const closed = await (await getDesignCatalog()).json();
+    assert.equal(closed.checkoutEnabled, false);
+    assert.deepEqual(closed.products[0].variants[0].orderOptions, []);
+  });
+
+  test("a Swiss pilot variant cannot bypass the saved preparation through the legacy checkout", async () => {
+    const sale = swissPilot();
+    delete sale.preparedCheckout;
+    const response = await callCheckout(await seedDesign(), { profileId: sale.id });
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).code, "prepared_checkout_required");
+    assert.equal(fixture.carts.length, 0);
+  });
+
+  test("a regular customer can buy a saved front upload exactly once without operator access", async () => {
+    const sale = swissPilot();
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    process.env.CAPPATEX_GENERATION_AUDIENCE = "subscribers";
+    runtime.actor = "customer@example.test";
+    const uploaded = await callUpload(imageBytes(31));
+    assert.equal(uploaded.status, 200);
+    const motif = { id: (await uploaded.json()).designId };
+    const saved = await post({ ...input(motif), profileId: sale.id, country: "CH", quantity: 1 });
+    assert.equal(saved.status, 201);
+    const { id } = await saved.json();
+    const review = await (await get(id)).json();
+    assert.equal(review.checkout.enabled, true, JSON.stringify(review.checkout));
+    assert.equal(review.checkout.unitPriceCents, 3000);
+    runtime.actor = EMAIL;
+    assert.equal((await preparedCheckout(id)).status, 409);
+    runtime.actor = "customer@example.test";
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "false";
+    assert.equal((await preparedCheckout(id)).status, 409);
+    assert.equal(fixture.carts.length, 0);
+    process.env.CAPPATEX_CUSTOMER_PREPARATION_ENABLED = "true";
+    const snapshot = await preparedSnapshot(id);
+    assert.equal(snapshot.email, runtime.actor);
+    assert.equal(fixture.carts.length, 1);
+    assert.equal(fixture.carts[0].buyerIdentity.countryCode, "CH");
+    const order = { ...paidOrder(snapshot), email: runtime.actor };
+    runtime.actor = null;
+    fixture.requests.splice(0);
+    assert.equal((await (await callWebhook(order)).json()).status, "draft_ready");
+    await callWebhook(order, "local-customer-repeat");
+    assert.deepEqual([fixture.uploads.length, fixture.drafts.length, fixture.orders.length], [1, 1, 1]);
+    assert.equal(fixture.requests.filter(r => r.url.endsWith("/shipping.json")).length, 2,
+      "One shared sales read for the customer and one fresh check before upload");
+    assert.deepEqual(fixture.uploads[0].bytes, fixture.bucket.objects.get(snapshot.preparation.sides[0].file.key).bytes);
+    assert.equal(fixture.requests.some(r => /send_to_production|publish|openai|meshy/.test(r.url)), false);
+  });
+
   test("a real motif owned by another account is rejected on either side before any print files are saved", async () => {
     prepareProfile();
     const own = await seedDesign(), foreign = await seedDesign("B");

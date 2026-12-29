@@ -45,6 +45,19 @@ test("profiles require both countries, exact shop, future expiry and unlink/manu
     {...profile,variants:[{...variant,area:{...area,heightMm:228.6}}]},
   ]) assert.equal(profileIsVerified(changed,"test",now),false);
 });
+test("a Swiss-only sales profile needs an explicit, valid quantity scope and one CH tariff per variant", () => {
+  const pilot = { ...profile, id: "gildan-64000-opt-front", shippingScope: { country: "CH", quantities: [1] },
+    variants: [{ ...variant, shipping: [variant.shipping[0]] }] };
+  assert.equal(profileIsVerified(pilot, "test", now), true);
+  for (const scope of [undefined, null, { country: "LI", quantities: [1] }, { country: "CH", quantities: [] },
+    ...[[0], [1, 1], [1.5], [6]].map(quantities => ({ country: "CH", quantities }))]) {
+    assert.equal(profileIsVerified({ ...pilot, shippingScope: scope }, "test", now), false);
+  }
+  for (const shipping of [[], [variant.shipping[1]], variant.shipping, [variant.shipping[0], variant.shipping[0]]]) {
+    assert.equal(profileIsVerified({ ...pilot, variants: [{ ...variant, shipping }] }, "test", now), false);
+  }
+});
+
 const sid="CPS-"+"a".repeat(32);
 const snapshot={id:sid,designId:"CPX-AAAAAAAAAAAA",email:"owner@example.test",profile,variant,quantity:2,country:"CH",currency:"CHF",unitPriceCents:3000};
 const line={id:4,product_id:3,variant_id:2,sku:"TEST-ONLY",quantity:2,price:"30.00",properties:[{name:"CAPPATEX_SNAPSHOT_ID",value:sid},{name:"CAPPATEX_DESIGN_ID",value:snapshot.designId}]};

@@ -1,8 +1,8 @@
-import type { Placement, ProfileVariant } from "./cappatex-print-profile";
+import { CAPPATEX_MAX_ORDER_QUANTITY, type Placement, type ProfileVariant } from "./cappatex-print-profile";
 import type { PreparedCheckoutStatus } from "./cappatex-prepared-checkout";
 import { printProofDimensions } from "./cappatex-print-raster";
 
-export const CAPPATEX_MAX_ORDER_QUANTITY = 5;
+export { CAPPATEX_MAX_ORDER_QUANTITY };
 
 export type PrintSide = "front" | "back";
 export type PreparationInput = { requestId: string; profileId: string; profileVersion: string; shopifyVariantId: string;

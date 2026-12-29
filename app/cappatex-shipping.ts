@@ -1,7 +1,8 @@
 import { CAPPATEX_SHIPPING_RELEASES } from "./cappatex-shipping-releases";
 import { sha256 } from "./cappatex-artwork";
 import { moneyCents, type CheckoutSnapshot } from "./cappatex-snapshot";
-import { CAPPATEX_MAX_ORDER_QUANTITY } from "./cappatex-preparation";
+import { CAPPATEX_PRINT_PROFILES } from "./cappatex-profiles";
+import { CAPPATEX_MAX_ORDER_QUANTITY, SWISS_PILOT_PROFILE } from "./cappatex-print-profile";
 
 export type ShippingBasketItem = { profileId: string; profileVersion: string; shopifyVariantId: string; quantity: number };
 export type ShippingRelease = {
@@ -47,6 +48,14 @@ export function snapshotShippingBasket(snapshot: Pick<CheckoutSnapshot, "profile
     shopifyVariantId: snapshot.variant.shopifyVariantId, quantity: snapshot.quantity };
 }
 
+export function withinShippingScope(item: ShippingBasketItem, country: string) {
+  if (item.profileId === SWISS_PILOT_PROFILE && country !== "CH") return false;
+  const profiles = CAPPATEX_PRINT_PROFILES.filter(profile => profile.id === item.profileId && profile.version === item.profileVersion);
+  if (profiles.length > 1) return false;
+  const scope = profiles[0]?.shippingScope;
+  return scope === undefined || (scope?.country === country && Array.isArray(scope.quantities) && scope.quantities.includes(item.quantity));
+}
+
 export function shippingReleaseIsCurrent(release: ShippingRelease, now = Date.now()) {
   try {
     return Boolean(text(release.id) && text(release.version) && Array.isArray(release.evidence) && release.evidence.length > 0
@@ -59,8 +68,7 @@ export function shippingReleaseIsCurrent(release: ShippingRelease, now = Date.no
       && release.shopifyStoreDomain === process.env.SHOPIFY_STORE_DOMAIN?.trim().toLowerCase()
       && release.printifyShopId === process.env.PRINTIFY_SHOP_ID?.trim()
       && ["CH", "LI"].includes(release.country) && release.currency === "CHF" && release.printifyMethod === 1
-      // The Gildan pilot is limited to Switzerland, including mixed baskets.
-      && (release.country === "CH" || !release.basket.some(item => item.profileId === "gildan-64000-opt-front"))
+      && release.basket.every(item => withinShippingScope(item, release.country))
       && Number.isSafeInteger(release.amountCents) && release.amountCents >= 0
       && release.service && (release.service.source === null || typeof release.service.source === "string")
       && (release.service.code === null || typeof release.service.code === "string") && text(release.service.title, 255)
@@ -79,12 +87,13 @@ export function shippingReleaseForBasket(items: ShippingBasketItem[], country: s
 }
 
 /** There must be at least one exact basket the customer can submit for this variant. */
-export function hasSingleVariantShippingRelease(variant: Omit<ShippingBasketItem, "quantity">) {
-  return CAPPATEX_SHIPPING_RELEASES.some(release => {
+export function singleVariantShippingOptions(variant: Omit<ShippingBasketItem, "quantity">) {
+  return CAPPATEX_SHIPPING_RELEASES.flatMap(release => {
     const item = release.basket?.[0];
-    return release.basket?.length === 1 && item && item.profileId === variant.profileId && item.profileVersion === variant.profileVersion
-      && item.shopifyVariantId === variant.shopifyVariantId && item.quantity <= CAPPATEX_MAX_ORDER_QUANTITY
-      && shippingReleaseForBasket([item], release.country) !== null;
+    if (release.basket?.length !== 1 || !item || item.profileId !== variant.profileId || item.profileVersion !== variant.profileVersion
+      || item.shopifyVariantId !== variant.shopifyVariantId || item.quantity > CAPPATEX_MAX_ORDER_QUANTITY
+      || !shippingReleaseForBasket([item], release.country)) return [];
+    return [{ country: release.country, quantity: item.quantity }];
   });
 }
 

@@ -1,6 +1,6 @@
 import { CAPPATEX_DESIGN_PROFILES } from "./cappatex-design-profiles";
 import { generationAccess } from "./cappatex-generation-access";
-import { profileGeometryIsVerified, providerPrintAreaMatches, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
+import { profileGeometryIsVerified, providerPrintAreaMatches, SWISS_PILOT_PROFILE, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
 import { verifiedCatalog } from "./cappatex-verified-catalog";
 
 export type DesignProfile = Omit<PrintProfile, "fulfillment"> & {
@@ -16,6 +16,7 @@ export type CappatexDesignProduct = {
   mockupReferenceSize?: string;
   optionLabel?: string;
   variants: Array<ProfileVariant & { title: string; available: boolean; price: { amount: string; currencyCode: string } | null;
+    orderOptions?: Array<{ country: "CH" | "LI"; quantity: number; sideSets: Array<Array<"front" | "back">> }>;
     back?: Pick<ProfileVariant, "area" | "mockup">;
     photos?: Array<{ url: string; label: string }>;
   }>;
@@ -45,9 +46,11 @@ export function samePrintVariant(a: ProfileVariant, b: ProfileVariant) {
     && JSON.stringify(a.area) === JSON.stringify(b.area) && JSON.stringify(a.mockup) === JSON.stringify(b.mockup);
 }
 
-/** Keep the owner-only catalog separate from the customer preparation pilot. */
-export async function designCatalog(email: string): Promise<CappatexDesignProduct[]> {
-  return preparationAudience(email) === "owner" ? readDesignProfiles(CAPPATEX_DESIGN_PROFILES) : [];
+/** Only operators can inspect draft profiles. Customers need a matching, verified sale. */
+export async function designCatalog(email: string, sales?: Awaited<ReturnType<typeof verifiedCatalog>>): Promise<CappatexDesignProduct[]> {
+  const audience = preparationAudience(email);
+  if (audience === "owner") return readDesignProfiles(CAPPATEX_DESIGN_PROFILES);
+  return audience === "customer" ? customerDesignCatalog(email, sales) : [];
 }
 
 /** Only inspect products and sides that also passed current sales-catalog verification. */
@@ -142,7 +145,7 @@ async function readDesignProfiles(registered: readonly DesignProfile[]): Promise
         const backVariants = profile.backVariants?.filter(item => item.printifyVariantId === variant.printifyVariantId
           && item.shopifyVariantId === variant.shopifyVariantId && item.sku === variant.sku);
         const candidate = backVariants?.length === 1 ? backVariants[0] : undefined;
-        const back = candidate && candidate.area.position === "back"
+        const back = profile.id !== SWISS_PILOT_PROFILE && candidate && candidate.area.position === "back"
           && profileGeometryIsVerified({ ...profile, variants: [candidate] }, shopId)
           && providerPrintAreaMatches(candidate.area, options[0].placeholders)
           && product.images?.some(image => image.src === candidate.mockup.url && image.position === "back"

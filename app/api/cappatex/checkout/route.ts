@@ -3,7 +3,7 @@ import { getChatGPTUser } from "../../../chatgpt-auth";
 import { LEGAL_VERSION } from "../../../legal-version";
 import { legalCartAttributes } from "../../../legal-links";
 import { verifiedCatalog } from "../../../cappatex-verified-catalog";
-import { placementGeometry } from "../../../cappatex-print-profile";
+import { placementGeometry, SWISS_PILOT_PROFILE } from "../../../cappatex-print-profile";
 import { sha256 } from "../../../cappatex-artwork";
 import { boundedBody } from "../../../cappatex-upload";
 import { moneyCents, type CheckoutSnapshot } from "../../../cappatex-snapshot";
@@ -89,7 +89,7 @@ export async function POST(request: Request) {
     const product = products.find(p => p.id === body.profileId && p.profileVersion === body.profileVersion);
     const variant = product?.variants.find(v => v.shopifyVariantId === body.shopifyVariantId);
     if (!product || !variant) return error(409, "catalog_mismatch", "Diese Variante ist derzeit nicht für die Produktion freigegeben.");
-    if (product.profile.preparedCheckout) return error(409, "prepared_checkout_required", "Bitte bestelle dieses Produkt über den gespeicherten Gestaltungsstand mit allen Druckseiten.");
+    if (product.profile.preparedCheckout || product.id === SWISS_PILOT_PROFILE) return error(409, "prepared_checkout_required", "Bitte bestelle dieses Produkt über den gespeicherten Gestaltungsstand mit allen Druckseiten.");
     const unitPriceCents = moneyCents(variant.price.amount);
     if (variant.price.currencyCode !== "CHF" || unitPriceCents === null || unitPriceCents <= 0)
       return error(409, "price_or_stock_changed", "Für diese Variante fehlt ein bestätigter Preis in CHF.");

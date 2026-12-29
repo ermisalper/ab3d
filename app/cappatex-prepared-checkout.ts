@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { CAPPATEX_PRINT_PROFILES } from "./cappatex-profiles";
 import { designCatalog } from "./cappatex-design-catalog";
 import { verifiedCatalog } from "./cappatex-verified-catalog";
-import { placementGeometry, profileIsVerified, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
+import { placementGeometry, profileIsVerified, SWISS_PILOT_PROFILE, type PrintProfile, type ProfileVariant } from "./cappatex-print-profile";
 import { PRINT_RENDERER_VERSION } from "./cappatex-print-file";
 import { pngSize, sha256 } from "./cappatex-artwork";
 import { readPreparation } from "./cappatex-preparation-storage";
@@ -19,7 +19,10 @@ const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 const sideKey = (sides: PrintSide[]) => [...sides].sort().join("+");
 const identity = (variant: PreparedDesign["variant"]) => ({ shopifyVariantId: variant.shopifyVariantId,
   printifyVariantId: variant.printifyVariantId, sku: variant.sku, color: variant.color, size: variant.size });
-const currentCatalogs = (email: string) => Promise.all([verifiedCatalog(), designCatalog(email)]);
+async function currentCatalogs(email: string) {
+  const sales = await verifiedCatalog();
+  return [sales, await designCatalog(email, sales)] as const;
+}
 /** A single request may check multiple line items; never retain this context across HTTP requests. */
 export type PreparedCheckoutContext = { email?: string; catalogs?: ReturnType<typeof currentCatalogs> };
 
@@ -44,6 +47,21 @@ export async function* preparedPrintFiles(saved: PreparedDesign) {
   for (const side of saved.sides) yield await preparedPrintFile(side);
 }
 
+/** The catalog and checkout use the same price, renderer and complete side sets. */
+export function approvedOffer(profile: PrintProfile, variantId: string) {
+  const approval = profile.preparedCheckout;
+  if (approval?.rendererVersion !== PRINT_RENDERER_VERSION || !Array.isArray(approval.offers)) return null;
+  const offers = approval.offers.filter(offer => offer.shopifyVariantId === variantId);
+  const offer = offers[0];
+  if (offers.length !== 1 || !Number.isSafeInteger(offer.unitPriceCents) || offer.unitPriceCents <= 0
+    || offer.currency !== "CHF" || !Array.isArray(offer.sideSets) || !offer.sideSets.length) return null;
+  const sets = offer.sideSets.map(set => Array.isArray(set) && set.length >= 1 && set.length <= 2
+    && new Set(set).size === set.length && set.every(side => side === "front" || side === "back") ? sideKey(set) : null);
+  if (sets.includes(null) || new Set(sets).size !== sets.length) return null;
+  if (profile.id === SWISS_PILOT_PROFILE && (sets.length !== 1 || sets[0] !== "front")) return null;
+  return offer;
+}
+
 /** Both catalog reads are required: the sales price/route and each current photographic print side. */
 export async function validatePreparedCheckout(saved: PreparedDesign, email: string, context: PreparedCheckoutContext = {}): Promise<Rejected | {
   ok: true; profile: PrintProfile; variant: ProfileVariant; unitPriceCents: number; currency: "CHF";
@@ -64,14 +82,8 @@ export async function validatePreparedCheckout(saved: PreparedDesign, email: str
     if (!Array.isArray(saved.sides) || saved.sides.length < 1 || saved.sides.length > 2
       || new Set(saved.sides.map(s => s.position)).size !== saved.sides.length || saved.sides.some(s => !["front", "back"].includes(s.position)))
       return rejected("sides_unapproved", "Die gespeicherten Druckseiten sind nicht freigegeben.");
-    const approval = profile.preparedCheckout;
-    const offers = approval?.offers.filter(offer => offer.shopifyVariantId === variant.shopifyVariantId) || [];
-    const offer = offers[0];
-    const permittedSets = offer?.sideSets?.map(set => Array.isArray(set) && set.length >= 1 && set.length <= 2
-      && new Set(set).size === set.length && set.every(side => side === "front" || side === "back") ? sideKey(set) : null);
-    if (approval?.rendererVersion !== PRINT_RENDERER_VERSION || offers.length !== 1 || !Number.isSafeInteger(offer.unitPriceCents)
-      || offer.unitPriceCents <= 0 || offer.currency !== "CHF" || !permittedSets?.length || permittedSets.some(set => set === null)
-      || new Set(permittedSets).size !== permittedSets.length || !permittedSets.includes(sideKey(saved.sides.map(s => s.position))))
+    const offer = approvedOffer(profile, variant.shopifyVariantId);
+    if (!offer || !offer.sideSets.some(set => sideKey(set) === sideKey(saved.sides.map(s => s.position))))
       return rejected("side_price_unapproved", "Für diese Druckseiten fehlt ein ausdrücklich genehmigter Verkaufspreis.");
     const shipping = shippingReleaseForBasket([{ profileId: profile.id, profileVersion: profile.version,
       shopifyVariantId: variant.shopifyVariantId, quantity: saved.quantity }], saved.country);
