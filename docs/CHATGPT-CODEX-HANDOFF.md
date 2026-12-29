@@ -102,7 +102,8 @@ Berk pausiert AB3D und startet nur mit CAPPATEX. Es wird nichts gelöscht. Branc
   `codex/summary-release-2026-12-25`, Kopf `6e271ff`, und in keinem Bundle. Dazu kommen uncommittete Änderungen an Checkout,
   Versand und Tests. Codex führt dort zusammen. Vorher bitte die eigenen Änderungen committen.
 
-Die vier Fragen zur getrennten CAPPATEX-Site sind beantwortet. Berks Entscheid zum Startort steht aus. Bis dahin nichts anlegen und nichts bereitstellen.
+Die vier Fragen zur getrennten CAPPATEX-Site sind beantwortet. Berk hat entschieden,
+eigenes Cloudflare zu planen: [CLOUDFLARE-PLAN.md](CLOUDFLARE-PLAN.md). Nichts anlegen, nichts kaufen und nichts bereitstellen.
 
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 

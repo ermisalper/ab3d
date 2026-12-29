@@ -50,7 +50,7 @@ Zwei Stellen bleiben bewusst von Hand: die Freigabe jedes Videos und die Freigab
 | --- | --- | --- | --- | --- |
 | 1 | CAPPATEX-Oberfläche ohne AB3D | Claude | Tests und Browserprüfung grün | erledigt, lokal |
 | 2 | Stände zusammenführen | Codex | ein gemeinsamer geprüfter Commit | Push, danach Merge |
-| 3 | Technischer Startort | Codex, Berk | getrennte Umgebung läuft, siehe Abschnitt 5 | Weg wählen, dann bereitstellen |
+| 3 | Technischer Startort | Codex, Berk | getrennte Umgebung läuft, siehe Abschnitt 5 | Weg C gewählt; Domain, Konto, Kosten und Bereitstellung einzeln |
 | 4 | Druck und Kosten | Codex | Printify-Nachweise neu, Kosten samt Druck belegt | Lesezugang zu Printify |
 | 5 | Betreiber und Recht | Berk | Name, Adresse, Steuern, Rückgabe und Tokenregeln stehen fest | Angaben und Texte |
 | 6 | Shopify und Zahlung | Codex, Berk | Preis, Versand, Zahlungsart, Bestellmeldung geprüft | Tarif und Zahlungsart |
@@ -65,7 +65,7 @@ damit niemand auf eine Seite kommt, auf der noch nichts bestellbar ist.
 
 Die bestehende Site lässt sich zurzeit nicht vollständig sichern. Deshalb bleibt sie unangetastet.
 
-**Vorschlag:** CAPPATEX startet auf einer neuen, getrennten Site mit leerer Datenbank. Dort gibt
+**Ursprünglicher Vorschlag (Weg B):** CAPPATEX startet auf einer neuen, getrennten Site mit leerer Datenbank. Dort gibt
 es keine alten Daten, die eine Umstellung beschädigen könnte. Die Sicherungsregel gilt für die
 bestehende Site unverändert weiter.
 
@@ -102,7 +102,8 @@ Damit ist Antwort 4 negativ und eigenes Hosting bei Cloudflare rückt als Weg C 
 | Login per E-Mail-Code | nötig für Kunden ohne ChatGPT-Konto | nötig, auch für den ersten Test |
 | Erster privater Test | schneller, ChatGPT-Login vorhanden | erst nach Kontoeröffnung und E-Mail-Dienst |
 
-Empfehlung von Claude: C, weil Kundendaten und Guthaben von Anfang an wiederherstellbar sein müssen. Berks Entscheid steht aus.
+Empfehlung von Claude: C, weil Kundendaten und Guthaben von Anfang an wiederherstellbar sein müssen. Berk hat am 29.12.2026
+entschieden, Weg C zu planen. Konto, Kosten und Bereitstellung sind nicht freigegeben. Einzelheiten: [CLOUDFLARE-PLAN.md](CLOUDFLARE-PLAN.md).
 Die Angaben zu Cloudflare und zum Monatsguthaben stammen aus Suchergebnissen vom 29.12.2026 und sind vor einem Kauf auf den Anbieterseiten zu prüfen.
 
 ## 6. Werbevideos mit Higgsfield
@@ -156,7 +157,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 ## 7. Offene Entscheide von Berk, in dieser Reihenfolge
 
 1. Endfassung von Video 2 in 1080p (rund 128 Credits), erst kurz vor dem Schalten der Anzeige. Erledigt: Video 1 und Entwurf von Video 2 freigegeben, Marketing-Skills am 29.12.2026 mit Berks Freigabe im Branch `claude/marketing-skills` (`704c834`) hochgeladen, ohne Merge.
-2. Startort: Weg B oder Weg C aus Abschnitt 5. Codex hat die vier Fragen beantwortet.
+2. Startort entschieden: eigenes Cloudflare-Konto planen. Offen sind Konto und Kosten.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.
 5. Regel für nicht verbrauchte oder erstattete Tokens. Vorschlag liegt seit 29.12.2026 vor, Antwort offen.
@@ -171,4 +172,5 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 - 3D-Erstellung mit Tokens auf dem Server sperren (`app/api/meshy/route.ts`). Die Oberfläche sperrt bereits.
 - `AB3D_PUBLIC_ENABLED` in die Hostingkonfiguration aufnehmen, Standard `false`.
 - Erledigt am 29.12.2026: Die vier Fragen aus Abschnitt 5 sind beantwortet.
+- Cloudflare lokal vorbereiten: Nr. 1 bis 5 in [CLOUDFLARE-PLAN.md](CLOUDFLARE-PLAN.md).
 - Printify-Nachweise für Gildan 64000 erneuern, sobald der Lesezugang freigegeben ist.
