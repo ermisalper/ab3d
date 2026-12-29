@@ -1,0 +1,72 @@
+{
+  // Local placeholders only. No account, routes, custom domains or secrets.
+  "name": "cappatex-local",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "env": {
+    "test": {
+      "name": "cappatex-test",
+      "vars": {
+        "CAPPATEX_HOST_MODE": "cloudflare",
+        "CAPPATEX_STAGE": "test",
+        "CAPPATEX_PUBLIC_ACCESS_ENABLED": "false",
+        "AB3D_PUBLIC_ENABLED": "false",
+        "AB3D_CHECKOUT_ENABLED": "false",
+        "CAPPATEX_GENERATION_ENABLED": "false",
+        "CAPPATEX_UPLOAD_ENABLED": "false",
+        "CAPPATEX_CUSTOMER_PREPARATION_ENABLED": "false",
+        "CAPPATEX_CHECKOUT_ENABLED": "false",
+        "CAPPATEX_FULFILLMENT_ENABLED": "false",
+        "CAPPATEX_AUTO_PRODUCTION_ENABLED": "false",
+        "TOKEN_PURCHASES_ENABLED": "false",
+        "OPENAI_ASSISTANT_ENABLED": "false",
+        "CUSTOMER_AUTH_ENABLED": "false",
+        "CUSTOMER_LOGIN_REDIRECT_ENABLED": "false",
+        "EMAIL_CODE_LOGIN_ENABLED": "false",
+        "EMAIL_CODE_PROVIDER_APPROVED": "false"
+      },
+      "d1_databases": [{
+        "binding": "DB", "database_name": "cappatex-test",
+        "database_id": "00000000-0000-4000-8000-000000000001",
+        "migrations_dir": "../drizzle"
+      }],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cappatex-test-files" }]
+    },
+    "production": {
+      "name": "cappatex-production",
+      "vars": {
+        "CAPPATEX_HOST_MODE": "cloudflare",
+        "CAPPATEX_STAGE": "production",
+        "CAPPATEX_PUBLIC_ACCESS_ENABLED": "false",
+        "AB3D_PUBLIC_ENABLED": "false",
+        "AB3D_CHECKOUT_ENABLED": "false",
+        "CAPPATEX_GENERATION_ENABLED": "false",
+        "CAPPATEX_UPLOAD_ENABLED": "false",
+        "CAPPATEX_CUSTOMER_PREPARATION_ENABLED": "false",
+        "CAPPATEX_CHECKOUT_ENABLED": "false",
+        "CAPPATEX_FULFILLMENT_ENABLED": "false",
+        "CAPPATEX_AUTO_PRODUCTION_ENABLED": "false",
+        "TOKEN_PURCHASES_ENABLED": "false",
+        "OPENAI_ASSISTANT_ENABLED": "false",
+        "CUSTOMER_AUTH_ENABLED": "false",
+        "CUSTOMER_LOGIN_REDIRECT_ENABLED": "false",
+        "EMAIL_CODE_LOGIN_ENABLED": "false",
+        "EMAIL_CODE_PROVIDER_APPROVED": "false"
+      },
+      "d1_databases": [{
+        "binding": "DB", "database_name": "cappatex-production",
+        "database_id": "00000000-0000-4000-8000-000000000002",
+        "migrations_dir": "../drizzle"
+      }],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "cappatex-production-files" }]
+    }
+  }
+}

@@ -74,7 +74,7 @@ export async function requireChatGPTUser(
     const target = safeAuthReturn(returnTo);
     const { pathname } = new URL(target, "https://app.local");
     // New protected pages stay on platform sign-in until explicitly classified.
-    if (CUSTOMER_PAGES.has(pathname)) {
+    if (CUSTOMER_PAGES.has(pathname) && (!standaloneHost() || pathname.startsWith("/cappatex/"))) {
       const host = (await headers()).get("host");
       const brand = pathname.startsWith("/cappatex/") || brandIdForHost(host) === "cappatex" ? "cappatex" : "ab3d";
       let customerLoginReady = false;
@@ -86,15 +86,15 @@ export async function requireChatGPTUser(
       } catch { /* Missing configuration keeps the platform sign-in path. */ }
       if (customerLoginReady) redirect(signInHref(target, brand, true));
     }
-    if (standaloneHost()) redirect("/cappatex");
-    redirect(chatGPTSignInPath(target));
+    if (!standaloneHost()) redirect(chatGPTSignInPath(target));
   }
   if (standaloneHost()) redirect("/cappatex");
   redirect(chatGPTSignInPath(returnTo));
 }
 
 export function chatGPTSignInPath(returnTo: string): string {
-  if (standaloneHost()) return "/cappatex/anmelden";
+  // The login page hides its legacy option when no platform URL exists.
+  if (standaloneHost()) return "";
   const safeReturnTo = safeRelativeReturnPath(returnTo);
   return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
 }

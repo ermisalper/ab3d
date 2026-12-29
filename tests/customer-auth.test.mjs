@@ -28,7 +28,7 @@ const hooks = registerHooks({
 });
 const auth = await import("../app/customer-auth.ts");
 const store = await import("../db/customer-auth.ts");
-const { getCurrentUser, getChatGPTUser, requireChatGPTUser } = await import("../app/chatgpt-auth.ts");
+const { getCurrentUser, getChatGPTUser, requireChatGPTUser, chatGPTSignInPath } = await import("../app/chatgpt-auth.ts");
 const { POST: start } = await import("../app/api/auth/start/route.ts");
 const { POST: verifyCode } = await import("../app/api/auth/verify/route.ts");
 const { GET: callback } = await import("../app/api/auth/callback/shopify/route.ts");
@@ -399,6 +399,13 @@ test("Cloudflare rejects platform headers and alternative providers before any e
   assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM accounts").get().n, 0);
   assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM customer_email_codes").get().n, 0);
   await assert.rejects(requireChatGPTUser("/cappatex/konto"), { message: "redirect:/cappatex" });
+  assert.equal(chatGPTSignInPath("/cappatex/konto"), "");
+  enableEmail();
+  process.env.CUSTOMER_LOGIN_REDIRECT_ENABLED = "true";
+  await assert.rejects(requireChatGPTUser("/cappatex/konto"), { message: "redirect:/cappatex/anmelden?return_to=%2Fcappatex%2Fkonto" });
+  await assert.rejects(requireChatGPTUser("/cappatex/betrieb"), { message: "redirect:/cappatex" });
+  assert.equal((await start(request("/api/auth/start", { email: "customer@example.test", brand: "ab3d", returnTo: "/konto" }))).status, 503);
+  assert.deepEqual(calls, []);
 });
 
 test("Cloudflare accepts only the verified email session on the intended host and honours logout", async () => {
