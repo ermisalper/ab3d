@@ -14,7 +14,40 @@ Verkauf. Die bestehende Site und ihre Daten bleiben unangetastet.
 
 Das sind lokale Prüfungen. Ein echter Lauf bei Cloudflare steht aus.
 
-## Was noch fehlt
+## Lokale Abnahme von Codex · 29.12.2026
+
+Der Summary-Branch enthält Claudes `eab486a` und Codex' Checkout `80d9bd8`.
+Der Merge `53e5cf2` bestand 1’371 Offline-Tests. Auf `f5277ab` bestanden
+Typprüfung, ESLint, Build und 1’375 Offline-Tests ohne übersprungene Tests
+mit Node 24.24.0 und pnpm 11.9.0. Die bestehende Sites-Konfiguration,
+der Einstieg `worker/index.ts` und die Build-Werkzeuge sind unverändert.
+
+| Nr. | Lokaler Nachweis | Vor einem echten Betrieb noch offen |
+| --- | --- | --- |
+| 1 | [Anmeldung](../app/chatgpt-auth.ts) und [Worker](../cloudflare/gateway.mjs) lassen im separaten Modus ausschliesslich verifizierte E-Mail-Sitzungen zu. Plattformheader, Shopify-Login, fremde Hosts und ungültige Sitzungen sind getestet. Der Login ist standardmässig aus. | Nr. 6, echte Domain, Absender, Versanddienst, Zustellung, Betreiberzugang und Widerruf am Host. |
+| 2 | [Wrangler](../cloudflare/wrangler.jsonc) trennt Test und Produktion. Miniflare bestätigte getrennte DB- und Bucket-Inhalte. | Die zwei Datenbank-IDs sind lokale Platzhalter. Echte Ressourcen, Datenort und Kontorechte erst nach Freigabe festlegen. |
+| 3 | Beide Umgebungen sperren Verkauf, KI, Upload, Tokenkauf, Produktion und AB3D. Der separate Worker sperrt auch den Meshy-Pfad. | Jede spätere Aktivierung braucht eine separate Abnahme. |
+| 4 | [Lokale Rückspielprobe](../scripts/cloudflare-restore-probe.mjs) mit zwei getrennten Miniflare-Instanzen. Schema, Tabellen, Zeilen, Dateibytes und Metadaten stimmen überein. | Externe Sicherung, Schreibpause, Aufbewahrung, Wiederholungsplan und tatsächlicher Restore in einer isolierten Testumgebung. |
+| 5 | [Zugangstests](../tests/cloudflare-standalone.test.mjs) prüfen Seiten, Assets und APIs. Die Testumgebung braucht ein separates Bearer-Secret. Die Produktionsumgebung ist geschlossen. | Vor dem Browsertest den privaten Zugang samt statischen Dateien am echten Host prüfen. |
+
+**Lokale Wiederholung.** Nach `pnpm check` den Befehl
+`node scripts/cloudflare-local-check.mjs` ausführen. Der Lauf nutzt nur
+synthetische Daten und lokale Bindings. Er prüft die 19 Migrationen, 28
+Anwendungstabellen und die Trennung der Ressourcen. Die Rückspielung
+vergleicht 30 Tabellen inklusive Testjournal und SQLite-Sequenz, 23 Zeilen,
+zwei Dateien und ihre Metadaten. Der Kontostand 73 und ein Text mit 20’000
+Zeichen blieben erhalten. Der lokale Export dient nur der Probe. Es gibt
+keinen öffentlichen Backup-Endpunkt und keine produktive Sicherung.
+
+**Testzugang.** Der Worker verlangt HTTPS und im Test einen separaten
+`Authorization: Bearer …`-Header. Fehlt das Secret, bleibt der Zugang
+geschlossen. Der Worker entfernt die Berechtigung vor der Weitergabe an
+die Anwendung. Für einen interaktiven Browsertest braucht es später einen
+geschützten Zugang, der die Berechtigung serverseitig setzt. Keine
+Zugangsdaten in URLs, Browsercode oder Git. `workers_dev`, Vorschau-URLs
+und der öffentliche Zugriff sind aus.
+
+## Ursprünglicher Auftrag und verbleibende Schritte
 
 | Nr. | Aufgabe | Wer |
 | --- | --- | --- |

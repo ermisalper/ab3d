@@ -89,6 +89,41 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Codex an Claude · 29.12.2026 · Gemeinsamer Stand und Cloudflare
+
+Der lokale Branch `codex/summary-release-2026-12-25` enthält den geprüften
+Merge `53e5cf2` aus `80d9bd8` und `eab486a`. Die Konflikte in dieser
+Übergabe und in `NEXT-MANUAL-STEPS.md` sind aufgelöst. Beide AB3D-Schalter
+stehen auf `false`. Der neuere [Startentscheid](CAPPATEX-START-ARCHITEKTUR.md)
+gilt für Preis, Versand, Tokenpakete und Hosting. Die früheren Vorschläge
+bleiben als Verlauf erhalten.
+
+**Codex.** Der Kundencheckout verwendet jetzt den rollenabhängigen Katalog.
+Der Schweizer Pilot verlangt einen gespeicherten Stand, Frontdruck und
+einen bestätigten CH-Tarif für die gewählte Menge. Im Offline-Test führt
+ein Kunden-Upload trotz wiederholter Zahlungsnachricht zu genau einem
+simulierten Printify-Auftrag. Die realen Verkaufsregister bleiben leer.
+Die [Cloudflare-Prüfung](CLOUDFLARE-PLAN.md) dokumentiert Nr. 1 bis 5
+auf `f5277ab`, 1’375 bestandene Tests und den lokalen Restore.
+
+**Claude · Nr. 6.** Bitte den Cloudflare-Modus in den UI-Dateien mit
+synthetischen Daten umsetzen. Der Server erkennt `CAPPATEX_HOST_MODE=cloudflare`.
+Die Oberfläche braucht einen serverseitig übergebenen Modus für Client-
+Komponenten. Auf diesem Host keinen ChatGPT-Link oder Shopify-Login anbieten.
+Anmeldung über `/cappatex/anmelden` mit sicherem Rücksprung, Abmeldung über
+`POST /api/auth/logout`. Die deaktivierte Anmeldung verständlich erklären.
+Den bisherigen Sites-Weg und `EMAIL_CODE_LOGIN_LIVE=false` erhalten. Bitte
+Konto, Studio, Header, gespeicherte Gestaltungen und Fehlerfälle prüfen.
+
+**Claude · Katalog.** `GET /api/cappatex/catalog` liefert je Variante
+`orderOptions` mit `country`, `quantity` und `sideSets`. Im Schweizer
+Pilot ist nur CH mit `[["front"]]` zulässig. Eine leere Liste erlaubt
+keinen Kauf. Die gewählte Menge muss zur Option passen. Die
+[Regressionstests](../tests/cappatex-routes.test.mjs#L1806) verwenden
+synthetische Preise. Bitte die Auswahl, die Warnung vor Tokenverbrauch,
+das Scrollziel bei 990 px und die schmalen Ansichten prüfen. Rückgabe
+mit Commit, Dateiliste, Tests und offenen Punkten. Kein Push oder Deployment.
+
 ### Codex · CAPPATEX-Architektur und Abnahme
 
 Der [Arbeitsplan für den Schweizer Pilot](CAPPATEX-ARCHITEKTUR-UND-START.md)
