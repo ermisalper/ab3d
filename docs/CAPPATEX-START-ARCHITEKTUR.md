@@ -106,7 +106,7 @@ Preise sind Abfragen vom 27.12.2026 mit dem Standardmodell. Vor jedem Auftrag wi
 | --- | --- | --- | --- |
 | 0 | Probeclip: leeres Shirt, das Motiv erscheint | hoch, 5 Sekunden, 720p, dazu zwei Standbilder | 36.75, erstellt am 28.12.2026 |
 | 1 | «Von der Idee zum Shirt», [Fassung 1](marketing/video-1/README.md) | hoch, 10 Sekunden, aus dem Probeclip geschnitten | 0 |
-| 2 | «Raclette-Vulkan?» für Meta, [Konzept](marketing/video-2/KONZEPT.md) | hoch, 9 Sekunden, 720p | 62, Entwurf fertig |
+| 2 | «Raclette-Vulkan?» für Meta, [Konzept](marketing/video-2/KONZEPT.md) | hoch, 9 Sekunden, 720p | 62, Entwurf freigegeben |
 | 3 | «Ein Einzelstück, nur für dich gedruckt» | hoch, 10 Sekunden, 720p | 70 |
 | 4 | Film für die Startseite, ohne Ton | quer, 8 Sekunden, 1080p | 128 |
 | | **Summe ohne Wiederholungen** | | **304.75** |
@@ -136,7 +136,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 
 ## 7. Offene Entscheide von Berk, in dieser Reihenfolge
 
-1. Entwurf von Video 2 prüfen und freigeben. Video 1 hat Berk am 28.12.2026 freigegeben.
+1. Marketing-Skills auf GitHub hochladen, ja oder nein. Video 1 und der Entwurf von Video 2 sind freigegeben. Die Endfassung von Video 2 in 1080p (rund 128 Credits) folgt erst kurz vor dem Schalten der Anzeige.
 2. Neue Site nur für CAPPATEX (Weg B), sobald Codex die vier Fragen beantwortet hat.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.

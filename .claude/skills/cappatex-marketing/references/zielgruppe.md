@@ -1,6 +1,6 @@
 # Zielgruppe CAPPATEX
 
-Stand 28.12.2026. **Das sind begründete Annahmen, keine Kundendaten.** Der Shop hatte am 28.12.2026 null Bestellungen.
+Stand 28.12.2026. **Das sind begründete Annahmen, keine Kundendaten.** Eigene Kundendaten liegen noch nicht vor.
 Nach den ersten Anzeigen und Bestellungen dieses Blatt mit echten Zahlen ersetzen.
 
 ## Belegt

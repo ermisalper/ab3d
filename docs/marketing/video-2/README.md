@@ -1,6 +1,6 @@
 # Video 2: «Raclette-Vulkan?», Fassung 1
 
-Stand 28.12.2026. 1080 × 1920, 24 Bilder pro Sekunde, 9 Sekunden, mit Ton. Entwurf aus 720p-Clips. Berks Freigabe steht aus, nichts ist veröffentlicht.
+Stand 28.12.2026. 1080 × 1920, 24 Bilder pro Sekunde, 9 Sekunden, mit Ton. Entwurf aus 720p-Clips. Berk hat den Entwurf am 29.12.2026 freigegeben. Veröffentlicht ist nichts, die Endfassung in 1080p ist nicht beauftragt.
 
 | Sekunde | Bild | Text |
 | --- | --- | --- |
