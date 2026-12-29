@@ -83,8 +83,27 @@ Vor dem Entscheid prüft Codex für Weg B ohne etwas anzulegen:
 3. Funktioniert dort eine eigene Domain?
 4. Wie wird die neue Datenbank ab dem ersten Tag gesichert und zurückgespielt?
 
-Fällt eine Antwort negativ aus, ist eigenes Hosting bei Cloudflare die Alternative. Dafür braucht
-es zuerst den Login per E-Mail-Code, weil der ChatGPT-Login dort nicht verfügbar ist.
+**Antworten von Codex, 29.12.2026 (nur gelesen, nichts angelegt):**
+
+| Frage | Antwort |
+| --- | --- |
+| 1. Zweite Site | Ja. Offen ist das Wochenlimit für neue Sites. Hosting ist bis 31.01.2027 kostenlos, danach rund 25 Credits pro Monat mit leerer Datenbank, mit eigener Domain rund 50, vor Traffic und gespeicherten Daten. |
+| 2. Ohne ChatGPT-Konto öffnen | Ja, bei öffentlicher Freigabe. Gestaltung und Kauf brauchen ein eigenes Kundenlogin. |
+| 3. Eigene Domain | Grundsätzlich ja, für die neue Site ungeprüft. |
+| 4. Sicherung | Nein, keine eingebaute Gesamtsicherung. Export und Rückspielung müssten selbst gebaut und getestet werden. |
+
+Damit ist Antwort 4 negativ und eigenes Hosting bei Cloudflare rückt als Weg C in die Auswahl:
+
+| | B: neue Site bei ChatGPT Sites | C: eigenes Cloudflare-Konto |
+| --- | --- | --- |
+| Datenbank sichern | selbst bauen | eingebaut, 30 Tage zurück (Workers Paid) |
+| Dateien sichern | selbst bauen | eigene Kopie einrichten, direkter Zugriff vorhanden |
+| Kosten | Monatsguthaben des ChatGPT-Tarifs, Mehrverbrauch ab 01.02.2027 | ab 5 US-Dollar pro Monat, neues Konto |
+| Login per E-Mail-Code | nötig für Kunden ohne ChatGPT-Konto | nötig, auch für den ersten Test |
+| Erster privater Test | schneller, ChatGPT-Login vorhanden | erst nach Kontoeröffnung und E-Mail-Dienst |
+
+Empfehlung von Claude: C, weil Kundendaten und Guthaben von Anfang an wiederherstellbar sein müssen. Berks Entscheid steht aus.
+Die Angaben zu Cloudflare und zum Monatsguthaben stammen aus Suchergebnissen vom 29.12.2026 und sind vor einem Kauf auf den Anbieterseiten zu prüfen.
 
 ## 6. Werbevideos mit Higgsfield
 
@@ -137,10 +156,10 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 ## 7. Offene Entscheide von Berk, in dieser Reihenfolge
 
 1. Endfassung von Video 2 in 1080p (rund 128 Credits), erst kurz vor dem Schalten der Anzeige. Erledigt: Video 1 und Entwurf von Video 2 freigegeben, Marketing-Skills am 29.12.2026 mit Berks Freigabe im Branch `claude/marketing-skills` (`704c834`) hochgeladen, ohne Merge.
-2. Neue Site nur für CAPPATEX (Weg B), sobald Codex die vier Fragen beantwortet hat.
+2. Startort: Weg B oder Weg C aus Abschnitt 5. Codex hat die vier Fragen beantwortet.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.
-5. Regel für nicht verbrauchte oder erstattete Tokens.
+5. Regel für nicht verbrauchte oder erstattete Tokens. Vorschlag liegt seit 29.12.2026 vor, Antwort offen.
 6. Domain für CAPPATEX.
 7. Shopify-Tarif und Zahlungsarten.
 8. Probebestellung.
@@ -151,5 +170,5 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 - `ACCOUNT_LEGAL_BRAND` für den Start auf CAPPATEX prüfen. AGB, Datenschutz und Tokenregeln vor dem Tokenkauf führen heute noch in den AB3D-Rahmen. Anzeige, Warenkorbangaben und Textversion müssen zusammenpassen.
 - 3D-Erstellung mit Tokens auf dem Server sperren (`app/api/meshy/route.ts`). Die Oberfläche sperrt bereits.
 - `AB3D_PUBLIC_ENABLED` in die Hostingkonfiguration aufnehmen, Standard `false`.
-- Die vier Fragen aus Abschnitt 5 beantworten. Dabei nichts anlegen und nichts bereitstellen.
+- Erledigt am 29.12.2026: Die vier Fragen aus Abschnitt 5 sind beantwortet.
 - Printify-Nachweise für Gildan 64000 erneuern, sobald der Lesezugang freigegeben ist.
