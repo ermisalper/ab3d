@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(anton.woff2)}@font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;color:#0b0b0c;font-family:Inter}
+.a{position:absolute}#band{left:0;top:0;width:1080px;height:430px;background:#f1eee8}
+.h{left:72px;top:205px;font:400 132px/1.1 Anton;white-space:nowrap}
+#note{left:76px;top:368px;font:500 27px/1.2 Inter;color:#5d5a54}
+#s1{left:0;top:430px;width:1080px;height:1490px;background:#f1eee8}
+#lab{left:76px;top:150px;font:600 34px/1.2 Inter;color:#5d5a54}
+#card{left:64px;top:220px;width:952px;height:520px;background:#fff;border:2px solid #d9d4ca;border-radius:44px}
+#txt{left:112px;top:276px;width:860px;font:600 68px/1.25 Inter;letter-spacing:-.02em}
+#txt i{display:inline-block;width:5px;height:70px;background:#2f4bff;vertical-align:-12px;margin-left:6px}
+#btn{right:104px;top:606px;height:100px;padding:0 48px;border-radius:50px;background:#2f4bff;color:#fff;font:700 38px/100px Inter}
+#end{left:0;top:0;width:1080px;height:1920px;background:#0b0b0c;color:#f1eee8}
+#logo{left:0;width:1080px;top:700px;text-align:center}#logo span{position:relative;display:inline-block;font:400 210px/1.1 Anton;letter-spacing:.02em}
+#logo svg{position:absolute;width:52px;height:52px}
+#c1{left:0;width:1080px;top:985px;text-align:center;font:700 52px/1.3 Inter}#c2{left:0;width:1080px;top:1065px;text-align:center;font:500 36px/1.3 Inter;color:#bdb9b1}
+</style><div class=a id=band></div><div class="a h" id=h1>DEINE IDEE …</div><div class="a h" id=h2>… WIRD DEIN SHIRT.</div><div class=a id=note>Beispiel: Motiv und Shirt mit KI erstellt</div>
+<div class=a id=s1><div class=a id=lab>Beschreibe dein Motiv</div><div class=a id=card></div><div class=a id=txt></div><div class=a id=btn>Gestalten →</div></div>
+<div class=a id=end><div class=a id=logo><span>CAPPATEX<svg style="left:-62px;top:34px" viewBox="0 0 10 10"><path d="M1 10V1h9" fill="none" stroke="#2f4bff" stroke-width="2"/></svg><svg style="right:-62px;bottom:34px" viewBox="0 0 10 10"><path d="M9 0v9H0" fill="none" stroke="#2f4bff" stroke-width="2"/></svg></span></div><div class=a id=c1>Dein Motiv. Dein Produkt.</div><div class=a id=c2>Einzeln für dich gedruckt</div></div>
+<script>const $=i=>document.getElementById(i),c=x=>Math.max(0,Math.min(1,x)),e=x=>{x=c(x);return 1-(1-x)**3},P="Blaue Sonne hinter drei Hügeln";
+window.seek=t=>{const n=Math.round(c((t-.25)/1.45)*P.length);$("txt").innerHTML=P.slice(0,n)+((t<1.7||Math.floor(t*4)%2==0)?"<i></i>":"");
+const p=t>1.95&&t<2.15;$("btn").style.transform=p?"scale(.94)":"none";$("btn").style.background=p?"#1c35d6":"#2f4bff";
+const k=e((t-2.3)/.45);$("s1").style.opacity=1-k;$("s1").style.transform=`translateY(${-60*k}px)`;$("h1").style.opacity=1-c((t-2.3)/.2);
+const m=e((t-2.5)/.4);$("h2").style.opacity=m;$("h2").style.transform=`translateY(${30*(1-m)}px)`;$("note").style.opacity=c((t-2.7)/.3);
+const q=e((t-7.55)/.5);$("end").style.transform=`translateY(${1920*(1-q)}px)`;for(const[i,d]of[["logo",7.95],["c1",8.2],["c2",8.4]]){const r=e((t-d)/.4);$(i).style.opacity=r;$(i).style.marginTop=30*(1-r)+"px"}}</script>

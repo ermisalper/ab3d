@@ -10,7 +10,8 @@ import { BRANDS, brandIdForHost, type BrandId } from "./brand";
  *  - `cappatex-domain/xyz`        → intern `/cappatex/xyz` (Rewrite, URL bleibt kurz)
  *  - `cappatex-domain/cappatex/x` → Redirect auf `cappatex-domain/x` (eine kanonische URL)
  *  - `ab3d-domain/cappatex/x`     → Redirect auf `cappatex-domain/x`
- * Gemeinsame technische Pfade (API, Konto, Recht, Login, Dateien) werden nie umgeschrieben.
+ *  - `cappatex-domain/konto`      → intern `/cappatex/konto` (eigene Kontoansicht, gleiche Daten)
+ * Gemeinsame technische Pfade (API, Plattform-Anmeldung, Dateien) werden nie umgeschrieben.
  */
 
 /** Bisherige gemeinsame Adresse (OpenAI Sites). Bleibt gültig, solange keine eigenen Domains bestehen. */
@@ -58,11 +59,22 @@ export function brandUrl(brand: BrandId, internalPath: string): string {
 export type BrandRoutingDecision =
   | { type: "next" }
   | { type: "rewrite"; pathname: string }
-  | { type: "redirect"; location: string; status: 308 };
+  | { type: "redirect"; location: string; status: 307 | 308 };
+
+/**
+ * Start nur mit CAPPATEX (Entscheid des Betreibers vom 27.12.2026). AB3D bleibt vollständig im Code und unter seinen
+ * direkten Adressen erreichbar, wird aber nicht mehr angeboten: Die gemeinsame Startadresse führt zu CAPPATEX, und
+ * Suchmaschinen bekommen nur CAPPATEX. `AB3D_PUBLIC_ENABLED=true` stellt den bisherigen Zustand wieder her.
+ */
+export function ab3dPaused(value: string | undefined = process.env.AB3D_PUBLIC_ENABLED): boolean {
+  return value !== "true";
+}
 
 /** Entscheidet je Anfrage, ob umgeschrieben, umgeleitet oder normal weitergereicht wird. */
-export function resolveBrandRouting(host: string | null | undefined, pathname: string, search = ""): BrandRoutingDecision {
+export function resolveBrandRouting(host: string | null | undefined, pathname: string, search = "", paused = false): BrandRoutingDecision {
   const hostBrand = brandIdForHost(host);
+  // Relative target and a temporary status: nothing is cached for good, and it works on every preview address.
+  if (!hostBrand && paused && pathname === "/") return { type: "redirect", location: `${CAPPATEX_PREFIX}${search}`, status: 307 };
   if (!hostBrand) return { type: "next" };
   // Files are served exactly as requested on every brand domain. Brand files live in public/cappatex/
   // (social image, mockups); redirecting them would turn /cappatex/og.png into the AB3D /og.png.
@@ -74,6 +86,7 @@ export function resolveBrandRouting(host: string | null | undefined, pathname: s
       const stripped = pathname.slice(CAPPATEX_PREFIX.length) || "/";
       return { type: "redirect", location: `${brandOrigin("cappatex")}${stripped}${search}`, status: 308 };
     }
+    if (pathname === "/konto") return { type: "rewrite", pathname: `${CAPPATEX_PREFIX}/konto` };
     if (isSharedPath(pathname)) return { type: "next" };
     return { type: "rewrite", pathname: pathname === "/" ? CAPPATEX_PREFIX : `${CAPPATEX_PREFIX}${pathname}` };
   }

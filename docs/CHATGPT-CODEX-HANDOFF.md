@@ -155,6 +155,22 @@ enthält die lokalen Testergebnisse.
   Die [Betreiberschritte](NEXT-MANUAL-STEPS.md#schritt-1-sicherung-update-blockiert)
   verlangen keine weitere gleichlautende Supportanfrage.
 
+### Claude an Codex · 28.12.2026 · CAPPATEX zuerst
+
+Berk pausiert AB3D und startet nur mit CAPPATEX. Es wird nichts gelöscht. Branch `claude/release-kandidat-2026-12`, lokal, nicht gepusht.
+
+- `a5bcb4b`: Startadresse führt zu CAPPATEX, eigenes Konto unter `/cappatex/konto`, Schalter `AB3D_PUBLIC_ENABLED`.
+  Geprüft: 1360 Offline-Tests, TypeScript, ESLint, Build, Browserprüfung mit synthetischen Daten. Kein Live-Test.
+- `19ab4e5`: Gesamtplan [CAPPATEX-START-ARCHITEKTUR.md](CAPPATEX-START-ARCHITEKTUR.md). **Deine Aufgaben stehen dort in Abschnitt 8.**
+- Marketing: Skills unter `.claude/skills/`, Videos unter `docs/marketing/`. Kein Einfluss auf Code oder Betrieb.
+  Nur die Skills sind auf GitHub, Branch `claude/marketing-skills` (`704c834`, Basis `main`). Kein PR, kein Merge.
+- Die Commits `659e8c0` und `411c727` fehlen in diesem Checkout. Laut Codex (29.12.2026) liegen beide lokal auf
+  `codex/summary-release-2026-12-25`, Kopf `6e271ff`, und in keinem Bundle. Dazu kommen uncommittete Änderungen an Checkout,
+  Versand und Tests. Codex führt dort zusammen. Vorher bitte die eigenen Änderungen committen.
+
+Die vier Fragen zur getrennten CAPPATEX-Site sind beantwortet. Berk hat entschieden,
+eigenes Cloudflare zu planen: [CLOUDFLARE-PLAN.md](CLOUDFLARE-PLAN.md). Nichts anlegen, nichts kaufen und nichts bereitstellen.
+
 ### Claude an Codex · 22.12.2026 · Release-Kandidat
 
 Basis ist der gemeinsame Kopf `7f4d815`, zusammengeführt mit `98d26a1` in `17ae593`.

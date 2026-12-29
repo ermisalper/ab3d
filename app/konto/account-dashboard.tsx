@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { creatorPlans, planName, tokenRules } from "../creator-plans";
+import { AB3D_SELF_SERVICE_OPEN, START_TOKEN_NOTE, START_TOKEN_RULES } from "../ab3d-direct-inquiry";
+import type { BrandId } from "../brand";
 import TokenShop from "./token-shop";
 
 type Account = {
@@ -75,6 +77,11 @@ function parseOrderItems(value: string) {
   }
 }
 
+/** Bestätigte Bestellungen mit einem CAPPATEX-Design. Alles andere gehört in das AB3D-Konto. */
+function hasCappatexDesign(order: Order) {
+  return parseOrderItems(order.itemsJson).some((item) => /^CPX-[A-Z0-9]{12}$/.test(String((item as { designId?: unknown }).designId ?? "")));
+}
+
 type User = { displayName: string; email: string };
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value && typeof value === "object" && !Array.isArray(value));
 const readableError = (data: unknown, fallback: string) => record(data) && typeof data.error === "string" && data.error.length <= 1000 ? data.error : fallback;
@@ -97,11 +104,29 @@ function checkedAccount(data: unknown, email: string): Account | null {
   return account as unknown as Account;
 }
 
-export default function AccountDashboard({ user }: { user: User }) {
-  return <OwnedAccountDashboard key={user.email} user={user} />;
+function ShopOrderList({ orders }: { orders: Order[] }) {
+  return (
+    <div className="order-list">
+      {orders.map((order) => {
+        const items = parseOrderItems(order.itemsJson);
+        return (
+          <article key={order.id}>
+            <div><span>{new Date(order.createdAt).toLocaleDateString("de-CH")}</span><b>{order.id}</b><small>{items.map((item) => `${item.quantity}× ${item.name}`).join(" · ")}</small></div>
+            <div><span className={`order-status status-${order.status}`}>{shopOrderStatuses[order.status] || order.status}</span><strong>{new Intl.NumberFormat("de-CH", { style: "currency", currency: order.currency }).format(order.totalCents / 100)}</strong></div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
-function OwnedAccountDashboard({ user }: { user: User }) {
+/** Ein Konto, zwei Ansichten: Bei CAPPATEX entfallen 3D-Anfragen, 3D-Aktionen und die Abos. Daten und Prüfungen sind dieselben. */
+export default function AccountDashboard({ user, brand = "ab3d" }: { user: User; brand?: BrandId }) {
+  return <OwnedAccountDashboard key={user.email} user={user} brand={brand} />;
+}
+
+function OwnedAccountDashboard({ user, brand }: { user: User; brand: BrandId }) {
+  const cappatex = brand === "cappatex";
   const [account, setAccount] = useState<Account | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -148,7 +173,7 @@ function OwnedAccountDashboard({ user }: { user: User }) {
       if (response.status !== 200 || !verified) throw new Error("unverified_account");
       if (!current(controller) || revision !== accountRevision.current) return false;
       setAccount(verified);
-      void loadProductionOrders(verified.isOwner);
+      if (!cappatex) void loadProductionOrders(verified.isOwner);
       return true;
     } catch {
       if (current(controller) && revision === accountRevision.current) {
@@ -220,6 +245,46 @@ function OwnedAccountDashboard({ user }: { user: User }) {
     return Boolean(account?.capabilities.canDownload3d);
   };
 
+  if (cappatex) {
+    const cappatexOrders = orders.filter(hasCappatexDesign);
+    return (
+      <div className="account-wrap">
+        <section className="account-hero">
+          <p className="eyebrow">Mein CAPPATEX</p>
+          {/* Without a name the sign-in passes the e-mail address, which already stands below. */}
+          <h1>{user.displayName.includes("@") ? "Hallo." : `Hallo, ${user.displayName.split(" ")[0]}.`}</h1>
+          <p>Hier findest du deine Tokens, Motive, Gestaltungen und Bestellungen.</p>
+          <div className="account-identity">{user.email}</div>
+        </section>
+
+        <section className="token-overview" aria-label="Guthaben">
+          <div>
+            <span>Verfügbare Tokens</span>
+            <b>{loading ? "—" : account?.unlimited ? "∞" : account?.tokenBalance ?? "Ungeprüft"}</b>
+            <small>{account?.unlimited ? "Launch-Pass aktiv · aktuell kein Token-Abzug." : "Ein KI-Motiv kostet einen Token. Eigene Bilder brauchen keine Tokens."}</small>
+            <a className="token-topup-link" href="#tokens-kaufen">Tokens nachkaufen →</a>
+          </div>
+          <Link className="button primary" href="/cappatex#studio">Motiv gestalten</Link>
+        </section>
+        {accountError && <p className="account-message" role="alert">{accountError}</p>}
+        <button className="token-refresh" type="button" disabled={loading} onClick={() => void loadAccount()}>Kontostatus neu laden</button>
+
+        <TokenShop email={user.email} brand="cappatex" onRefreshBalance={loadAccount} />
+
+        <section className="order-history" aria-labelledby="cappatex-orders-title">
+          <div className="section-heading">
+            <div><p className="eyebrow">Bestellungen</p><h2 id="cappatex-orders-title">Deine Einzelstücke.</h2></div>
+            <p>Hier erscheinen deine Bestellungen, sobald Shopify die Zahlung bestätigt hat.</p>
+          </div>
+          {ordersError && <p role="alert">{ordersError}</p>}
+          {cappatexOrders.length ? <ShopOrderList orders={cappatexOrders} />
+            : ordersLoading ? <p role="status">Deine Bestellungen werden geladen …</p>
+            : !ordersError && <div className="no-orders">Noch keine bestätigte Bestellung. <Link href="/cappatex/gestaltungen">Meine Gestaltungen ansehen →</Link></div>}
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="account-wrap">
       <section className="account-hero">
@@ -252,9 +317,9 @@ function OwnedAccountDashboard({ user }: { user: User }) {
       <section className="token-guide" aria-labelledby="token-guide-title">
         <div><p className="eyebrow">Einfach erklärt</p><h2 id="token-guide-title">Was kostet wie viele Tokens?</h2></div>
         <div className="token-rule-grid">
-          {tokenRules.map(([tokens, use]) => <article key={tokens}><b>{tokens}</b><span>{use}</span></article>)}
+          {(AB3D_SELF_SERVICE_OPEN ? tokenRules : START_TOKEN_RULES).map(([tokens, use]) => <article key={tokens}><b>{tokens}</b><span>{use}</span></article>)}
         </div>
-        <p>Tokens werden nur bei gestarteten KI- oder Druckaufbereitungen eingesetzt. Eine physische Bestellung enthält die interne Produktionsdatei für AB3D – du brauchst dafür kein Abo.</p>
+        <p>{AB3D_SELF_SERVICE_OPEN ? "Tokens werden nur bei gestarteten KI- oder Druckaufbereitungen eingesetzt." : `${START_TOKEN_NOTE} Ein Token wird erst eingesetzt, wenn du eine Erstellung startest.`} Eine physische Bestellung enthält die interne Produktionsdatei für AB3D – du brauchst dafür kein Abo.</p>
       </section>
 
       <section className="order-history" id="3d-anfragen">
@@ -305,17 +370,7 @@ function OwnedAccountDashboard({ user }: { user: User }) {
         </div>
         {ordersError && <p role="alert">{ordersError}</p>}
         {orders.length ? (
-          <div className="order-list">
-            {orders.map((order) => {
-              const items = parseOrderItems(order.itemsJson);
-              return (
-                <article key={order.id}>
-                  <div><span>{new Date(order.createdAt).toLocaleDateString("de-CH")}</span><b>{order.id}</b><small>{items.map((item) => `${item.quantity}× ${item.name}`).join(" · ")}</small></div>
-                  <div><span className={`order-status status-${order.status}`}>{shopOrderStatuses[order.status] || order.status}</span><strong>{new Intl.NumberFormat("de-CH", { style: "currency", currency: order.currency }).format(order.totalCents / 100)}</strong></div>
-                </article>
-              );
-            })}
-          </div>
+          <ShopOrderList orders={orders} />
         ) : ordersLoading ? <p role="status">Deine Shop-Bestellungen werden geladen …</p> : !ordersError && <div className="no-orders">Noch keine Shop-Bestellung gespeichert. <Link href="/#kollektion">Kollektion entdecken →</Link></div>}
       </section>
 

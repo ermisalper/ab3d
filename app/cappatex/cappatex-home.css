@@ -143,3 +143,36 @@
   .cx-product { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 5vw; padding: 26px 5vw 96px; align-items: start; }
   .cx-product-copy { position: sticky; top: 96px; }
 }
+
+/* ---------- Mein Konto (/cappatex/konto) ---------- */
+.brand-cappatex .account-page { background: var(--canvas); }
+.brand-cappatex .account-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.brand-cappatex .account-tabs a, .brand-cappatex .account-tabs button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1.2 var(--font-body); text-decoration: none; cursor: pointer; }
+.brand-cappatex .account-tabs a:hover, .brand-cappatex .account-tabs button:hover { border-color: var(--ink); }
+.brand-cappatex .account-tabs a[aria-current="page"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.brand-cappatex .account-tabs .account-tabs-signout { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.brand-cappatex .account-tabs .account-signout-error { flex-basis: 100%; font-size: 13px; color: #8f1d12; }
+.brand-cappatex .account-wrap { padding: 40px 20px 80px; }
+.brand-cappatex .account-hero h1 { margin: 0 0 14px; font-size: clamp(46px, 9vw, 96px); line-height: .95; overflow-wrap: anywhere; }
+.brand-cappatex .account-page .eyebrow, .brand-cappatex .account-hero > p:not(.eyebrow), .brand-cappatex .account-page .section-heading > p { color: var(--muted); }
+.brand-cappatex .account-identity { border-color: var(--line); background: #fff; font-size: 13px; overflow-wrap: anywhere; }
+.brand-cappatex .token-overview { grid-template-columns: 1fr auto; margin: 32px 0 20px; background: var(--ink); border-radius: 8px; }
+.brand-cappatex .token-overview > div { border-right: 0; }
+.brand-cappatex .token-overview span, .brand-cappatex .token-overview small { color: #cfccc5; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.brand-cappatex .token-overview b { color: #fff; font: 400 64px/1 var(--font-display); }
+.brand-cappatex .token-overview .token-topup-link { display: inline-block; margin-top: 12px; color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.brand-cappatex .token-overview .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.brand-cappatex .account-page .token-shop { margin-top: 40px; }
+.brand-cappatex .account-page .order-history { margin: 24px 0 0; padding-top: 40px; border-top: 1px solid var(--line); }
+.brand-cappatex .account-page .order-history h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.15; }
+.brand-cappatex .account-page .order-list > article span, .brand-cappatex .account-page .order-list > article small, .brand-cappatex .account-page .no-orders { color: var(--muted); }
+.brand-cappatex .account-page .no-orders a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 719px) {
+  .brand-cappatex .token-overview { grid-template-columns: 1fr; padding: 24px 20px; }
+  .brand-cappatex .account-page .section-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+@media (min-width: 720px) {
+  .brand-cappatex .account-tabs { padding: 14px 5vw; }
+  .brand-cappatex .account-tabs .account-tabs-signout { margin-left: auto; }
+  .brand-cappatex .account-wrap { padding: 72px 5vw 120px; }
+}

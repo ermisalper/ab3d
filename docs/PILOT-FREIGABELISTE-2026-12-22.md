@@ -31,7 +31,8 @@ Blanko-Produkte mehr zur Auswahl. Das ist die vorgesehene Sperre.
 
 ## CAPPATEX: kleinster sinnvoller Pilot
 
-Vorschlag zur Bestätigung durch Berk: Gildan 64000, nur Vorderseite, nur Schweiz.
+Von Berk am 23.12.2026 bestätigt: Gildan 64000, nur Vorderseite, nur Schweiz.
+Das legt den Umfang fest und ist keine Verkaufsfreigabe. Die Nachweise unten bleiben offen.
 Der Pilot hat keine native Printify-Verknüpfung (Stand 11.12.2026). Damit ist er der
 einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 
@@ -40,12 +41,13 @@ einzige Blanko-Artikel, für den genau ein Bestellweg vorbereitet ist.
 | Zuordnung Shopify | belegt, 10 von 10 | erledigt |
 | Printify-Bestand, Druckfläche, Foto | letzter vollständiger Beleg läuft am 22.12. ab | Berk gibt den Lesezugang frei, Codex prüft |
 | Pflichtetiketten | kein Beleg | Codex mit Printify-Lesezugang |
-| Verkaufspreis | CHF 0.00 in Shopify, Platzhalter | Berk entscheidet |
+| Verkaufspreis | entschieden am 23.12.2026: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify steht weiter der Platzhalter CHF 0.00 | Codex prüft die Printify-Kosten neu, Eintrag in Shopify nur mit Freigabe |
 | Verfügbarkeit | Bestand 0 und Verkauf ohne Bestand ausgeschaltet | Berk entscheidet, Änderung mit Freigabe |
-| Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Berk bestätigt den Tarif für diesen Artikel |
-| Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | Berk entscheidet, für den Pilot weglassen |
+| Versand Schweiz | CHF 9.00 bis CHF 79.99, gratis ab CHF 80.00 | Tarif von Berk am 23.12.2026 für diesen Artikel übernommen, Codex prüft den Checkout und die Printify-Versandkosten |
+| Versand Liechtenstein | Markt im Entwurf, Zone ohne Tarif | nicht im Pilot (Entscheid 23.12.2026) |
 | Einziger Bestellweg | Verknüpfung zuletzt am 11.12. leer, Import nicht getestet | Codex prüft erneut mit Lesezugang |
 | Zahlungsmeldung | in Sites fehlt `SHOPIFY_WEBHOOK_SECRET` (Stand 14.12.) | Berk gibt die Einrichtung frei |
+| Motive | entschieden am 23.12.2026: eigene Bilder und KI-Motive | Tokenkauf fehlt: digitale Shopify-Pakete, Zahlungsmeldung, Abnahme, Regeln für Erstattung. Upload und KI sind nur für das Betreiberkonto frei |
 | Druckfreigabe | Printify stand am 14.12. auf manuell | Berk gibt jeden Druck einzeln frei |
 
 Hoodie, Sweatshirt und Tanktop sind in Printify nativ mit Shopify verknüpft

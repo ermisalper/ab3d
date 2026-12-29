@@ -114,7 +114,7 @@ test("C-05 CAPPATEX switch tiles keep one readable sentence per switch and the a
 test("C-05 CAPPATEX page keeps the owner gate, noindex and no inline layout", () => {
   const page = source("app/cappatex/betrieb/page.tsx");
   assert.match(page, /requireChatGPTUser\("\/cappatex\/betrieb"\)/);
-  assert.match(page, /generationAccess\(user\.email, "owner", process\.env\.CAPPATEX_GENERATION_ALLOWED_EMAILS\)\.allowed\) redirect\("\/konto"\)/);
+  assert.match(page, /generationAccess\(user\.email, "owner", process\.env\.CAPPATEX_GENERATION_ALLOWED_EMAILS\)\.allowed\) redirect\("\/cappatex\/konto"\)/);
   assert.match(page, /robots: \{ index: false, follow: false \}/);
   assert.doesNotMatch(page, /style=\{/);
   const component = source("app/cappatex/betrieb/operations.tsx");

@@ -55,6 +55,17 @@ test("F09 a confirmed brand domain lists only its own pages and points robots to
   });
 });
 
+test("F09 CAPPATEX-only launch: search engines get only CAPPATEX pages on the shared address", () => {
+  const paused = urls(brandSitemap(null, new Date(), true));
+  assert.equal(paused.length, 2 + legal.length);
+  assert.ok(paused.every(url => url.startsWith(`${SHARED_ORIGIN}/cappatex`)), "no AB3D page is offered");
+  const { rules, sitemap } = brandRobots(null, true);
+  assert.equal(sitemap, `${SHARED_ORIGIN}/sitemap.xml`);
+  assert.deepEqual(rules.allow, ["/", "/cappatex"]);
+  for (const page of ["/api/", "/konto", "/studio", "/modelle", "/recht"]) assert.ok(rules.disallow.includes(page), page);
+  assert.ok(!rules.disallow.some(page => page === "/" || "/cappatex".startsWith(page) || "/assets/".startsWith(page)), "CAPPATEX and its files stay readable");
+});
+
 test("F09 sitemap and robots read the request host and nothing else", () => {
   for (const file of ["app/sitemap.ts", "app/robots.ts"]) {
     const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");

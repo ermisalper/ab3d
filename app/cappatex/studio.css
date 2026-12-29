@@ -83,6 +83,8 @@
 .cappatex-guided .cappatex-action-hint { background: transparent; border: 0; padding: 0; color: var(--muted); font-size: 12px; }
 .cappatex-guided .cappatex-operation { padding: 14px 18px; border: 1px solid var(--studio-line); border-radius: 7px; color: var(--studio-ink); background: var(--studio-soft); font-size: 13px; line-height: 1.6; }
 .cappatex-guided .cappatex-generate { margin-top: 14px; min-height: 50px; }
+.cappatex-sign-in-note { margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--studio-line); border-left: 4px solid var(--studio-copper); border-radius: 12px; background: #fdf6f2; }
+.cappatex-sign-in-note p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--studio-ink); }
 .cappatex-guided .cappatex-stage-next { width: 100%; margin-top: 16px; min-height: 48px; }
 .cappatex-guided .cappatex-subtle-link { display: inline-flex; align-items: center; min-height: 44px; margin: 12px 24px 18px; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .cappatex-guided .cappatex-controls .cappatex-subtle-link { margin: 10px 0 0; }

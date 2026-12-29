@@ -106,7 +106,7 @@ function stubFor(state) {
     }
     if (url.pathname === "/api/account") {
       if (state.brand === "cappatex") return json({ account: { email: SYNTHETIC_EMAIL, cappatexGeneration: { enabled: false, pilotOwner: false }, cappatexUpload: { enabled: false }, capabilities: { canDownloadHd: false } } });
-      return state.inquiry ? json({ account: { email: SYNTHETIC_EMAIL, tokenBalance: 100, unlimited: false, capabilities: { canDownload3d: false } } })
+      return state.inquiry ? json({ account: { email: SYNTHETIC_EMAIL, tokenBalance: 100, unlimited: true, capabilities: { canDownload3d: false } } })
         : json({ error: "Anmeldung erforderlich" }, 401);
     }
     if (url.pathname === "/api/cappatex/catalog") return json(catalog);

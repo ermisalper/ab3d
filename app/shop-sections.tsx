@@ -3,6 +3,7 @@ import Link from "next/link";
 import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
+import { AB3D_SELF_SERVICE_OPEN, START_TOKEN_NOTE, START_TOKEN_RULES } from "./ab3d-direct-inquiry";
 import { signInHref } from "./sign-in-link";
 import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 
@@ -58,9 +59,9 @@ export function TrustBar() {
 
 const studioSteps = [
   ["01", "Idee beschreiben", "Text eingeben oder Foto hochladen – Vorlagen helfen beim Start."],
-  ["02", "3D-Modell ansehen", "Die KI erstellt dein Modell. Du drehst und prüfst es direkt im Browser."],
-  ["03", "Grösse & Material", "Höhe in Zentimetern, PLA oder PETG, Menge – der Richtpreis passt sich sofort an."],
-  ["04", "Prüfen & anfragen", "Wir prüfen Druckbarkeit und Wandstärken und senden dir ein verbindliches Angebot."],
+  ["02", "Aufbau planen", "Der Produktplaner fragt Zweck und Aufbau ab – kostenlos und ohne Konto."],
+  ["03", "Anfrage senden", "Du schickst deinen Plan unverbindlich per WhatsApp oder E-Mail an AB3D."],
+  ["04", "Preis erhalten", "Wir prüfen Druckbarkeit und Aufwand und nennen dir den Preis. Erst danach entscheidest du."],
 ] as const;
 
 export function StudioTeaser() {
@@ -78,7 +79,7 @@ export function StudioTeaser() {
       <div className="ab-path-compare" data-reveal>
         <article><h3>Shopartikel</h3><p>Fester Preis. Farbe und Grösse wählst du direkt am Objekt, bezahlt wird im Shopify-Checkout. Gefertigt wird erst nach deiner Bestellung.</p>
           <a className="text-link" href="#kollektion">Zur Kollektion →</a></article>
-        <article><h3>Eigenes Objekt</h3><p>Unverbindliche Anfrage mit Richtpreis. AB3D prüft Modell, Herstellbarkeit und Preis persönlich. Die Anfrage löst keine Zahlung und keine Fertigung aus: Angebot, Zahlung und Fertigung sind eigene Schritte.</p>
+        <article><h3>Eigenes Objekt</h3><p>Unverbindliche Anfrage per WhatsApp oder E-Mail. AB3D prüft Modell, Herstellbarkeit und Preis persönlich. Die Anfrage löst keine Zahlung und keine Fertigung aus: Angebot, Zahlung und Fertigung sind eigene Schritte.</p>
           <Link className="text-link" href="/studio">Im 3D-Studio gestalten →</Link></article>
       </div>
       <div className="ab-studio-cta" data-reveal>
@@ -118,7 +119,7 @@ export function MaterialsSection() {
 export function PlansSection({ signedIn }: { signedIn: boolean }) {
   return (
     <section className="subscription-teaser section" id="preise">
-      <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten.</p></div>
+      <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>{AB3D_SELF_SERVICE_OPEN ? "Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten." : `Shop-Objekte kaufst du ohne Abo und ohne Tokens. ${START_TOKEN_NOTE}`}</p></div>
       <div className="home-plan-grid" role="region" aria-label="Tokenpakete und Abos" tabIndex={0}>
         {creatorPlans.map((plan) => (
           <article className={plan.popular ? "featured" : ""} data-reveal key={plan.id}>
@@ -127,7 +128,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
         ))}
       </div>
       <TokenPackTeaser signedIn={signedIn} />
-      <div className="home-token-guide" data-reveal><strong>Tokens pro Aktion</strong><div>{tokenRules.map(([tokens, use]) => <span key={tokens}><b>{tokens}</b>{use}</span>)}</div></div>
+      <div className="home-token-guide" data-reveal><strong>Tokens pro Aktion</strong><div>{(AB3D_SELF_SERVICE_OPEN ? tokenRules : START_TOKEN_RULES).map(([tokens, use]) => <span key={tokens}><b>{tokens}</b>{use}</span>)}</div></div>
       <Link className="button primary" href={signedIn ? "/konto" : signInHref("/konto")}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
     </section>
   );
@@ -136,7 +137,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
 const faqItems = [
   ["Wie lange dauert die Fertigung?", "Die meisten Kollektionsteile benötigen 5–10 Werktage. Individuelle KI-Designs erhalten nach der Druckbarkeitsprüfung einen konkreten Termin."],
   ["Sind die Objekte wasserdicht?", "Dekorative Vasen sind primär für Trockenblumen gedacht. Eine zusätzliche Versiegelung kann individuell angefragt werden."],
-  ["Kann ich Farbe und Grösse ändern?", "Ja. In der Kollektion stehen mehrere Farben und drei Grössen bereit. Im 3D-Studio legst du die Höhe in Zentimetern fest – der mögliche Bereich hängt von der Vorlage ab (bis 50 cm)."],
+  ["Kann ich Farbe und Grösse ändern?", "Ja. In der Kollektion stehen mehrere Farben und drei Grössen bereit. Bei einem eigenen Objekt schreibst du uns deine Wunschgrösse und Farbe in die Anfrage. Wir prüfen, was möglich ist."],
   ["Wo bezahle ich meine Bestellung?", "Du gestaltest und wählst alles direkt hier bei AB3D. Erst beim Bezahlen öffnet sich der sichere Shopify-Checkout für Adresse, Versandart und Zahlungsmethode."],
 ] as const;
 

@@ -16,6 +16,11 @@ Dieser Punkt benötigt keine erneute Repository-Einladung. Die separate
 Claude-Verbindung muss das richtige Repository `ermisalper/ab3d` verwenden.
 Die technische Übergabe steht in [CLAUDE-HANDOFF.md](CLAUDE-HANDOFF.md).
 
+## Aktueller Vorrang ab 27.12.2026: nur CAPPATEX
+
+Berk stellt AB3D zurück. Es wird nichts gelöscht. Der gültige Gesamtplan steht in
+[CAPPATEX-START-ARCHITEKTUR.md](CAPPATEX-START-ARCHITEKTUR.md). Die AB3D-Punkte unten bleiben für später stehen.
+
 ## Reihenfolge ab 22.12.2026
 
 Diese fünf Schritte gelten zuerst. Die Abschnitte danach enthalten die Details.
@@ -39,12 +44,19 @@ Bedienungsprüfung steht die lokale Vorschau mit Testdaten zur Verfügung.
 Entscheide diese Punkte. Der Vorschlag steht in der
 [Pilot-Freigabeliste](PILOT-FREIGABELISTE-2026-12-22.md).
 
-- CAPPATEX: Berk hat am 27.12. OPT OnDemand, Gildan 64000, Weiss und Schwarz,
-  nur Vorderseite und nur Schweiz bestätigt. Welcher Preis in CHF?
-- Der vorhandene Lesezugang funktioniert. Der [Pilotabgleich](CAPPATEX-START-2026-12-26.md)
-  ist dokumentiert. Die Freigaben für Vorschau und Verkauf stehen noch aus.
-- Versand Schweiz: gelten CHF 9.00 und gratis ab CHF 80.00 auch für CAPPATEX?
-- AB3D: beim Start nur unverbindliche Anfragen im Studio?
+- Entschieden am 23.12.2026: CAPPATEX startet nur mit Gildan 64000, nur Vorderseite, nur Schweiz.
+  Preis: CHF 29.99 für alle zehn Varianten, zuzüglich Versand. In Shopify noch nicht eingetragen.
+- Am 27.12. hat Berk OPT OnDemand, Weiss und Schwarz bestätigt. Der Lesezugang
+  funktionierte beim [Pilotabgleich](CAPPATEX-START-2026-12-26.md). Die
+  Vorschaunachweise sind abgelaufen. Vorschau und Verkauf brauchen eine neue Abnahme.
+- Entschieden am 23.12.2026: CHF 9.00 und gratis ab CHF 80.00 gelten in der Schweiz auch für CAPPATEX.
+- Entschieden am 23.12.2026: AB3D startet mit unverbindlichen Anfragen über WhatsApp und E-Mail.
+- Entschieden am 23.12.2026: CAPPATEX startet mit eigenen Bildern und KI-Motiven. Der Tokenkauf
+  gehört damit zum CAPPATEX-Start (Abschnitt 9). AB3D bleibt beim Start bei Anfragen über WhatsApp und E-Mail.
+- Entschieden am 23.12.2026: Tokenpakete einmalig und ohne Abo, 5 Tokens CHF 5.00, 15 Tokens CHF 12.00,
+  40 Tokens CHF 28.00. Der Kauf bleibt gesperrt, bis Abschnitt 9 erfüllt ist.
+- Entschieden am 25.12.2026: Tokens gelten beim Start nur für KI-Motive bei CAPPATEX, nicht für 3D-Modelle.
+  Die Oberfläche sagt das. Die Sperre auf dem Server (`app/api/meshy/route.ts`) fehlt noch: Codex.
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
   Rundung und Marge, Lieferzusage, Umgang mit Fehldrucken, Aufbewahrung der Druckdatei.
 - Steuern und Rückgabe für beide Marken.

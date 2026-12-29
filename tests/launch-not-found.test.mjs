@@ -28,6 +28,15 @@ test("404 elsewhere on the shared address is AB3D", async () => {
   } finally { await ui.close(); }
 });
 
+test("404 on the missing local platform sign-in keeps the brand the visitor came from", async () => {
+  for (const [returnTo, brand] of [["/cappatex#studio", "cappatex"], ["/cappatex/sammlung", "cappatex"], ["/konto", "ab3d"], ["/cappatexx", "ab3d"]]) {
+    const ui = await mount(NotFoundView, { hostBrand: null }, { url: `https://shared.example.test/signin-with-chatgpt?return_to=${encodeURIComponent(returnTo)}` });
+    try { assert.ok(ui.container.querySelector(`.not-found-${brand}`), returnTo); } finally { await ui.close(); }
+  }
+  const ui = await mount(NotFoundView, { hostBrand: null }, { url: "https://shared.example.test/gibt-es-nicht?return_to=%2Fcappatex" });
+  try { assert.ok(ui.container.querySelector(".not-found-ab3d"), "other addresses follow their own path"); } finally { await ui.close(); }
+});
+
 test("404 on a later own CAPPATEX domain follows the host, not the short path", async () => {
   const ui = await mount(NotFoundView, { hostBrand: "cappatex" }, { url: "https://cappatex.example.test/gibt-es-nicht" });
   try {

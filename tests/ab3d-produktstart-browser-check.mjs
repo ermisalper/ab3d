@@ -24,6 +24,8 @@ async function stub(route) {
   if (url.origin !== new URL(BASE).origin) { blockedExternal.add(url.origin); return route.abort(); }
   if (!url.pathname.startsWith("/api/")) return route.continue();
   const json = (body, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+  // The planner of the local Worker follows fixed rules for signed-out visitors: no AI request, no cost.
+  if (request.method() === "POST" && url.pathname === "/api/design-agent") return route.continue();
   if (request.method() !== "GET") { unstubbed.add(`${request.method()} ${url.pathname}`); return json({ error: "Im Browsertest nicht nachgebildet." }, 405); }
   if (url.pathname === "/api/account") return json({ error: "Anmeldung erforderlich" }, 401);
   unstubbed.add(`GET ${url.pathname}`);
@@ -104,7 +106,43 @@ try {
           detail: notice ? `${notice.inside ? "im Fenster" : "ausserhalb"}, ${notice.uncovered ? "frei" : "verdeckt"}: ${notice.text.slice(0, 80)}` : "kein Hinweis" });
         await page.screenshot({ path: fileURLToPath(new URL(`direktlink-${viewport.name}.png`, OUT)) });
       }
-      if (entry.path === "/studio") await page.screenshot({ path: fileURLToPath(new URL(`studio-${viewport.name}.png`, OUT)) });
+      if (entry.path === "/studio") {
+        const gaps = await page.$$eval(".creation-card", cards => cards.map(card => card.querySelector(".creation-art").getBoundingClientRect().top - card.getBoundingClientRect().top));
+        record({ ...meta, check: "Vorlagenbilder beginnen alle oben an der Karte", ok: gaps.length === 14 && gaps.every(gap => gap <= 2), detail: `${gaps.length} Karten, grösster Abstand ${Math.max(...gaps).toFixed(1)}px` });
+        await page.screenshot({ path: fileURLToPath(new URL(`studio-${viewport.name}.png`, OUT)) });
+        // Signing in leaves the page. The local Worker has no platform sign-in, so only the way there and back is checked.
+        await page.locator(".creation-card", { hasText: "Blumentopf" }).click();
+        await page.getByRole("button", { name: "Breite Form mit Untersetzer" }).click();
+        await page.getByRole("button", { name: "Idee mit KI planen" }).click();
+        await page.locator(".agent-options button").first().waitFor();
+        for (let step = 0; step < 10 && !await page.locator(".approve-plan").count(); step++) {
+          const question = await page.locator(".agent-question-title").textContent();
+          await page.locator(".agent-options button").first().click();
+          await page.locator(".agent-next").click();
+          await page.waitForFunction(before => document.querySelector(".agent-question-title")?.textContent !== before, question);
+        }
+        await page.locator(".approve-plan").click();
+        const inquiry = await page.evaluate(() => {
+          const box = document.querySelector(".studio-direct-inquiry"), [chat, mail] = box ? [...box.querySelectorAll("a.button")] : [];
+          const text = box?.querySelector("pre")?.textContent || "";
+          return { text, chat: chat ? new URL(chat.href).searchParams.get("text") === text && chat.href.startsWith("https://wa.me/") : false, mail: mail?.href.startsWith("mailto:") ?? false,
+            generate: document.querySelectorAll(".generate-button").length, overflow: document.documentElement.scrollWidth - innerWidth };
+        });
+        record({ ...meta, check: "Abgemeldet: Plan geht per WhatsApp oder E-Mail statt in die Modellerstellung", ok: /Produkt: Blumentopf/.test(inquiry.text) && inquiry.chat && inquiry.mail && inquiry.generate === 0 && inquiry.overflow <= 1,
+          detail: inquiry.text.replace(/\s+/g, " ").slice(0, 90) });
+        await page.locator(".studio-direct-inquiry").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: fileURLToPath(new URL(`studio-anfrage-${viewport.name}.png`, OUT)) });
+        await page.locator(".studio-direct-inquiry small a").click();
+        await page.waitForURL(url => url.pathname === "/signin-with-chatgpt");
+        await page.goto(`${BASE}/studio`, { waitUntil: "load" });
+        await page.locator(".approve-plan.approved").waitFor({ timeout: 5000 }).catch(() => {});
+        const back = await page.evaluate(() => ({ product: document.querySelector(".selected-creation b")?.textContent, idea: document.querySelector("#customer-idea")?.value,
+          approved: Boolean(document.querySelector(".approve-plan.approved")), note: document.querySelector(".studio-draft-note")?.textContent, overflow: document.documentElement.scrollWidth - innerWidth }));
+        record({ ...meta, check: "Angaben bleiben über die Anmeldung erhalten", ok: back.product === "Blumentopf" && back.idea === "Breite Form mit Untersetzer" && back.approved && /wieder da/.test(back.note) && back.overflow <= 1,
+          detail: `${back.product}, ${back.approved ? "Plan übernommen" : "Plan fehlt"}, ${back.note}` });
+        await page.locator(".ai-input-panel").screenshot({ path: fileURLToPath(new URL(`studio-nach-anmeldung-${viewport.name}.png`, OUT)) });
+      }
       record({ ...meta, check: "Keine Skriptfehler", ok: errors.length === 0, detail: errors.join(" | ").slice(0, 160) || "keine" });
       await page.close();
     }

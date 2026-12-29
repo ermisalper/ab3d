@@ -1,5 +1,7 @@
 "use client";
 
+import { AB3D_SELF_SERVICE_OPEN, CAPPATEX_TOKEN_NOTE, START_TOKEN_NOTE } from "../ab3d-direct-inquiry";
+import type { BrandId } from "../brand";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { TOKEN_PACKS } from "../token-packs";
@@ -38,12 +40,15 @@ const failureMessage = (caught: unknown, fallback: string) => caught instanceof 
 const money = (cents: number) => new Intl.NumberFormat("de-CH", { style: "currency", currency: "CHF" }).format(cents / 100);
 const names: Record<string, string> = { credited: "Tokens gutgeschrieben", checkout_created: "Zahlung noch offen", creating_checkout: "Checkout wird geprüft", checkout_uncertain: "Checkout wird geprüft", manual_review: "Wird persönlich geprüft", failed: "Nicht abgeschlossen" };
 
-export default function TokenShop({ email, onRefreshBalance }: { email: string; onRefreshBalance: () => Promise<void | boolean> }) {
+type TokenShopProps = { email: string; onRefreshBalance: () => Promise<void | boolean>; brand?: BrandId };
+export default function TokenShop({ email, onRefreshBalance, brand = "ab3d" }: TokenShopProps) {
   const normalizedEmail = email.trim().toLowerCase();
-  return <OwnedTokenShop key={normalizedEmail} email={normalizedEmail} onRefreshBalance={onRefreshBalance} />;
+  return <OwnedTokenShop key={normalizedEmail} email={normalizedEmail} onRefreshBalance={onRefreshBalance} brand={brand} />;
 }
 
-function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshBalance: () => Promise<void | boolean> }) {
+function OwnedTokenShop({ email, onRefreshBalance, brand = "ab3d" }: TokenShopProps) {
+  // Der Hinweis steht oben und noch einmal direkt vor dem Kauf. Er entfällt erst, wenn Tokens auch für 3D-Modelle gelten.
+  const startNote = brand === "cappatex" ? CAPPATEX_TOKEN_NOTE : AB3D_SELF_SERVICE_OPEN ? "" : START_TOKEN_NOTE;
   const legal = legalLinks(ACCOUNT_LEGAL_BRAND);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [verified, setVerified] = useState(false);
@@ -157,7 +162,7 @@ function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshB
 
   const pack = TOKEN_PACKS.find(value => value.id === selected);
   return <section className="token-shop" id="tokens-kaufen" aria-labelledby="token-shop-heading">
-    <div className="section-heading"><div><p className="eyebrow">Einmal kaufen · ohne Abo</p><h2 id="token-shop-heading">Mehr Raum für deine Ideen.</h2></div><p>Wähle ein Tokenpaket für weitere KI-Aktionen. Dateidownloads und verfügbare Studios richten sich weiterhin nach deinem Plan und den Freigaben.</p></div>
+    <div className="section-heading"><div><p className="eyebrow">Einmal kaufen · ohne Abo</p><h2 id="token-shop-heading">Mehr Raum für deine Ideen.</h2></div><p>{startNote || "Wähle ein Tokenpaket für weitere KI-Aktionen. Dateidownloads und verfügbare Studios richten sich weiterhin nach deinem Plan und den Freigaben."}</p></div>
     <div className="token-pack-grid">{TOKEN_PACKS.map(item => {
       const available = verified && catalog?.enabled && catalog.packs.some(value => value.id === item.id && value.available);
       return <article className={selected === item.id ? "token-pack selected" : "token-pack"} key={item.id}>
@@ -170,7 +175,7 @@ function OwnedTokenShop({ email, onRefreshBalance }: { email: string; onRefreshB
     })}</div>
     <p className="token-shop-status" role="status">{verified && catalog ? catalog.message : error ? "Die Kaufverfügbarkeit ist momentan ungeprüft." : "Tokenpakete werden geprüft …"}</p>
     {pack && <div className="token-purchase-review" aria-label="Tokenkauf prüfen">
-      <h3>{pack.tokens} Tokens · {money(pack.priceCents)}</h3><p>Einmalige Zahlung. Kein Abo und keine automatische Verlängerung.</p>
+      <h3>{pack.tokens} Tokens · {money(pack.priceCents)}</h3><p>Einmalige Zahlung. Kein Abo und keine automatische Verlängerung.{startNote && ` ${startNote}`}</p>
       <label>Rechnungsland<select value={country} disabled={busy || Boolean(pendingSelection)} onChange={event => { setCountry(event.target.value === "LI" ? "LI" : "CH"); setAccepted(false); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
       <label className="legal-consent"><input type="checkbox" checked={accepted} disabled={busy} onChange={event => setAccepted(event.target.checked)} /><span>Ich habe die <Link href={legal.terms} target="_blank" rel="noopener noreferrer">AGB</Link>, <Link href={legal.privacy} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</Link> und <Link href={legal.tokenTerms} target="_blank" rel="noopener noreferrer">Bedingungen für Tokenpakete</Link> gelesen und akzeptiere sie.</span></label>
       <button className="button primary" type="button" disabled={!accepted || busy || !verified || !catalog?.enabled || !catalog.packs.some(value => value.id === selected && value.available)} onClick={checkout}>{busy ? "Wird geprüft …" : pendingSelection ? "Denselben Checkout öffnen →" : "Weiter zur Zahlung bei Shopify →"}</button>

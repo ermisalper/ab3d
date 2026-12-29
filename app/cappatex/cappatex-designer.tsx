@@ -7,6 +7,7 @@ import CappatexPromptHelper from "./cappatex-prompt-helper";
 import NewTabHint from "../new-tab-hint";
 import GalleryConsent from "../gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "../gallery-policy";
+import { signInHref } from "../sign-in-link";
 import { initialPlacement, placementGeometry, type ArtworkSize, type Placement } from "../cappatex-print-profile";
 import { clampPlacement, formatCm, motifBoxStyle, photoPrintAreaBox, placementSummary, printAreaChanged } from "../cappatex-placement-view";
 import { catalogLabels, deliveredGroups, designProductStatus, productGroup, variantSummary, type CatalogView } from "./design-product-groups";
@@ -179,12 +180,15 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const veilStatus = useRef<HTMLParagraphElement | null>(null);
   // An in-place «Erneut prüfen» of this session. Its button is disabled or replaced while the pass runs.
   const retried = useRef(false);
+  const refocusAfterRestore = useRef(false);
   // After a restart: the explanation this session shows (another account, signed out, or the account notice).
   const explanation = useRef<HTMLElement | null>(null), explained = useRef(false);
   const holdExplanation = useCallback((element: HTMLElement | null) => { explanation.current = element; }, []);
   const [generationEnabled, setGenerationEnabled] = useState(false);
   const [pilotOwner, setPilotOwner] = useState(false);
   const [uploadEnabled, setUploadEnabled] = useState(false);
+  // The account answer said: no token left. The server still decides on every request.
+  const [noTokens, setNoTokens] = useState(false);
   const [source, setSource] = useState("prompt");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   // Local thumbnail of the chosen file only; nothing is uploaded until "Eigenes Bild übernehmen".
@@ -313,6 +317,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     : !generationEnabled ? "Die KI-Erstellung ist für dein Konto noch nicht freigegeben."
     : busy === "generation" ? "Dein Motiv entsteht. Bitte lasse diese Seite geöffnet."
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
+    : noTokens ? "Dein Guthaben ist 0. Für ein KI-Motiv brauchst du 1 Design-Token."
     : prompt.trim().length < 12 ? "Beschreibe deine Idee mit mindestens 12 Zeichen."
     : galleryHint || (!confirmed ? "Bitte bestätige vor der Erstellung die angezeigten Kosten." : "Alles bereit – du kannst dein Motiv erstellen.");
   const uploadHint = busy === "restore" ? "Dein Studio wird geladen …"
@@ -392,6 +397,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       accountHd = account?.account?.capabilities?.canDownloadHd === true;
       setAccountState(identity.state);
       setGenerationEnabled(account?.account?.cappatexGeneration?.enabled === true); setPilotOwner(account?.account?.cappatexGeneration?.pilotOwner === true);
+      setNoTokens(account?.account?.cappatexGeneration?.pilotOwner !== true && account?.account?.unlimited !== true && account?.account?.tokenBalance === 0);
       setUploadEnabled(account?.account?.cappatexUpload?.enabled === true); setCanDownloadHd(accountHd); setAccountCanDownloadHd(accountHd);
       let storageKey = "", inspection: ReturnType<typeof inspectLocalDraft> = { kind: "empty", reference: null };
       if (identity.state === "confirmed") {
@@ -548,15 +554,21 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         const focused = document.activeElement;
         const refocus = (veilStatus.current !== null && focused === veilStatus.current) || (retried.current && (!focused || focused === document.body));
         retried.current = false;
+        refocusAfterRestore.current = refocus;
         setBusy(""); setRestorationComplete(true); setVeiled(false);
-        if (refocus) window.requestAnimationFrame(() => {
-          const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
-          const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
-          (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
-        });
       });
     return () => { active = false; };
   }, [showMotif, restoreAttempt, onRestart, previousAccount]);
+
+  useEffect(() => {
+    // Runs after the finished pass is on the page. A frame timer could fire before that on a busy device, while the
+    // offered «Erneut prüfen» is still disabled or missing, and the focus was lost.
+    if (busy || !refocusAfterRestore.current) return;
+    refocusAfterRestore.current = false;
+    const studio = document.getElementById("studio"), stage = studio?.getAttribute("data-stage");
+    const retry = Array.from(studio?.querySelectorAll<HTMLButtonElement>("[data-retry]") ?? []).find(button => !button.closest("[hidden]") && !button.disabled);
+    (retry ?? document.getElementById(stage === "1" ? "cappatex-motif" : stage === "3" ? "cappatex-save" : "cappatex-product"))?.focus({ preventScroll: true });
+  }, [busy]);
 
   useEffect(() => {
     // The "Erneut prüfen" that started this session left with the previous one. Once this session's first check has
@@ -911,10 +923,18 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
       <div className="cappatex-controls" hidden={stage !== 1}>
         <section className="cappatex-step" id="cappatex-motif" tabIndex={-1} aria-labelledby="cappatex-motif-heading">
           <div className="cappatex-step-heading"><div><h3 id="cappatex-motif-heading">Was ist deine Idee?</h3></div></div>
+          {accountState === "signed-out" && <div className="cappatex-sign-in-note">
+            <p><b>Du bist nicht angemeldet.</b> Für KI-Motive und eigene Bilder brauchst du ein Konto. Melde dich am besten zuerst an, denn Eingaben auf dieser Seite gehen dabei verloren.</p>
+            <a className="button secondary" href={signInHref("/cappatex#studio", "cappatex")}>Jetzt anmelden</a>
+          </div>}
           <fieldset className="cappatex-styles cappatex-source"><legend>Wie möchtest du starten?</legend>
             <button type="button" aria-pressed={source === "prompt"} className={source === "prompt" ? "active" : ""} aria-label="Mit KI gestalten" data-hint="Idee beschreiben, KI erstellt das Motiv" data-icon="✦" disabled={Boolean(busy)} onClick={() => setSource("prompt")}>Mit KI gestalten</button>
             <button type="button" aria-pressed={source === "upload"} className={source === "upload" ? "active" : ""} aria-label="Eigenes Bild verwenden" data-hint="PNG oder JPG hochladen, ohne KI" data-icon="↑" disabled={Boolean(busy)} onClick={() => setSource("upload")}>Eigenes Bild verwenden</button>
           </fieldset>
+          {source === "prompt" && noTokens && generationEnabled && <div className="cappatex-sign-in-note cappatex-token-note">
+            <p><b>Für ein KI-Motiv brauchst du 1 Design-Token.</b> Dein Guthaben ist 0.{uploadEnabled ? " Ein eigenes Bild kannst du ohne Token verwenden." : ""}</p>
+            <a className="button secondary" href="/cappatex/konto#tokens-kaufen">Tokenpakete ansehen</a>
+          </div>}
           {source === "prompt" ? <>
           <label className="cappatex-prompt"><span>Idee beschreiben</span><textarea aria-describedby="cappatex-prompt-help" value={prompt} maxLength={500} disabled={Boolean(busy)}
             onChange={e => setPrompt(e.target.value)} placeholder="Zum Beispiel: Eine alpine Blume als ruhige Linienzeichnung in Terracotta und Creme, ohne Text" />
@@ -935,10 +955,12 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           <label className="legal-consent cappatex-consent"><input type="checkbox" checked={confirmed} disabled={!generationEnabled || Boolean(busy)} onChange={e => setConfirmed(e.target.checked)} />
             <span>{pilotOwner ? "Testmotiv erstellen · OpenAI-API-Kosten, kein Design-Token." : "Motiv erstellen · 1 Design-Token."}</span></label>
           <p className="cappatex-action-hint" id="cappatex-generation-hint" role="status">{generationHint}</p>
+          {accountState === "signed-out" ? <a className="button primary cappatex-generate" href={signInHref("/cappatex#studio", "cappatex")}>Zuerst anmelden</a> : <>
           <button className="button primary cappatex-generate" aria-describedby="cappatex-generation-hint" onClick={generate} disabled={!confirmed || !generationEnabled || prompt.trim().length < 12 || Boolean(busy) || !galleryChoiceValid(galleryChoice,"cappatex")}>
             {busy === "generation" ? "Motiv wird erstellt …" : "Motiv erstellen"}</button>
           <p className="cappatex-wait-note">{generationEnabled ? "Erst das Motiv prüfen, danach dein Produkt gestalten."
             : "Die Erstellung ist für dein Konto noch nicht freigegeben."}</p>
+          </>}
           </details>
           </> : <div className="cappatex-upload">
             <label className={`cappatex-dropzone${dropActive ? " is-active" : ""}${uploadFile ? " has-file" : ""}`}
@@ -958,9 +980,11 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
               <span>Ich darf dieses Bild verwenden und bedrucken lassen.</span></label>
             <GalleryConsent studio="cappatex" compact value={galleryChoice} onChange={setGalleryChoice} disabled={Boolean(busy)}/>
             <p className="cappatex-action-hint" id="cappatex-upload-hint" role="status">{uploadHint}</p>
+            {accountState === "signed-out" ? <a className="button primary cappatex-generate" href={signInHref("/cappatex#studio", "cappatex")}>Zuerst anmelden</a> : <>
             <button className="button primary cappatex-generate" aria-describedby="cappatex-upload-hint" onClick={upload} disabled={!uploadFile || !imageRights || !uploadEnabled || Boolean(busy) || !galleryChoiceValid(galleryChoice,"cappatex")}>{busy === "upload" ? "Bild wird geprüft …" : "Eigenes Bild übernehmen"}</button>
             <p className="cappatex-wait-note">{uploadEnabled ? "Keine KI-Kosten und kein Design-Token. Bis zu zehn Upload-Versuche innerhalb von 24 Stunden."
               : "Der Upload ist noch nicht freigegeben. Für den Test ist ein angemeldetes Betreiberkonto erforderlich."}</p>
+            </>}
             </details>
           </div>}
           {image && <button type="button" className="button secondary cappatex-stage-next" disabled={Boolean(busy)} onClick={() => goToStage(2)}>Mit meinem Motiv weiter →</button>}

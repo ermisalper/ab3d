@@ -72,7 +72,7 @@ test("shop article and custom object are two separate paths without new promises
     assert.match(shop, /^Shopartikel/);
     assert.match(shop, /Shopify-Checkout/);
     assert.match(custom, /^Eigenes Objekt/);
-    assert.match(custom, /Unverbindliche Anfrage mit Richtpreis/);
+    assert.match(custom, /Unverbindliche Anfrage per WhatsApp oder E-Mail/);
     assert.match(custom, /löst keine Zahlung und keine Fertigung aus/);
     assert.match(custom, /Angebot, Zahlung und Fertigung sind eigene Schritte/);
     for (const text of [shop, custom]) assert.doesNotMatch(text, /garantiert|Lieferzeit|innert|\bTage?\b|kostenlos/i, "No delivery, time or price promise");

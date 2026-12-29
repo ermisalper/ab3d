@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "3D-Studio – eigenes Objekt mit KI gestalten | AB3D Swiss",
-  description: "Beschreibe deine Idee oder lade ein Foto hoch. Die KI erstellt ein 3D-Modell, du wählst Grösse und Material und erhältst nach technischer Prüfung ein Angebot.",
+  description: "Beschreibe deine Idee oder lade ein Foto hoch. Du planst dein Objekt Schritt für Schritt und fragst unverbindlich an. AB3D prüft deine Idee persönlich und nennt dir den Preis.",
 };
 
 export default async function Studio() {

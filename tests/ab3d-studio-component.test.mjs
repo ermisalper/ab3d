@@ -77,7 +77,7 @@ async function prepareInquiry(ui) {
 }
 
 test("actual AB3D studio validates contact fields before an explicit inquiry and never sends payment data", async () => {
-  const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
@@ -109,7 +109,7 @@ test("actual AB3D studio validates contact fields before an explicit inquiry and
 });
 
 test("actual AB3D studio announces the saved inquiry from a status region that exists before the inquiry is sent", async () => {
-  const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const mock = fixture(), ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     // The size slider has a visible name and says its value in centimetres.
@@ -133,7 +133,7 @@ test("actual AB3D studio preserves each inquiry UUID across failures, explicit r
   const mock = fixture({ inquiry: async (_body, attempt) => attempt === 1 ? pending.promise : attempt <= 4
     ? json({ error: "Speicherstatus derzeit ungeklärt. Bitte dieselbe Anfrage erneut prüfen." }, 503)
     : json(receipt(inquiryId, "Anfrage unverbindlich gespeichert")) });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
@@ -175,7 +175,7 @@ test("actual AB3D studio preserves each inquiry UUID across failures, explicit r
 
 test("actual AB3D studio cannot submit an inquiry when its print package is not confirmed", async () => {
   const mock = fixture({ report: { ...printability, status: "unknown", thin_walls: { status: "unknown", has_thin_walls: null } } });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.match(ui.text(), /Wandstärkenprüfung ist unvollständig/));
@@ -198,7 +198,7 @@ test("actual AB3D studio treats malformed successful inquiry replies as unconfir
     () => json(valid),
   ];
   const mock = fixture({ inquiry: async (_body, attempt) => replies[attempt - 1]() });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
@@ -221,7 +221,7 @@ test("actual AB3D studio treats malformed successful inquiry replies as unconfir
 for (const changeContext of ["template", "mode"]) test(`actual AB3D studio ignores a late inquiry ${changeContext === "mode" ? "network failure" : "receipt"} after ${changeContext} changes and a new model`, async () => {
   const pending = deferred(), nextId = "PRINT-ABCDE00002";
   const mock = fixture({ inquiry: async (_body, attempt) => attempt === 1 ? pending.promise : json(receipt(nextId)) });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
@@ -254,7 +254,7 @@ for (const changeContext of ["template", "mode"]) test(`actual AB3D studio ignor
 
 test("actual AB3D studio blocks queued size and production-option changes while its inquiry is being saved", async () => {
   const pending = deferred(), mock = fixture({ inquiry: async () => pending.promise });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareInquiry(ui);
     await until(() => assert.equal(ui.button("Unverbindlich bei AB3D anfragen")?.disabled, false));
@@ -280,7 +280,7 @@ test("actual AB3D studio blocks queued size and production-option changes while 
 
 test("actual AB3D studio admits only one generation while the health check is pending", async () => {
   const pending = deferred(), mock = fixture({ health: async () => { await pending.promise; return healthReceipt(); } });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareGeneration(ui, { start: false });
     const generate = ui.container.querySelector(".generate-button");
@@ -298,7 +298,7 @@ test("actual AB3D studio admits only one generation while the health check is pe
 
 for (const endView of ["stop", "unmount"]) test(`actual AB3D studio starts no generation after ${endView} during the health check`, async () => {
   const pending = deferred(), mock = fixture({ health: async () => { await pending.promise; return healthReceipt(); } });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock); let closed = false;
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock); let closed = false;
   try {
     await prepareGeneration(ui);
     if (endView === "stop") await ui.click(ui.button("Überwachung stoppen"));
@@ -312,7 +312,7 @@ for (const endView of ["stop", "unmount"]) test(`actual AB3D studio starts no ge
 
 test("actual AB3D studio does not start paid refinement after stopping a pending geometry poll", async () => {
   const pending = deferred(), mock = fixture({ taskResponse: async action => action === "create" ? pending.promise : undefined });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareGeneration(ui, { quality: true });
     await until(() => assert.ok(mock.calls.some(call => call.url.startsWith("/api/meshy?taskId="))));
@@ -328,7 +328,7 @@ test("actual AB3D studio does not start paid refinement after stopping a pending
 
 for (const lateResult of ["success", "network failure"]) test(`actual AB3D studio ignores an old print preparation ${lateResult} after a new model`, async () => {
   const pending = deferred(), mock = fixture({ taskResponse: async (action, id) => action === "resize" && id === taskIds.resize ? pending.promise : undefined });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareGeneration(ui);
     await until(() => assert.ok(ui.button(/Druckpaket für 20 cm vorbereiten/)));
@@ -357,7 +357,7 @@ for (const [label, reply] of [
   ["wrong service", () => json({ ok: true, service: "unconfirmed-engine" })],
   ["null JSON", () => json(null)],
 ]) test(`actual AB3D studio starts no paid task after an unconfirmed health reply: ${label}`, async () => {
-  const mock = fixture({ health: async () => reply() }), ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const mock = fixture({ health: async () => reply() }), ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareGeneration(ui);
     await flush();
@@ -376,7 +376,7 @@ for (const [label, reply] of [
   ["array JSON", () => json([])],
 ]) test(`actual AB3D studio never polls or refines an unconfirmed task start: ${label}`, async () => {
   const mock = fixture({ startResponse: async (_action, taskId) => reply(taskId) });
-  const ui = await mount(AIDesignStudio, { signedIn: true }, mock);
+  const ui = await mount(AIDesignStudio, { signedIn: true, selfServiceOpen: true }, mock);
   try {
     await prepareGeneration(ui, { quality: true });
     await flush();

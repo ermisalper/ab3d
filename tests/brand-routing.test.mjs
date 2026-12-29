@@ -39,9 +39,12 @@ test("cappatex domain: short paths are rewritten, prefixed paths redirect to one
     assert.deepEqual(resolveBrandRouting("CAPPATEX.example.test:443", "/designs"), { type: "rewrite", pathname: "/cappatex/designs" });
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/sammlung", "?a=1"), { type: "redirect", location: "https://cappatex.example.test/sammlung?a=1", status: 308 });
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex"), { type: "redirect", location: "https://cappatex.example.test/", status: 308 });
-    for (const shared of ["/api/cappatex/designs", "/konto", "/signin-with-chatgpt", "/fonts/inter-latin-var.woff2", "/cappatex/og.png".replace("/cappatex", ""), "/robots.txt"]) {
+    for (const shared of ["/api/cappatex/designs", "/signin-with-chatgpt", "/fonts/inter-latin-var.woff2", "/cappatex/og.png".replace("/cappatex", ""), "/robots.txt"]) {
       assert.deepEqual(resolveBrandRouting("cappatex.example.test", shared), { type: "next" }, shared);
     }
+    // The account has its own CAPPATEX view of the same data; the visitor never sees the AB3D account page here.
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/konto"), { type: "rewrite", pathname: "/cappatex/konto" });
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/konto", "?a=1"), { type: "redirect", location: "https://cappatex.example.test/konto?a=1", status: 308 });
     // Legal pages are brand-specific (same text, CAPPATEX frame): /recht on the CAPPATEX domain is the CAPPATEX legal center.
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/recht/agb"), { type: "rewrite", pathname: "/cappatex/recht/agb" });
     assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/cappatex/recht/impressum"), { type: "redirect", location: "https://cappatex.example.test/recht/impressum", status: 308 });
@@ -57,6 +60,22 @@ test("ab3d domain keeps its own pages and sends CAPPATEX pages to the CAPPATEX d
   });
   withHosts(["ab3d.example.test"], [], () => {
     assert.deepEqual(resolveBrandRouting("ab3d.example.test", "/cappatex"), { type: "next" });
+  });
+});
+
+test("CAPPATEX-only launch: only the shared start address changes, AB3D stays reachable and comes back with one switch", () => {
+  const shared = new URL(SHARED_ORIGIN).host;
+  assert.deepEqual(resolveBrandRouting(shared, "/", "?a=1", true), { type: "redirect", location: "/cappatex?a=1", status: 307 });
+  for (const path of ["/studio", "/modelle", "/sammlung", "/konto", "/betrieb", "/kontakt", "/recht/agb", "/cappatex", "/api/account", "/og.png"]) {
+    assert.deepEqual(resolveBrandRouting(shared, path, "", true), { type: "next" }, path);
+  }
+  for (const value of [undefined, "", "false", "TRUE", "1"]) assert.equal(routing.ab3dPaused(value), true, String(value));
+  assert.equal(routing.ab3dPaused("true"), false);
+  assert.deepEqual(resolveBrandRouting(shared, "/", "", routing.ab3dPaused("true")), { type: "next" });
+  // A later own domain of AB3D is a decision of its own and is not redirected by the pause.
+  withHosts(["ab3d.example.test"], ["cappatex.example.test"], () => {
+    assert.deepEqual(resolveBrandRouting("ab3d.example.test", "/", "", true), { type: "next" });
+    assert.deepEqual(resolveBrandRouting("cappatex.example.test", "/", "", true), { type: "rewrite", pathname: "/cappatex" });
   });
 });
 
