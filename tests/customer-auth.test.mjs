@@ -122,6 +122,7 @@ test("customer page redirect is opt-in, host-bound and keeps platform login for 
   await expectRedirect("/konto", "/anmelden");
   await expectRedirect("/sammlung", "/anmelden");
   await expectRedirect("/cappatex/sammlung", "/cappatex/anmelden");
+  await expectRedirect("/cappatex/konto", "/cappatex/anmelden");
   await expectRedirect("/cappatex/gestaltungen?filter=1", "/cappatex/anmelden");
   for (const page of ["/betrieb", "/cappatex/betrieb", "/galerie/pruefung", "/cappatex/galerie/pruefung", "/new-page"]) {
     await expectRedirect(page, "/signin-with-chatgpt");
@@ -377,6 +378,54 @@ test("the generated schema-only auth migration preserves legacy rows and rolls b
     legacy.exec(sql); assert.deepEqual(legacy.prepare("SELECT * FROM accounts").all(), before);
     assert.deepEqual(legacy.prepare("PRAGMA foreign_key_check").all(), []);
   } finally { legacy.close(); }
+});
+
+test("Cloudflare rejects platform headers and alternative providers before any external request", async () => {
+  process.env.CAPPATEX_HOST_MODE = "cloudflare";
+  runtime.headers = new Headers({ host: new URL(origin).host, "oai-authenticated-user-email": "owner@example.test" });
+  process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS = "owner@example.test";
+  assert.equal(await getCurrentUser(), null);
+  assert.equal((await account()).status, 401);
+  assert.equal((await (await session()).json()).signedIn, false);
+  assert.equal((await (await import("../app/api/cappatex/operations/route.ts")).GET()).status, 403);
+  assert.equal((await (await import("../app/api/cappatex/artwork/[id]/route.ts")).GET(
+    request("/api/cappatex/artwork/CPX-AAAAAAAAAAAA"), { params: Promise.resolve({ id: "CPX-AAAAAAAAAAAA" }) })).status, 401);
+  for (const provider of ["chatgpt", "shopify"]) {
+    assert.equal((await start(request("/api/auth/start", { provider, returnTo: "/cappatex/konto" }))).status, 503);
+  }
+  assert.equal((await callback(request("/api/auth/callback/shopify"))).status, 503);
+  assert.equal((await start(request("/api/auth/start", { email: "customer@example.test", brand: "cappatex", returnTo: "/cappatex" }))).status, 503);
+  assert.deepEqual(calls, []);
+  assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM accounts").get().n, 0);
+  assert.equal(db.sqlite.prepare("SELECT COUNT(*) AS n FROM customer_email_codes").get().n, 0);
+  await assert.rejects(requireChatGPTUser("/cappatex/konto"), { message: "redirect:/cappatex" });
+});
+
+test("Cloudflare accepts only the verified email session on the intended host and honours logout", async () => {
+  const shopify = await complete(await begin());
+  assert.equal(shopify.status, 303);
+  const otherCookie = shopify.headers.getSetCookie()[0].split(";")[0];
+  process.env.CAPPATEX_HOST_MODE = "cloudflare";
+  enableEmail();
+  runtime.headers = new Headers({ host: new URL(origin).host, cookie: otherCookie });
+  assert.equal(await getCurrentUser(), null);
+  const result = await finishEmail(await beginEmail("new@example.test"));
+  assert.equal(result.status, 200);
+  const cookie = result.headers.getSetCookie()[0].split(";")[0];
+  runtime.headers = new Headers({ host: new URL(origin).host, cookie });
+  assert.equal((await getCurrentUser()).provider, "email-code");
+  assert.equal((await (await account()).json()).account.tokenBalance, 0);
+  runtime.headers.set("oai-authenticated-user-email", "owner@example.test");
+  assert.equal(await getCurrentUser(), null);
+  runtime.headers.delete("oai-authenticated-user-email");
+  runtime.headers.set("host", "different.example.test");
+  assert.equal(await getCurrentUser(), null);
+  runtime.headers.set("host", new URL(origin).host);
+  process.env.EMAIL_CODE_LOGIN_ENABLED = "false";
+  assert.equal(await getCurrentUser(), null);
+  process.env.EMAIL_CODE_LOGIN_ENABLED = "true";
+  assert.equal((await logout(request("/api/auth/logout", {}, cookie))).status, 204);
+  assert.equal(await getCurrentUser(), null);
 });
 
 test("D.4 stays unavailable without mail-provider approval and never sends or reserves a code", async () => {

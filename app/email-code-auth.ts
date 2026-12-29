@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { AUTH_WINDOW_MS, SESSION_WINDOW_MS, EMAIL_CODE_ISSUER, CUSTOMER_BROWSER_COOKIE, CUSTOMER_SESSION_COOKIE, authCookie, authHash, authRandom,
-  customerSessionConfig, emailCodeMac, openAuth, randomEmailCode, safeAuthReturn, sealAuth, setAuthCookie } from "./customer-auth";
+  customerSessionConfig, emailCodeMac, openAuth, randomEmailCode, safeAuthReturn, sealAuth, setAuthCookie, standaloneHost } from "./customer-auth";
 import { authReply } from "./customer-auth-runtime";
 import { emailDeliveryConfig, deliverEmailCode } from "./email-code-delivery";
 import { mintCustomerSession, readCustomerSession } from "../db/customer-auth";
@@ -8,6 +8,7 @@ import { activateEmailCode, readEmailCode, reserveEmailCode, tryEmailCode } from
 
 export const emailCodeError = (error: string, status = 400, extra: Record<string, number> = {}) => authReply({ error, ...extra }, status);
 function configuration(origin: string) {
+  if (standaloneHost() && process.env.CAPPATEX_HOST_MODE !== "cloudflare") throw new Error("login_unavailable");
   if (process.env.EMAIL_CODE_LOGIN_ENABLED !== "true") throw new Error("login_unavailable");
   return customerSessionConfig(origin, process.env);
 }
@@ -56,6 +57,7 @@ export async function verifyEmailCode(request: Request, body: Record<string, unk
     const payload = await openAuth(row.encryptedPayload, config.encryptionKey, `email:${origin}:${row.id}`) as { email?: unknown; returnTo?: unknown };
     if (!payload || !validEmail(payload.email)) throw new Error("login_unavailable");
     const oldToken = authCookie(request.headers, CUSTOMER_SESSION_COOKIE), previous = oldToken ? await readCustomerSession(env.DB, oldToken, origin, process.env, now) : null;
+    if (standaloneHost() && request.headers.has("oai-authenticated-user-email")) throw new Error("login_unavailable");
     const platformEmail = request.headers.get("oai-authenticated-user-email");
     if ((previous && previous.email !== payload.email) || (platformEmail && platformEmail !== payload.email)) throw new Error("login_unavailable");
     const session = await mintCustomerSession(env.DB, { email: payload.email, issuer: EMAIL_CODE_ISSUER, subject: await authHash(payload.email),

@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { brandIdForHost } from "./brand";
-import { customerSessionConfig, safeAuthReturn } from "./customer-auth";
+import { customerSessionConfig, safeAuthReturn, standaloneHost, CUSTOMER_SESSION_COOKIE } from "./customer-auth";
 import { emailDeliveryConfig } from "./email-code-delivery";
 import { signInHref } from "./sign-in-link";
 
@@ -20,10 +20,18 @@ const PERCENT_ENCODED_UTF8 = "percent-encoded-utf-8";
 const SIGN_IN_PATH = "/signin-with-chatgpt";
 const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
-const CUSTOMER_PAGES = new Set(["/konto", "/sammlung", "/cappatex/sammlung", "/cappatex/gestaltungen"]);
+const CUSTOMER_PAGES = new Set(["/konto", "/sammlung", "/cappatex/konto", "/cappatex/sammlung", "/cappatex/gestaltungen"]);
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
+  if (standaloneHost()) {
+    if (process.env.CAPPATEX_HOST_MODE !== "cloudflare" || process.env.CUSTOMER_AUTH_ENABLED !== "true"
+      || process.env.EMAIL_CODE_LOGIN_ENABLED !== "true" || requestHeaders.has(USER_EMAIL_HEADER)
+      || !(requestHeaders.get("cookie") || "").includes(CUSTOMER_SESSION_COOKIE + "=")) return null;
+    const { customerSessionUser } = await import("./customer-auth-runtime");
+    const customer = await customerSessionUser(requestHeaders);
+    return customer?.provider === "email-code" ? customer : null;
+  }
   const email = requestHeaders.get(USER_EMAIL_HEADER);
   // Keep the established platform path unchanged while customer auth is off.
   // Lazy loading also keeps offline platform-only consumers independent of D1.
@@ -78,17 +86,21 @@ export async function requireChatGPTUser(
       } catch { /* Missing configuration keeps the platform sign-in path. */ }
       if (customerLoginReady) redirect(signInHref(target, brand, true));
     }
+    if (standaloneHost()) redirect("/cappatex");
     redirect(chatGPTSignInPath(target));
   }
+  if (standaloneHost()) redirect("/cappatex");
   redirect(chatGPTSignInPath(returnTo));
 }
 
 export function chatGPTSignInPath(returnTo: string): string {
+  if (standaloneHost()) return "/cappatex/anmelden";
   const safeReturnTo = safeRelativeReturnPath(returnTo);
   return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
 }
 
 export function chatGPTSignOutPath(returnTo = "/"): string {
+  if (standaloneHost()) return "/cappatex";
   const safeReturnTo = safeRelativeReturnPath(returnTo);
   return `${SIGN_OUT_PATH}?return_to=${encodeURIComponent(safeReturnTo)}`;
 }

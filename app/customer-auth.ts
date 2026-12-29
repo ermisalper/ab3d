@@ -5,6 +5,10 @@ export const AUTH_CALLBACK = "/api/auth/callback/shopify";
 export const AUTH_WINDOW_MS = 10 * 60_000;
 export const SESSION_WINDOW_MS = 30 * 60_000;
 export const EMAIL_CODE_ISSUER = "urn:ab3d:verified-email-code";
+/** Only the existing Sites deployment may rely on the platform identity headers. */
+export function standaloneHost() {
+  return process.env.CAPPATEX_HOST_MODE !== undefined;
+}
 const bytes = (value: string) => new TextEncoder().encode(value);
 const fail = (code = "auth_state_invalid"): never => { throw new Error(code); };
 export const authRandom = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
