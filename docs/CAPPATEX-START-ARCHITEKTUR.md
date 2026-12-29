@@ -136,7 +136,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 
 ## 7. Offene Entscheide von Berk, in dieser Reihenfolge
 
-1. Marketing-Skills auf GitHub hochladen, ja oder nein. Video 1 und der Entwurf von Video 2 sind freigegeben. Die Endfassung von Video 2 in 1080p (rund 128 Credits) folgt erst kurz vor dem Schalten der Anzeige.
+1. Endfassung von Video 2 in 1080p (rund 128 Credits), erst kurz vor dem Schalten der Anzeige. Erledigt: Video 1 und Entwurf von Video 2 freigegeben, Marketing-Skills am 29.12.2026 mit Berks Freigabe im Branch `claude/marketing-skills` (`704c834`) hochgeladen, ohne Merge.
 2. Neue Site nur für CAPPATEX (Weg B), sobald Codex die vier Fragen beantwortet hat.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.

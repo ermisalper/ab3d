@@ -97,6 +97,7 @@ Berk pausiert AB3D und startet nur mit CAPPATEX. Es wird nichts gelöscht. Branc
   Geprüft: 1360 Offline-Tests, TypeScript, ESLint, Build, Browserprüfung mit synthetischen Daten. Kein Live-Test.
 - `19ab4e5`: Gesamtplan [CAPPATEX-START-ARCHITEKTUR.md](CAPPATEX-START-ARCHITEKTUR.md). **Deine Aufgaben stehen dort in Abschnitt 8.**
 - Marketing: Skills unter `.claude/skills/`, Videos unter `docs/marketing/`. Kein Einfluss auf Code oder Betrieb.
+  Nur die Skills sind auf GitHub, Branch `claude/marketing-skills` (`704c834`, Basis `main`). Kein PR, kein Merge.
 - Die Commits `659e8c0` und `411c727` fehlen in diesem Checkout. Bitte Branch oder Bundle nennen, bevor zusammengeführt wird.
 
 Nächster technischer Schritt: die vier Fragen zur getrennten CAPPATEX-Site beantworten. Nichts anlegen und nichts bereitstellen.
