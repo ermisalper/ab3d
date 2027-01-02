@@ -1,4 +1,5 @@
 import { getChatGPTUser, requireChatGPTUser } from "./chatgpt-auth";
+import { requireCustomer } from "./require-customer";
 import SiteHeader from "./site-header";
 import CreationGallery from "./creation-gallery";
 import type { GalleryStudio } from "./gallery-policy";
@@ -9,7 +10,7 @@ import { collectionPath, galleryReviewPath, galleryWorkPath } from "./gallery-ro
 
 export default async function GalleryShell({studio,scope="public",detailId}:{studio?:GalleryStudio;scope?:"public"|"mine"|"review";detailId?:string}) {
   let currentStudio=studio||"ab3d";
-  const user=scope==="public"?await getChatGPTUser():await requireChatGPTUser(scope==="mine"?collectionPath(currentStudio):galleryReviewPath(currentStudio));
+  const user=scope==="public"?await getChatGPTUser():scope==="mine"?await requireCustomer(collectionPath(currentStudio)):await requireChatGPTUser(galleryReviewPath(currentStudio));
   if(detailId){
     const entry=await entryForViewer(detailId,user?.email,Boolean(user&&isOwnerEmail(user.email)));
     if(!entry||(studio&&entry.studio!==studio))notFound();

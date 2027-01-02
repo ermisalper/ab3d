@@ -10,7 +10,7 @@ import GalleryConsent from "./gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "./gallery-policy";
 import { productionQuote } from "./production-quote";
 import { productionInquiryDetails, type ProductionInquiryDetails } from "./production-inquiry-details";
-import { signInHref } from "./sign-in-link";
+import { useSignIn } from "./sign-in-context";
 import { AB3D_SELF_SERVICE_OPEN, directInquiryOnly, directInquiryText } from "./ab3d-direct-inquiry";
 import { contactEmailUrl, contactWhatsAppUrl } from "./contact-details";
 import { parseStudioDraft, serializeStudioDraft, STUDIO_DRAFT_KEY } from "./ab3d-studio-draft";
@@ -147,6 +147,7 @@ function proxiedModelUrls(urls: ModelUrls | undefined, taskId: string, taskType:
 
 /** `selfServiceOpen` keeps the token path testable while the operator has it closed; pages never pass it. */
 export default function AIDesignStudio({ signedIn, selfServiceOpen = AB3D_SELF_SERVICE_OPEN }: { signedIn: boolean; selfServiceOpen?: boolean }) {
+  const { signInHref } = useSignIn();
   const [category, setCategory] = useState("Alle");
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [mode, setMode] = useState<InputMode>(templates[0].mode);
@@ -518,7 +519,8 @@ export default function AIDesignStudio({ signedIn, selfServiceOpen = AB3D_SELF_S
     if (pendingRunRef.current !== null) return;
     if(!galleryChoiceValid(galleryChoice,"ab3d")){setError("Bitte entscheide vor der Erstellung, ob dein Ergebnis privat bleiben oder in der Galerie erscheinen soll.");return;}
     if (!signedIn) {
-      window.location.href = signInHref("/studio", "ab3d");
+      const href = signInHref("/studio", "ab3d");
+      if (href) window.location.href = href; else setError("Die Anmeldung ist hier nicht verfügbar.");
       return;
     }
     if (mode === "image" && !imageData) {
@@ -1072,7 +1074,7 @@ export default function AIDesignStudio({ signedIn, selfServiceOpen = AB3D_SELF_S
             <div><a className="button primary" href={contactWhatsAppUrl("objects", inquiryText)} target="_blank" rel="noopener noreferrer">Per WhatsApp anfragen<NewTabHint /></a>
               <a className="button secondary" href={contactEmailUrl("objects", inquiryText)}>Per E-Mail anfragen</a></div>
             <small>Mit dem Klick geht dieser Text an WhatsApp oder dein E-Mail-Programm. Abgeschickt wird er erst, wenn du dort auf Senden drückst.{mode === "image" ? " Dein Foto fügst du dort selbst an." : ""}</small>
-            {!signedIn && <small>Du hast bereits Zugang zur Modellerstellung? <a href={signInHref("/studio", "ab3d")}>Anmelden</a></small>}
+            {!signedIn && signInHref("/studio", "ab3d") && <small>Du hast bereits Zugang zur Modellerstellung? <a href={signInHref("/studio", "ab3d")!}>Anmelden</a></small>}
           </section>}
 
           {!inquiryOnly && (mode === "image" || plannerApproved) && <div className="generation-mode-picker">

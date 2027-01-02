@@ -186,7 +186,7 @@ test("CAPPATEX review keeps its safeguards and moves focus to a checkout problem
   assert.match(review, /window\.requestAnimationFrame\(\(\) => problemRef\.current\?\.focus\(\)\)/);
   // D.2 (07.12.): the pending state from the answer reaches the mapping on both the GET and the checkout path.
   assert.equal((review.match(/cappatexCheckoutAction\(caught\.code, caught\.state\)/g) || []).length, 2);
-  assert.match(review, /href=\{signInHref\(`\/cappatex\/vorbereitung\/\$\{id\}`, "cappatex"\)\}/);
+  assert.match(review, /const href = signInHref\(`\/cappatex\/vorbereitung\/\$\{id\}`, "cappatex"\);\s+return href \? <a className="cappatex-problem-action" href=\{href\}>Anmelden</);
   assert.match(review, /<dt>Versand<\/dt><dd>im Shopify-Checkout<\/dd>/, "shipping is not estimated in the browser");
 });
 

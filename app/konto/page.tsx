@@ -4,11 +4,15 @@ import Link from "next/link";
 import { generationAccess } from "../cappatex-generation-access";
 import { isOwnerEmail } from "../../db/account";
 import SiteHeader from "../site-header";
+import { redirect } from "next/navigation";
+import { standaloneHost } from "../customer-auth";
 import SignOutControl from "../sign-out-control";
 
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
+  // The separate CAPPATEX host has one account page, without AB3D content.
+  if (standaloneHost()) redirect("/cappatex/konto");
   const user = await requireChatGPTUser("/konto");
 
   // Session type from the server (X-07); older auth adapters without `provider` are ChatGPT sessions.

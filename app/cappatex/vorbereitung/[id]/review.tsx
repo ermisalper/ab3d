@@ -5,7 +5,7 @@ import { PreparedReceipt } from "../../cappatex-preparation-panel";
 import type { PreparationSummary } from "../../../cappatex-preparation";
 import { parsePreparationResponse } from "../../../cappatex-preparation-response";
 import { cappatexCheckoutAction, type CheckoutAction } from "../../../checkout-feedback";
-import { signInHref } from "../../../sign-in-link";
+import { useSignIn } from "../../../sign-in-context";
 
 type ReviewReceipt = PreparationSummary & {
   checkout?: { enabled: boolean; reason: string; unitPriceCents?: number; currency?: string };
@@ -26,6 +26,7 @@ const reviewError = (caught: unknown, fallback: string) => caught instanceof Typ
     : caught instanceof Error ? caught.message : fallback;
 
 export default function PreparedReview({ id }: { id: string }) {
+  const { signInHref } = useSignIn();
   const [receipt, setReceipt] = useState<ReviewReceipt | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState<"loading" | "checkout" | "">("loading");
@@ -101,7 +102,9 @@ export default function PreparedReview({ id }: { id: string }) {
   const recheckButton = <button type="button" className="button secondary" disabled={Boolean(busy)} onClick={reload}>Stand erneut prüfen</button>;
   const actionFor = (action: CheckoutAction) => {
     switch (action) {
-      case "sign_in": return <a className="cappatex-problem-action" href={signInHref(`/cappatex/vorbereitung/${id}`, "cappatex")}>Anmelden</a>;
+      case "sign_in": { const href = signInHref(`/cappatex/vorbereitung/${id}`, "cappatex");
+        return href ? <a className="cappatex-problem-action" href={href}>Anmelden</a>
+          : <p className="cappatex-order-note">Die Anmeldung ist hier noch nicht geöffnet. Dein gespeicherter Stand bleibt unverändert.</p>; }
       case "contact": return <Link className="cappatex-problem-action" href="/cappatex/kontakt">CAPPATEX kontaktieren</Link>;
       case "saved": return <Link className="cappatex-problem-action" href="/cappatex/gestaltungen">Meine gespeicherten Gestaltungen</Link>;
       case "reload": return <button type="button" className="cappatex-problem-action" onClick={() => window.location.reload()}>Seite neu laden</button>;

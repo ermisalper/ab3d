@@ -1,4 +1,4 @@
-import { requireChatGPTUser } from "../../chatgpt-auth";
+import { requireCustomer } from "../../require-customer";
 import SiteHeader from "../../site-header";
 import Preparations, { type PreparationHistoryFilters } from "./preparations";
 
@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Meine Gestaltungen | CAPPATEX", robots: { index: false, follow: false } };
 
 export default async function PreparationsPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireChatGPTUser("/cappatex/gestaltungen");
+  const user = await requireCustomer("/cappatex/gestaltungen");
   const params = await searchParams || {};
   const q = typeof params.q === "string" ? params.q.trim() : "";
   const sides = typeof params.sides === "string" ? params.sides : "all";

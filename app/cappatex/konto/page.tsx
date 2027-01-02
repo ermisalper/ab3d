@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { chatGPTSignOutPath, requireChatGPTUser } from "../../chatgpt-auth";
+import { chatGPTSignOutPath } from "../../chatgpt-auth";
+import { requireCustomer } from "../../require-customer";
 import { generationAccess } from "../../cappatex-generation-access";
 import AccountDashboard from "../../konto/account-dashboard";
 import SignOutControl from "../../sign-out-control";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Mein Konto | CAPPATEX", robots: { in
 
 /** CAPPATEX-Ansicht desselben Kontos: gleiche Anmeldung, gleiches Guthaben, ohne AB3D-Inhalte. */
 export default async function CappatexAccountPage() {
-  const user = await requireChatGPTUser("/cappatex/konto");
+  const user = await requireCustomer("/cappatex/konto");
   const isOperator = generationAccess(user.email, "owner", process.env.CAPPATEX_GENERATION_ALLOWED_EMAILS).allowed;
 
   return (

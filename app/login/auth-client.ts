@@ -34,7 +34,11 @@ export const normalizeCodeInput = (value: string) => value.replace(/\D/g, "").sl
 /** Only same-site relative paths are accepted as return targets; anything else falls back. */
 export function safeReturnTo(value: string | null | undefined, fallback: string): string {
   if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return fallback;
-  if (/[\u0000-\u001f]/.test(value) || /^\/(api|signout)(\/|$|\?)/.test(value)) return fallback;
+  if (/[\u0000-\u001f]/.test(value)) return fallback;
+  // Judge the resolved path ("/x/../api" is "/api"), and never return to a sign-in, sign-out or provider address.
+  let path = "";
+  try { const url = new URL(value, "https://return.invalid"); if (url.origin === "https://return.invalid") path = url.pathname; } catch { /* not a path */ }
+  if (!path || path.startsWith("//") || /^\/(api|signout|callback|signin-with-chatgpt|signout-with-chatgpt|anmelden|cappatex\/anmelden)(\/|$)/.test(path)) return fallback;
   return value.slice(0, 512);
 }
 

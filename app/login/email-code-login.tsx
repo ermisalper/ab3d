@@ -12,6 +12,8 @@ type Props = {
   /** Existing ChatGPT sign-in, offered as a secondary option during the transition. */
   legacyHref?: string | null;
   signedInName?: string | null;
+  /** The separate host has no usable sign-in yet: explain it instead of showing a form that cannot work. */
+  closed?: boolean;
 };
 
 type Step = { name: "email" } | { name: "code"; challengeId: string; email: string } | { name: "done" };
@@ -27,7 +29,7 @@ function maskEmail(email: string) {
   return `${name.slice(0, 2)}${"•".repeat(Math.max(1, Math.min(6, name.length - 2)))}@${domain}`;
 }
 
-export default function EmailCodeLogin({ brand, returnTo, legacyHref, signedInName }: Props) {
+export default function EmailCodeLogin({ brand, returnTo, legacyHref, signedInName, closed }: Props) {
   const text = copy[brand];
   const ids = { email: useId(), code: useId(), status: useId(), hint: useId() };
   const [step, setStep] = useState<Step>({ name: "email" });
@@ -99,10 +101,21 @@ export default function EmailCodeLogin({ brand, returnTo, legacyHref, signedInNa
     <Link className="login-secondary-link" href={text.accountHref}>Zum Konto</Link>
   </section>;
 
+  if (closed) return <section className="login-card" aria-labelledby="login-heading">
+    <h1 id="login-heading">Die Anmeldung ist noch nicht geöffnet.</h1>
+    <p className="login-lead">Konto, eigene Motive und gespeicherte Gestaltungen kannst du nutzen, sobald wir die Anmeldung freigeben. Das Studio und die Designgalerie kannst du dir schon ansehen.</p>
+    <Link className="button primary full" href={brand === "cappatex" ? "/cappatex#studio" : "/"}>{brand === "cappatex" ? "Zum Studio" : "Zur Startseite"}</Link>
+    <Link className="login-secondary-link" href={brand === "cappatex" ? "/cappatex/kontakt" : "/kontakt"}>Kontakt</Link>
+  </section>;
+
   return <section className="login-card" aria-labelledby="login-heading" aria-busy={busy}>
     <h1 id="login-heading">{step.name === "code" ? "Code eingeben" : text.title}</h1>
 
-    {unavailable ? <div className="login-unavailable" role="status">
+    {unavailable && !legacyHref ? <div className="login-unavailable">
+      <div role="status"><p><strong>Im Moment können wir dich nicht anmelden.</strong></p>
+        <p>Bitte versuche es später noch einmal. Deine gespeicherten Motive und Gestaltungen bleiben erhalten.</p></div>
+      <button type="button" className="button primary full" onClick={() => { setUnavailable(false); setStep({ name: "email" }); setCode(""); setError(""); setNotice(""); }}>Erneut versuchen</button>
+    </div> : unavailable ? <div className="login-unavailable" role="status">
       <p><strong>Die Anmeldung per E-Mail-Code ist noch nicht freigeschaltet.</strong></p>
       <p>Wir richten sie gerade ein. Bis dahin kannst du dich wie bisher anmelden.</p>
       {legacyHref && <a className="button primary full" href={legacyHref}>Wie bisher anmelden</a>}
@@ -113,7 +126,7 @@ export default function EmailCodeLogin({ brand, returnTo, legacyHref, signedInNa
         <input ref={emailInput} id={ids.email} name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
           required maxLength={254} value={email} disabled={busy} aria-invalid={Boolean(error) || undefined} aria-describedby={`${ids.hint}${error ? ` ${ids.status}` : ""}`}
           onChange={event => { setEmail(event.target.value); if (error) setError(""); }} placeholder="name@beispiel.ch" />
-        <p className="login-hint" id={ids.hint}>Tokens, Abos und gespeicherte Designs gehören zu deiner E-Mail-Adresse. Nutze dieselbe Adresse wie bisher.</p>
+        <p className="login-hint" id={ids.hint}>{legacyHref ? "Tokens, Abos und gespeicherte Designs gehören zu deiner E-Mail-Adresse. Nutze dieselbe Adresse wie bisher." : "Tokens, Motive und Gestaltungen gehören zu deiner E-Mail-Adresse. Nutze immer dieselbe Adresse."}</p>
         <button className="button primary full" type="submit" disabled={busy || waitSeconds > 0}>
           {busy ? "Code wird gesendet …" : waitSeconds > 0 ? `Erneut möglich in ${waitSeconds} s` : "Code per E-Mail senden"}</button>
       </form>

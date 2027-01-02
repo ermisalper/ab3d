@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { signOutCustomer } from "./login/auth-client";
+import { useSignIn } from "./sign-in-context";
 
 /**
  * „Abmelden“ passend zur Sitzungsart (X-07/D.4).
@@ -10,9 +11,11 @@ import { signOutCustomer } from "./login/auth-client";
  * Die Sitzungsart kommt vom Server (`provider` des angemeldeten Kontos); hier wird nichts entschieden oder gespeichert.
  */
 export default function SignOutControl({ provider, legacyHref, className }: { provider: string | null; legacyHref: string; className?: string }) {
+  const { mode } = useSignIn();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (provider !== "email-code" && provider !== "shopify") return <a className={className} href={legacyHref}>Abmelden</a>;
+  // The separate host has no platform sign-out: there every session ends with the POST request.
+  if (mode === "platform" && provider !== "email-code" && provider !== "shopify") return <a className={className} href={legacyHref}>Abmelden</a>;
   const signOut = async () => {
     if (busy) return;
     setBusy(true);

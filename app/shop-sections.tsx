@@ -4,7 +4,7 @@ import BrandLogo from "./brand-logo";
 import { creatorPlans, tokenRules } from "./creator-plans";
 import TokenPackTeaser from "./token-pack-teaser";
 import { AB3D_SELF_SERVICE_OPEN, START_TOKEN_NOTE, START_TOKEN_RULES } from "./ab3d-direct-inquiry";
-import { signInHref } from "./sign-in-link";
+import { useSignIn } from "./sign-in-context";
 import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 
 /** Phones show a still image first and load the 3D viewer only on request (B-15); desktop keeps the live model. */
@@ -117,6 +117,7 @@ export function MaterialsSection() {
 }
 
 export function PlansSection({ signedIn }: { signedIn: boolean }) {
+  const accountHref = useSignIn().signInHref("/konto");
   return (
     <section className="subscription-teaser section" id="preise">
       <div className="ab-section-head" data-reveal><p className="ab-kicker"><span>Tokens &amp; Abos</span> Für das KI-Studio</p><h2>Gestalten mit Tokens.</h2><p>{AB3D_SELF_SERVICE_OPEN ? "Shop-Objekte kaufst du ohne Abo. Für eigene KI-Entwürfe brauchst du Tokens – einzeln oder im Abo. Ein Abo gilt auch für das CAPPATEX-Motivstudio; Dateidownloads sind im passenden Abo enthalten." : `Shop-Objekte kaufst du ohne Abo und ohne Tokens. ${START_TOKEN_NOTE}`}</p></div>
@@ -129,7 +130,7 @@ export function PlansSection({ signedIn }: { signedIn: boolean }) {
       </div>
       <TokenPackTeaser signedIn={signedIn} />
       <div className="home-token-guide" data-reveal><strong>Tokens pro Aktion</strong><div>{(AB3D_SELF_SERVICE_OPEN ? tokenRules : START_TOKEN_RULES).map(([tokens, use]) => <span key={tokens}><b>{tokens}</b>{use}</span>)}</div></div>
-      <Link className="button primary" href={signedIn ? "/konto" : signInHref("/konto")}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>
+      {(signedIn || accountHref) && <Link className="button primary" href={signedIn ? "/konto" : accountHref!}>{signedIn ? "Tokens & Abo verwalten" : "Kostenlos anmelden"}</Link>}
     </section>
   );
 }

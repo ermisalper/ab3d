@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { contactPageHref } from "./contact-details";
 import BrandLogo from "./brand-logo";
 import { BRANDS } from "./brand";
-import { signInHref } from "./sign-in-link";
+import { useSignIn } from "./sign-in-context";
 import { AB3D_SHIPPING_ESTIMATE } from "./shop-shipping-estimate";
 
 type SiteHeaderProps = {
@@ -35,6 +35,7 @@ const cappatexLinks = [
 ] as const;
 
 export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }: SiteHeaderProps) {
+  const { signInHref } = useSignIn();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -42,7 +43,10 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
   const current = (href: string) => !href.includes("#") && href === pathname ? "page" as const : undefined;
   const isObjects = area === "objects";
   const links = isObjects ? objectLinks : cappatexLinks;
+  // An e-mail code account has no name, only its address. The address is too long and too private for the header.
+  const shortName = userName && !userName.includes("@") ? userName.split(" ")[0] : "";
   // After signing in, a CAPPATEX visitor comes back to the studio; the account itself is one click further.
+  // null: this host offers no sign-in yet, so neither the header nor the menu shows one.
   const accountHref = userName ? isObjects ? "/konto" : "/cappatex/konto" : isObjects ? signInHref("/konto", "ab3d") : signInHref("/cappatex#studio", "cappatex");
   // The open mobile menu lies over the page. Escape closes it and returns to its button if the focus was inside it.
   useEffect(() => {
@@ -87,9 +91,9 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-7a8 8 0 1 1 18-3Z" /><path d="M7 10h8m-8 4h5" /></svg>
               <span>Kontakt{keepStudioOpen && <span aria-hidden="true"> ↗</span>}</span>
             </a>
-            <Link className="account-button" href={accountHref}>
-              <i aria-hidden="true" /> <span>{userName ? userName.split(" ")[0] : "Anmelden"}</span>
-            </Link>
+            {accountHref && <Link className="account-button" href={accountHref}>
+              <i aria-hidden="true" /> <span>{userName ? shortName || "Konto" : "Anmelden"}</span>
+            </Link>}
             {isObjects && onCartOpen && (
               <button className="cart-button" onClick={onCartOpen} aria-label={`Warenkorb, ${cartCount} Artikel`}>
                 <span className="cart-label">Warenkorb</span>{" "}<b>{cartCount}</b>
@@ -120,9 +124,9 @@ export default function SiteHeader({ area, userName, cartCount = 0, onCartOpen }
           <nav className="mobile-section-links" aria-label="Seitennavigation mobil">
             {links.map(([label, href]) => <Link key={href} href={href} aria-current={current(href)} onClick={() => setMenuOpen(false)}>{label}<span aria-hidden="true">↗</span></Link>)}
           </nav>
-          <Link className="mobile-account-link" href={accountHref} onClick={() => setMenuOpen(false)}>
-            {userName ? `Konto von ${userName.split(" ")[0]}` : isObjects ? "Anmelden & 3D-Modelle speichern" : "Anmelden & Motive speichern"}
-          </Link>
+          {accountHref && <Link className="mobile-account-link" href={accountHref} onClick={() => setMenuOpen(false)}>
+            {userName ? shortName ? `Konto von ${shortName}` : "Mein Konto" : isObjects ? "Anmelden & 3D-Modelle speichern" : "Anmelden & Motive speichern"}
+          </Link>}
         </div>
       </header>
     </>

@@ -80,7 +80,7 @@ test("the CAPPATEX header leads signed-in customers to the CAPPATEX account, the
 
 test("the page keeps the sign-in gate, noindex and the operator check", () => {
   const page = readFileSync(new URL("../app/cappatex/konto/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /await requireChatGPTUser\("\/cappatex\/konto"\)/);
+  assert.match(page, /await requireCustomer\("\/cappatex\/konto"\)/);
   assert.match(page, /robots: \{ index: false, follow: false \}/);
   assert.match(page, /generationAccess\(user\.email, "owner", process\.env\.CAPPATEX_GENERATION_ALLOWED_EMAILS\)\.allowed/);
   assert.match(page, /\{isOperator && <Link href="\/cappatex\/betrieb">/);
