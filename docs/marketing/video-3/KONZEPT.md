@@ -1,6 +1,6 @@
 # Video 3 für Meta: «Noch kein Geschenk?»
 
-Stand 30.12.2026. Idee von Berk. Beide Fassungen sind als Entwurf erzeugt, Angaben dazu in der [README](README.md). Freigegeben und veröffentlicht ist nichts.
+Stand 30.12.2026. Idee von Berk. Beide Fassungen sind als Entwurf erzeugt, Angaben dazu in der [README](README.md). Berk hat die Entwürfe freigegeben, veröffentlicht ist nichts.
 Grundlage: Skills `cappatex-marketing` und `cappatex-video-ads`.
 
 - **Zielgruppe:** Gruppe 2, sucht ein Geschenk.

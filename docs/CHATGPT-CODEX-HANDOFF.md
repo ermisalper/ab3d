@@ -115,6 +115,9 @@ Der Speicherschritt erschien bisher nur für den Betreiber. Neu sieht ihn auch e
 
 4. Tokenregel ist entschieden (29.12.2026): [Auftrag in Abschnitt 8](CAPPATEX-START-ARCHITEKTUR.md#8-auftrag-an-codex-aus-diesem-schritt).
    Textversion und Abzugsfunktion fehlen noch, der Tokenkauf bleibt gesperrt.
+5. Berk wünscht, dass ein eigenes Foto zusammen mit einem Text ein Motiv ergibt (30.12.2026). Heute schickt `app/api/cappatex/route.ts` nur
+   Text an die Bild-KI. Bitte zuerst Umfang, Kosten pro Bild und Datenschutz vorschlagen, nichts aktivieren. Offene Punkte stehen im
+   [Konzept zu Video 3](marketing/video-3/KONZEPT.md#offene-voraussetzung). Das Video läuft erst nach dieser Funktion als Werbung.
 
 **Nachweise, getrennt**
 

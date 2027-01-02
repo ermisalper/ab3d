@@ -1,7 +1,7 @@
 # Video 3: «Noch kein Geschenk?», Fassung 1
 
 Stand 30.12.2026. Zwei Fassungen, je 1080 × 1920, 24 Bilder pro Sekunde, 12 Sekunden, mit Ton. Entwürfe aus 720p-Clips, hochgerechnet.
-Berk hat die Erzeugung am 30.12.2026 beauftragt. Die fertigen Entwürfe sind noch nicht freigegeben, veröffentlicht ist nichts.
+Berk hat beide Entwürfe am 30.12.2026 freigegeben. Veröffentlicht ist nichts, die Endfassung in 1080p ist nicht beauftragt.
 
 **Nicht als Werbung schalten, solange das Studio Foto und Text nicht zusammen verarbeitet.** Einzelheiten im [Konzept](KONZEPT.md).
 
