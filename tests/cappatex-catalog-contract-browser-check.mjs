@@ -37,7 +37,8 @@ const products = ({ ready = [], orderable } = {}) => ALL.map(id => CAPPATEX_DESI
   id: profile.id, name: profile.name, kind: profile.kind, profileVersion: profile.version, purchaseReady: ready.includes(profile.id),
   blockedReason: ready.includes(profile.id) ? null : "Synthetischer Browsertest · keine Verkaufsfreigabe", mockupReferenceSize: profile.mockupReferenceSize,
   optionLabel: profile.optionKey === "paper" ? "Papier" : "Farbe", ...(orderable ? { orderable: orderable.includes(profile.id) } : {}),
-  variants: profile.variants.map(variant => ({ ...structuredClone(variant), available: true, price: null, title: `${variant.color} / ${variant.size}` })),
+  variants: profile.variants.map(variant => ({ ...structuredClone(variant), available: true, price: null, title: `${variant.color} / ${variant.size}`,
+    ...(orderable ? { orderOptions: orderable.includes(profile.id) ? [{ country: "CH", quantity: 1, sideSets: [["front"]] }] : [] } : {}) })),
 }));
 const nameOf = id => CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id).name;
 const mixed = { products: products({ ready: [SHIRT, LONG, POSTER], orderable: [SHIRT, POSTER] }), catalogState: "orderable", checkoutEnabled: true, message: TEXT.mixed };

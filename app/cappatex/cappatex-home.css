@@ -64,6 +64,8 @@
 .brand-cappatex .collection { background: var(--brand-bone); }
 .brand-cappatex .collection .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
 .brand-cappatex .collection .product-visual { border-radius: 4px; box-shadow: none; aspect-ratio: 4 / 5; height: auto; overflow: hidden; background: #fff; }
+/* Small meta line on the paper background: the shared grey reaches only 4.24:1 here (WCAG AA needs 4.5:1). */
+.brand-cappatex .collection .product-info p { color: #565b63; }
 .brand-cappatex .collection .product-info h3 { font: 600 14px/1.3 var(--font-body); }
 .brand-cappatex .collection .product-meta { display: none; }
 .brand-cappatex .collection .add-button { margin-top: 12px; border-radius: 999px; font-size: 12px; text-transform: none; letter-spacing: 0; }

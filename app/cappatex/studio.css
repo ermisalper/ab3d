@@ -37,6 +37,7 @@
 .cappatex-guided .cappatex-step-heading p { margin-top: 7px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .cappatex-guided #cappatex-motif,
 .cappatex-guided #cappatex-product,
+.cappatex-guided #cappatex-catalog,
 .cappatex-guided #cappatex-save { scroll-margin-top: 145px; outline: none; }
 .cappatex-guided .cappatex-source { margin-bottom: 22px; }
 .cappatex-guided .cappatex-styles { gap: 7px; margin-block: 16px; }
@@ -84,6 +85,12 @@
 .cappatex-guided .cappatex-operation { padding: 14px 18px; border: 1px solid var(--studio-line); border-radius: 7px; color: var(--studio-ink); background: var(--studio-soft); font-size: 13px; line-height: 1.6; }
 .cappatex-guided .cappatex-generate { margin-top: 14px; min-height: 50px; }
 .cappatex-sign-in-note { margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--studio-line); border-left: 4px solid var(--studio-copper); border-radius: 12px; background: #fdf6f2; }
+/* Whether the chosen variant, quantity, country and sides can be ordered; and what a generation costs without that. */
+.cappatex-guided .cappatex-order-state,
+.cappatex-guided .cappatex-token-caution { margin: 14px 0 0; padding: 10px 14px; border: 1px solid var(--studio-line); border-left: 4px solid #c58a3c; border-radius: 10px;
+  background: #fffaf2; font-size: 13px; line-height: 1.55; color: var(--studio-ink); }
+.cappatex-guided .cappatex-order-state[data-order-state="orderable"] { border-left-color: #6f8f7a; background: white; }
+.cappatex-guided .cappatex-token-caution { margin-block: 14px; }
 .cappatex-sign-in-note p { margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--studio-ink); }
 .cappatex-guided .cappatex-stage-next { width: 100%; margin-top: 16px; min-height: 48px; }
 .cappatex-guided .cappatex-subtle-link { display: inline-flex; align-items: center; min-height: 44px; margin: 12px 24px 18px; color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }

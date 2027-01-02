@@ -32,7 +32,8 @@ function catalogProducts({ ready = [], orderable, available = () => true } = {})
     purchaseReady: ready.includes(profile.id), blockedReason: ready.includes(profile.id) ? null : "Offline test; no sales approval",
     mockupReferenceSize: profile.mockupReferenceSize, optionLabel: profile.optionKey === "paper" ? "Papier" : "Farbe",
     ...(orderable ? { orderable: orderable.includes(profile.id) } : {}),
-    variants: profile.variants.map(variant => ({ ...structuredClone(variant), available: available(profile), price: null, title: `${variant.color} / ${variant.size}` })),
+    variants: profile.variants.map(variant => ({ ...structuredClone(variant), available: available(profile), price: null, title: `${variant.color} / ${variant.size}`,
+      ...(orderable ? { orderOptions: orderable.includes(profile.id) ? [{ country: "CH", quantity: 1, sideSets: [["front"]] }] : [] } : {}) })),
   }));
 }
 const nameOf = id => CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id).name;
@@ -86,6 +87,8 @@ test("catalogLabels: each product by its own boolean orderable; an older answer 
   const oneUnflagged = products([SHIRT], [SHIRT]); delete oneUnflagged[3].orderable;
   const textFlag = products([SHIRT], [SHIRT]); textFlag[1].orderable = "true";
   const twice = products([SHIRT], [SHIRT]); twice[3].id = SHIRT;
+  const withOptions = (id, orderOptions) => products([SHIRT], [SHIRT]).map(product => product.id !== id ? product
+    : { ...product, variants: product.variants.map(variant => ({ ...variant, orderOptions })) });
   const cases = [
     ["mixed list", { products: products([SHIRT, LONG, POSTER], [SHIRT, POSTER]), catalogState: "orderable", checkoutEnabled: true },
       { contract: "current", view: "orderable", orderable: [SHIRT, POSTER] }],
@@ -114,6 +117,9 @@ test("catalogLabels: each product by its own boolean orderable; an older answer 
     ["orderable without purchaseReady", { products: products([], [SHIRT]), catalogState: "orderable", checkoutEnabled: true }, locked()],
     ["orderable without an available variant", { products: products([SHIRT], [SHIRT], { available: profile => profile.id !== SHIRT }),
       catalogState: "orderable", checkoutEnabled: true }, locked()],
+    ["orderable without order options (country, quantity, sides)", { products: withOptions(SHIRT, []), catalogState: "orderable", checkoutEnabled: true }, locked()],
+    ["orderable with an unreadable order option", { products: withOptions(SHIRT, [{ country: "CH", quantity: 0, sideSets: [["front"]] }]), catalogState: "orderable", checkoutEnabled: true }, locked()],
+    ["order options on a product that is not orderable", { products: withOptions(TANK, [{ country: "CH", quantity: 1, sideSets: [["front"]] }]), catalogState: "orderable", checkoutEnabled: true }, locked()],
     ["the same product id twice", { products: twice, catalogState: "orderable", checkoutEnabled: true }, locked()],
   ];
   for (const [label, answer, expected] of cases) assert.deepEqual(catalogLabels(answer), expected, label);

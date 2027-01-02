@@ -101,7 +101,7 @@ export default function CappatexPreparationPanel({ product, variant, side, desig
   return <section className="cappatex-preparation" id="order-preparation" aria-labelledby="preparation-heading">
     <div className="cappatex-preparation-main">
     <h3 id="preparation-heading">Druckseiten zusammenstellen</h3>
-    <p>Wähle vorne, hinten oder beide Seiten. Nur übernommene Seiten werden gespeichert.</p>
+    <p>{availableSides.length > 1 ? "Wähle vorne, hinten oder beide Seiten." : "Dieses Produkt wird vorne bedruckt."} Nur übernommene Seiten werden gespeichert.</p>
     <details className="cappatex-detail"><summary>Was wird gespeichert?</summary><p className="cappatex-preparation-note">Jede Produktvariante behält ihren eigenen Entwurf. Auf einer neuen Farbe oder Grösse prüfst und übernimmst du die Seiten erneut. Gespeicherte Stände bleiben unverändert.</p></details>
     {draft.copyOf && <p className="cappatex-action-hint">Du bearbeitest eine neue Kopie. <a className="text-link" href={`/cappatex/vorbereitung/${draft.copyOf}`}>Der ursprüngliche Stand bleibt erhalten.</a></p>}
     <ul className="cappatex-side-status" aria-label="Übernommene Druckseiten">{availableSides.map(position => {

@@ -34,7 +34,8 @@ const catalog = { catalogState: "orderable", checkoutEnabled: true, message: "Te
   products: IDS.map(profile).map(item => ({ id: item.id, name: item.name, kind: item.kind, profileVersion: item.version, purchaseReady: item.id !== IDS[0],
     blockedReason: item.id === IDS[0] ? "Synthetischer Browsertest · keine Verkaufsfreigabe" : null, mockupReferenceSize: item.mockupReferenceSize,
     optionLabel: item.optionKey === "paper" ? "Papier" : "Farbe", orderable: [IDS[1], IDS[3]].includes(item.id),
-    variants: item.variants.map(variant => ({ ...structuredClone(variant), available: true, price: null, title: `${variant.color} / ${variant.size}` })) })) };
+    variants: item.variants.map(variant => ({ ...structuredClone(variant), available: true, price: null, title: `${variant.color} / ${variant.size}`,
+      orderOptions: [IDS[1], IDS[3]].includes(item.id) ? [{ country: "CH", quantity: 1, sideSets: [["front"]] }] : [] })) })) };
 const MENU = { ab3d: ["Shop", "3D-Studio", "Materialien", "Modellgalerie", "Meine Modelle", "Tokens & Abos"],
   cappatex: ["Motiv gestalten", "Designgalerie", "Meine Motive", "Meine Gestaltungen", "So funktioniert es", "FAQ"] };
 const PAGES = [{ brand: "ab3d", path: "/", current: null }, { brand: "ab3d", path: "/studio", current: "3D-Studio" },

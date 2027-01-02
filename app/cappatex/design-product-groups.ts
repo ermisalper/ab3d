@@ -1,4 +1,5 @@
 import type { CappatexDesignProduct } from "../cappatex-design-catalog";
+import { productHasOrderOption } from "./order-options";
 
 /**
  * UI-only grouping and status of the products the server design catalogue delivers.
@@ -63,7 +64,7 @@ type LabelledProduct = Pick<CappatexDesignProduct, "id" | "purchaseReady" | "var
  * and the state of the product step. Labels only, never a checkout path or a purchase approval.
  * - Current contract: `catalogState` (empty | design_only | orderable) and a boolean `orderable` on every product,
  *   consistent with each other, with `checkoutEnabled` (at least one product orderable) and, for an orderable product,
- *   with its purchaseReady and an available variant. Each product keeps its own label; one orderable product makes
+ *   with its purchaseReady, an available variant and at least one confirmed order option. Each product keeps its own label; one orderable product makes
  *   the step «orderable», also in a mixed list.
  * - Older complete answer without both new fields: the previous rule (available variant, purchaseReady and
  *   checkoutEnabled per product; the step only counts as orderable when every product is).
@@ -81,9 +82,11 @@ export function catalogLabels(answer: { products: LabelledProduct[]; catalogStat
   const orderable = products.filter(product => product.orderable === true);
   const view: CatalogView = !products.length ? "empty" : orderable.length ? "orderable" : "design-only";
   // catalogState names the same state, checkoutEnabled is exactly its alias, and an orderable product is purchaseReady
-  // with an available variant. Anything else is contradictory.
+  // with an available variant and a confirmed order option (country, quantity, sides). A product with such an option but
+  // without the label, or the other way round, is contradictory like anything else.
   if (answer.catalogState !== CATALOG_STATES[view] || answer.checkoutEnabled !== orderable.length > 0
-    || orderable.some(product => !designProductStatus(product, true).orderable)) return locked;
+    || orderable.some(product => !designProductStatus(product, true).orderable)
+    || products.some(product => product.orderable !== productHasOrderOption(product))) return locked;
   return { contract: "current", view, orderable: orderable.map(product => product.id) };
 }
 

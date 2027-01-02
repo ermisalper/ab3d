@@ -7,7 +7,8 @@ import CappatexPromptHelper from "./cappatex-prompt-helper";
 import NewTabHint from "../new-tab-hint";
 import GalleryConsent from "../gallery-consent";
 import { galleryChoiceValid, newGalleryDraft } from "../gallery-policy";
-import { signInHref } from "../sign-in-link";
+import { useSignIn } from "../sign-in-context";
+import { confirmedOrderOptions, orderChoice, COUNTRY_NAMES, type OrderSide } from "./order-options";
 import { initialPlacement, placementGeometry, type ArtworkSize, type Placement } from "../cappatex-print-profile";
 import { clampPlacement, formatCm, motifBoxStyle, photoPrintAreaBox, placementSummary, printAreaChanged } from "../cappatex-placement-view";
 import { catalogLabels, deliveredGroups, designProductStatus, productGroup, variantSummary, type CatalogView } from "./design-product-groups";
@@ -202,6 +203,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const [canDownloadHd, setCanDownloadHd] = useState(false);
   const [accountCanDownloadHd, setAccountCanDownloadHd] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const { signInHref } = useSignIn();
   const [style, setStyle] = useState("Minimal");
   const [canvas, setCanvas] = useState("portrait");
   const [confirmed, setConfirmed] = useState(false);
@@ -294,7 +296,25 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
   const redoPlacement = () => { const next = history.future[0]; if (!next) return;
     setPlacementHistory({ key: historyKey, past: [...history.past, placement], future: history.future.slice(1) }); setPlacement(next); };
   const canEditPlacement = Boolean(image && variant && !busy);
-  const showPreparation = Boolean(pilotOwner && product && variant && !localRecoveryBlocked);
+  // Confirmed ways to order this variant. No label or a contradictory catalogue answer means none, whatever the variant says.
+  const orderOptions = useMemo(() => product && catalog.orderable.includes(product.id) ? confirmedOrderOptions(baseVariant) : [], [product, baseVariant, catalog.orderable]);
+  // Captured sides are what will be saved; before the first capture the side on screen counts.
+  const orderSides: OrderSide[] = currentDraft.selections.length ? currentDraft.selections.map(selection => selection.position) : [side];
+  const order = orderChoice(orderOptions, country, quantity, orderSides);
+  const orderHint = !product || !catalog.orderable.includes(product.id) ? ""
+    : !orderOptions.length ? "Diese Variante ist gerade nicht bestellbar. Gestalten kannst du sie trotzdem."
+    : side === "back" && !orderOptions.some(option => option.sideSets.some(set => set.includes("back"))) ? "Die Rückseite kannst du gestalten. Bestellbar ist zurzeit nur die Vorderseite." : "";
+  // The operator can always save. A customer can save once the server confirms an order option for the product (the
+  // checkout only starts from a saved state), and keeps already captured sides in view when that approval is gone.
+  const showPreparation = Boolean((pilotOwner || (accountState === "confirmed" && product
+    && (catalog.orderable.includes(product.id) || currentDraft.selections.length || currentDraft.receipt)))
+    && product && variant && !localRecoveryBlocked);
+  const loginHref = signInHref("/cappatex#studio", "cappatex");
+  // Before a generation is paid for: say so when the motif cannot be put on an orderable product yet.
+  const generationCaution = catalogView === "orderable" ? "" : `${catalogView === "loading" ? "Die Produkte werden noch geprüft."
+    : catalogView === "unavailable" ? "Die Produkte sind gerade nicht erreichbar. Ob du dein Motiv auf ein Produkt setzen kannst, ist noch offen."
+    : catalogView === "empty" ? "Zurzeit kannst du kein Produkt auswählen. Dein Motiv bleibt in deiner Sammlung, bestellen kannst du es noch nicht."
+    : "Du kannst Produkte gestalten, aber noch nicht bestellen."} ${pilotOwner ? "Die Erstellung verursacht trotzdem API-Kosten." : "Die Erstellung kostet trotzdem 1 Design-Token."}`;
   const chooseUploadFile = (file: File | null) => {
     if (file && !UPLOAD_TYPES.includes(file.type)) { setError("Bitte wähle ein PNG- oder JPG-Bild."); return; }
     if (localFilePreviewRef.current) URL.revokeObjectURL(localFilePreviewRef.current);
@@ -313,7 +333,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     : accountState === "confirmed" && sessionKey && sessionKey !== previousAccount ? "switched" : null;
   const generationHint = busy === "restore" ? "Dein Studio wird geladen …"
     : accountState === "unconfirmed" ? "Dein Konto konnte gerade nicht bestätigt werden. Prüfe es oben erneut."
-    : accountState === "signed-out" ? "Bitte melde dich an, um ein Motiv zu erstellen."
+    : accountState === "signed-out" ? loginHref ? "Bitte melde dich an, um ein Motiv zu erstellen." : "Motive kannst du erstellen, sobald die Anmeldung geöffnet ist."
     : !generationEnabled ? "Die KI-Erstellung ist für dein Konto noch nicht freigegeben."
     : busy === "generation" ? "Dein Motiv entsteht. Bitte lasse diese Seite geöffnet."
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
@@ -322,7 +342,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     : galleryHint || (!confirmed ? "Bitte bestätige vor der Erstellung die angezeigten Kosten." : "Alles bereit – du kannst dein Motiv erstellen.");
   const uploadHint = busy === "restore" ? "Dein Studio wird geladen …"
     : accountState === "unconfirmed" ? "Dein Konto konnte gerade nicht bestätigt werden. Prüfe es oben erneut."
-    : accountState === "signed-out" ? "Bitte melde dich an, um ein eigenes Bild zu verwenden."
+    : accountState === "signed-out" ? loginHref ? "Bitte melde dich an, um ein eigenes Bild zu verwenden." : "Eigene Bilder kannst du verwenden, sobald die Anmeldung geöffnet ist."
     : !uploadEnabled ? "Der Bild-Upload ist für dein Konto noch nicht freigegeben."
     : busy === "upload" ? "Dein Bild wird geprüft und gespeichert …"
     : busy ? "Bitte warte, bis der aktuelle Vorgang abgeschlossen ist."
@@ -676,7 +696,8 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     setStage(next);
     if (next === 3) setPhotoUrl("");
     window.requestAnimationFrame(() => {
-      const target = document.getElementById(next === 1 ? "cappatex-motif" : next === 2 ? "cappatex-product" : "cappatex-save");
+      // Without a product the explanation and its next action come first; the panel below would push them under the header.
+      const target = document.getElementById(next === 1 ? "cappatex-motif" : next === 3 ? "cappatex-save" : products.length ? "cappatex-product" : "cappatex-catalog");
       target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
       target?.focus({ preventScroll: true });
     });
@@ -807,11 +828,12 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         {image && geometry && !geometry.ok && <p className="cappatex-error" role="alert">{geometry.reason} Öffne „Produkt ändern“, um die Platzierung zu korrigieren.</p>}
         {legacyBlank && <p className="cappatex-profile-note">Ältere Anbieteransicht · Verkauf bis zur Bestätigung gesperrt.</p>}
         {variant && <div className="cappatex-order-config">
-            <label>Menge<select disabled={Boolean(busy)} value={quantity} onChange={e => { setQuantity(Number(e.target.value)); }}>{[1,2,3,4,5].map(n => <option key={n}>{n}</option>)}</select></label>
-            <label>Lieferland<select disabled={Boolean(busy)} value={country} onChange={e => { setCountry(e.target.value === "LI" ? "LI" : "CH"); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
+            <label>Menge<select disabled={Boolean(busy)} value={quantity} onChange={e => { setQuantity(Number(e.target.value)); }}>{order.quantities.map(item => <option key={item.value} value={item.value}>{item.value}{item.confirmed ? "" : " · nicht bestellbar"}</option>)}</select></label>
+            <label>Lieferland<select disabled={Boolean(busy)} value={country} onChange={e => { setCountry(e.target.value === "LI" ? "LI" : "CH"); }}>{order.countries.map(item => <option key={item.value} value={item.value}>{COUNTRY_NAMES[item.value]}{item.confirmed ? "" : " · nicht bestellbar"}</option>)}</select></label>
             <div><small>{variant.price ? "Artikelpreis · zzgl. Versand" : "Gestaltungsvorschau"}</small><strong>{variant.price ? money(Number(variant.price.amount) * quantity, variant.price.currencyCode) : `${quantity} Artikel ausgewählt`}</strong></div>
           </div>
         }
+        {variant && <p className="cappatex-order-state" data-order-state={order.state} role="status">{order.text}</p>}
         </div>;
 
   return <section className="cappatex-flow cappatex-guided" id="studio" data-stage={stage}>
@@ -861,7 +883,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
     {["generation", "upload", "preparation"].includes(busy) && <p className="cappatex-operation" role="status">{busy === "generation" ? "Dein Motiv wird erstellt …" : busy === "upload" ? "Dein Bild wird geprüft …" : "Deine Druckdateien werden gespeichert …"} Bitte lasse diese Seite geöffnet.</p>}
     {sessionNotice && <p className="cappatex-action-hint" role="status">{sessionNotice}</p>}
     {autosaveNotice && <p className="cappatex-action-hint" role="status">{autosaveNotice}</p>}
-    <section className="cappatex-catalog-notice" data-catalog-state={catalogView} hidden={stage !== 2}
+    <section className="cappatex-catalog-notice" id="cappatex-catalog" tabIndex={-1} data-catalog-state={catalogView} hidden={stage !== 2}
       aria-labelledby={catalogView === "loading" || catalogView === "orderable" ? undefined : "cappatex-catalog-heading"}>
       {catalogView === "loading" ? <p role="status">Blanko-Produkte werden geprüft …</p>
         : catalogView === "unavailable" ? <>
@@ -924,8 +946,9 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         <section className="cappatex-step" id="cappatex-motif" tabIndex={-1} aria-labelledby="cappatex-motif-heading">
           <div className="cappatex-step-heading"><div><h3 id="cappatex-motif-heading">Was ist deine Idee?</h3></div></div>
           {accountState === "signed-out" && <div className="cappatex-sign-in-note">
-            <p><b>Du bist nicht angemeldet.</b> Für KI-Motive und eigene Bilder brauchst du ein Konto. Melde dich am besten zuerst an, denn Eingaben auf dieser Seite gehen dabei verloren.</p>
-            <a className="button secondary" href={signInHref("/cappatex#studio", "cappatex")}>Jetzt anmelden</a>
+            {loginHref ? <><p><b>Du bist nicht angemeldet.</b> Für KI-Motive und eigene Bilder brauchst du ein Konto. Melde dich am besten zuerst an, denn Eingaben auf dieser Seite gehen dabei verloren.</p>
+              <a className="button secondary" href={loginHref}>Jetzt anmelden</a></>
+              : <p><b>Die Anmeldung ist noch nicht geöffnet.</b> KI-Motive und eigene Bilder kannst du nutzen, sobald wir sie freigeben. Bis dahin kannst du dir das Studio und die <Link className="text-link" href="/cappatex/designs">Designgalerie</Link> ansehen.</p>}
           </div>}
           <fieldset className="cappatex-styles cappatex-source"><legend>Wie möchtest du starten?</legend>
             <button type="button" aria-pressed={source === "prompt"} className={source === "prompt" ? "active" : ""} aria-label="Mit KI gestalten" data-hint="Idee beschreiben, KI erstellt das Motiv" data-icon="✦" disabled={Boolean(busy)} onClick={() => setSource("prompt")}>Mit KI gestalten</button>
@@ -952,10 +975,11 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
             title={size}><i aria-hidden="true" />{label}</button>)}</fieldset>
           <details className="cappatex-create-review"><summary>Weiter zur Erstellung <span aria-hidden="true">→</span></summary>
           <GalleryConsent studio="cappatex" compact value={galleryChoice} onChange={setGalleryChoice} disabled={Boolean(busy)}/>
-          <label className="legal-consent cappatex-consent"><input type="checkbox" checked={confirmed} disabled={!generationEnabled || Boolean(busy)} onChange={e => setConfirmed(e.target.checked)} />
+          {generationEnabled && generationCaution && <p className="cappatex-token-caution" id="cappatex-token-caution" role="note"><b>Vor der Erstellung:</b> {generationCaution}</p>}
+          <label className="legal-consent cappatex-consent"><input type="checkbox" checked={confirmed} aria-describedby={generationEnabled && generationCaution ? "cappatex-token-caution" : undefined} disabled={!generationEnabled || Boolean(busy)} onChange={e => setConfirmed(e.target.checked)} />
             <span>{pilotOwner ? "Testmotiv erstellen · OpenAI-API-Kosten, kein Design-Token." : "Motiv erstellen · 1 Design-Token."}</span></label>
           <p className="cappatex-action-hint" id="cappatex-generation-hint" role="status">{generationHint}</p>
-          {accountState === "signed-out" ? <a className="button primary cappatex-generate" href={signInHref("/cappatex#studio", "cappatex")}>Zuerst anmelden</a> : <>
+          {accountState === "signed-out" ? loginHref && <a className="button primary cappatex-generate" href={loginHref}>Zuerst anmelden</a> : <>
           <button className="button primary cappatex-generate" aria-describedby="cappatex-generation-hint" onClick={generate} disabled={!confirmed || !generationEnabled || prompt.trim().length < 12 || Boolean(busy) || !galleryChoiceValid(galleryChoice,"cappatex")}>
             {busy === "generation" ? "Motiv wird erstellt …" : "Motiv erstellen"}</button>
           <p className="cappatex-wait-note">{generationEnabled ? "Erst das Motiv prüfen, danach dein Produkt gestalten."
@@ -980,7 +1004,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
               <span>Ich darf dieses Bild verwenden und bedrucken lassen.</span></label>
             <GalleryConsent studio="cappatex" compact value={galleryChoice} onChange={setGalleryChoice} disabled={Boolean(busy)}/>
             <p className="cappatex-action-hint" id="cappatex-upload-hint" role="status">{uploadHint}</p>
-            {accountState === "signed-out" ? <a className="button primary cappatex-generate" href={signInHref("/cappatex#studio", "cappatex")}>Zuerst anmelden</a> : <>
+            {accountState === "signed-out" ? loginHref && <a className="button primary cappatex-generate" href={loginHref}>Zuerst anmelden</a> : <>
             <button className="button primary cappatex-generate" aria-describedby="cappatex-upload-hint" onClick={upload} disabled={!uploadFile || !imageRights || !uploadEnabled || Boolean(busy) || !galleryChoiceValid(galleryChoice,"cappatex")}>{busy === "upload" ? "Bild wird geprüft …" : "Eigenes Bild übernehmen"}</button>
             <p className="cappatex-wait-note">{uploadEnabled ? "Keine KI-Kosten und kein Design-Token. Bis zu zehn Upload-Versuche innerhalb von 24 Stunden."
               : "Der Upload ist noch nicht freigegeben. Für den Test ist ein angemeldetes Betreiberkonto erforderlich."}</p>
@@ -1097,6 +1121,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           <button type="button" aria-pressed={side === "front"} className={side === "front" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("front")}>Vorderseite</button>
           {baseVariant?.back && <button type="button" aria-pressed={side === "back"} className={side === "back" ? "active" : ""} disabled={Boolean(busy)} onClick={() => selectSide("back")}>Rückseite</button>}
         </fieldset>}
+          {variant && orderHint && <p className="cappatex-order-state" data-order-state="hint" role="status">{orderHint}</p>}
           </div>
           {variant && <div className="cappatex-customize" hidden={Boolean(galleryPhoto)}>
           <div className="cappatex-scale-buttons" role="group" aria-label="Motivgrösse">
@@ -1133,7 +1158,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           {!image && products.length > 0 && <p className="cappatex-stage-hint">Wähle dein Produkt schon jetzt. Dein Motiv erstellst du in Schritt 1.</p>}
         {image && <div className="cappatex-capture-status" role="status"><strong>{side === "front" ? "Vorderseite" : "Rückseite"}</strong><span>{capturedSide ? capturedSideChanged ? "Geändert · erneut übernehmen" : "Übernommen ✓" : "Noch nicht übernommen"}</span></div>}
         <div className="cappatex-stage-actions"><button type="button" className="button secondary" disabled={Boolean(busy)} onClick={() => goToStage(1)}>← Motiv bearbeiten</button>
-          {pilotOwner && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => { captureSide.current?.capture(); setAreaNotice(null); }}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
+          {showPreparation && <button type="button" className="button secondary" disabled={!previewReady || !geometry?.ok || Boolean(busy) || Boolean(galleryPhoto) || localRecoveryBlocked} onClick={() => { captureSide.current?.capture(); setAreaNotice(null); }}>{side === "front" ? "Vorderseite" : "Rückseite"} {capturedSide ? "erneut übernehmen" : "übernehmen"}</button>}
           <button type="button" className="button primary" disabled={Boolean(busy) || !image || !product || !variant || selectionNeedsReview || localRecoveryBlocked} onClick={() => goToStage(3)}>Druckseiten prüfen →</button></div>
         <a className="cappatex-subtle-link" href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer">Persönliche Designhilfe<NewTabHint /></a>
         </div>
@@ -1156,8 +1181,9 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
           </div>}
         <div className="cappatex-ready">
           {designId&&<Link className="text-link" href="/cappatex/sammlung">Deine gespeicherten CAPPATEX-Motive ansehen →</Link>}
-          <p>Testphase · Bestellungen sind noch nicht freigegeben.</p>
-          <details className="cappatex-detail"><summary>Wie geht es danach weiter?</summary><p>Öffne deinen gespeicherten Stand. Nach der Verkaufsfreigabe kannst du von dort zu Shopify wechseln.</p><p>{product?.blockedReason || "Produkt, Versand und Checkout müssen vor dem Verkauf geprüft sein."}</p></details>
+          {!orderOptions.length && <p>Testphase · Bestellungen sind noch nicht freigegeben.</p>}
+          <details className="cappatex-detail"><summary>Wie geht es danach weiter?</summary>{orderOptions.length ? <p>Speichere deine Druckseiten und öffne den gespeicherten Stand. Dort prüfst du alles noch einmal und wechselst zu Shopify. Bestellt ist erst, wenn du dort bezahlst.</p>
+            : <><p>Öffne deinen gespeicherten Stand. Nach der Verkaufsfreigabe kannst du von dort zu Shopify wechseln.</p><p>{product?.blockedReason || "Produkt, Versand und Checkout müssen vor dem Verkauf geprüft sein."}</p></>}</details>
         </div>
         </section>
       </section>
