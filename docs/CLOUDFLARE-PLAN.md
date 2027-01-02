@@ -89,7 +89,7 @@ Die Datenschutzerklärung muss Cloudflare, den Versanddienst und den Ort nennen.
 | --- | --- | --- |
 | Workers Paid | ab 5 US-Dollar pro Monat, 10 Millionen Aufrufe und 5 GB Datenbank enthalten | Suchergebnis vom 29.12.2026 |
 | Dateiablage R2 | 10 GB pro Monat enthalten, danach 0.015 US-Dollar pro GB | Suchergebnis vom 29.12.2026 |
-| Domain | Wunschdomain `cappatex.ch` (29.12.2026) | Verfügbarkeit, Preis und Registrar offen, Kauf nicht freigegeben |
+| Domain | Wunschdomain `cappatex.ch` (29.12.2026), laut nic.ch am 30.12.2026 nicht registriert | Registrar und Kauf nicht freigegeben |
 | Versanddienst | offen | noch nicht abgefragt |
 
 Vor jedem Kauf auf der Anbieterseite prüfen. Quellen: [Workers](https://developers.cloudflare.com/workers/platform/pricing/),
