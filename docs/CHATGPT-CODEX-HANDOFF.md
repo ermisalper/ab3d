@@ -103,6 +103,14 @@ Bitte an Codex:
 2. Der Shopify-Produkttitel des Piloten enthält «Gildan 64000 – Pilot» und erschiene in der Kasse. Prüfen, ob Code oder Nachweise am Titel hängen. Umbenennen erst nach Berks Freigabe.
 3. Versand CHF 9.00 und Preis CHF 29.99 sind entschieden, in Shopify aber nicht eingetragen. Die Oberfläche zeigt nur Serverwerte.
 
+**Startsortiment (Berk, 31.12.2026): nur das T-Shirt.** `app/cappatex/start-range.ts` blendet die fertigen Artikel und alle Studio-Produkte ausser `gildan-64000-opt-front` aus. Alte Artikellinks führen mit 307 zur Startseite.
+Shopify, Katalogroute und Profile sind unverändert. `CAPPATEX_FULL_RANGE_ENABLED=true` zeigt wieder alles; der Wert steht in `.env.example` nur als Kommentar, weil er keine Freigabe ist.
+
+4. Die Vorschaufreigabe des T-Shirts ist seit 22.12.2026 abgelaufen. Ohne neuen datierten Printify-Nachweis liefert der Server kein Produkt, und das Studio zeigt «Zurzeit ist kein Produkt verfügbar».
+5. Bitte gegenprüfen, ob Katalog und Checkout zum Start ebenfalls nur dieses Profil zulassen. Die Oberfläche sperrt nichts, sie blendet nur aus.
+
+Browserprüfungen mit mehreren Produkten brauchen `--var CAPPATEX_FULL_RANGE_ENABLED:true` (steht im Kopf der Dateien). `cloudflare-ui` prüft das Startsortiment.
+
 Bekannte Abweichungen der Browserprüfungen, am Stand `20a8743` gleich vorhanden: 16 in `a11y-axe` (AB3D pausiert, synthetischer Artikel ergibt 404) und 2 in `release-brand` (AB3D-Menü).
 In `cloudflare-ui` scheitert zusätzlich der Codeversand im Worker mit HTTP 503; das ist die bereits gemeldete Mail-Frage (`redirect: "error"`).
 

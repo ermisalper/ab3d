@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import SiteHeader from "../../../site-header";
 import { getChatGPTUser } from "../../../chatgpt-auth";
 import { fetchCollectionForPage, type ShopifyCatalogProduct } from "../../../shopify-catalog";
+import { startRangeOnly } from "../../start-range";
 import FinishedProductDetail from "./finished-product-detail";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ const HANDLE = /^[a-z0-9][a-z0-9-]{0,254}$/;
 
 /** Fertiger CAPPATEX-Artikel aus der Shopify-Sammlung `cappatex`, ohne Blanko-Produkte. Einmal je Anfrage geladen. */
 const finishedProduct = cache(async (handle: string): Promise<ShopifyCatalogProduct | null | "unavailable"> => {
-  if (!HANDLE.test(handle)) return null;
+  if (startRangeOnly() || !HANDLE.test(handle)) return null;
   const catalog = await fetchCollectionForPage("cappatex").catch(() => null);
   if (!catalog) return "unavailable";
   return catalog.products.find(product => product.handle === handle) || null;
@@ -27,6 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
 }
 
 export default async function FinishedProductPage({ params }: { params: Promise<{ handle: string }> }) {
+  // Zum Start ausgeblendet: Alte Links führen vorübergehend zur Startseite.
+  if (startRangeOnly()) redirect("/cappatex");
   const { handle } = await params;
   const [user, product] = await Promise.all([getChatGPTUser(), finishedProduct(handle)]);
   if (!product) notFound();

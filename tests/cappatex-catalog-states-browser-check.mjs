@@ -1,6 +1,6 @@
 // Optional local browser check (not part of `pnpm check`):
 //   1. node_modules/.bin/vinext build
-//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1
+//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1 --var CAPPATEX_FULL_RANGE_ENABLED:true
 //   3. node tests/cappatex-catalog-states-browser-check.mjs
 // Product step of the CAPPATEX studio at 320, 390 and 1440 px: catalogue unreachable with an in-tab retry,
 // confirmed empty catalogue, and design possible with ordering locked. Every API answer is a synthetic route

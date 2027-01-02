@@ -167,8 +167,15 @@ test("finished CAPPATEX articles open in the CAPPATEX frontend, never in the Sho
   await ui.close();
 });
 
-test("CAPPATEX passes a failed collection read through as unavailable and preserves a successful empty collection", async () => {
+test("CAPPATEX passes a failed collection read through as unavailable and preserves a successful empty collection", async t => {
   const { default: CappatexPage } = await import("../app/cappatex/page.tsx");
+  t.after(() => { delete process.env.CAPPATEX_FULL_RANGE_ENABLED; });
+  // Start range (default): the finished articles are hidden, so the shop is not even asked for them.
+  delete process.env.CAPPATEX_FULL_RANGE_ENABLED;
+  globalThis.fetch = async () => { throw new Error("the start page must not read the hidden collection"); };
+  const start = (await CappatexPage()).props.children[1].props;
+  assert.deepEqual([start.startRange, start.finishedProducts], [true, null]);
+  process.env.CAPPATEX_FULL_RANGE_ENABLED = "true";
   for (const unavailable of [true, false]) {
     storefront({
       [SHOPIFY_COLLECTIONS.cappatex]: unavailable ? { data: { collection: null } } : collection(SHOPIFY_COLLECTIONS.cappatex, []),

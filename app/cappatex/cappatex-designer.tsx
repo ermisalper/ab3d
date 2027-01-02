@@ -13,6 +13,7 @@ import { initialPlacement, placementGeometry, type ArtworkSize, type Placement }
 import { clampPlacement, formatCm, motifBoxStyle, photoPrintAreaBox, placementSummary, printAreaChanged } from "../cappatex-placement-view";
 import { customerColor, customerProductName } from "./display-names";
 import { catalogLabels, deliveredGroups, designProductStatus, productGroup, variantSummary, type CatalogView } from "./design-product-groups";
+import { shownRange, START_PRODUCT_IDS } from "./start-range";
 import { maximumPrintSizeCm, printSizeHelp } from "../cappatex-print-size";
 import { compositionKey, emptyCompositionDraft, ownedMotif, preparationDesignIds, resumePreparation,
   type CompositionDraft, type OwnedMotif, type WorkingSide } from "../cappatex-resume";
@@ -150,13 +151,13 @@ function ProductComparisonCard({ product, orderingOpen, variant, placement, imag
  * input of the previous account stays in memory or on screen. The new session only learns the draft key (never the
  * e-mail) of the account the previous one showed, so it can explain the change.
  */
-export default function CappatexDesigner() {
+export default function CappatexDesigner({ startRange = false }: { startRange?: boolean }) {
   const [session, setSession] = useState<{ key: number; previousAccount: string | null }>({ key: 0, previousAccount: null });
   const restart = useCallback((previousAccount: string) => setSession(current => ({ key: current.key + 1, previousAccount })), []);
-  return <StudioSession key={session.key} previousAccount={session.previousAccount} onRestart={restart} />;
+  return <StudioSession key={session.key} previousAccount={session.previousAccount} onRestart={restart} startRange={startRange} />;
 }
 
-function StudioSession({ previousAccount, onRestart }: { previousAccount: string | null; onRestart: (previousAccount: string) => void }) {
+function StudioSession({ previousAccount, onRestart, startRange }: { previousAccount: string | null; onRestart: (previousAccount: string) => void; startRange: boolean }) {
   const [stage, setStage] = useState<1 | 2 | 3>(1);
   const productPicker = useRef<HTMLDetailsElement | null>(null);
   const captureSide = useRef<CaptureSideHandle | null>(null);
@@ -435,11 +436,11 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         if (motif && active) { setMotifs({ [motif.designId]: motif }); showMotif(motif, null); }
         throw new Error("Die Produkte konnten nicht geladen werden.");
       }
-      const catalogProducts: CappatexDesignProduct[] = data.products, labels = catalogLabels(data);
+      const { products: catalogProducts, labels } = shownRange(data.products as CappatexDesignProduct[], catalogLabels(data), startRange);
       setProducts(catalogProducts);
       setCatalog({ status: "loaded", message: typeof data.message === "string" ? data.message : "", view: labels.view, orderable: labels.orderable });
       setBlockedProducts(catalogResponse?.status === 200 && account?.account?.cappatexGeneration?.pilotOwner === true
-        ? checkedBlockedProducts(data.blockedProducts, catalogProducts) : []);
+        ? checkedBlockedProducts(data.blockedProducts, data.products).filter(item => !startRange || START_PRODUCT_IDS.includes(item.id)) : []);
       // The catalogue may be shown; the motif from the link, a tab draft and saved states wait for a confirmed account.
       if (accountUnconfirmed) throw new Error("Dein Konto konnte gerade nicht bestätigt werden.");
       if (inspection.kind === "invalid" && !/^CPP-[a-f0-9]{32}$/.test(query.get("preparationId") || "")) {
@@ -573,7 +574,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         setBusy(""); setRestorationComplete(true); setVeiled(false);
       });
     return () => { active = false; };
-  }, [showMotif, restoreAttempt, onRestart, previousAccount]);
+  }, [showMotif, restoreAttempt, onRestart, previousAccount, startRange]);
 
   useEffect(() => {
     // Runs after the finished pass is on the page. A frame timer could fire before that on a busy device, while the
@@ -888,7 +889,7 @@ function StudioSession({ previousAccount, onRestart }: { previousAccount: string
         : catalogView === "empty" ? <>
           <h3 id="cappatex-catalog-heading">Zurzeit ist kein Produkt verfügbar</h3>
           <p role="status">{designId ? "Dein Motiv bleibt in deinem Konto gespeichert." : "Dein Motiv kannst du trotzdem schon gestalten."}</p>
-          <a className="text-link" href="#kollektion">Fertige Artikel ansehen →</a>
+          {!startRange && <a className="text-link" href="#kollektion">Fertige Artikel ansehen →</a>}
         </>
         : catalogView === "design-only" ? <>
           <h3 id="cappatex-catalog-heading">Bestellen ist noch nicht möglich</h3>

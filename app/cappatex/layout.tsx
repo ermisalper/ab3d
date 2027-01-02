@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     siteName: brand.name,
     title: `${brand.name} – ${brand.claim}`,
     description: brand.description,
-    images: [{ url: brand.ogImage, width: 1200, height: 630, alt: `${brand.name} – eigenes Motiv auf Kleidung und Postern` }],
+    images: [{ url: brand.ogImage, width: 1200, height: 630, alt: `${brand.name} – eigenes Motiv auf dem T-Shirt` }],
     locale: "de_CH",
     type: "website",
   },

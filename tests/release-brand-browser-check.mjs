@@ -1,6 +1,6 @@
 // Optional local browser check (not part of `pnpm check`):
 //   1. node_modules/.bin/vinext build
-//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1
+//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1 --var CAPPATEX_FULL_RANGE_ENABLED:true
 //   3. RUN_DATE=2026-12-14 node tests/release-brand-browser-check.mjs
 // Release view of both brands at 320, 360, 390 and 1440 px: mobile menu with the keyboard (names, visible focus, Escape,
 // leaving it with Tab), desktop navigation (current page), links that open a new tab (names, hidden extra words),

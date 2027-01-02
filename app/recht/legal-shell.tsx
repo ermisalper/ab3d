@@ -56,7 +56,7 @@ export default function LegalShell({
 
       <footer className="legal-footer">
         <div className="footer-brand"><Link className="legal-footer-logo" href={cappatex ? "/cappatex" : "/"} aria-label={cappatex ? "CAPPATEX Startseite" : "AB3D Swiss Startseite"}><BrandLogo brand={brand} /></Link>
-          <p>{cappatex ? "Dein Motiv auf Kleidung und Postern – einzeln für dich gedruckt." : "Schweizer 3D-Design und personalisierte Produkte."}</p></div>
+          <p>{cappatex ? "Dein Motiv auf Kleidung – einzeln für dich gedruckt." : "Schweizer 3D-Design und personalisierte Produkte."}</p></div>
         <div><b>Rechtliches</b>{legalLinks.slice(1, 4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>
         <div><b>Service</b><Link href={cappatex ? "/cappatex/kontakt" : "/kontakt"}>Kontakt</Link>{legalLinks.slice(4).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}<a href="mailto:cappatex@gmail.com">cappatex@gmail.com</a></div>
         <small>© 2026 {cappatex ? "CAPPATEX" : "AB3D"} · Stand 15. August 2026 · Rechtsentwurf, noch nicht öffentlich freigegeben</small>

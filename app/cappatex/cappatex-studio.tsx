@@ -28,8 +28,8 @@ const heroPrints = [
 ] as const;
 
 
-/** `finishedProducts: null` = fertige Kollektion nicht erreichbar (Ladefehler), `[]` = gerade kein fertiger Artikel sichtbar. */
-export default function CappatexStudio({ userName, finishedProducts }: { userName?: string | null; finishedProducts: ShopifyCatalogProduct[] | null }) {
+/** `startRange`: nur das T-Shirt, ohne Produktarten und fertige Kollektion (start-range.ts). `finishedProducts: null` = fertige Kollektion nicht erreichbar (Ladefehler), `[]` = gerade kein fertiger Artikel sichtbar. */
+export default function CappatexStudio({ userName, finishedProducts, startRange }: { userName?: string | null; finishedProducts: ShopifyCatalogProduct[] | null; startRange: boolean }) {
   const [heroPrintIndex, setHeroPrintIndex] = useState(0);
   const [heroPressActive, setHeroPressActive] = useState(false);
   const heroPrintTimer = useRef<number | null>(null);
@@ -97,7 +97,7 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
         </div>
       </section>
 
-      <section className="cx-categories" aria-labelledby="cx-categories-title">
+      {!startRange && <section className="cx-categories" aria-labelledby="cx-categories-title">
         <div className="cx-section-head">
           <h2 id="cx-categories-title">Was möchtest du bedrucken?</h2>
         </div>
@@ -112,10 +112,10 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
-      <CappatexDesigner />
-      <FinishedCollection products={finishedProducts} />
+      <CappatexDesigner startRange={startRange} />
+      {!startRange && <FinishedCollection products={finishedProducts} />}
 
       <section className="cx-how" id="ablauf" aria-labelledby="cx-how-title">
         <div className="cx-section-head"><h2 id="cx-how-title">Gestaltet von dir.<br /><em>Gedruckt für dich.</em></h2></div>
@@ -136,8 +136,8 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
       </section>
 
       <footer className="cappatex-footer">
-        <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung und Poster gedruckt.</p></div>
-        <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex#kollektion">Fertige Artikel</Link></div>
+        <div className="footer-brand"><Link className="brand" href="/cappatex" aria-label="CAPPATEX Startseite"><BrandLogo brand="cappatex" /></Link><p>Dein Motiv, einzeln für dich auf Kleidung gedruckt.</p></div>
+        <div><b>CAPPATEX</b><a href="#studio">Motiv gestalten</a><Link href="/cappatex/designs">Designgalerie</Link><Link href="/cappatex/sammlung">Meine Motive</Link>{!startRange && <Link href="/cappatex#kollektion">Fertige Artikel</Link>}</div>
         <div><b>Service & Recht</b><a href="/cappatex/kontakt" target="_blank" rel="noopener noreferrer" aria-label="Kontakt (neuer Tab)">Kontakt ↗</a><Link href="/cappatex/recht">Rechtscenter</Link><Link href="/cappatex/recht/impressum">Impressum</Link><Link href="/cappatex/recht/datenschutz">Datenschutz</Link><Link href="/cappatex/recht/agb">AGB</Link><Link href="/cappatex/recht/versand-rueckgabe">Versand & Rückgabe</Link></div>
         <small>© 2026 CAPPATEX · Designed in Switzerland</small>
       </footer>

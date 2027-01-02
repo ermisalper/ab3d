@@ -144,6 +144,7 @@ CAPPATEX_GENERATION_ALLOWED_EMAILS=
 CAPPATEX_UPLOAD_ENABLED=false
 AB3D_CHECKOUT_ENABLED=false
 AB3D_PUBLIC_ENABLED=false
+CAPPATEX_FULL_RANGE_ENABLED=false
 CAPPATEX_CHECKOUT_ENABLED=false
 CAPPATEX_FULFILLMENT_ENABLED=false
 CAPPATEX_AUTO_PRODUCTION_ENABLED=false
@@ -153,7 +154,8 @@ CAPPATEX_AUTO_PRODUCTION_ENABLED=false
 Bildgenerierung für die konfigurierte Zielgruppe. Der Betreiber-Pilot benötigt
 eine bestätigte E-Mail-Adresse in `CAPPATEX_GENERATION_ALLOWED_EMAILS`.
 Upload und Checkout werden unabhängig freigegeben. `AB3D_PUBLIC_ENABLED` holt die
-pausierte AB3D-Startseite zurück; ohne ihn führt `/` auf der gemeinsamen Adresse zu CAPPATEX. `AB3D_CHECKOUT_ENABLED`
+pausierte AB3D-Startseite zurück; ohne ihn führt `/` auf der gemeinsamen Adresse zu CAPPATEX.
+`CAPPATEX_FULL_RANGE_ENABLED` zeigt neben dem T-Shirt wieder alle Artikel und Produkte. `AB3D_CHECKOUT_ENABLED`
 öffnet nur den Shop-Checkout für fertige AB3D-Produkte. Vor jedem Warenkorb wird
 ein unveränderlicher Snapshot von Originaldatei, Profil, Variante, Preis,
 Menge, Land und bestätigter Platzierung gespeichert.

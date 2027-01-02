@@ -1,6 +1,6 @@
 // Optional local accessibility check with axe-core (not part of `pnpm check`):
 //   1. pnpm check (builds dist) or node_modules/.bin/vinext build
-//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1
+//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1 --var CAPPATEX_FULL_RANGE_ENABLED:true
 //   3. RUN_DATE=2026-12-22 node tests/a11y-axe-browser-check.mjs
 // axe-core is the version already locked for the lint setup (eslint-config-next → eslint-plugin-jsx-a11y → axe-core);
 // nothing is installed or downloaded. Both brands at 320, 390 and 1440 px: start pages (menu open on phones), the way

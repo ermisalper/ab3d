@@ -39,7 +39,7 @@ export const BRANDS: Record<BrandId, Brand> = {
     id: "cappatex",
     name: "CAPPATEX",
     claim: "Your idea, worn.",
-    description: "Gestalte dein eigenes Motiv mit KI oder eigenem Bild, platziere es auf T-Shirt, Tanktop, Langarmshirt oder Poster und bestelle dein Einzelstück.",
+    description: "Gestalte dein eigenes Motiv mit KI oder eigenem Bild, platziere es auf deinem T-Shirt und bestelle dein Einzelstück.",
     homePath: "/cappatex",
     favicon: "/cappatex/favicon.svg",
     ogImage: "/cappatex/og.png",

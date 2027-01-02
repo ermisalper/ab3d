@@ -165,8 +165,10 @@ try {
       await page.locator(".cappatex-create-review > summary").click();
       check(`${label}: cost note before the generation`, /kein Produkt auswählen.*1 Token/.test(await page.locator("#cappatex-token-caution").innerText()));
       await steps.nth(1).click(); await page.waitForTimeout(300);
-      const top = await covered(), box = await page.locator("#cappatex-catalog h3").boundingBox(), action = await page.locator("#cappatex-catalog a").boundingBox();
-      check(`${label}: explanation and next action below the header and in view`, box.y >= top && action.y + action.height <= viewport.height, `header ${Math.round(top)}, heading ${Math.round(box.y)}, action ends ${Math.round(action.y + action.height)}`);
+      const top = await covered(), box = await page.locator("#cappatex-catalog h3").boundingBox(), text = await page.locator("#cappatex-catalog p").boundingBox();
+      check(`${label}: explanation below the header and in view`, box.y >= top && text.y + text.height <= viewport.height, `header ${Math.round(top)}, heading ${Math.round(box.y)}, text ends ${Math.round(text.y + text.height)}`);
+      // Start range (T-shirt only): the finished articles are hidden, so nothing may lead there.
+      check(`${label}: no link to the hidden collection`, await page.locator('a[href*="kollektion"], #kollektion, .cx-categories').count() === 0);
     } else {
       await steps.nth(2).click(); await page.waitForTimeout(300);
       const fields = page.locator(".cappatex-order-config select");

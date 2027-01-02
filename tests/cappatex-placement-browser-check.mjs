@@ -1,6 +1,6 @@
 // Optional local browser acceptance (not part of `pnpm check`):
 //   1. node_modules/.bin/vinext build
-//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1
+//   2. WRANGLER_SEND_METRICS=false node_modules/.bin/wrangler dev -c dist/server/wrangler.json --local --port 4173 --ip 127.0.0.1 --var CAPPATEX_FULL_RANGE_ENABLED:true
 //   3. node tests/cappatex-placement-browser-check.mjs
 //      Other registry profiles as marked test data (never a customer selection or approval):
 //      PRIMARY_PROFILE=<profile with back> SWITCH_PROFILE=<profile> node tests/cappatex-placement-browser-check.mjs
