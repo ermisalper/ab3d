@@ -55,6 +55,8 @@ Entscheide diese Punkte. Der Vorschlag steht in der
   gehört damit zum CAPPATEX-Start (Abschnitt 9). AB3D bleibt beim Start bei Anfragen über WhatsApp und E-Mail.
 - Entschieden am 23.12.2026: Tokenpakete einmalig und ohne Abo, 5 Tokens CHF 5.00, 15 Tokens CHF 12.00,
   40 Tokens CHF 28.00. Der Kauf bleibt gesperrt, bis Abschnitt 9 erfüllt ist.
+- Entschieden am 29.12.2026: Tokens verfallen nicht. Ein ganz ungebrauchtes Paket wird auf Anfrage innert 14 Tagen nach
+  dem Kauf zurückgezahlt, ein teilweise gebrauchtes nicht. Alle Fälle stehen in `app/recht/tokenpakete/page.tsx`.
 - Entschieden am 25.12.2026: Tokens gelten beim Start nur für KI-Motive bei CAPPATEX, nicht für 3D-Modelle.
   Die Oberfläche sagt das. Die Sperre auf dem Server (`app/api/meshy/route.ts`) fehlt noch: Codex.
 - Regeln für ein verbindliches AB3D-Angebot: Gültigkeit in Tagen, Zahlungsfrist,
@@ -266,9 +268,9 @@ dieser Shopify-Ansicht nicht ableiten. Printify zeigt manuelle Produktion.
 
 ## 9. Digitale Tokenpakete und Rückabwicklungsregeln bestätigen
 
-- **Fehlt:** Reale digitale Shopify-Paketvarianten, Zahlungsabnahme und bestätigte Geschäftsregeln für Erstattung/Rückbuchung.
+- **Fehlt:** Reale digitale Shopify-Paketvarianten, Zahlungsabnahme und eine Betreiberfunktion für den Token-Abzug nach einer Rückzahlung. Die Rückzahlungsregel ist seit 29.12.2026 entschieden, Rückbuchungen (Chargebacks) sind noch offen.
 - **Wo:** Bestehende Shopify-Produkte und `app/token-pack-releases.ts`; gesonderter Token-Zahlungsweg.
-- **Benötigt:** Digitale SKUs/Varianten-IDs, Paketmengen, genehmigte CHF-Endpreise/Steuern, CH-/LI-Checkout und signierter Gutschriftnachweis. Erstattungs- und Guthabenkorrekturregeln ausdrücklich entscheiden; aktuell keine automatische Regel ergänzen.
+- **Benötigt:** Digitale SKUs/Varianten-IDs, Paketmengen, genehmigte CHF-Endpreise/Steuern, CH-/LI-Checkout und signierter Gutschriftnachweis. Rückzahlungen macht Berk von Hand in Shopify; keine automatische Erstattung ergänzen.
 - **Erfolgreich:** Ein bestätigter Paketkauf wird genau einmal korrekt gutgeschrieben, wiederholte Benachrichtigungen bleiben wirkungslos. Physische Bestellungen erzeugen keine Tokengutschrift. Das Register bleibt bis zur Abnahme leer und der Kauf gesperrt.
 
 ## 10. Kontrollierten Ende-zu-Ende-Test und späteren Start freigeben

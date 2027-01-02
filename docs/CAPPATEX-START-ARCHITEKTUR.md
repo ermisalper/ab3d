@@ -160,7 +160,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 2. Startort entschieden: eigenes Cloudflare-Konto planen. Offen sind Konto und Kosten.
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.
-5. Regel für nicht verbrauchte oder erstattete Tokens. Vorschlag liegt seit 29.12.2026 vor, Antwort offen.
+5. Erledigt am 29.12.2026: Tokenregel entschieden. Tokens verfallen nicht. Kein Motiv entstanden: Token automatisch zurück. Motiv gefällt nicht: Token verbraucht. Ganzes Paket ungebraucht: Geld zurück auf Anfrage innert 14 Tagen nach dem Kauf, Tokens werden abgezogen. Teilweise gebraucht: kein Geld zurück, Rest bleibt gültig. Fehler von uns werden immer korrigiert. Der Kauf bleibt gesperrt.
 6. Domain für CAPPATEX.
 7. Shopify-Tarif und Zahlungsarten.
 8. Probebestellung.
@@ -170,6 +170,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 - `/cappatex/konto` in `CUSTOMER_PAGES` (`app/chatgpt-auth.ts`) aufnehmen, damit der spätere E-Mail-Login diese Seite kennt.
 - `ACCOUNT_LEGAL_BRAND` für den Start auf CAPPATEX prüfen. AGB, Datenschutz und Tokenregeln vor dem Tokenkauf führen heute noch in den AB3D-Rahmen. Anzeige, Warenkorbangaben und Textversion müssen zusammenpassen.
 - 3D-Erstellung mit Tokens auf dem Server sperren (`app/api/meshy/route.ts`). Die Oberfläche sperrt bereits.
+- Tokenregel vom 29.12.2026 (Abschnitt 7, Nr. 5, Text in `app/recht/tokenpakete/page.tsx`): `TOKEN_TERMS_VERSION` vor der Kauffreigabe erhöhen. Betreiberfunktion für den einmaligen, protokollierten Abzug eines zurückgezahlten Pakets bauen; die Rückzahlung selbst macht Berk von Hand in Shopify. Dafür festlegen, wie «ganz ungebraucht» geprüft wird, wenn ein Konto noch andere Tokens hat oder mehrere Pakete kaufte.
 - `AB3D_PUBLIC_ENABLED` in die Hostingkonfiguration aufnehmen, Standard `false`.
 - Erledigt am 29.12.2026: Die vier Fragen aus Abschnitt 5 sind beantwortet.
 - Cloudflare lokal vorbereiten: Nr. 1 bis 5 in [CLOUDFLARE-PLAN.md](CLOUDFLARE-PLAN.md).

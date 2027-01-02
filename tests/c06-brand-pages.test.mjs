@@ -55,3 +55,15 @@ test("gallery load failure offers a retry and hides pagination", async () => {
     assert.equal(ui.container.querySelector(".gallery-pagination"), null);
   } finally { await ui.close(); }
 });
+
+test("token pack rules decided on 29.12.2026 are stated completely and the same for both brands", async () => {
+  const { default: Conditions } = await import("../app/recht/tokenpakete/page.tsx");
+  for (const brand of ["cappatex", "ab3d"]) {
+    const ui = await mount(Conditions, { brand });
+    try {
+      for (const rule of [/Tokens verfallen nicht/, /fehl, erhältst du den Token automatisch zurück/, /Der Token ist verbraucht/,
+        /innert 14 Tagen nach dem Kauf zahlen wir dir den Kaufpreis zurück/, /nicht zurückgezahlt, auch nicht anteilig\. Die restlichen Tokens bleiben gültig/,
+        /korrigieren wir immer/, /Gesetzliche Rechte bleiben vorbehalten/]) assert.match(ui.text(), rule, brand);
+    } finally { await ui.close(); }
+  }
+});

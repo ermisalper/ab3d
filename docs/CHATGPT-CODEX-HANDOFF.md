@@ -113,6 +113,9 @@ Der Speicherschritt erschien bisher nur für den Betreiber. Neu sieht ihn auch e
 3. Bitte `POST /api/cappatex/preparations` für ein Kundenkonto mit dem neuen Speicherschritt gegenprüfen. Im Browser geprüft ist nur, dass
    der Schritt erscheint, nicht das Speichern selbst.
 
+4. Tokenregel ist entschieden (29.12.2026): [Auftrag in Abschnitt 8](CAPPATEX-START-ARCHITEKTUR.md#8-auftrag-an-codex-aus-diesem-schritt).
+   Textversion und Abzugsfunktion fehlen noch, der Tokenkauf bleibt gesperrt.
+
 **Nachweise, getrennt**
 
 | Bereich | Ergebnis |
