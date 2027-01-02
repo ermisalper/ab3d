@@ -73,18 +73,17 @@ export default function PreparationPreview({ selection, printPreview, onReadyCha
           clipPath: `polygon(${polygon.map(([x, y]) => `${100 * x / m.width}% ${100 * y / m.height}%`).join(",")})` }} />)}
       </>}
     </div>
-    {!photoSrc ? <p className="cappatex-action-error" role="alert">Das Produktfoto ist für diese gespeicherte Ansicht nicht bestätigt. Die Gestaltung bleibt gespeichert; eine Bildbestätigung ist noch nicht möglich.</p> : <>
-      {legacy && <p className="cappatex-preparation-warning" role="status">Live-Produktfoto: Der Bildinhalt ist noch nicht festgehalten. Du kannst diese Ansicht ansehen und als Kopie weitergestalten; eine Bildbestätigung für eine Bestellung ist noch nicht möglich.</p>}
-      {printPreview && !invalidProof && <p className="cappatex-profile-note">Verkleinerte Ansicht der gespeicherten Druckdatei. Materialwirkung und Bildschirmfarben können vom fertigen Druck abweichen.</p>}
-      {saved && !printPreview && <p className="cappatex-preparation-warning" role="status">Ältere gespeicherte Ansicht: Hier siehst du das Quellmotiv mit seiner Platzierung, keine Ansicht der fertigen Druckdatei.
-        Eine Bildbestätigung für eine Bestellung ist noch nicht möglich.</p>}
-      {invalidProof && <p className="cappatex-action-error" role="alert">Die Ansicht der gespeicherten Druckdatei konnte nicht bestätigt werden. Sie wird nicht durch das Quellmotiv ersetzt; eine Bildbestätigung ist noch nicht möglich.</p>}
-      {!invalidProof && !failed && !loaded && <p role="status">{side}: Produktfoto und {printPreview ? "Druckdatei-Ansicht" : "Motiv"} werden geladen …</p>}
+    {!photoSrc ? <p className="cappatex-action-error" role="alert">Das Produktfoto ist noch nicht bestätigt. Dein Design bleibt gespeichert, bestellen kannst du es so noch nicht.</p> : <>
+      {legacy && <p className="cappatex-preparation-warning" role="status">Dieses Produktfoto ist noch nicht bestätigt. Du kannst dein Design ansehen und ändern, aber so noch nicht bestellen.</p>}
+      {printPreview && !invalidProof && <p className="cappatex-profile-note">Farben können im Druck leicht abweichen.</p>}
+      {saved && !printPreview && <p className="cappatex-preparation-warning" role="status">Ältere Ansicht: Sie zeigt dein Motiv, nicht die fertige Druckdatei. Bestellen kannst du sie so noch nicht. Öffne «Design ändern» und speichere neu.</p>}
+      {invalidProof && <p className="cappatex-action-error" role="alert">Die Ansicht deiner Druckdatei konnte nicht bestätigt werden. Bestellen kannst du sie so noch nicht.</p>}
+      {!invalidProof && !failed && !loaded && <p role="status">Dein Design wird geladen …</p>}
       {failed && <>
         <p className="cappatex-action-error" role="alert">{[photo, motif].includes("dimensions")
-          ? `${side}: Die Bildmasse von Produktfoto oder Motiv stimmen nicht mit der gespeicherten Ansicht überein.`
-          : [photo, motif].includes("timeout") ? `${side}: Produktfoto oder Motiv wurde nicht rechtzeitig geladen.`
-          : `${side}: Produktfoto oder Motiv ist gerade nicht verfügbar.`} Die Gestaltung bleibt gespeichert. Bitte lade die Ansicht erneut, bevor du sie bestätigst.</p>
+          ? `${side}: Die geladene Ansicht stimmt nicht mit deinem gespeicherten Design überein.`
+          : [photo, motif].includes("timeout") ? `${side}: Das Laden dauert zu lange.`
+          : `${side}: Die Ansicht ist gerade nicht verfügbar.`} Dein Design bleibt gespeichert. Bitte lade die Ansicht erneut.</p>
         <button type="button" className="button secondary" onClick={retry}>{side} erneut laden</button>
       </>}
     </>}

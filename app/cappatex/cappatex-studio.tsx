@@ -57,9 +57,9 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
 
       <section className="cx-hero" aria-labelledby="cx-hero-title">
         <div className="cx-hero-copy">
-          <p className="cx-kicker">Print on Demand · Einzeln für dich gedruckt</p>
+          <p className="cx-kicker">Einzeln für dich gedruckt</p>
           <h1 id="cx-hero-title">Dein Motiv.<br /><em>Dein Style.</em></h1>
-          <p className="cx-lead">Beschreibe deine Idee oder lade ein eigenes Bild hoch. Du siehst das Motiv direkt auf dem Produkt und bestellst dein Einzelstück.</p>
+          <p className="cx-lead">Beschreibe deine Idee oder lade ein Bild hoch. Wir drucken es für dich.</p>
           <form className="cx-prompt" onSubmit={startDesign}>
             <label htmlFor="cx-hero-prompt" className="sr-only">Beschreibe dein Motiv</label>
             <input id="cx-hero-prompt" name="prompt" value={heroPrompt} maxLength={500} onChange={(event) => setHeroPrompt(event.target.value)} placeholder="Beschreibe dein Motiv …" autoComplete="off" />
@@ -100,7 +100,6 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
       <section className="cx-categories" aria-labelledby="cx-categories-title">
         <div className="cx-section-head">
           <h2 id="cx-categories-title">Was möchtest du bedrucken?</h2>
-          <p>Welche Varianten gerade bestellbar sind, siehst du im Studio.</p>
         </div>
         <ul className="cx-category-row">
           {productTypes.map((type) => (
@@ -119,20 +118,20 @@ export default function CappatexStudio({ userName, finishedProducts }: { userNam
       <FinishedCollection products={finishedProducts} />
 
       <section className="cx-how" id="ablauf" aria-labelledby="cx-how-title">
-        <div className="cx-section-head"><p className="cx-kicker">So entsteht dein Einzelstück</p><h2 id="cx-how-title">Gestaltet von dir.<br /><em>Gedruckt für dich.</em></h2></div>
+        <div className="cx-section-head"><h2 id="cx-how-title">Gestaltet von dir.<br /><em>Gedruckt für dich.</em></h2></div>
         <ol className="cx-steps">
-          <li><b>01</b><strong>Du gestaltest</strong><p>Die KI übersetzt deine Beschreibung in ein Motiv – oder du nutzt ein eigenes Bild.</p></li>
-          <li><b>02</b><strong>Du prüfst</strong><p>Produkt, Farbe, Grösse und Platzierung bleiben bis zur Bestellung anpassbar.</p></li>
-          <li><b>03</b><strong>Wir drucken</strong><p>Erst nach deiner Bestellung wird dein Einzelstück gedruckt und versendet.</p></li>
+          <li><b>01</b><strong>Du gestaltest</strong><p>Mit KI oder mit deinem eigenen Bild.</p></li>
+          <li><b>02</b><strong>Du prüfst</strong><p>Du siehst dein Motiv direkt auf dem Produkt.</p></li>
+          <li><b>03</b><strong>Wir drucken</strong><p>Nach deiner Bestellung, nur für dich.</p></li>
         </ol>
       </section>
 
       <section className="faq-section section cappatex-faq" id="faq">
-        <div><p className="cx-kicker">Häufige Fragen</p><h2>Klar vor der Bestellung.</h2><p>Du entscheidest erst nach der Vorschau, ob dein Motiv produziert werden soll.</p></div>
+        <div><p className="cx-kicker">Häufige Fragen</p><h2>Gut zu wissen.</h2></div>
         <div className="faq-list">
-          <details><summary>Wann wird mein Produkt produziert?</summary><p>Erst nach deiner bestätigten Zahlung. Produkt, Variante, Motivgrösse und Position werden mit der Bestellung gespeichert und unveränderlich für die Produktion gespeichert. Die Produktion wird erst nach der Betreiberfreigabe gestartet.</p></details>
-          <details><summary>Kann ich mein Motiv herunterladen?</summary><p>Dein Motiv bleibt als unveränderte PNG-Datei mit der Bestellung gespeichert. Die angezeigte Auflösung entscheidet darüber, wie gross es gedruckt werden kann.</p></details>
-          <details><summary>Warum sehe ich manchmal keinen Produktkatalog?</summary><p>Das Studio zeigt ausschliesslich tatsächlich verbundene und bestellbare Produkte. Ist die Verbindung vorübergehend nicht verfügbar, werden keine erfundenen Produkte oder Preise eingeblendet.</p></details>
+          <details><summary>Wann wird mein Produkt gedruckt?</summary><p>Nach deiner Bezahlung. Vor dem Druck prüfen wir jede Bestellung.</p></details>
+          <details><summary>Brauche ich Tokens?</summary><p>Nur für KI-Motive. Eigene Bilder kannst du ohne Tokens verwenden.</p></details>
+          <details><summary>Bleibt mein Motiv gespeichert?</summary><p>Ja. Du findest es nach der Anmeldung unter «Meine Motive».</p></details>
         </div>
       </section>
 

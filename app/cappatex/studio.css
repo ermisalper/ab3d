@@ -19,10 +19,10 @@
 .cappatex-guided .cappatex-flow-steps li + li { border-left: 1px solid var(--studio-line); }
 .cappatex-guided .cappatex-flow-steps button {
   display: grid; grid-template-columns: 34px 1fr; gap: 3px 12px; align-items: center;
-  width: 100%; min-height: 78px; padding: 15px 22px; border: 0;
+  width: 100%; min-height: 60px; padding: 12px 22px; border: 0;
   text-align: left; color: var(--muted); background: transparent; cursor: pointer;
 }
-.cappatex-guided .cappatex-flow-steps button > span { grid-row: 1 / 3; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--studio-line); border-radius: 50%; font-weight: 700; }
+.cappatex-guided .cappatex-flow-steps button > span { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--studio-line); border-radius: 50%; font-weight: 700; }
 .cappatex-guided .cappatex-flow-steps button b { color: var(--studio-ink); font-size: 14px; }
 .cappatex-guided .cappatex-flow-steps button[aria-current="step"] { background: var(--studio-soft); box-shadow: inset 0 -3px var(--studio-copper); }
 .cappatex-guided .cappatex-flow-steps button[aria-current="step"] > span { background: var(--studio-copper); color: white; border-color: var(--studio-copper); }
@@ -197,8 +197,8 @@
 .cappatex-guided .cappatex-preparation-sides { grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 760px; }
 .cappatex-guided .cappatex-preparation-photo { max-width: 300px; margin-inline: auto; }
 .cappatex-guided .cappatex-preparation-sides button { min-height: 44px; font-size: 12px; }
-.cappatex-guided .cappatex-ready { margin: 0; }
-.cappatex-guided .cappatex-ready > p { font-size: 12px; color: var(--muted); }
+
+
 @media (max-width: 1000px) {
   .cappatex-guided .cappatex-workspace { grid-template-columns: minmax(0,1fr); }
   .cappatex-guided .cappatex-workspace.has-artwork .cappatex-controls { grid-row: auto; border-top: 0; border-bottom: 1px solid var(--studio-line); }
@@ -382,7 +382,7 @@
 }
 
 /* Stage 3 – checkout-style review: side cards left, sticky order summary right. */
-.cappatex-guided .cappatex-save-step { padding: clamp(20px, 3.5vw, 40px); }
+.cappatex-guided .cappatex-save-step { margin-top: 0; border-top: 0; padding: clamp(20px, 3.5vw, 40px); }
 .cappatex-guided .cappatex-save-step .cappatex-step-heading { margin-bottom: 20px; }
 .cappatex-guided .cappatex-preparation { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr); align-items: start; gap: clamp(20px, 3vw, 40px); margin: 0 0 24px; padding: 0; border: 0; background: transparent; }
 .cappatex-guided .cappatex-preparation-main { min-width: 0; }
@@ -390,6 +390,12 @@
 .cappatex-guided .cappatex-preparation-main > p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
 .cappatex-guided .cappatex-preparation .cappatex-side-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .cappatex-guided .cappatex-preparation-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: none; margin: 16px 0; }
+.cappatex-guided .cappatex-preparation-sides[data-sides="1"] { grid-template-columns: minmax(0, 1fr); max-width: 640px; margin-top: 0; }
+.cappatex-guided .cappatex-preparation-sides[data-sides="1"] article[data-state] { gap: 14px; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.cappatex-guided .cappatex-preparation-sides[data-sides="1"] .cappatex-preparation-photo { border: 1px solid var(--studio-line); border-radius: 16px; }
+.cappatex-guided[data-stage="3"] .cappatex-preview-panel { border-top: 0; }
+.cappatex-guided .cappatex-preparation-sides[data-sides="1"] article h4::after { content: none; }
+.cappatex-guided .cappatex-preparation-sides[data-sides="1"] .cappatex-side-actions { grid-template-columns: max-content; }
 .cappatex-guided .cappatex-preparation-sides article { display: grid; align-content: start; gap: 10px; padding: 14px; border: 1px solid var(--studio-line); border-radius: 14px; background: white; }
 .cappatex-guided .cappatex-preparation-sides article[data-state="captured"] { box-shadow: 0 10px 26px rgb(24 49 47 / 7%); }
 .cappatex-guided .cappatex-preparation-sides article[data-state="empty"] { border-style: dashed; background: var(--studio-surface); }
@@ -410,8 +416,8 @@
 .cappatex-guided .cappatex-preparation-summary > p { margin: 0; font-size: 12px; }
 .cappatex-guided .cappatex-preparation-line { color: var(--muted); }
 .cappatex-guided .cappatex-preparation-save-state { padding: 10px 12px; border-radius: 8px; background: var(--studio-surface); }
-.cappatex-guided .cappatex-preparation-save-state[data-state="unsaved"] { background: #fff4e5; color: #6b4300; }
-.cappatex-guided .cappatex-preparation-save-state[data-state="saved"] { background: #edf2ef; }
+.cappatex-guided .cappatex-preparation-save-state[data-save-state="unsaved"] { background: #fff4e5; color: #6b4300; }
+.cappatex-guided .cappatex-preparation-save-state[data-save-state="saved"] { background: #edf2ef; }
 .cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt { margin-top: 4px; padding-top: 16px; }
 .cappatex-guided .cappatex-preparation-summary .cappatex-preparation-receipt .cappatex-preparation-sides { grid-template-columns: 1fr 1fr; gap: 8px; }
 .cappatex-guided .cappatex-review-summary { display: grid; gap: 14px; }
@@ -421,7 +427,6 @@
 .cappatex-guided .cappatex-review-summary .cappatex-order-config > div { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 1px solid var(--studio-line); text-align: left; }
 .cappatex-guided .cappatex-review-summary .cappatex-order-config strong { margin: 0; font: 700 17px/1.25 var(--font-body); color: var(--studio-ink); text-align: right; }
 .cappatex-guided .cappatex-review-layout { display: grid; gap: 16px; max-width: 520px; padding: 20px; border: 1px solid var(--studio-line); border-radius: 16px; background: white; }
-.cappatex-guided .cappatex-save-step .cappatex-ready { padding: 16px 18px; border-radius: 12px; }
 @media (max-width: 900px) {
   .cappatex-guided .cappatex-preparation { grid-template-columns: minmax(0, 1fr); }
   .cappatex-guided .cappatex-preparation-summary { position: static; }

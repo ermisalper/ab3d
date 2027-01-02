@@ -180,7 +180,7 @@ test("F10 CAPPATEX review keeps the pending state from the answer and offers con
     await until(() => assert.match(ui.text(), /bereits ein Checkout begonnen/));
     const action = ui.container.querySelector(".cappatex-problem-action");
     assert.equal(action.getAttribute("href"), "/cappatex/kontakt");
-    assert.equal(ui.button("Weiter zu Shopify"), undefined);
+    assert.equal(ui.button("Zur Kasse"), undefined);
     assert.equal(ui.redirects.length, 0);
   } finally { await ui.close(); }
 });

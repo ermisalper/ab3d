@@ -48,7 +48,8 @@ export default function TokenShop({ email, onRefreshBalance, brand = "ab3d" }: T
 
 function OwnedTokenShop({ email, onRefreshBalance, brand = "ab3d" }: TokenShopProps) {
   // Der Hinweis steht oben und noch einmal direkt vor dem Kauf. Er entfällt erst, wenn Tokens auch für 3D-Modelle gelten.
-  const startNote = brand === "cappatex" ? CAPPATEX_TOKEN_NOTE : AB3D_SELF_SERVICE_OPEN ? "" : START_TOKEN_NOTE;
+  const cappatex = brand === "cappatex";
+  const startNote = cappatex ? CAPPATEX_TOKEN_NOTE : AB3D_SELF_SERVICE_OPEN ? "" : START_TOKEN_NOTE;
   const legal = legalLinks(ACCOUNT_LEGAL_BRAND);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [verified, setVerified] = useState(false);
@@ -162,28 +163,28 @@ function OwnedTokenShop({ email, onRefreshBalance, brand = "ab3d" }: TokenShopPr
 
   const pack = TOKEN_PACKS.find(value => value.id === selected);
   return <section className="token-shop" id="tokens-kaufen" aria-labelledby="token-shop-heading">
-    <div className="section-heading"><div><p className="eyebrow">Einmal kaufen · ohne Abo</p><h2 id="token-shop-heading">Mehr Raum für deine Ideen.</h2></div><p>{startNote || "Wähle ein Tokenpaket für weitere KI-Aktionen. Dateidownloads und verfügbare Studios richten sich weiterhin nach deinem Plan und den Freigaben."}</p></div>
+    <div className="section-heading"><div>{cappatex ? <h2 id="token-shop-heading">Tokens kaufen</h2> : <><p className="eyebrow">Einmal kaufen · ohne Abo</p><h2 id="token-shop-heading">Mehr Raum für deine Ideen.</h2></>}</div><p>{cappatex ? "Einmalig, ohne Abo. Tokens verfallen nicht." : startNote || "Wähle ein Tokenpaket für weitere KI-Aktionen. Dateidownloads und verfügbare Studios richten sich weiterhin nach deinem Plan und den Freigaben."}</p></div>
     <div className="token-pack-grid">{TOKEN_PACKS.map(item => {
       const available = verified && catalog?.enabled && catalog.packs.some(value => value.id === item.id && value.available);
       return <article className={selected === item.id ? "token-pack selected" : "token-pack"} key={item.id}>
-        <p>{item.name}</p><h3>{item.tokens}<small>Design-Tokens</small></h3><strong>{money(item.priceCents)}</strong>
-        <span>{money(item.priceCents / item.tokens)} pro Token · einmalig</span>
+        <p>{item.name}</p><h3>{item.tokens}<small>{cappatex ? "Tokens" : "Design-Tokens"}</small></h3><strong>{money(item.priceCents)}</strong>
+        <span>{money(item.priceCents / item.tokens)} pro Token{cappatex ? "" : " · einmalig"}</span>
         <button type="button" disabled={!available || busy || Boolean(pendingSelection && pendingSelection.packId !== item.id)} onClick={() => { setSelected(item.id); setAccepted(false); setError(""); }}>
-          {selected === item.id ? "Ausgewählt ✓" : available ? "Paket auswählen" : "Kauf noch nicht verfügbar"}
+          {selected === item.id ? "Ausgewählt ✓" : available ? cappatex ? "Auswählen" : "Paket auswählen" : cappatex ? "Noch nicht verfügbar" : "Kauf noch nicht verfügbar"}
         </button>
       </article>;
     })}</div>
-    <p className="token-shop-status" role="status">{verified && catalog ? catalog.message : error ? "Die Kaufverfügbarkeit ist momentan ungeprüft." : "Tokenpakete werden geprüft …"}</p>
+    <p className={cappatex && verified && catalog ? "sr-only" : "token-shop-status"} role="status">{verified && catalog ? catalog.message : error ? "Die Kaufverfügbarkeit ist momentan ungeprüft." : "Tokenpakete werden geprüft …"}</p>
     {pack && <div className="token-purchase-review" aria-label="Tokenkauf prüfen">
-      <h3>{pack.tokens} Tokens · {money(pack.priceCents)}</h3><p>Einmalige Zahlung. Kein Abo und keine automatische Verlängerung.{startNote && ` ${startNote}`}</p>
+      <h3>{pack.tokens} Tokens · {money(pack.priceCents)}</h3><p>Einmalige Zahlung. Kein Abo und keine automatische Verlängerung.{startNote && !cappatex && ` ${startNote}`}{cappatex && " Tokens gelten für KI-Motive."}</p>
       <label>Rechnungsland<select value={country} disabled={busy || Boolean(pendingSelection)} onChange={event => { setCountry(event.target.value === "LI" ? "LI" : "CH"); setAccepted(false); }}><option value="CH">Schweiz</option><option value="LI">Liechtenstein</option></select></label>
       <label className="legal-consent"><input type="checkbox" checked={accepted} disabled={busy} onChange={event => setAccepted(event.target.checked)} /><span>Ich habe die <Link href={legal.terms} target="_blank" rel="noopener noreferrer">AGB</Link>, <Link href={legal.privacy} target="_blank" rel="noopener noreferrer">Datenschutzhinweise</Link> und <Link href={legal.tokenTerms} target="_blank" rel="noopener noreferrer">Bedingungen für Tokenpakete</Link> gelesen und akzeptiere sie.</span></label>
-      <button className="button primary" type="button" disabled={!accepted || busy || !verified || !catalog?.enabled || !catalog.packs.some(value => value.id === selected && value.available)} onClick={checkout}>{busy ? "Wird geprüft …" : pendingSelection ? "Denselben Checkout öffnen →" : "Weiter zur Zahlung bei Shopify →"}</button>
-      <p>Der Kauf wird erst bei Shopify bezahlt. Nach der bestätigten Zahlung wird das Guthaben deinem angemeldeten Konto gutgeschrieben.</p>
+      <button className="button primary" type="button" disabled={!accepted || busy || !verified || !catalog?.enabled || !catalog.packs.some(value => value.id === selected && value.available)} onClick={checkout}>{busy ? "Wird geprüft …" : pendingSelection ? cappatex ? "Zur Kasse" : "Denselben Checkout öffnen →" : cappatex ? "Zur Kasse" : "Weiter zur Zahlung bei Shopify →"}</button>
+      <p>{cappatex ? "Nach der Zahlung erhältst du die Tokens in deinem Konto." : "Der Kauf wird erst bei Shopify bezahlt. Nach der bestätigten Zahlung wird das Guthaben deinem angemeldeten Konto gutgeschrieben."}</p>
     </div>}
     {notice && <p className="token-shop-notice" role="status">{notice}</p>}
     {error && <p className="account-message" role="alert">{error}</p>}
-    <button className="token-refresh" type="button" disabled={busy} onClick={refresh}>Kaufstatus & Guthaben aktualisieren</button>
+    {(!cappatex || Boolean(error) || Boolean(pendingSelection) || Boolean(catalog?.purchases.length)) && <button className="token-refresh" type="button" disabled={busy} onClick={refresh}>{cappatex ? "Aktualisieren" : "Kaufstatus & Guthaben aktualisieren"}</button>}
     {!!catalog?.purchases.length && <div className="token-purchase-history"><h3>Deine Tokenkäufe</h3><ul>{catalog.purchases.map(purchase => <li key={purchase.id}><span><strong>{purchase.tokens} Tokens</strong><small>{new Date(purchase.createdAt).toLocaleDateString("de-CH")}</small></span><span>{names[purchase.status] || "In Prüfung"}<small>{money(purchase.priceCents)}</small></span></li>)}</ul></div>}
   </section>;
 }

@@ -20,7 +20,7 @@ test("signed out: the note comes before the inputs and both ways offer the sign-
   const ui = await open(() => json({ error: "Bitte zuerst anmelden." }, 401));
   try {
     const note = await until(() => { const found = ui.container.querySelector(".cappatex-sign-in-note"); assert.ok(found); return found; });
-    assert.match(note.textContent, /nicht angemeldet.*brauchst du ein Konto.*gehen dabei verloren/);
+    assert.match(note.textContent, /melde dich zuerst an.*Motiv erstellen und speichern/);
     assert.equal(note.querySelector("a").getAttribute("href"), SIGN_IN);
     assert.equal(note.nextElementSibling.querySelector("legend").textContent, "Wie möchtest du starten?");
     for (const [source, hint] of [["Mit KI gestalten", "ein Motiv zu erstellen"], ["Eigenes Bild verwenden", "ein eigenes Bild zu verwenden"]]) {
@@ -49,10 +49,10 @@ test("signed in without tokens: the note comes before the inputs and names the w
   const ui = await open(account({}));
   try {
     const note = await until(() => { const found = ui.container.querySelector(".cappatex-token-note"); assert.ok(found); return found; });
-    assert.match(note.textContent, /brauchst du 1 Design-Token.*Guthaben ist 0.*eigenes Bild kannst du ohne Token/);
+    assert.match(note.textContent, /brauchst du 1 Token.*Guthaben ist 0.*Eigene Bilder sind ohne Token/);
     assert.equal(note.querySelector("a").getAttribute("href"), "/cappatex/konto#tokens-kaufen");
     assert.ok(note.nextElementSibling.classList.contains("cappatex-prompt"));
-    assert.match(ui.container.querySelector("#cappatex-generation-hint").textContent, /Guthaben ist 0/);
+    assert.match(ui.container.querySelector("#cappatex-generation-hint").textContent, /brauchst du 1 Token/);
     await ui.click(ui.container.querySelector('button[aria-label="Eigenes Bild verwenden"]'));
     assert.equal(ui.container.querySelector(".cappatex-token-note"), null, "uploads need no token");
   } finally { await ui.close(); }

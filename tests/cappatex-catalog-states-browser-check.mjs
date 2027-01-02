@@ -114,8 +114,8 @@ try {
         const first = await layout();
         record({ ...meta, check: "Zustand im Schritt Produkt sichtbar und eindeutig benannt", ok: {
           "nicht-erreichbar": first.state === "unavailable" && first.heading === "Produkte gerade nicht erreichbar",
-          leer: first.state === "empty" && first.heading === "Noch keine Blanko-Produkte freigegeben",
-          "gestaltung-ohne-kauf": first.state === "design-only" && first.heading === "Gestalten möglich · Bestellen noch gesperrt" }[scenario.name],
+          leer: first.state === "empty" && first.heading === "Zurzeit ist kein Produkt verfügbar",
+          "gestaltung-ohne-kauf": first.state === "design-only" && first.heading === "Bestellen ist noch nicht möglich" }[scenario.name],
           detail: `${first.state}: ${first.text.slice(0, 110)}` });
         record({ ...meta, check: "Kein seitliches Überlaufen", ok: first.overflow <= 0 && first.left >= 0 && first.right <= viewport.width,
           detail: `Überlauf ${first.overflow} px, Hinweis ${Math.round(first.left)}–${Math.round(first.right)} px` });
@@ -145,7 +145,7 @@ try {
             detail: `Link ${link ? "sichtbar" : "fehlt"}, Produktwahl ${first.picker ? "sichtbar" : "verborgen"}` });
         }
         if (scenario.name === "gestaltung-ohne-kauf") {
-          const badges = await page.locator(".cappatex-product-badges span:nth-child(2)").allTextContents();
+          const badges = await page.locator(".cappatex-product-badges span").allTextContents();
           record({ ...meta, check: "Alle Produkte «Noch nicht bestellbar»", ok: badges.length === PRODUCTS.length && badges.every(text => text === "Noch nicht bestellbar"),
             detail: [...new Set(badges)].join(" | ") || "keine Karten" });
         }

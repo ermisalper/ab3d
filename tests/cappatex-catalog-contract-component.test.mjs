@@ -10,6 +10,7 @@ import { closeHarness, emulateFocus, json, mount, until } from "./helpers/compon
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
 const { catalogLabels } = await import("../app/cappatex/design-product-groups.ts");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 after(closeHarness);
 emulateFocus();
@@ -18,8 +19,9 @@ const [TANK, SHIRT, LONG, POSTER] = ["bella-3480-tde-front", "gildan-64000-opt-f
 const ALL = [TANK, SHIRT, LONG, POSTER];
 const TEXT = { mixed: "Testkatalog: zwei Produkte sind bestellbar.", designOnly: "Testkatalog: Gestalten möglich, Bestellungen gesperrt.",
   empty: "Testkatalog: noch keine Blanko-Produkte.", outage: "Testkatalog: Verfügbarkeit nicht bestätigt.", legacy: "Testkatalog: ältere Antwort." };
-const MIXED_HINT = "Bestellbar sind nur Produkte mit dem Hinweis «Bestellbar». Die übrigen kannst du schon gestalten.";
-const LOCKED = "Gestalten möglich · Bestellen noch gesperrt";
+// Customers read a short text of the page; the server message stays with the operator view and the answer itself.
+const MIXED_HINT = "Einige Produkte kannst du schon gestalten, aber noch nicht bestellen.", DESIGN_HINT = "Gestalten kannst du schon jetzt.";
+const LOCKED = "Bestellen ist noch nicht möglich";
 const MOTIF_ID = "CPX-QUERFORMAT01";
 const motif = { designId: MOTIF_ID, width: 2400, height: 1600, previewWidth: 600, previewHeight: 400,
   previewUrl: `/api/cappatex/artwork/${MOTIF_ID}`, source: "upload", canDownloadOriginal: false };
@@ -66,7 +68,7 @@ const missing = element => element === null || element === undefined;
 const paragraphs = element => [...element.querySelectorAll("p")].map(paragraph => paragraph.textContent);
 const badges = ui => [...ui.container.querySelectorAll(".cappatex-product-card")].map(card => [card.querySelector(".cappatex-product-card-name").textContent,
   ...[...card.querySelectorAll(".cappatex-product-badges span")].map(badge => badge.textContent)]);
-const expectedBadges = orderable => ALL.map(id => [nameOf(id), "Gestaltbar", orderable.includes(id) ? "Bestellbar" : "Noch nicht bestellbar"]);
+const expectedBadges = orderable => ALL.map(id => [customerProductName(nameOf(id)), ...(orderable.includes(id) ? [] : ["Noch nicht bestellbar"])]);
 // Where the focus is, as text: DOM nodes must never end up in an assertion diff (it would print the whole document).
 const focusTarget = () => { const element = document.activeElement;
   return element === document.body ? "body" : element.id ? `#${element.id}` : `${element.tagName.toLowerCase()} ${element.textContent.trim().slice(0, 40)}`; };
@@ -136,15 +138,15 @@ test("mixed list: each product is labelled by its own orderable, the step is not
     assert.ok(visible(notice(ui)));
     assert.ok(missing(notice(ui).querySelector("h3")), "no lock heading when a product is orderable");
     assert.doesNotMatch(notice(ui).textContent, /gesperrt/);
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.mixed, MIXED_HINT], "the server text unchanged, then which products carry the label");
-    assert.equal(notice(ui).querySelector('[role="status"]').textContent, TEXT.mixed);
+    assert.deepEqual(paragraphs(notice(ui)), [MIXED_HINT], "a short hint; the products themselves carry the label");
+    assert.equal(notice(ui).querySelector('[role="status"]').textContent, MIXED_HINT);
     assert.deepEqual(badges(ui), expectedBadges([SHIRT, POSTER]));
     // The label is part of each card's accessible name: nothing inside a card may replace its visible text with an aria-label.
     assert.deepEqual([...ui.container.querySelectorAll(".cappatex-product-card [aria-label]")].map(element => element.getAttribute("aria-label")), []);
     assertNoCheckoutPath(ui, "mixed product step");
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     assert.equal(stageOf(ui), "3");
-    assert.match(ui.text(), /Testphase · Bestellungen sind noch nicht freigegeben/);
+    assert.match(ui.text(), /Noch nicht bestellbar/);
     assert.ok(missing(ui.container.querySelector(".cappatex-preparation")), "a customer without the preparation release gets no save or checkout panel");
     assertNoCheckoutPath(ui, "mixed review step");
     assert.deepEqual(fixture.writes, []);
@@ -161,7 +163,7 @@ test("design_only: the lock heading with the server text, no product «Bestellba
     await productStep(ui);
     assert.ok(visible(notice(ui)));
     assert.equal(notice(ui).querySelector("h3").textContent, LOCKED);
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.designOnly]);
+    assert.deepEqual(paragraphs(notice(ui)), [DESIGN_HINT]);
     assert.ok(missing(notice(ui).querySelector("button")));
     assert.deepEqual(badges(ui), expectedBadges([]));
     assertNoCheckoutPath(ui, "design_only product step");
@@ -177,8 +179,8 @@ test("empty: no selectable products, the finished collection instead, no retry a
     await until(() => assert.equal(noticeState(ui), "empty"));
     await productStep(ui);
     assert.ok(visible(notice(ui)));
-    assert.equal(notice(ui).querySelector("h3").textContent, "Noch keine Blanko-Produkte freigegeben");
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.empty]);
+    assert.equal(notice(ui).querySelector("h3").textContent, "Zurzeit ist kein Produkt verfügbar");
+    assert.deepEqual(paragraphs(notice(ui)), ["Dein Motiv kannst du trotzdem schon gestalten."]);
     assert.equal(notice(ui).querySelector("a").getAttribute("href"), "#kollektion");
     assert.ok(missing(notice(ui).querySelector("button")));
     assert.equal(visible(ui.container.querySelector(".cappatex-comparison")), false);
@@ -218,7 +220,7 @@ test("HTTP503 with code catalog_unavailable: the existing outage with «Erneut p
     await ui.click(notice(ui).querySelector("button[data-retry]"));
     await until(() => assert.equal(noticeState(ui), "orderable"));
     assert.deepEqual(badges(ui), expectedBadges([SHIRT, POSTER]));
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.mixed, MIXED_HINT]);
+    assert.deepEqual(paragraphs(notice(ui)), [MIXED_HINT]);
     await until(() => assert.equal(focusTarget(), "#cappatex-product", "the retry is gone; the focus goes to the product step, not to the page"));
     assert.equal(stageOf(ui), "2");
     assertNoCheckoutPath(ui, "after the retry");
@@ -236,7 +238,7 @@ test("older complete answer without catalogState and orderable: the previous fal
     await until(() => assert.equal(noticeState(ui), "design-only"));
     await productStep(ui);
     assert.equal(notice(ui).querySelector("h3").textContent, LOCKED);
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.legacy]);
+    assert.deepEqual(paragraphs(notice(ui)), [DESIGN_HINT]);
     assert.deepEqual(badges(ui), expectedBadges([SHIRT]));
     assertNoCheckoutPath(ui, "older mixed answer");
   } finally { await ui.close(); }
@@ -246,7 +248,7 @@ test("older complete answer without catalogState and orderable: the previous fal
   try {
     await until(() => assert.equal(noticeState(ui), "orderable"));
     await productStep(ui);
-    assert.deepEqual(paragraphs(notice(ui)), [TEXT.legacy]);
+    assert.equal(visible(notice(ui)), false, "nothing to explain when everything can be ordered");
     assert.deepEqual(badges(ui), expectedBadges(ALL));
     assertNoCheckoutPath(ui, "older ready answer");
     assert.deepEqual(fixture.writes, []);

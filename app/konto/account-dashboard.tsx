@@ -250,36 +250,33 @@ function OwnedAccountDashboard({ user, brand }: { user: User; brand: BrandId }) 
     return (
       <div className="account-wrap">
         <section className="account-hero">
-          <p className="eyebrow">Mein CAPPATEX</p>
           {/* Without a name the sign-in passes the e-mail address, which already stands below. */}
           <h1>{user.displayName.includes("@") ? "Hallo." : `Hallo, ${user.displayName.split(" ")[0]}.`}</h1>
-          <p>Hier findest du deine Tokens, Motive, Gestaltungen und Bestellungen.</p>
           <div className="account-identity">{user.email}</div>
         </section>
 
         <section className="token-overview" aria-label="Guthaben">
           <div>
-            <span>Verfügbare Tokens</span>
-            <b>{loading ? "—" : account?.unlimited ? "∞" : account?.tokenBalance ?? "Ungeprüft"}</b>
-            <small>{account?.unlimited ? "Launch-Pass aktiv · aktuell kein Token-Abzug." : "Ein KI-Motiv kostet einen Token. Eigene Bilder brauchen keine Tokens."}</small>
-            <a className="token-topup-link" href="#tokens-kaufen">Tokens nachkaufen →</a>
+            <span>Deine Tokens</span>
+            <b>{loading ? "—" : account?.unlimited ? "∞" : account?.tokenBalance ?? "—"}</b>
+            <small>{account?.unlimited ? "Unbegrenzt" : "1 Token = 1 KI-Motiv"}</small>
+            <a className="token-topup-link" href="#tokens-kaufen">Tokens kaufen</a>
           </div>
           <Link className="button primary" href="/cappatex#studio">Motiv gestalten</Link>
         </section>
         {accountError && <p className="account-message" role="alert">{accountError}</p>}
-        <button className="token-refresh" type="button" disabled={loading} onClick={() => void loadAccount()}>Kontostatus neu laden</button>
+        {accountError && <button className="token-refresh" type="button" disabled={loading} onClick={() => void loadAccount()}>Erneut laden</button>}
 
         <TokenShop email={user.email} brand="cappatex" onRefreshBalance={loadAccount} />
 
         <section className="order-history" aria-labelledby="cappatex-orders-title">
           <div className="section-heading">
-            <div><p className="eyebrow">Bestellungen</p><h2 id="cappatex-orders-title">Deine Einzelstücke.</h2></div>
-            <p>Hier erscheinen deine Bestellungen, sobald Shopify die Zahlung bestätigt hat.</p>
+            <div><h2 id="cappatex-orders-title">Deine Bestellungen</h2></div>
           </div>
           {ordersError && <p role="alert">{ordersError}</p>}
           {cappatexOrders.length ? <ShopOrderList orders={cappatexOrders} />
             : ordersLoading ? <p role="status">Deine Bestellungen werden geladen …</p>
-            : !ordersError && <div className="no-orders">Noch keine bestätigte Bestellung. <Link href="/cappatex/gestaltungen">Meine Gestaltungen ansehen →</Link></div>}
+            : !ordersError && <div className="no-orders">Noch keine Bestellung.</div>}
         </section>
       </div>
     );

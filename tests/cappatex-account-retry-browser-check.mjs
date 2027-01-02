@@ -55,8 +55,8 @@ const PRODUCTS = ["bella-3480-tde-front", "gildan-64000-opt-front"].map(id => CA
 const tank = PRODUCTS[0], tankVariant = tank.variants.find(variant => variant.color === "White" && variant.size === "M");
 const motifLink = `/cappatex?designId=${DESIGN}&profileId=${tank.id}&variantId=${encodeURIComponent(tankVariant.shopifyVariantId)}#studio`;
 const NOTES = {
-  switched: "Du bist jetzt mit einem anderen Konto angemeldet. Motive und Entwürfe des vorherigen Kontos werden hier nicht angezeigt; sie bleiben für jenes Konto erhalten.",
-  "signed-out": "Du bist abgemeldet. Motive und Entwürfe erscheinen erst nach der Anmeldung wieder; sie bleiben für dein Konto erhalten.",
+  switched: "Du bist mit einem anderen Konto angemeldet. Motive und Entwürfe des vorherigen Kontos siehst du nur dort.",
+  "signed-out": "Du bist abgemeldet. Deine Motive und Entwürfe siehst du nach der Anmeldung wieder.",
 };
 // "unbestaetigt": A's draft exists, the next load gets a 500 from the account check, then A is confirmed again.
 // "wechsel" / "abgemeldet": A's draft exists, the catalogue is down, then another account or a sign-out answers the retry.

@@ -6,8 +6,10 @@ import type { PreparationListItem } from "../../cappatex-preparation-list";
 import type { PreparationSummary } from "../../cappatex-preparation";
 import { parsePreparationListResponse, parsePreparationResponse } from "../../cappatex-preparation-response";
 import { PreparedReceipt } from "../cappatex-preparation-panel";
+import { customerColor, customerProductName } from "../display-names";
 
 export type PreparationHistoryFilters = { q: string; sides: "all" | "front" | "back" | "both" };
+const SEARCH_FROM = 6;
 const emptyFilters: PreparationHistoryFilters = { q: "", sides: "all" };
 function listAddress(filters: PreparationHistoryFilters, cursor?: string | null) {
   const query = new URLSearchParams();
@@ -54,9 +56,9 @@ function ComparedStand({ id }: { id: string }) {
   }, [id, refresh]);
   return <article className="cappatex-saved-compare-item">
     {error ? <><p role="alert" className="gallery-error">{error}</p><button type="button" className="button secondary" onClick={() => { setError(""); setRefresh(value => value + 1); }}>Ansicht erneut laden</button></> : receipt ? <>
-      <h3>{receipt.name}</h3><p>Gespeichert am {date(receipt.createdAt)}</p>
+      <p className="cappatex-saved-date">{date(receipt.createdAt)}</p>
       <PreparedReceipt receipt={receipt} />
-      <Link className="button secondary" href={`/cappatex?preparationId=${id}&resume=1#studio`}>Als Kopie weitergestalten</Link>
+      <Link className="button secondary" href={`/cappatex?preparationId=${id}&resume=1#studio`}>Ändern</Link>
     </> : <p role="status">Produktansichten werden geladen …</p>}
   </article>;
 }
@@ -111,54 +113,53 @@ export default function Preparations({ initialFilters = emptyFilters, initialErr
     void load(filters, null, false);
   }
   const filtered = Boolean(appliedFilters.q || appliedFilters.sides !== "all");
+  // Search and comparison appear once they help: a short list needs neither.
+  const searchable = filtered || Boolean(initialError) || Boolean(cursor) || items.length > SEARCH_FROM;
+  const comparable = items.filter(item => item.integrity !== "unavailable").length > 1;
 
   function compare(id: string) {
     setSelected(current => current.includes(id) ? current.filter(value => value !== id) : current.length < 2 ? [...current, id] : current);
   }
   return <>
     <header className="gallery-intro">
-      <p className="eyebrow">CAPPATEX · Nur für dein Konto</p>
       <h1>Deine Gestaltungen.</h1>
-      <p>Hier findest du deine gespeicherten Produkte mit Motiven und Druckseiten. Öffne einen Stand oder gestalte ihn als neue Kopie weiter.</p>
-      <nav className="gallery-shortcuts" aria-label="Deine CAPPATEX Sammlung"><Link href="/cappatex#studio">Produkt gestalten</Link><Link href="/cappatex/sammlung">Meine Motive</Link><Link href="/cappatex/designs">Designgalerie</Link></nav>
     </header>
-    <div className="cappatex-saved-toolbar"><p>Die Originale bleiben unverändert. Preis, Verfügbarkeit und Versand werden vor einer Bestellung erneut geprüft.</p>
-      <button type="button" className="button secondary" disabled={loading} onClick={() => void load(appliedFilters, null, false)}>Übersicht aktualisieren</button>
+    <div className="cappatex-saved-toolbar">
+      {error && <button type="button" className="button secondary" disabled={loading} onClick={() => void load(appliedFilters, null, false)}>Erneut laden</button>}
       {selected.length > 0 && <a className="text-link" href="#saved-comparison">Vergleich ansehen ({selected.length}/2) ↓</a>}</div>
-    <form className="cappatex-saved-search" role="search" aria-label="Eigene Gestaltungen durchsuchen" onSubmit={event => {
+    {searchable && <form className="cappatex-saved-search" role="search" aria-label="Eigene Gestaltungen durchsuchen" onSubmit={event => {
       event.preventDefault(); apply({ q: query.trim(), sides: sideFilter });
     }}>
-      <label>Produkt, Farbe, Grösse oder Motiv-ID<input type="search" name="q" maxLength={80} value={query} onChange={event => setQuery(event.target.value)} placeholder="Zum Beispiel Hoodie oder CPX-…" /></label>
+      <label>Suchen<input type="search" name="q" maxLength={80} value={query} onChange={event => setQuery(event.target.value)} placeholder="Produkt, Farbe oder Grösse" /></label>
       <label>Druckseiten<select name="sides" value={sideFilter} onChange={event => setSideFilter(event.target.value as PreparationHistoryFilters["sides"])}>
         <option value="all">Alle Druckseiten</option><option value="front">Nur Vorderseite</option><option value="back">Nur Rückseite</option><option value="both">Vorder- und Rückseite</option>
       </select></label>
-      <button type="submit" className="button primary">Suchen & filtern</button>
-      {(filtered || query || sideFilter !== "all" || initialError) && <button type="button" className="button secondary" onClick={() => apply(emptyFilters)}>Filter zurücksetzen</button>}
-    </form>
-    <p className="cappatex-saved-help" role="status" aria-live="polite">{loading ? "Gespeicherte Gestaltungen werden geprüft …" : error ? "Die Ansicht konnte noch nicht geladen werden. Deine gespeicherten Gestaltungen bleiben erhalten."
-      : `${items.length} ${filtered ? "passende " : ""}Gestaltung${items.length === 1 ? "" : "en"} geladen${cursor ? " · Weitere Ergebnisse verfügbar" : ""}.`}</p>
+      <button type="submit" className="button primary">Suchen</button>
+      {(filtered || query || sideFilter !== "all" || initialError) && <button type="button" className="button secondary" onClick={() => apply(emptyFilters)}>Zurücksetzen</button>}
+    </form>}
+    <p className="cappatex-saved-help" role="status" aria-live="polite">{loading ? "Deine Gestaltungen werden geladen …" : error ? "Deine Gestaltungen bleiben gespeichert."
+      : `${items.length} ${filtered ? "passende " : ""}Gestaltung${items.length === 1 ? "" : "en"}`}</p>
     {error && <p role="alert" className="gallery-error">{error}</p>}
-    {!loading && !error && items.length === 0 && <div className="gallery-empty"><h2>{cursor ? "In diesem Abschnitt fehlen lesbare Treffer." : filtered ? "Keine passende Gestaltung gefunden." : "Dein erstes Produkt wartet auf dein Motiv."}</h2>
-      <p>{cursor ? "Weitere gespeicherte Stände können noch passen. Lade die nächsten Ergebnisse oder ändere deine Suche."
-        : filtered ? "Versuche einen kürzeren Suchbegriff oder wähle andere Druckseiten. Du kannst auch alle Filter zurücksetzen."
-        : "Wähle im Studio ein Produkt, übernimm die gewünschten Druckseiten und speichere die Zusammenstellung. Sie erscheint danach hier."}</p>
-      {filtered ? <button type="button" className="button secondary" onClick={() => apply(emptyFilters)}>Alle Gestaltungen anzeigen</button> : <Link className="button primary" href="/cappatex#studio">Zum CAPPATEX Studio</Link>}</div>}
+    {!loading && !error && items.length === 0 && <div className="gallery-empty"><h2>{cursor ? "Noch nichts gefunden." : filtered ? "Keine passende Gestaltung gefunden." : "Noch keine Gestaltung."}</h2>
+      <p>{cursor ? "Lade weitere Gestaltungen oder ändere deine Suche."
+        : filtered ? "Versuche einen kürzeren Suchbegriff."
+        : "Gestalte dein erstes Produkt. Danach findest du es hier."}</p>
+      {filtered ? <button type="button" className="button secondary" onClick={() => apply(emptyFilters)}>Alle Gestaltungen anzeigen</button> : <Link className="button primary" href="/cappatex#studio">Jetzt gestalten</Link>}</div>}
     {items.length > 0 && <>
-      <p className="cappatex-saved-help" id="saved-compare-help">Wähle bis zu zwei Stände zum Vergleichen. Die kleinen Bilder zeigen deine Motive; im Vergleich siehst du sie auf den gespeicherten Produkten.</p>
+      {comparable && <p className="sr-only" id="saved-compare-help">Du kannst zwei Gestaltungen vergleichen.</p>}
       <div className="cappatex-saved-grid">{items.map(item => <article key={item.id} className="cappatex-saved-card">
         <p className="cappatex-saved-date"><time dateTime={new Date(item.createdAt).toISOString()}>{date(item.createdAt)}</time></p>
-        {item.integrity === "unavailable" ? <><h2>Gespeicherter Stand nicht lesbar</h2><p>Die gespeicherten Daten konnten nicht bestätigt werden. Dieser Stand kann nicht weiterbearbeitet oder bestellt werden.</p><code>{item.id}</code></> : <>
-          <div className="cappatex-saved-motifs">{item.sides.map(side => <figure key={side.position}><div><img src={side.previewUrl} alt={`Motiv für die ${sideName(side.position)}`} loading="lazy" /></div><figcaption>{sideName(side.position)}</figcaption></figure>)}</div>
-          <h2>{item.name}</h2><p>{item.variant.color} / {item.variant.size} · {item.quantity} Stück · {item.country === "LI" ? "Liechtenstein" : "Schweiz"}</p>
-          <p>{item.sides.map(side => `${sideName(side.position)}: ${side.file.width} × ${side.file.height} px`).join(" · ")}</p>
-          <div className="cappatex-saved-actions"><Link className="text-link" href={`/cappatex/vorbereitung/${item.id}`}>Stand prüfen →</Link><Link className="button secondary" href={`/cappatex?preparationId=${item.id}&resume=1#studio`}>Als Kopie weitergestalten</Link></div>
-          <label className="cappatex-saved-select"><input type="checkbox" checked={selected.includes(item.id)} disabled={!selected.includes(item.id) && selected.length >= 2} onChange={() => compare(item.id)} aria-describedby="saved-compare-help" />Zum Vergleich auswählen<span className="cappatex-saved-accessible">: {item.name}, {date(item.createdAt)}, {item.variant.color}, {item.variant.size}</span></label>
+        {item.integrity === "unavailable" ? <><h2>Nicht lesbar</h2><p>Diese Gestaltung kann nicht bearbeitet oder bestellt werden. Melde dich bei uns mit der Nummer:</p><code>{item.id}</code></> : <>
+          <div className="cappatex-saved-motifs">{item.sides.map(side => <figure key={side.position}><div><img src={side.previewUrl} alt={`Motiv für die ${sideName(side.position)}`} loading="lazy" /></div>{item.sides.length > 1 && <figcaption>{sideName(side.position)}</figcaption>}</figure>)}</div>
+          <h2>{customerProductName(item.name)}</h2><p>{customerColor(item.variant.color)}, {item.variant.size} · {item.quantity} Stück</p>
+          <div className="cappatex-saved-actions"><Link className="button primary" href={`/cappatex/vorbereitung/${item.id}`}>Ansehen</Link><Link className="button secondary" href={`/cappatex?preparationId=${item.id}&resume=1#studio`}>Ändern</Link></div>
+          {comparable && <label className="cappatex-saved-select"><input type="checkbox" checked={selected.includes(item.id)} disabled={!selected.includes(item.id) && selected.length >= 2} onChange={() => compare(item.id)} aria-describedby="saved-compare-help" />Vergleichen<span className="cappatex-saved-accessible">: {customerProductName(item.name)}, {date(item.createdAt)}, {customerColor(item.variant.color)}, {item.variant.size}</span></label>}
         </>}
       </article>)}</div>
-      <section className="cappatex-saved-comparison" id="saved-comparison" aria-labelledby="saved-comparison-heading">
-        <div className="cappatex-saved-toolbar"><h2 id="saved-comparison-heading">Produktvergleich <span>({selected.length}/2)</span></h2>{selected.length > 0 && <button type="button" className="button secondary" onClick={() => setSelected([])}>Vergleich leeren</button>}</div>
-        {selected.length === 0 ? <p>Wähle oben einen oder zwei gespeicherte Stände aus.</p> : <div className="cappatex-saved-compare-grid">{selected.map(id => <ComparedStand key={id} id={id} />)}</div>}
-      </section>
+      {selected.length > 0 && <section className="cappatex-saved-comparison" id="saved-comparison" aria-labelledby="saved-comparison-heading">
+        <div className="cappatex-saved-toolbar"><h2 id="saved-comparison-heading">Vergleich</h2><button type="button" className="button secondary" onClick={() => setSelected([])}>Vergleich schliessen</button></div>
+        <div className="cappatex-saved-compare-grid">{selected.map(id => <ComparedStand key={id} id={id} />)}</div>
+      </section>}
     </>}
     {cursor && <div className="gallery-pagination"><button type="button" disabled={loading} onClick={() => void load(appliedFilters, cursor, true)}>{loading ? "Weitere Gestaltungen werden geladen …" : "Weitere Gestaltungen laden"}</button></div>}
   </>;

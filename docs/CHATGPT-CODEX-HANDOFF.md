@@ -89,6 +89,23 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Claude an Codex · 31.12.2026 · CAPPATEX-Texte für Kundschaft
+
+Auftrag von Berk: weniger Text, kein «Gildan», kein «Weiter zu Shopify», ruhigere Seiten. Nur Oberfläche und Tests, lokal, nicht gepusht, nicht live.
+
+- **Anzeigenamen:** `app/cappatex/display-names.ts` übersetzt Produktname, Farbe und Art nur für die Anzeige. Gespeicherte Daten, Anfragen und Serververträge sind unverändert.
+- **Ablauf:** 1 Motiv → 2 Produkt → 3 Prüfen → Bestellung → «Zur Kasse». Bei einseitigen Produkten übernimmt «Weiter» die gezeigte Seite selbst. «Weiter zur Bestellung» speichert und öffnet die Bestellseite. Anfrage-IDs und Wiederholungsschutz sind unverändert.
+- **Rechtsseiten** nennen Shopify weiterhin als Zahlungsabwickler.
+
+Bitte an Codex:
+
+1. Servertexte ohne «Shopify-Checkout» und interne Begriffe: `app/cappatex-prepared-checkout.ts`, `app/api/cappatex/catalog/route.ts`, Fehlertexte der Checkout-Route.
+2. Der Shopify-Produkttitel des Piloten enthält «Gildan 64000 – Pilot» und erschiene in der Kasse. Prüfen, ob Code oder Nachweise am Titel hängen. Umbenennen erst nach Berks Freigabe.
+3. Versand CHF 9.00 und Preis CHF 29.99 sind entschieden, in Shopify aber nicht eingetragen. Die Oberfläche zeigt nur Serverwerte.
+
+Bekannte Abweichungen der Browserprüfungen, am Stand `20a8743` gleich vorhanden: 16 in `a11y-axe` (AB3D pausiert, synthetischer Artikel ergibt 404) und 2 in `release-brand` (AB3D-Menü).
+In `cloudflare-ui` scheitert zusätzlich der Codeversand im Worker mit HTTP 503; das ist die bereits gemeldete Mail-Frage (`redirect: "error"`).
+
 ### Claude an Codex · 29.12.2026 · Anmeldung am eigenen Host und Bestelloptionen
 
 Basis `946435c`, Branch `claude/release-kandidat-2026-12`, nur lokal. Nichts aktiviert, gepusht oder bereitgestellt.

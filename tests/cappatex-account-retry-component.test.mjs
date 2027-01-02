@@ -116,7 +116,7 @@ const reachable = (ui, root = ui.container) => [...root.querySelectorAll("a[href
   .filter(element => shown(element) && !element.disabled && element.getAttribute("tabindex") !== "-1")
   .map(element => `${element.tagName.toLowerCase()} ${element.getAttribute("href") || element.textContent.trim()}`);
 // Where the studio shows an account's motifs, drafts and inputs: product choice, workspace (motif, product, save step) and
-// «Gestaltungsstand sicher laden» with its draft decisions and links.
+// «Dein Entwurf konnte nicht geladen werden» with its draft decisions and links.
 const accountRegions = ui => [...ui.container.querySelectorAll('.cappatex-comparison, .cappatex-workspace, section[aria-labelledby="cappatex-recovery-heading"]')];
 const accountCheck = ui => ui.container.querySelector(".cappatex-account-check");
 // Every image of a motif anywhere in the studio (preview, editor, artwork view, product cards), hidden or not.
@@ -237,7 +237,7 @@ for (const catalogUp of [true, false]) {
       assert.equal(stored(fixture.storage), tab, "nothing is saved in the tab");
       assert.equal(restartNote(ui), null);
       assert.ok(missing(accountNotice(ui)));
-      assert.match(ui.text(), catalogUp ? /Ein gespeichertes Motiv ist für dein Konto nicht verfügbar/ : /Produktkatalog konnte nicht bestätigt werden/);
+      assert.match(ui.text(), catalogUp ? /Ein gespeichertes Motiv ist für dein Konto nicht verfügbar/ : /Produkte konnten nicht geladen werden/);
       assert.ok(callsSince(fixture, before).every(call => call.method === "GET"));
       assert.ok(!ui.history.includes("reload"));
 
@@ -363,7 +363,7 @@ for (const answer of ["error", "network", "unreadable"]) {
       await settle();
       assert.deepEqual(explanationRequests(viewStart), [], "a fresh page is not scrolled and keeps its focus");
       assert.ok(visible(accountNotice(ui)));
-      assert.match(accountNotice(ui).textContent, /Dein Link und dein Tab-Entwurf bleiben unverändert erhalten/);
+      assert.match(accountNotice(ui).textContent, /Deine Motive und Entwürfe bleiben erhalten/);
       assert.equal(motifImages(ui), 0);
       assert.deepEqual(ownedReads(fixture), [], "no motif or saved state is requested without a confirmed account");
       assert.deepEqual(storage.reads.filter(item => item.startsWith("cappatex-draft-v1:")), [], "the tab draft is not even read");
@@ -504,7 +504,7 @@ function assertVeiled(ui, label) {
   assert.ok(!shown(prompt(ui)), `${label}: the unsent idea is out of sight and reach`);
   assert.equal(prompt(ui).value, PROMPT, `${label}: the unsent idea is kept`);
   for (const region of accountRegions(ui)) assert.ok(region.hasAttribute("hidden") && region.hasAttribute("inert"), `${label}: ${region.className} hidden and inert`);
-  assert.match(accountCheck(ui)?.textContent || "", /^Dein Konto wird geprüft … Bis es bestätigt ist, blendet das Studio Motive, Entwürfe und Eingaben aus\.$/);
+  assert.match(accountCheck(ui)?.textContent || "", /^Dein Konto wird geprüft …$/);
 }
 function assertUnveiled(ui) {
   for (const region of accountRegions(ui)) assert.ok(!region.hasAttribute("inert"), `${region.className} reachable again`);
@@ -522,7 +522,7 @@ for (const [then, catalogUp] of [["A", true], ["A", false], ["B", true], ["signe
       await ui.change(prompt(ui), PROMPT);
       const link = window.location.href, tab = stored(fixture.storage);
       assert.equal(shownMotifImages(ui), 1, "before: A's motif is on screen (artwork view during the outage)");
-      assert.ok(reachable(ui).includes("button ← Motiv bearbeiten"), "before: A's product step can be reached");
+      assert.ok(reachable(ui).includes("button ← Zurück"), "before: A's product step can be reached");
       const gate = deferred();
       Object.assign(fixture.state, { gate, catalogUp });
       const before = fixture.calls.length;
@@ -675,14 +675,14 @@ test("delayed account answer: A's creation message (no design token) is hidden m
   } finally { await ui.close(); }
 });
 
-test("A's tab draft and its link during an outage: the delayed check hides «Gestaltungsstand sicher laden» with its draft actions and links; the same account gets it back unchanged", async () => {
+test("A's tab draft and its link during an outage: the delayed check hides «Dein Entwurf konnte nicht geladen werden» with its draft actions and links; the same account gets it back unchanged", async () => {
   const storage = new RecordingStorage(), { link, key, draft } = await draftOfA(storage);
   const fixture = studio({ url: link, storage });
   const ui = await mount(CappatexDesigner, {}, fixture);
   try {
     await until(() => assert.ok(idle(ui) && recoveryPanel(ui)));
     const panelText = recoveryPanel(ui).textContent, panelActions = reachable(ui, recoveryPanel(ui));
-    assert.deepEqual(panelActions, ["button Erneut prüfen", "button Nur lokalen Tab-Entwurf verwerfen", "a /cappatex/gestaltungen", "a /cappatex/sammlung"]);
+    assert.deepEqual(panelActions, ["button Erneut prüfen", "button Entwurf verwerfen", "a /cappatex/gestaltungen", "a /cappatex/sammlung"]);
     storage.writes = [];
     const gate = deferred();
     fixture.state.gate = gate;

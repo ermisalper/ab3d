@@ -231,10 +231,10 @@ test("the product page lets customers pick every Shopify option and offers no Sh
   assert.match(ui.text(), /Oberfläche/);
   assert.match(ui.text(), /Grösse iPhone 16/, "A single value is shown as a fact, not as a choice");
   assert.equal(ui.button("iPhone 16"), undefined);
-  assert.equal(ui.button("Glossy").getAttribute("aria-pressed"), "true");
-  await ui.click(ui.button("Matte"));
-  assert.equal(ui.button("Matte").getAttribute("aria-pressed"), "true");
-  assert.match(ui.text(), /noch nicht freigeschaltet/);
+  assert.equal(ui.button("Glänzend").getAttribute("aria-pressed"), "true");
+  await ui.click(ui.button("Matt"));
+  assert.equal(ui.button("Matt").getAttribute("aria-pressed"), "true");
+  assert.match(ui.text(), /Noch nicht bestellbar/);
   const hrefs = [...ui.container.querySelectorAll("a")].map(link => link.getAttribute("href"));
   assert.deepEqual(hrefs, ["/cappatex/kontakt", "/cappatex#studio"]);
   assert.doesNotMatch(ui.container.innerHTML, /myshopify\.com|checkout/i);
@@ -248,7 +248,7 @@ test("the product page lets customers pick every Shopify option and offers no Sh
   assert.equal(hoodieUi.button(/^M/).getAttribute("aria-pressed"), "true");
   await hoodieUi.click(hoodieUi.button(/^Navy/));
   await hoodieUi.click(hoodieUi.button(/^M/));
-  assert.match(hoodieUi.text(), /derzeit nicht verfügbar/, "Unavailable variants are labelled as such");
+  assert.match(hoodieUi.text(), /Zurzeit nicht verfügbar/, "Unavailable variants are labelled as such");
   await hoodieUi.close();
 });
 

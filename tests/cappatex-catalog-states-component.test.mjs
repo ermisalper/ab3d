@@ -7,6 +7,7 @@ import { after, test } from "node:test";
 import { closeHarness, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 const { initialPlacement } = await import("../app/cappatex-print-profile.ts");
 const { accountDraftKey } = await import("../app/cappatex-recovery.ts");
@@ -113,8 +114,8 @@ test("empty HTTP200: the product step says no blanks are released yet and offers
     await ui.click(ui.container.querySelectorAll(".cappatex-flow-steps button")[1]);
     assert.equal(stageOf(ui), "2");
     assert.ok(visible(notice(ui)));
-    assert.equal(notice(ui).querySelector("h3").textContent, "Noch keine Blanko-Produkte freigegeben");
-    assert.equal(notice(ui).querySelector("p").textContent, MESSAGES.empty, "the server text is shown unchanged");
+    assert.equal(notice(ui).querySelector("h3").textContent, "Zurzeit ist kein Produkt verfügbar");
+    assert.equal(notice(ui).querySelector("p").textContent, "Dein Motiv kannst du trotzdem schon gestalten.");
     assert.equal(notice(ui).querySelector("a").getAttribute("href"), "#kollektion");
     assert.ok(missing(notice(ui).querySelector("button")), "a confirmed empty catalogue offers no retry");
     assert.equal(visible(ui.container.querySelector(".cappatex-comparison")), false, "no empty product picker");
@@ -134,7 +135,7 @@ test("an unreadable HTTP200 answer counts as unreachable, never as an empty cata
     const fixture = studio({ catalog: answer }), ui = await mount(CappatexDesigner, {}, fixture);
     try {
       await until(() => assert.equal(noticeState(ui), "unavailable"));
-      assert.doesNotMatch(ui.text(), /Noch keine Blanko-Produkte freigegeben|Ohne Produktliste|Upstream/);
+      assert.doesNotMatch(ui.text(), /Zurzeit ist kein Produkt verfügbar|Ohne Produktliste|Upstream/);
       assert.ok(notice(ui).querySelector("button"));
     } finally { await ui.close(); }
   }
@@ -152,16 +153,15 @@ test("HTTP503, then a successful retry in the same tab: the motif stays visible 
     assert.equal(stageOf(ui), "2", "the motif from the link opens the product step");
     assert.ok(visible(notice(ui)));
     assert.equal(notice(ui).querySelector("h3").textContent, "Produkte gerade nicht erreichbar");
-    assert.match(notice(ui).textContent, /Bereits erstellte Motive und dein Tab-Entwurf bleiben erhalten/);
-    assert.match(notice(ui).textContent, /Es wird kein Motiv erstellt und nichts gespeichert/);
+    assert.match(notice(ui).textContent, /Deine Motive und dein Entwurf bleiben erhalten/);
     assert.equal(ui.container.querySelector("img.cappatex-artwork-only")?.getAttribute("src"), motif.previewUrl, "the owned motif stays visible");
     assert.ok(missing(motifImage(ui)), "no placement on an unconfirmed product");
     assert.equal(ui.container.querySelectorAll(".cappatex-product-card").length, 0);
     assert.equal(visible(ui.container.querySelector(".cappatex-comparison")), false);
     assert.ok(missing(ui.container.querySelector("#cappatex-recovery-heading")), "one explanation and one retry for a plain outage");
-    assert.match(ui.text(), /Produktkatalog konnte nicht bestätigt werden/);
-    assert.doesNotMatch(ui.text(), /Noch keine Blanko-Produkte freigegeben|Gestalten möglich · Bestellen noch gesperrt/);
-    assert.equal(ui.button("Druckseiten prüfen →").disabled, true);
+    assert.match(ui.text(), /Produkte konnten nicht geladen werden/);
+    assert.doesNotMatch(ui.text(), /Zurzeit ist kein Produkt verfügbar|Bestellen ist noch nicht möglich/);
+    assert.equal(ui.container.querySelector(".cappatex-stage-actions .button.primary").disabled, true);
     const link = new URL(window.location.href);
     assert.deepEqual(["designId", "x", "y", "scale"].map(key => link.searchParams.get(key)), [MOTIF_ID, ...[saved.x, saved.y, saved.scale].map(String)],
       "the outage keeps the motif and its placement in the link");
@@ -288,11 +288,11 @@ test("a new motif from the outage and the older tab draft both survive the retry
     const before = fixture.calls.length;
     catalogUp = true;
     await ui.click(notice(ui).querySelector("button"));
-    await until(() => assert.match(ui.container.querySelector("#cappatex-recovery-heading")?.parentElement.textContent || "", /anderes Motiv wurde geöffnet/));
+    await until(() => assert.match(ui.container.querySelector("#cappatex-recovery-heading")?.parentElement.textContent || "", /hast ein anderes Motiv geöffnet/));
     assert.equal(new URL(window.location.href).searchParams.get("designId"), NEW_ID, "the new motif is carried into the retry");
     assert.equal(ui.container.querySelector("img.cappatex-artwork-only")?.getAttribute("src"), fresh.previewUrl, "the new motif stays in the tab");
     assert.equal(storage.getItem(key), draft, "the older tab draft is not replaced");
-    assert.ok(ui.button("Bisherigen Tab-Entwurf öffnen"), "the customer can still open the older draft");
+    assert.ok(ui.button("Bisherigen Entwurf öffnen"), "the customer can still open the older draft");
     assert.ok(fixture.calls.slice(before).every(([, method]) => method === "GET"), "the retry neither creates nor saves");
     assert.equal(fixture.calls.filter(([, method]) => method !== "GET").length, 1, "only the explicit creation wrote");
     assert.deepEqual(fixture.unexpected, []);
@@ -300,7 +300,7 @@ test("a new motif from the outage and the older tab draft both survive the retry
 });
 
 for (const resume of [true, false]) {
-  test(`a saved preparation link${resume ? " («Als Kopie weitergestalten»)" : ""} survives the outage and opens after the retry, reading only`, async () => {
+  test(`a saved preparation link${resume ? " («Ändern»)" : ""} survives the outage and opens after the retry, reading only`, async () => {
     const CPP = `CPP-${"c".repeat(32)}`, products = catalogProducts(), tank = products[0];
     const profile = CAPPATEX_DESIGN_PROFILES.find(item => item.id === tank.id), variant = profile.variants.find(item => item.color === "White" && item.size === "L");
     const placement = { x: .38, y: .41, scale: .3 };
@@ -321,7 +321,7 @@ for (const resume of [true, false]) {
       await ui.click(notice(ui).querySelector("button"));
       await until(() => assert.ok(motifImage(ui)));
       assertSamePlacement(shownPlacement(ui), placement, "saved placement after the retry");
-      assert.equal(ui.button("Druckseiten prüfen →").disabled, false, "the opened copy can be reviewed after the retry");
+      assert.equal(ui.container.querySelector(".cappatex-stage-actions .button.primary").disabled, false, "the opened copy can be reviewed after the retry");
       if (resume) assert.ok(missing(new URL(window.location.href).searchParams.get("resume")), "the resume link is used once");
       assert.ok(fixture.calls.slice(before).every(([, method]) => method === "GET"), "the retry neither creates nor saves");
       assert.deepEqual(fixture.unexpected, []);
@@ -339,10 +339,10 @@ test("design-only preview: ordering stays locked with no checkout path, «Bestel
   try {
     await until(() => assert.equal(noticeState(ui), "design-only"));
     assert.ok(visible(notice(ui)), "the locked state is visible in the product step, not only inside the closed picker");
-    assert.equal(notice(ui).querySelector("h3").textContent, "Gestalten möglich · Bestellen noch gesperrt");
-    assert.equal(notice(ui).querySelector("p").textContent, MESSAGES.designOnly);
+    assert.equal(notice(ui).querySelector("h3").textContent, "Bestellen ist noch nicht möglich");
+    assert.equal(notice(ui).querySelector("p").textContent, "Gestalten kannst du schon jetzt.");
     assert.ok(missing(notice(ui).querySelector("button")));
-    assert.deepEqual(badges(ui), products.map(product => [product.name, "Gestaltbar", "Noch nicht bestellbar"]));
+    assert.deepEqual(badges(ui), products.map(product => [customerProductName(product.name), "Noch nicht bestellbar"]));
     assert.deepEqual(ui.container.querySelectorAll(".cappatex-product-filter button").length ? [...ui.container.querySelectorAll(".cappatex-product-filter button")]
       .map(button => button.textContent.replace(/\d+$/, "").trim()) : [], ["Alle", "T-Shirts", "Tanktops"], "only groups the server delivered");
     assertNoCheckoutPath(ui, "design-only product step");
@@ -350,15 +350,15 @@ test("design-only preview: ordering stays locked with no checkout path, «Bestel
     // Extra provider photos stay apart from the measured photo and never carry the motif.
     await ui.click(ui.button("Weitere Fotos"));
     const figure = ui.container.querySelector(".cappatex-provider-photo");
-    assert.equal(figure.querySelector(".cappatex-photo-badge").textContent, "Ohne Motiv · Zusatzansicht");
+    assert.equal(figure.querySelector(".cappatex-photo-badge").textContent, "Ohne Motiv");
     assert.ok(missing(figure.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]')));
     assert.equal(visible(ui.container.querySelector(".cappatex-placement-workbench")), false, "the measured editor is not shown with the extra photo");
     await ui.click(ui.button("Dein Design"));
     assert.ok(missing(ui.container.querySelector(".cappatex-provider-photo")));
 
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     assert.equal(stageOf(ui), "3");
-    assert.match(ui.text(), /Testphase · Bestellungen sind noch nicht freigegeben/);
+    assert.match(ui.text(), /Noch nicht bestellbar/);
     assert.ok(missing(ui.container.querySelector(".cappatex-preparation")), "a customer without the preparation release gets no save or checkout panel");
     assertNoCheckoutPath(ui, "design-only review step");
     assert.ok(fixture.calls.every(([, method]) => method === "GET"));
@@ -371,8 +371,8 @@ test("design-only preview: ordering stays locked with no checkout path, «Bestel
   ui = await mount(CappatexDesigner, {}, mixed);
   try {
     await until(() => assert.equal(noticeState(ui), "design-only"));
-    assert.equal(notice(ui).querySelector("h3").textContent, "Gestalten möglich · Bestellen noch gesperrt");
-    assert.equal(notice(ui).querySelector("p").textContent, MESSAGES.designOnly);
+    assert.equal(notice(ui).querySelector("h3").textContent, "Bestellen ist noch nicht möglich");
+    assert.equal(notice(ui).querySelector("p").textContent, "Gestalten kannst du schon jetzt.");
     assertNoCheckoutPath(ui, "mixed product step");
   } finally { await ui.close(); }
 
@@ -385,8 +385,8 @@ test("design-only preview: ordering stays locked with no checkout path, «Bestel
   try {
     await until(() => assert.equal(noticeState(ui), "orderable"));
     assert.ok(missing(notice(ui).querySelector("h3")));
-    assert.doesNotMatch(notice(ui).textContent, /Bestellen noch gesperrt/);
-    assert.deepEqual(badges(ui), ready.map(product => [product.name, "Gestaltbar", "Bestellbar"]));
+    assert.doesNotMatch(notice(ui).textContent, /noch nicht möglich|gesperrt/);
+    assert.deepEqual(badges(ui), ready.map(product => [customerProductName(product.name)]));
     assertNoCheckoutPath(ui, "orderable product step");
     assert.ok(orderable.calls.every(([, method]) => method === "GET"));
   } finally { await ui.close(); }
@@ -403,13 +403,13 @@ test("every product purchase-ready but checkoutEnabled false: the step keeps the
   try {
     await until(() => assert.equal(noticeState(ui), "design-only"));
     assert.ok(visible(notice(ui)));
-    assert.equal(notice(ui).querySelector("h3").textContent, "Gestalten möglich · Bestellen noch gesperrt");
-    assert.equal(notice(ui).querySelector("p").textContent, message);
-    assert.deepEqual(badges(ui), ready.map(product => [product.name, "Gestaltbar", "Noch nicht bestellbar"]));
+    assert.equal(notice(ui).querySelector("h3").textContent, "Bestellen ist noch nicht möglich");
+    assert.equal(notice(ui).querySelector("p").textContent, "Gestalten kannst du schon jetzt.");
+    assert.deepEqual(badges(ui), ready.map(product => [customerProductName(product.name), "Noch nicht bestellbar"]));
     assertNoCheckoutPath(ui, "purchase-ready product step with checkout disabled");
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     assert.equal(stageOf(ui), "3");
-    assert.match(ui.text(), /Testphase · Bestellungen sind noch nicht freigegeben/);
+    assert.match(ui.text(), /Noch nicht bestellbar/);
     assert.ok(missing(ui.container.querySelector(".cappatex-preparation")));
     assertNoCheckoutPath(ui, "purchase-ready review step with checkout disabled");
     assert.ok(fixture.calls.every(([, method]) => method === "GET"));

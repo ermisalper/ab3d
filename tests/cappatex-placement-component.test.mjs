@@ -6,6 +6,7 @@ import { after, test } from "node:test";
 import { closeHarness, json, MemoryStorage, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 const { initialPlacement, placementGeometry } = await import("../app/cappatex-print-profile.ts");
 const { printRaster } = await import("../app/cappatex-print-raster.ts");
@@ -104,14 +105,14 @@ test("editor box equals the server print raster on the calibrated photo for fron
     for (let i = 0; i < 2; i++) await ui.key(area, "ArrowUp");
     const frontMoved = assertEditorMatchesServer(ui, fixture.variant, motif, "front S moved");
     assert.ok(frontMoved.placement.x < frontStart.placement.x && frontMoved.placement.y < frontStart.placement.y, "left and up stay left and up");
-    assert.match(ui.container.querySelector(".cappatex-reference-note").textContent, /Vorderseite · Druckfläche S: 20 × 24\.6 cm · Foto zeigt Referenzgrösse L/);
-    assert.match(quality(ui).textContent, /Motiv \d+(\.\d)? × \d+(\.\d)? cm · \d+ dpi/);
+    assert.match(ui.text(), /Druckfläche vorne, Grösse S: 20 × 24\.6 cm\.\s+Das Foto zeigt Grösse L\./);
+    assert.match(quality(ui).textContent, /Motiv \d+(\.\d)? × \d+(\.\d)? cm$/);
 
     await ui.click(ui.button("Rückseite"));
     await loadImages(ui, { mockup: fixture.variant.back.mockup });
     const back = assertEditorMatchesServer(ui, fixture.variant.back, motif, "back S");
     assert.deepEqual(back.placement, initialPlacement(fixture.variant.back.area, motif), "the back gets its own fitted placement");
-    assert.match(ui.container.querySelector(".cappatex-reference-note").textContent, /Rückseite · Druckfläche S: 14 × 17\.5 cm/);
+    assert.match(ui.text(), /Druckfläche hinten, Grösse S: 14 × 17\.5 cm/);
     for (let i = 0; i < 3; i++) await ui.key(ui.container.querySelector(".cappatex-verified-area.is-editable"), "ArrowDown");
     const backMoved = assertEditorMatchesServer(ui, fixture.variant.back, motif, "back S moved");
 
@@ -120,7 +121,7 @@ test("editor box equals the server print raster on the calibrated photo for fron
     const backLarge = assertEditorMatchesServer(ui, large.back, motif, "back L");
     // Printify scales the area per size; x, y and scale stay, the box height follows the area's own aspect.
     assertSamePlacement(backLarge.placement, backMoved.placement, "a size change keeps the relative placement of the same side");
-    assert.match(notice(ui), /Neue Druckfläche für L: 20 × 25 cm statt 14 × 17\.5 cm\. Position und relative Grösse bleiben gleich/);
+    assert.match(notice(ui), /In Grösse L ist die Druckfläche anders\. Bitte prüfe die Position/);
     assert.equal(ui.container.querySelector(".cappatex-area-notice").getAttribute("role"), "status", "an information, not an error");
 
     await ui.click(ui.button("Vorderseite"));
@@ -147,13 +148,13 @@ test("a variant without a checked back opens the front with a fresh front placem
     assert.ok(back.placement.x < .45 && back.placement.y < .45);
 
     await ui.change(colourSelect(ui), "Black");
-    await until(() => assert.equal(ui.button("Vorderseite").getAttribute("aria-pressed"), "true"));
-    assert.equal(ui.button("Rückseite"), undefined, "no back button without a checked back");
+    await until(() => assert.equal(ui.button("Rückseite"), undefined, "no back button without a checked back"));
+    assert.equal(ui.container.querySelector(".cappatex-print-sides"), null, "one side leaves nothing to choose");
     await loadImages(ui, black);
     const front = assertEditorMatchesServer(ui, black, motif, "front after");
     assert.deepEqual(front.placement, initialPlacement(black.area, motif), "fitted and centred on the front area");
     assert.notDeepEqual(front.placement, back.placement);
-    assert.match(notice(ui), /Für diese Variante ist nur die Vorderseite geprüft/);
+    assert.match(notice(ui), /Diese Auswahl wird nur vorne bedruckt/);
     assert.equal(ui.container.querySelector(".cappatex-error[role=alert]"), null, "the switch is no error");
   } finally { await ui.close(); }
 });
@@ -174,7 +175,7 @@ test("S → L with a small image warns about dpi, blocks capture and «Passend e
     assert.ok(quality(ui).classList.contains("cappatex-error"));
     assert.match(quality(ui).textContent, /Zu wenig Auflösung: 2\d\d dpi/);
     assert.match(quality(ui).textContent, /Mindestens 300 dpi nötig: Motiv verkleinern\./);
-    assert.match(notice(ui), /Neue Druckfläche für L: 35\.6 × 40\.6 cm statt 29\.3 × 33\.5 cm/);
+    assert.match(notice(ui), /In Grösse L ist die Druckfläche anders/);
     assert.equal(ui.button("Vorderseite übernehmen").disabled, true, "an unprintable placement cannot be captured");
 
     await ui.click(ui.container.querySelector(".cappatex-quality-fix button"));
@@ -191,7 +192,7 @@ test("product switch fits the motif to the new print area, says so, and restores
   const fixture = studio({ ids: ["gildan-64000-opt-front", "bella-3480-tde-front", "gildan-2400-opt-front", "poster-eu-opt-front"],
     profileId: "gildan-64000-opt-front", variant: variant => variant.color === "White" && variant.size === "L" });
   const ui = await mount(CappatexDesigner, {}, fixture), motif = MOTIFS[LANDSCAPE];
-  const card = id => [...ui.container.querySelectorAll(".cappatex-product-card")].find(element => element.textContent.includes(fixture.products.find(p => p.id === id).name));
+  const card = id => [...ui.container.querySelectorAll(".cappatex-product-card")].find(element => element.textContent.includes(customerProductName(fixture.products.find(p => p.id === id).name)));
   try {
     await loadImages(ui, fixture.variant);
     const area = ui.container.querySelector(".cappatex-verified-area.is-editable");
@@ -204,7 +205,7 @@ test("product switch fits the motif to the new print area, says so, and restores
     await loadImages(ui, tank);
     const fitted = assertEditorMatchesServer(ui, tank, motif, "tank top");
     assert.deepEqual(fitted.placement, initialPlacement(tank.area, motif), "another print area gets a fitted, centred motif");
-    assert.match(notice(ui), new RegExp(`Eigene Druckfläche für .+ \\(${tank.size}\\): \\d+(\\.\\d)? × \\d+(\\.\\d)? cm\\. Dein Motiv wurde passend und zentriert eingefügt\\.`));
+    assert.match(notice(ui), /Dein Motiv wurde passend auf Unisex Tanktop eingefügt\./);
 
     const poster = fixture.products.find(p => p.id === "poster-eu-opt-front");
     await ui.click(card("poster-eu-opt-front"));
@@ -230,7 +231,7 @@ test("product picker groups only delivered products and separates «gestaltbar»
     assert.deepEqual(filters, ["Alle 4", "Langarmshirts 1", "T-Shirts 1", "Tanktops 1", "Poster 1"]);
     for (const element of ui.container.querySelectorAll(".cappatex-product-card")) {
       const badges = [...element.querySelectorAll(".cappatex-product-badges span")].map(badge => [badge.textContent, badge.getAttribute("data-state")]);
-      assert.deepEqual(badges, [["Gestaltbar", "yes"], ["Noch nicht bestellbar", "no"]], "no sales approval is implied by a design preview");
+      assert.deepEqual(badges, [["Noch nicht bestellbar", "no"]], "no sales approval is implied by a design preview");
     }
     const tank = [...ui.container.querySelectorAll(".cappatex-product-card")].find(element => element.getAttribute("data-group") === "tanktop");
     assert.match(tank.querySelector(".cappatex-product-card-range").textContent, /Farben · S–2XL · Vorder- & Rückseite/);
@@ -251,8 +252,8 @@ test("worn and side photos are an extra view without motif; placing stays on the
     await ui.click(ui.button("Weitere Fotos"));
     const figure = ui.container.querySelector(".cappatex-provider-photo");
     assert.ok(figure);
-    assert.equal(figure.querySelector(".cappatex-photo-badge").textContent, "Ohne Motiv · Zusatzansicht");
-    assert.match(figure.querySelector("figcaption").textContent, /keine Druckfläche vermessen, darum zeigen wir dein Motiv hier nicht/);
+    assert.equal(figure.querySelector(".cappatex-photo-badge").textContent, "Ohne Motiv");
+    assert.match(figure.querySelector("figcaption").textContent, /unbedruckt\. Dein Motiv siehst du unter «Dein Design»/);
     assert.equal(figure.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), null, "the motif is never stretched onto an unmeasured photo");
     assert.equal(ui.button("Vorderseite übernehmen").disabled, true, "no capture from an extra photo");
     await ui.click(ui.button("Dein Design"));
@@ -329,7 +330,7 @@ test("resuming a saved preparation as a copy shows the saved placement on the sa
   const ui = await mount(CappatexDesigner, {}, fixture), motif = MOTIFS[LANDSCAPE];
   const catalogVariant = fixture.product.variants.find(item => item.shopifyVariantId === variant.shopifyVariantId);
   try {
-    await until(() => assert.match(ui.text(), /als neue Kopie geladen/));
+    await until(() => assert.match(ui.text(), /bearbeitest eine Kopie/));
     await loadImages(ui, catalogVariant);
     const front = assertEditorMatchesServer(ui, catalogVariant, motif, "resumed front");
     assert.equal(front.style, Object.values(motifBoxStyle(variant.area, motif, placements.front)).join("|"));
@@ -339,5 +340,33 @@ test("resuming a saved preparation as a copy shows the saved placement on the sa
     assert.equal(back.style, Object.values(motifBoxStyle(backVariant.area, motif, placements.back)).join("|"));
     assert.deepEqual(fixture.unexpected, []);
     assert.ok(fixture.calls.every(([, method]) => method === "GET"), "resuming reads only");
+  } finally { await ui.close(); }
+});
+
+test("one print side: «Weiter» takes the shown design over by itself; an extra photo or an unprintable placement never does", async () => {
+  const fixture = studio({ ids: ["gildan-64000-opt-front"], profileId: "gildan-64000-opt-front", designId: SMALL,
+    variant: variant => variant.color === "White" && variant.size === "S" });
+  const ui = await mount(CappatexDesigner, {}, fixture), motif = MOTIFS[SMALL];
+  const large = fixture.product.variants.find(variant => variant.color === "White" && variant.size === "L");
+  const next = () => ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
+  const stage = () => ui.container.querySelector("#studio").getAttribute("data-stage");
+  const card = () => ui.container.querySelector(".cappatex-preparation-main .cappatex-preparation-sides > article").getAttribute("data-state");
+  const back = () => ui.click(ui.container.querySelectorAll(".cappatex-flow-steps button")[1]);
+  try {
+    await loadImages(ui, fixture.variant, motif);
+    await ui.click(ui.button("Weitere Fotos"));
+    await next();
+    assert.equal(stage(), "2", "the design is shown first"); assert.equal(card(), "empty");
+    assert.equal(ui.container.querySelector(".cappatex-provider-photo"), null);
+    await loadImages(ui, fixture.variant, motif);
+    await next();
+    assert.equal(stage(), "3"); assert.equal(card(), "captured");
+    assert.equal(ui.button("Vorderseite übernehmen"), undefined, "nothing left to take over");
+    await back();
+    await ui.change(sizeSelect(ui), large.shopifyVariantId);
+    await loadImages(ui, large, motif);
+    await next();
+    assert.equal(stage(), "3"); assert.equal(card(), "empty", "too little resolution is never taken over");
+    assert.match(ui.container.querySelector(".cappatex-preparation-main").textContent, /prüfe zuerst Position und Grösse/);
   } finally { await ui.close(); }
 });

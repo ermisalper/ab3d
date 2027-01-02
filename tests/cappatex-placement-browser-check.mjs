@@ -262,7 +262,7 @@ try {
     await page.getByRole("button", { name: "Rückseite übernehmen" }).click();
 
     // Stage 3: draft cards (same projection) and the saved server proof.
-    await page.getByRole("button", { name: "Druckseiten prüfen →" }).click();
+    await page.getByRole("button", { name: "Weiter →" }).click();
     for (const [side, placement, sideData] of [["Vorderseite", front, tankL], ["Rückseite", back, tankL.back]]) {
       const figure = `figure:has(img[alt="Gespeichertes Motiv für die ${side}"])`;
       await page.waitForFunction(selector => { const img = document.querySelector(selector); return img && getComputedStyle(img).visibility === "visible"; },
@@ -271,7 +271,10 @@ try {
       await compareMarks(page, { container: `${figure} .cappatex-preparation-photo`, photo: `img[alt="Blanko-Produkt – ${side}"]`, motif: `img[alt="Gespeichertes Motiv für die ${side}"]`,
         sideData, placement, scale, meta: { ...base, source: "Stufe 3 Entwurfskarte ↔ Server-Druckdatei", side, variant: primaryLabel, tolerance: 1 } });
     }
-    await page.getByRole("button", { name: "Druckseiten & Dateien speichern" }).click();
+    await page.getByRole("button", { name: "Weiter zur Bestellung" }).click();
+    // A confirmed save opens the order page by itself; it shows the server proof of both sides.
+    await page.waitForURL(/\/cappatex\/vorbereitung\/CPP-/);
+    const orderUrl = page.url();
     for (const [side, placement, sideData] of [["Vorderseite", front, tankL], ["Rückseite", back, tankL.back]]) {
       const proofSelector = `img[alt="Gespeicherte Druckdatei für die ${side}"]`, figure = `figure:has(${proofSelector})`;
       await page.waitForFunction(selector => { const img = document.querySelector(selector); return img && getComputedStyle(img).visibility === "visible"; },
@@ -279,15 +282,14 @@ try {
       await page.locator(figure).scrollIntoViewIfNeeded();
       await compareMarks(page, { container: `${figure} .cappatex-preparation-photo`, photo: `img[alt="Blanko-Produkt – ${side}"]`, motif: proofSelector,
         sideData, placement, scale, save: `stufe3-${viewport.name}-${side === "Vorderseite" ? "vorderseite" : "rueckseite"}-gespeichert.png`,
-        meta: { ...base, source: "Stufe 3 gespeicherte Druckdatei-Ansicht (Server-Proof)", side, variant: primaryLabel, tolerance: 1.5 } });
+        meta: { ...base, source: "Bestellseite nach dem Speichern (Server-Proof)", side, variant: primaryLabel, tolerance: 1.5 } });
     }
-    await noOverflow(page, { ...base, source: "Stufe 3", side: "beide", variant: primaryLabel });
+    await noOverflow(page, { ...base, source: "Bestellseite", side: "beide", variant: primaryLabel });
 
     // Reopen: the saved state on its own page (as from «Meine Gestaltungen»), compared with the same server files.
-    const reviewHref = await page.getByRole("link", { name: "Gespeicherten Stand öffnen →" }).first().getAttribute("href");
     const review = await context.newPage();
     review.on("pageerror", error => errors.push(`Wiederöffnen: ${error.message}`));
-    await review.goto(`${BASE}${reviewHref}`, { waitUntil: "domcontentloaded" });
+    await review.goto(orderUrl, { waitUntil: "domcontentloaded" });
     for (const [side, placement, sideData] of [["Vorderseite", front, tankL], ["Rückseite", back, tankL.back]]) {
       const proofSelector = `img[alt="Gespeicherte Druckdatei für die ${side}"]`, figure = `figure:has(${proofSelector})`;
       await review.waitForFunction(selector => { const img = document.querySelector(selector); return img && getComputedStyle(img).visibility === "visible"; },
@@ -300,14 +302,16 @@ try {
     await review.close();
 
     // Product switch: the T-shirt gets its own print area, a visible notice and a fitted motif.
-    await page.getByRole("button", { name: "Produkt ändern" }).click();
+    await page.goBack({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => { const step = document.querySelectorAll(".cappatex-flow-steps button")[1]; return step && !step.disabled; });
+    await page.locator(".cappatex-flow-steps button").nth(1).click();
     await page.locator(".cappatex-comparison summary").click();
-    await page.locator(`.cappatex-product-card:has-text("${tshirt.name}")`).click();
+    await page.locator(`.cappatex-product-card:has-text("${tshirt.name.split(" · ").at(-1)}")`).click();
     await waitForEditor(page);
     const notice = await page.locator(".cappatex-area-notice").textContent().catch(() => "");
     const tshirtVariant = tshirt.variants[0];
     record({ ...base, product: tshirt.name, referenceSize: tshirt.mockupReferenceSize || "–", source: "Editor", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}`, check: "Hinweis neue Druckfläche",
-      ok: /Eigene Druckfläche für .+ Dein Motiv wurde passend und zentriert eingefügt\./.test(notice), detail: notice.replace(/Passend einfügen.*$/, "").trim() });
+      ok: /Dein Motiv wurde passend auf .+ eingefügt\./.test(notice), detail: notice.replace(/Passend einfügen.*$/, "").trim() });
     await photoVisible(page, { ...base, product: tshirt.name, referenceSize: tshirt.mockupReferenceSize || "–", source: "Editor nach Produktwechsel", side: "Vorderseite", variant: `${tshirtVariant.color}/${tshirtVariant.size}` });
     await compareMarks(page, { container: ".cappatex-blank-photo", photo: ".cappatex-blank-image", motif: '[alt="Dein unverändertes Motiv in der Druckfläche"]', scroll: false,
       sideData: tshirtVariant, placement: await editorPlacement(page), scale, save: `produktwechsel-${viewport.name}.png`,

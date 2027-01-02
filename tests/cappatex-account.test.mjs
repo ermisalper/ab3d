@@ -36,8 +36,8 @@ test("the CAPPATEX account shows balance, tokens and CAPPATEX orders and never a
     await until(() => assert.equal(ui.container.querySelector(".token-overview b").textContent, "4"));
     await until(() => assert.match(ui.text(), /shirt-order/));
     assert.doesNotMatch(ui.text(), /vase-order|broken-order/, "only confirmed orders with a CAPPATEX design");
-    assert.doesNotMatch(ui.text(), /AB3D|3D-|Abos|anfragen|STL|Complete|Explorer/);
-    assert.match(ui.text(), /Eigene Bilder brauchen keine Tokens/);
+    assert.doesNotMatch(ui.text(), /Shopify|AB3D|3D-|Abos|anfragen|STL|Complete|Explorer/);
+    assert.match(ui.text(), /1 Token = 1 KI-Motiv/);
     assert.deepEqual([...new Set(calls)].sort(), ["GET /api/account", "GET /api/orders", "GET /api/token-purchases"]);
     // Legal links keep the AB3D frame until the purchase contract names CAPPATEX on the server (ACCOUNT_LEGAL_BRAND).
     for (const link of ui.container.querySelectorAll("a[href^='/']")) assert.match(link.getAttribute("href"), /^\/cappatex(?:[/#]|$)/);
@@ -54,9 +54,9 @@ test("the greeting uses the name and never blows up the e-mail address", async (
 test("the rule for tokens is repeated right before the purchase", async () => {
   const { ui } = await open();
   try {
-    await until(() => assert.equal(ui.button("Paket auswählen")?.disabled, false));
-    await ui.click(ui.button("Paket auswählen"));
-    assert.match(ui.container.querySelector(".token-purchase-review").textContent, /Kein Abo.*Tokens gelten beim Start nur für KI-Motive bei CAPPATEX: ein Token pro Motiv/);
+    await until(() => assert.equal(ui.button("Auswählen")?.disabled, false));
+    await ui.click(ui.button("Auswählen"));
+    assert.match(ui.container.querySelector(".token-purchase-review").textContent, /Kein Abo.*Tokens gelten für KI-Motive/);
   } finally { await ui.close(); }
 });
 
@@ -65,8 +65,8 @@ test("an unverified balance or order list is reported, never shown as empty", as
   try {
     await until(() => assert.match(ui.text(), /konnten nicht aktualisiert werden/));
     await until(() => assert.match(ui.text(), /konnten nicht geladen werden/));
-    assert.equal(ui.container.querySelector(".token-overview b").textContent, "Ungeprüft");
-    assert.doesNotMatch(ui.text(), /Noch keine bestätigte Bestellung/);
+    assert.equal(ui.container.querySelector(".token-overview b").textContent, "—", "no invented balance");
+    assert.doesNotMatch(ui.text(), /Noch keine Bestellung/);
   } finally { await ui.close(); }
 });
 

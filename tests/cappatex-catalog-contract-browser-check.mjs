@@ -21,6 +21,7 @@ registerHooks({ resolve(specifier, context, next) {
 } });
 const { chromium } = createRequire(import.meta.url)("playwright");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
 const OUT = new URL(`../outputs/produktstart-${process.env.RUN_DATE || "2026-12-14"}/katalogvertrag/`, import.meta.url);
@@ -31,8 +32,8 @@ const [TANK, SHIRT, LONG, POSTER] = ["bella-3480-tde-front", "gildan-64000-opt-f
 const ALL = [TANK, SHIRT, LONG, POSTER];
 const TEXT = { mixed: "Testkatalog: zwei Produkte sind bestellbar.", designOnly: "Testkatalog: Gestalten möglich, Bestellungen gesperrt.",
   empty: "Testkatalog: noch keine Blanko-Produkte.", outage: "Testkatalog: Verfügbarkeit nicht bestätigt.", legacy: "Testkatalog: ältere Antwort." };
-const LOCKED = "Gestalten möglich · Bestellen noch gesperrt", UNAVAILABLE = "Produkte gerade nicht erreichbar", EMPTY = "Noch keine Blanko-Produkte freigegeben";
-const MIXED_HINT = "Bestellbar sind nur Produkte mit dem Hinweis «Bestellbar». Die übrigen kannst du schon gestalten.";
+const LOCKED = "Bestellen ist noch nicht möglich", UNAVAILABLE = "Produkte gerade nicht erreichbar", EMPTY = "Zurzeit ist kein Produkt verfügbar";
+const MIXED_HINT = "Einige Produkte kannst du schon gestalten, aber noch nicht bestellen.", DESIGN_HINT = "Gestalten kannst du schon jetzt.", EMPTY_HINT = "Dein Motiv kannst du trotzdem schon gestalten.";
 const products = ({ ready = [], orderable } = {}) => ALL.map(id => CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id)).map(profile => ({
   id: profile.id, name: profile.name, kind: profile.kind, profileVersion: profile.version, purchaseReady: ready.includes(profile.id),
   blockedReason: ready.includes(profile.id) ? null : "Synthetischer Browsertest · keine Verkaufsfreigabe", mockupReferenceSize: profile.mockupReferenceSize,
@@ -40,20 +41,20 @@ const products = ({ ready = [], orderable } = {}) => ALL.map(id => CAPPATEX_DESI
   variants: profile.variants.map(variant => ({ ...structuredClone(variant), available: true, price: null, title: `${variant.color} / ${variant.size}`,
     ...(orderable ? { orderOptions: orderable.includes(profile.id) ? [{ country: "CH", quantity: 1, sideSets: [["front"]] }] : [] } : {}) })),
 }));
-const nameOf = id => CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id).name;
+const nameOf = id => customerProductName(CAPPATEX_DESIGN_PROFILES.find(profile => profile.id === id).name);
 const mixed = { products: products({ ready: [SHIRT, LONG, POSTER], orderable: [SHIRT, POSTER] }), catalogState: "orderable", checkoutEnabled: true, message: TEXT.mixed };
 const SCENARIOS = [
-  { name: "gemischt", catalog: () => [200, mixed], expect: { state: "orderable", heading: "", status: TEXT.mixed, hint: true, orderable: [SHIRT, POSTER] } },
+  { name: "gemischt", catalog: () => [200, mixed], expect: { state: "orderable", heading: "", status: MIXED_HINT, hint: true, orderable: [SHIRT, POSTER] } },
   { name: "nur-gestalten", catalog: () => [200, { products: products({ ready: [SHIRT], orderable: [] }), catalogState: "design_only", checkoutEnabled: false, message: TEXT.designOnly }],
-    expect: { state: "design-only", heading: LOCKED, status: TEXT.designOnly, hint: false, orderable: [] } },
+    expect: { state: "design-only", heading: LOCKED, status: DESIGN_HINT, hint: false, orderable: [] } },
   { name: "leer", catalog: () => [200, { products: [], catalogState: "empty", checkoutEnabled: false, message: TEXT.empty }],
-    expect: { state: "empty", heading: EMPTY, status: TEXT.empty, hint: false, orderable: null } },
+    expect: { state: "empty", heading: EMPTY, status: EMPTY_HINT, hint: false, orderable: null } },
   { name: "ausfall-503", catalog: attempt => attempt === 1 ? [503, { code: "catalog_unavailable", message: TEXT.outage }] : [200, mixed],
     expect: { state: "unavailable", heading: UNAVAILABLE, hint: false, orderable: null }, after: { state: "orderable", focus: "#cappatex-product", orderable: [SHIRT, POSTER] } },
   { name: "alte-antwort", catalog: () => [200, { products: products({ ready: [SHIRT] }), checkoutEnabled: true, message: TEXT.legacy }],
-    expect: { state: "design-only", heading: LOCKED, status: TEXT.legacy, hint: false, orderable: [SHIRT] } },
+    expect: { state: "design-only", heading: LOCKED, status: DESIGN_HINT, hint: false, orderable: [SHIRT] } },
   { name: "widerspruechlich", catalog: () => [200, { ...mixed, products: products({ ready: ALL, orderable: ALL }), checkoutEnabled: false }],
-    expect: { state: "design-only", heading: LOCKED, status: TEXT.mixed, hint: false, orderable: [] } },
+    expect: { state: "design-only", heading: LOCKED, status: DESIGN_HINT, hint: false, orderable: [] } },
   { name: "unlesbar", catalog: () => [200, "<html>Upstream</html>"],
     expect: { state: "unavailable", heading: UNAVAILABLE, hint: false, orderable: null }, after: { state: "unavailable", focus: "retry" } },
 ];
@@ -117,7 +118,7 @@ try {
         const notice = document.querySelector(".cappatex-catalog-notice"), box = notice.getBoundingClientRect();
         const cards = [...document.querySelectorAll(".cappatex-product-card")].map(card => {
           const frame = card.getBoundingClientRect(), badges = [...card.querySelectorAll(".cappatex-product-badges span")];
-          return { name: card.querySelector(".cappatex-product-card-name").textContent, label: badges[1]?.textContent || "", yes: badges[1]?.dataset.state === "yes",
+          return { name: card.querySelector(".cappatex-product-card-name").textContent, label: badges.map(badge => badge.textContent).join(),
             inside: badges.every(badge => { const item = badge.getBoundingClientRect(); return item.left >= frame.left - 1 && item.right <= frame.right + 1; }) };
         });
         return { state: notice.getAttribute("data-catalog-state"), heading: notice.querySelector("h3")?.textContent || "",
@@ -128,14 +129,14 @@ try {
       });
       const labels = (state, orderable) => orderable === null ? state.cards.length === 0
         : state.cards.length === ALL.length && ALL.every(id => { const card = state.cards.find(item => item.name === nameOf(id));
-          return card && card.inside && card.yes === orderable.includes(id) && card.label === (orderable.includes(id) ? "Bestellbar" : "Noch nicht bestellbar"); });
+          return card && card.inside && card.label === (orderable.includes(id) ? "" : "Noch nicht bestellbar"); });
       try {
         await page.goto(`${BASE}/cappatex#studio`, { waitUntil: "networkidle" });
         await page.waitForFunction(() => document.querySelector(".cappatex-catalog-notice")?.getAttribute("data-catalog-state") !== "loading");
         if (await page.locator("#studio").getAttribute("data-stage") !== "2") await page.locator(".cappatex-flow-steps li:nth-child(2) button").click();
         await page.locator(".cappatex-catalog-notice").scrollIntoViewIfNeeded();
         const first = await look(), expect = scenario.expect;
-        record({ ...meta, check: "Zustand sichtbar, eindeutig benannt, Statusansage mit dem Servertext", ok: first.shown && first.state === expect.state && first.heading === expect.heading
+        record({ ...meta, check: "Zustand sichtbar, eindeutig benannt, kurze Statusansage", ok: first.shown && first.state === expect.state && first.heading === expect.heading
           && (expect.state === "unavailable" ? first.status.length === 1 : first.status.length === 1 && first.status[0] === expect.status)
           && first.paragraphs.includes(MIXED_HINT) === expect.hint,
           detail: `${first.state} · «${first.heading || "ohne Überschrift"}» · ${first.paragraphs.join(" / ").slice(0, 120)}` });
@@ -159,10 +160,10 @@ try {
             if (card) break;
           }
           const snapshot = card ? await page.locator(".cappatex-product-card:focus").ariaSnapshot() : "";
-          const id = ALL.find(item => nameOf(item) === card), label = id && expect.orderable.includes(id) ? "Bestellbar" : "Noch nicht bestellbar";
+          const id = ALL.find(item => nameOf(item) === card), locked = Boolean(id) && !expect.orderable.includes(id);
           const cardFocus = card ? await focusShown(page) : false;
           record({ ...meta, check: "Tastatur: Produktwahl erreichbar, Fokus sichtbar, Karte nennt ihre Kennzeichnung", ok: presses !== null && summaryFocus && Boolean(card) && cardFocus
-            && snapshot.includes(label) && !snapshot.includes("Status"),
+            && snapshot.includes(card) && snapshot.includes("Noch nicht bestellbar") === locked && !snapshot.includes("Status"),
             detail: `Produktwahl nach ${presses ?? "–"} Tab, Fokus ${summaryFocus && cardFocus ? "sichtbar" : "nicht sichtbar"} · ${snapshot.replace(/\s+/g, " ").slice(0, 130) || "keine Karte erreicht"}` });
         }
         if (scenario.name === "leer") {

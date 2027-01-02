@@ -80,18 +80,22 @@ export default function CreationGallery({studio,scope="public",detailId}:{studio
     </div></div>}
   </div>;
 
+  // Customers of the shop get a plain page; search and categories appear once there is something to filter.
+  const cappatexShop=studio==="cappatex"&&scope!=="review",filterable=items.length>0||page>1||Boolean(search||category);
   return <>
+    {cappatexShop?<header className="gallery-intro"><h1>{scope==="mine"?"Deine Motive.":"Motive zum Entdecken."}</h1>
+      {canReview&&<div className="gallery-shortcuts"><Link href={galleryReviewPath(studio)}>Freigaben prüfen</Link></div>}</header>:
     <header className="gallery-intro"><p className="eyebrow">{studio==="cappatex"?"CAPPATEX":"AB3D · 3D Objekte"} · {scope==="mine"?"Deine Sammlung":scope==="review"?"Betreiberbereich":studio==="cappatex"?"Designgalerie":"Modellgalerie"}</p>
       <h1>{scope==="mine"?studio==="cappatex"?"Deine Motive. Aufbewahrt.":"Deine 3D-Modelle. Aufbewahrt.":scope==="review"?"Bereit für die Galerie?":studio==="cappatex"?"Motive zum Entdecken.":"Formen aus unserer Community."}</h1>
       <p>{scope==="mine"?studio==="cappatex"?"Hier findest du deine gespeicherten CAPPATEX-Motive – auch private Designs und ihre Speicherstände.":"Hier findest du deine gespeicherten 3D-Modelle – auch private Modelle und ihre Speicherstände.":scope==="review"?"Diese Werke wurden ausdrücklich zur Veröffentlichung eingereicht.":"Stöbere durch freigegebene Werke. Hinter jedem Ergebnis steht eine eigene Idee und eine bewusste Entscheidung zum Teilen."}</p>
       <div className="gallery-shortcuts"><Link href={publicGalleryPath(studio)}>{studio==="cappatex"?"Designgalerie":"Modellgalerie"}</Link><Link href={collectionPath(studio)}>{studio==="cappatex"?"Meine Motive":"Meine 3D-Modelle"}</Link>{studio==="cappatex"&&<Link href="/cappatex/gestaltungen">Meine Gestaltungen</Link>}{canReview&&<Link href={galleryReviewPath(studio)}>Freigaben prüfen</Link>}</div>
-    </header>
-    <div className="gallery-filterbar">
+    </header>}
+    {(!cappatexShop||filterable)&&<div className="gallery-filterbar">
       <form onSubmit={e=>{e.preventDefault();setSearch(query);setPage(1);requestRefresh();}}><label>Nach Titel suchen<input value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} placeholder="Ein Werk finden …"/></label><button type="submit">Suchen</button></form>
-    </div>
-    {studio&&<div className="gallery-categories" aria-label="Galerie nach Kategorie filtern">{[["","Alle Kategorien"],...Object.entries(GALLERY_CATEGORIES[studio])].map(([key,label])=><button key={key} type="button" aria-pressed={category===key} onClick={()=>{setCategory(key);setPage(1);requestRefresh();}}>{label}</button>)}</div>}
+    </div>}
+    {studio&&(!cappatexShop||filterable)&&<div className="gallery-categories" aria-label="Galerie nach Kategorie filtern">{[["","Alle Kategorien"],...Object.entries(GALLERY_CATEGORIES[studio])].map(([key,label])=><button key={key} type="button" aria-pressed={category===key} onClick={()=>{setCategory(key);setPage(1);requestRefresh();}}>{label}</button>)}</div>}
     {loading?<p role="status" className="gallery-empty">Werke werden geladen …</p>:error?<div className="gallery-error-state"><span aria-hidden="true">!</span><h2>Die Werke konnten gerade nicht geladen werden.</h2><p role="alert" className="gallery-error">{error}</p><button type="button" className="button primary" onClick={requestRefresh}>Erneut versuchen</button></div>:items.length===0?<div className="gallery-empty"><span aria-hidden="true">{scope==="review"?"✓":"✦"}</span><h2>{search||category?"Hier passt noch kein Werk.":scope==="mine"?"Hier beginnt deine Sammlung.":scope==="review"?"Alle Anfragen sind geprüft.":"Platz für die ersten Werke."}</h2>
-      <p>{scope==="public"?"Hier erscheinen nur Werke, deren Ersteller ausdrücklich zugestimmt haben und die freigegeben wurden.":scope==="mine"?studio==="cappatex"?"Erstelle ein CAPPATEX-Motiv. Deine Designs werden hier privat gespeichert.":"Erstelle ein 3D-Modell. Deine Modelle werden hier privat gespeichert.":"Neue Galerie-Anfragen erscheinen nach abgeschlossener Speicherung hier."}</p>
+      <p>{scope==="public"?cappatexShop?"Hier zeigen wir Motive, die Kundinnen und Kunden freigegeben haben.":"Hier erscheinen nur Werke, deren Ersteller ausdrücklich zugestimmt haben und die freigegeben wurden.":scope==="mine"?studio==="cappatex"?"Deine Motive werden hier privat gespeichert.":"Erstelle ein 3D-Modell. Deine Modelle werden hier privat gespeichert.":"Neue Galerie-Anfragen erscheinen nach abgeschlossener Speicherung hier."}</p>
       {scope!=="review"&&<Link className="button primary" href={studio==="cappatex"?"/cappatex#studio":"/studio"}>Eigene Idee gestalten</Link>}</div>:
       <div className="gallery-grid">{items.map(item=><article className="gallery-work" key={item.id}><Link href={galleryWorkPath(item.studio,item.id)}>
         <div className={`gallery-work-image ${item.studio}`}>{item.thumbnailUrl?<img src={item.thumbnailUrl} alt={item.title} loading="lazy"/>:<span>{stateName[item.state||""]||"3D-Modell"}</span>}<small>{item.studio==="ab3d"?"3D":"MOTIV"}</small></div>

@@ -43,7 +43,7 @@ function PanelHarness({ state }) {
     onPersist: value => state.persisted.push(structuredClone(value)), onSaving: value => state.saving.push(value) });
 }
 const latest = state => state.drafts.at(-1);
-async function save(ui) { await ui.click(ui.button("Druckseiten & Dateien speichern")); }
+async function save(ui) { await ui.click(ui.button("Weiter zur Bestellung")); }
 async function proof(ui, receipt) {
   for (const side of receipt.sides) {
     const name = side.position === "front" ? "Vorderseite" : "Rückseite";
@@ -59,13 +59,15 @@ test("actual preparation panel treats an unreadable 200 as uncertain, keeps ever
     return calls.length === 1 ? new Response("<html>private provider trace</html>", { status: 200 }) : json(state.receipt, 201);
   } });
   try {
-    await save(ui); assert.match(ui.text(), /Speicherantwort ist nicht lesbar.*Speicherstatus bleibt unklar/);
-    assert.doesNotMatch(ui.text(), /private provider|Unexpected token|unveränderlich gespeichert/);
+    await save(ui); assert.match(ui.text(), /Es ist unklar, ob dein Design gespeichert wurde/);
+    assert.equal(ui.redirects.length, 0); assert.doesNotMatch(ui.text(), /private provider|Unexpected token|Dein Design ist gespeichert/);
     assert.equal(latest(state).receipt, undefined); assert.equal(latest(state).savedSignature, null); assert.equal(latest(state).selections.length, 2);
     await save(ui); assert.equal(calls.length, 2); assert.deepEqual(calls[1], calls[0]);
     assert.deepEqual(calls[0].sides.map(side => side.position), ["front", "back"]);
-    assert.equal(latest(state).receipt.id, CPP); assert.match(ui.text(), /Alle ausgewählten Druckseiten sind unveränderlich gespeichert/);
-    assert.equal(ui.button("Druckseiten & Dateien speichern").disabled, true); assert.equal(ui.redirects.length, 0);
+    assert.equal(latest(state).receipt.id, CPP); assert.match(ui.text(), /Dein Design ist gespeichert/);
+    assert.equal(ui.button("Weiter zur Bestellung"), undefined, "nothing is saved twice");
+    assert.deepEqual(ui.redirects, [`/cappatex/vorbereitung/${CPP}`], "only the confirmed save opens the order page");
+    assert.equal(ui.container.querySelector(".cappatex-preparation-summary > a").getAttribute("href"), `/cappatex/vorbereitung/${CPP}`);
   } finally { await ui.close(); }
 });
 
@@ -98,7 +100,7 @@ test("actual preparation panel explains a lost connection in German without leak
     requests.push(JSON.parse(init.body)); if (requests.length === 1) throw new TypeError("fetch failed: hidden private/model.png"); return json(state.receipt);
   } });
   try {
-    await save(ui); assert.match(ui.text(), /Verbindung ist unterbrochen.*Speicherstatus bleibt unklar/);
+    await save(ui); assert.match(ui.text(), /Verbindung ist unterbrochen.*unklar, ob dein Design gespeichert wurde/);
     assert.doesNotMatch(ui.text(), /private\/model|fetch failed/); assert.equal(latest(state).selections.length, 1);
     await save(ui); assert.deepEqual(requests[0], requests[1]); assert.equal(latest(state).receipt.id, CPP);
   } finally { await ui.close(); }
@@ -111,10 +113,10 @@ test("actual saved review does not display a valid-looking 202 receipt as ready 
     return json(state.receipt, calls.length === 1 ? 202 : 200);
   } });
   try {
-    await until(() => assert.match(ui.text(), /gespeicherte Stand ist noch nicht bestätigt/));
-    assert.equal(ui.button("Weiter zu Shopify"), undefined); assert.doesNotMatch(ui.text(), /Bestellung vorbereiten/);
-    await ui.click(ui.button("Stand erneut prüfen")); await until(() => assert.ok(ui.button("Weiter zu Shopify")));
-    assert.equal(ui.button("Weiter zu Shopify").disabled, true, "A successful GET alone never confirms preview or terms");
+    await until(() => assert.match(ui.text(), /Design ist noch nicht bestätigt/));
+    assert.equal(ui.button("Zur Kasse"), undefined); assert.doesNotMatch(ui.text(), /Zusammenfassung/);
+    await ui.click(ui.button("Erneut prüfen")); await until(() => assert.ok(ui.button("Zur Kasse")));
+    assert.equal(ui.button("Zur Kasse").disabled, true, "A successful GET alone never confirms preview or terms");
     assert.ok(calls.every(([, method]) => method === "GET")); assert.equal(ui.redirects.length, 0);
   } finally { await ui.close(); }
 });
@@ -128,9 +130,9 @@ test("actual review ignores a late receipt from the previous ID and never accept
   try {
     await ui.render({ id: OTHER }); await until(() => assert.match(ui.text(), /Gestaltungsstand konnte nicht sicher geladen werden/));
     await import("react").then(({ act }) => act(async () => old.resolve(json(fixture({ checkout: true }).receipt))));
-    assert.equal(ui.button("Weiter zu Shopify"), undefined); assert.doesNotMatch(ui.text(), /Gespeicherter Stand/);
-    await ui.click(ui.button("Stand erneut prüfen")); await until(() => assert.match(ui.text(), /Antwort konnte nicht sicher gelesen werden/));
-    assert.doesNotMatch(ui.text(), /Unexpected token|private trace/); assert.equal(ui.button("Weiter zu Shopify"), undefined);
+    assert.equal(ui.button("Zur Kasse"), undefined); assert.doesNotMatch(ui.text(), /Zusammenfassung/);
+    await ui.click(ui.button("Erneut prüfen")); await until(() => assert.match(ui.text(), /Antwort konnte nicht sicher gelesen werden/));
+    assert.doesNotMatch(ui.text(), /Unexpected token|private trace/); assert.equal(ui.button("Zur Kasse"), undefined);
     assert.ok(calls.every(([, method]) => method === "GET")); assert.equal(ui.redirects.length, 0);
   } finally { old.resolve(json(fixture().receipt)); await ui.close(); }
 });
@@ -145,12 +147,12 @@ test("actual saved review requires both print previews and never redirects on an
     return json({ checkoutUrl: "https://fixture-shop.myshopify.com/checkouts/unconfirmed" }, 202);
   } });
   try {
-    await until(() => assert.ok(ui.button("Weiter zu Shopify")));
+    await until(() => assert.ok(ui.button("Zur Kasse")));
     await proof(ui, { sides: state.receipt.sides.slice(0, 1) });
     assert.equal(ui.container.querySelector('input[type="checkbox"]').disabled, true, "The back print preview must also load before confirmation");
     await proof(ui, { sides: state.receipt.sides.slice(1) });
-    await ui.check(ui.container.querySelector('input[type="checkbox"]')); await ui.click(ui.button("Weiter zu Shopify"));
-    assert.match(ui.text(), /Shopify-Checkout ist noch nicht bestätigt/); assert.equal(ui.redirects.length, 0);
+    await ui.check(ui.container.querySelector('input[type="checkbox"]')); await ui.click(ui.button("Zur Kasse"));
+    assert.match(ui.text(), /Kasse ist noch nicht bestätigt/); assert.equal(ui.redirects.length, 0);
     assert.equal(calls.filter(([, method]) => method === "POST").length, 1);
   } finally { await ui.close(); }
 });
@@ -168,18 +170,18 @@ test("actual saved review ignores an old checkout response after switching to a 
     return pending.promise;
   } });
   try {
-    await until(() => assert.ok(ui.button("Weiter zu Shopify")));
+    await until(() => assert.ok(ui.button("Zur Kasse")));
     await proof(ui, old.receipt);
     await ui.check(ui.container.querySelector('input[type="checkbox"]'));
-    await ui.click(ui.button("Weiter zu Shopify"));
-    assert.equal(ui.button("Weiter zu Shopify").disabled, true);
+    await ui.click(ui.button("Zur Kasse"));
+    assert.equal(ui.button("Zur Kasse").disabled, true);
     await ui.render({ id: OTHER });
-    await until(() => assert.ok(ui.container.querySelector(`a[href="/cappatex/vorbereitung/${OTHER}"]`)));
+    await until(() => assert.ok(ui.container.querySelector(`a[href="/cappatex?preparationId=${OTHER}&resume=1#studio"]`)));
     await import("react").then(({ act }) => act(async () => pending.resolve(json({ checkoutUrl: "https://fixture-shop.myshopify.com/checkouts/old" }))));
     assert.equal(ui.redirects.length, 0, "the previous saved design must never redirect the new view");
     assert.equal(ui.container.querySelector('[role="alert"]'), null, "an aborted old checkout must not attach an error to the new saved design");
     assert.equal(ui.container.querySelector('input[type="checkbox"]').checked, false);
-    assert.equal(ui.button("Weiter zu Shopify").disabled, true, "the new saved design needs its own loaded proof and fresh acceptance");
+    assert.equal(ui.button("Zur Kasse").disabled, true, "the new saved design needs its own loaded proof and fresh acceptance");
     assert.equal(calls.filter(([, method]) => method === "POST").length, 1);
   } finally { pending.resolve(json({ checkoutUrl: "https://fixture-shop.myshopify.com/checkouts/old" })); await ui.close(); }
 });

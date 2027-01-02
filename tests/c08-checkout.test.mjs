@@ -182,12 +182,14 @@ test("actual storefront maps the route's error code and only redirects to an htt
 
 test("CAPPATEX review keeps its safeguards and moves focus to a checkout problem", async () => {
   const review = await read("app/cappatex/vorbereitung/[id]/review.tsx");
-  assert.match(review, /disabled=\{!terms \|\| !previewReady \|\| Boolean\(busy\)\} onClick=\{checkout\}>Weiter zu Shopify</);
+  assert.match(review, /disabled=\{!terms \|\| !previewReady \|\| Boolean\(busy\)\} onClick=\{checkout\}>Zur Kasse</);
   assert.match(review, /window\.requestAnimationFrame\(\(\) => problemRef\.current\?\.focus\(\)\)/);
   // D.2 (07.12.): the pending state from the answer reaches the mapping on both the GET and the checkout path.
   assert.equal((review.match(/cappatexCheckoutAction\(caught\.code, caught\.state\)/g) || []).length, 2);
   assert.match(review, /const href = signInHref\(`\/cappatex\/vorbereitung\/\$\{id\}`, "cappatex"\);\s+return href \? <a className="cappatex-problem-action" href=\{href\}>Anmelden</);
-  assert.match(review, /<dt>Versand<\/dt><dd>im Shopify-Checkout<\/dd>/, "shipping is not estimated in the browser");
+  assert.match(review, /<dt>Zwischensumme<\/dt>/, "the amount shown is no total");
+  assert.match(review, /Zuzüglich Versand\. Die Kosten siehst du an der Kasse, bevor du bezahlst\./, "shipping is not estimated in the browser");
+  assert.doesNotMatch(review, />[^<{]*Shopify/, "customers read about the checkout, not about its provider");
 });
 
 test("F10 CAPPATEX review leads an account or saved-state problem to the customer's own saved states and keeps the server sentence", async () => {
@@ -201,10 +203,10 @@ test("F10 CAPPATEX review leads an account or saved-state problem to the custome
     await until(() => assert.match(ui.text(), /Das Konto stimmt nicht mit dem Gestaltungsstand überein\./));
     const action = ui.container.querySelector(".cappatex-problem-action");
     assert.equal(action.getAttribute("href"), "/cappatex/gestaltungen");
-    assert.equal(action.textContent, "Meine gespeicherten Gestaltungen");
+    assert.equal(action.textContent, "Meine Gestaltungen");
     assert.equal(ui.container.querySelector('.cappatex-problem a[href="/cappatex/kontakt"]'), null, "no contact detour for the customer's own state");
-    assert.equal(ui.button("Weiter zu Shopify"), undefined);
-    assert.ok(ui.button("Stand erneut prüfen"));
+    assert.equal(ui.button("Zur Kasse"), undefined);
+    assert.ok(ui.button("Erneut prüfen"));
     assert.deepEqual(calls, [[`/api/cappatex/preparations/${id}`, "GET"]]);
     assert.equal(ui.redirects.length, 0);
   } finally { await ui.close(); }

@@ -139,6 +139,10 @@
 .cx-product-order p { margin: 0; line-height: 1.55; }
 .cx-product-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .cx-product-description { margin: 24px 0 0; line-height: 1.65; color: var(--muted); max-width: 62ch; }
+.cx-product-details { margin-top: 24px; border-top: 1px solid var(--line); }
+.cx-product-details summary { padding: 16px 0; font-size: 15px; font-weight: 600; cursor: pointer; }
+.cx-product-details .cx-product-description { margin: 0 0 18px; }
+.cx-product-availability:empty { display: none; }
 .cx-product-unavailable { padding: 40px 20px 80px; }
 @media (min-width: 860px) {
   .cx-product-back { padding: 26px 5vw 0; }

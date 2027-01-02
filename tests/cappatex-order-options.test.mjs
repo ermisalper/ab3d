@@ -40,7 +40,7 @@ async function open(catalog, { status = 200, who = account(), query = "" } = {})
 }
 const selects = ui => ui.container.querySelectorAll(".cappatex-order-config select");
 const labels = select => [...select.querySelectorAll("option")].map(option => option.textContent);
-const state = ui => ui.container.querySelector("#cappatex-save .cappatex-order-state");
+const state = ui => ui.container.querySelector("#cappatex-save [data-order-state]");
 const step = (ui, number) => ui.click(ui.container.querySelectorAll(".cappatex-flow-steps button")[number - 1]);
 
 test("only complete and readable options of an available variant count; anything else means none", () => {
@@ -81,7 +81,7 @@ test("Swiss pilot for a customer: only Switzerland, the confirmed quantities and
     assert.equal(state(ui).getAttribute("data-order-state"), "orderable");
     assert.match(ui.container.querySelector(".cappatex-order-config strong").textContent, /60\.00/);
     assert.ok(ui.container.querySelector("#order-preparation"), "a customer can save, because the checkout needs a saved state");
-    assert.deepEqual([...ui.container.querySelectorAll(".cappatex-side-status b")].map(item => item.textContent), ["Vorderseite"]);
+    assert.deepEqual([...ui.container.querySelectorAll(".cappatex-preparation-sides h4")].map(item => item.textContent), ["Vorderseite"]);
     assert.doesNotMatch(ui.container.querySelector("#cappatex-save").textContent, /Rückseite|noch nicht freigegeben/);
     assert.deepEqual(writes, []);
   } finally { await ui.close(); }
@@ -128,7 +128,7 @@ test("design_only keeps the design and locks ordering for customer and operator"
       await step(ui, 3);
       assert.equal(state(ui).getAttribute("data-order-state"), "locked");
       assert.deepEqual(labels(selects(ui)[1]), ["Schweiz"]);
-      assert.match(ui.container.querySelector("#cappatex-save").textContent, /Bestellungen sind noch nicht freigegeben/);
+      assert.match(ui.container.querySelector("#cappatex-save").textContent, /Noch nicht bestellbar/);
       assert.equal(Boolean(ui.container.querySelector("#order-preparation")), pilotOwner);
       assert.deepEqual(writes, []);
     } finally { await ui.close(); }
@@ -138,8 +138,8 @@ test("design_only keeps the design and locks ordering for customer and operator"
 test("before a token is spent the studio says when the motif cannot be ordered yet; not in the way when it can", async () => {
   const caution = ui => ui.container.querySelector("#cappatex-token-caution")?.textContent ?? "";
   const empty = { products: [], catalogState: "empty", checkoutEnabled: false, message: "Testkatalog: leer." };
-  for (const [catalog, options, expected] of [[answer(() => [front("CH", 1)]), {}, /^$/], [answer(() => []), {}, /noch nicht bestellen.*1 Design-Token/],
-    [empty, {}, /kein Produkt auswählen.*1 Design-Token/], [{ code: "catalog_unavailable" }, { status: 503 }, /nicht erreichbar.*1 Design-Token/],
+  for (const [catalog, options, expected] of [[answer(() => [front("CH", 1)]), {}, /^$/], [answer(() => []), {}, /noch nicht bestellen.*1 Token/],
+    [empty, {}, /kein Produkt auswählen.*1 Token/], [{ code: "catalog_unavailable" }, { status: 503 }, /nicht erreichbar.*1 Token/],
     [empty, { who: account({ cappatexGeneration: { enabled: true, pilotOwner: true } }) }, /API-Kosten/],
     [empty, { who: account({ cappatexGeneration: { enabled: false, pilotOwner: false } }) }, /^$/]]) {
     const { ui, writes } = await open(catalog, options);

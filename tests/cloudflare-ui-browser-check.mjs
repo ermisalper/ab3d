@@ -163,7 +163,7 @@ try {
     if (kind === "empty") {
       await steps.nth(0).click();
       await page.locator(".cappatex-create-review > summary").click();
-      check(`${label}: cost note before the generation`, /kein Produkt auswählen.*1 Design-Token/.test(await page.locator("#cappatex-token-caution").innerText()));
+      check(`${label}: cost note before the generation`, /kein Produkt auswählen.*1 Token/.test(await page.locator("#cappatex-token-caution").innerText()));
       await steps.nth(1).click(); await page.waitForTimeout(300);
       const top = await covered(), box = await page.locator("#cappatex-catalog h3").boundingBox(), action = await page.locator("#cappatex-catalog a").boundingBox();
       check(`${label}: explanation and next action below the header and in view`, box.y >= top && action.y + action.height <= viewport.height, `header ${Math.round(top)}, heading ${Math.round(box.y)}, action ends ${Math.round(action.y + action.height)}`);
@@ -172,8 +172,8 @@ try {
       const fields = page.locator(".cappatex-order-config select");
       check(`${label}: quantities 1 and 2, only Switzerland`, (await fields.nth(0).locator("option").allInnerTexts()).join() === "1,2" && (await fields.nth(1).locator("option").allInnerTexts()).join() === "Schweiz");
       await fields.nth(0).selectOption("2");
-      const state = page.locator("#cappatex-save .cappatex-order-state");
-      check(`${label}: order state readable and inside the page`, await state.getAttribute("data-order-state") === "orderable" && await state.isVisible());
+      const state = page.locator("#cappatex-save [data-order-state]");
+      check(`${label}: order state is orderable and announced`, await state.getAttribute("data-order-state") === "orderable" && await state.getAttribute("role") === "status");
       check(`${label}: the customer sees the saving step`, await page.locator("#order-preparation").isVisible());
       check(`${label}: heading below the header`, (await page.locator("#cappatex-save-heading").boundingBox()).y >= await covered());
     }

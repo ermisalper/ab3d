@@ -3,6 +3,7 @@ import { after, test } from "node:test";
 import { closeHarness, json, mount, until } from "./helpers/component-dom.mjs";
 
 const { default: CappatexDesigner } = await import("../app/cappatex/cappatex-designer.tsx");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
 after(closeHarness);
 const blocked = { id: "local-blocked", name: "Synthetic registered blank", kind: "tshirt", reasonCode: "profile_expired" };
@@ -26,8 +27,7 @@ test("registered but expired blanks are visibly disabled and never become a sele
     await ui.click(ui.button(/^2Produkt/));
     const card = ui.container.querySelector(".cappatex-unavailable-card");
     assert.equal(card.disabled, true);
-    assert.match(card.textContent, /Auswahl gesperrt/);
-    assert.match(card.textContent, /Produktprüfung ist abgelaufen/);
+    assert.match(card.textContent, /Wird gerade überprüft/);
     assert.equal(card.querySelector("img"), null, "No unverified product photo is presented as a preview");
     assert.equal(ui.container.querySelectorAll(".cappatex-product-card").length, 0);
     await ui.click(card);
@@ -46,9 +46,9 @@ test("a valid selectable blank remains separate from a registered blocked produc
   try {
     await until(() => assert.equal(ui.container.querySelectorAll(".cappatex-unavailable-card").length, 1));
     assert.equal(ui.container.querySelectorAll(".cappatex-product-card").length, 1);
-    assert.match(ui.container.querySelector("#cappatex-compare-heading").textContent, new RegExp(profile.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(ui.container.querySelector("#cappatex-compare-heading").textContent, new RegExp(`^${customerProductName(profile.name)}$`));
     assert.equal(ui.container.querySelector(".cappatex-unavailable-card").disabled, true);
-    assert.match(ui.container.querySelector(".cappatex-unavailable-card").textContent, /noch nicht bestätigt/);
+    assert.match(ui.container.querySelector(".cappatex-unavailable-card").textContent, /Noch nicht verfügbar/);
     assert.equal(ui.button(/Prüfen/).disabled, true, "A preview product is not a paid order approval");
     assert.deepEqual(f.calls.map(([, method]) => method), ["GET", "GET"]);
   } finally { await ui.close(); }
@@ -85,7 +85,7 @@ test("malformed private diagnostic metadata is ignored rather than rendered or m
     [{ ...blocked, kind: "__proto__" }], [{ ...blocked, id: "<script>" }]]) {
     const f = fixture(metadata), ui = await mount(CappatexDesigner, {}, f);
     try {
-      await until(() => assert.match(ui.text(), /Synthetic product status/));
+      await until(() => assert.match(ui.text(), /Zurzeit ist kein Produkt verfügbar/));
       assert.equal(ui.container.querySelectorAll(".cappatex-unavailable-card").length, 0);
       assert.equal(ui.container.querySelectorAll(".cappatex-product-card").length, 0);
       assert.doesNotMatch(ui.text(), /UNTRUSTED-DIAGNOSTIC|\[object Object\]/);
@@ -98,7 +98,7 @@ test("private diagnostic cards require a confirmed owner account and HTTP200 cat
   for (const options of [{ pilotOwner: false }, { status: 202 }, { accountStatus: 202 }, { accountStatus: 403 }]) {
     const f = fixture([blocked], options), ui = await mount(CappatexDesigner, {}, f);
     try {
-      await until(() => assert.match(ui.text(), /Synthetic product status/));
+      await until(() => assert.match(ui.text(), /Zurzeit ist kein Produkt verfügbar/));
       assert.equal(ui.container.querySelectorAll(".cappatex-unavailable-card").length, 0);
       assert.deepEqual(f.calls.map(([, method]) => method), ["GET", "GET"]);
     } finally { await ui.close(); }

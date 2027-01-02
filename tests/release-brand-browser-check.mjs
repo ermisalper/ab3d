@@ -22,6 +22,7 @@ registerHooks({ resolve(specifier, context, next) {
 } });
 const { chromium } = createRequire(import.meta.url)("playwright");
 const { CAPPATEX_DESIGN_PROFILES } = await import("../app/cappatex-design-profiles.ts");
+const { customerProductName } = await import("../app/cappatex/display-names.ts");
 
 const BASE = process.env.BASE_URL || "http://127.0.0.1:4173";
 const OUT = new URL(`../outputs/produktstart-${process.env.RUN_DATE || "2026-12-14"}/release-sicht/`, import.meta.url);
@@ -149,20 +150,17 @@ const brokenWords = heading => heading.evaluate(element => {
 async function checkProductStep(page, meta, viewport) {
   await page.waitForFunction(() => document.querySelector(".cappatex-catalog-notice")?.getAttribute("data-catalog-state") === "orderable");
   if (await page.locator("#studio").getAttribute("data-stage") !== "2") await page.locator(".cappatex-flow-steps li:nth-child(2) button").click();
-  const gaps = await page.locator(".cappatex-catalog-notice").evaluate(notice => {
-    const items = [...notice.querySelectorAll("p")].map(item => item.getBoundingClientRect());
-    return items.slice(1).map((box, index) => Math.round(box.top - items[index].bottom));
-  });
-  record({ ...meta, check: "Hinweis: Servertext und Hinweis für gemischte Listen als zwei Absätze", ok: gaps.length === 1 && gaps[0] >= 6, detail: `Abstand ${gaps.join(", ") || "–"} px` });
-  await checkLink(page, meta, page.locator("a.cappatex-subtle-link", { hasText: "Persönliche Designhilfe" }), "Persönliche Designhilfe (öffnet in neuem Tab)", true);
+  const paragraphs = await page.locator(".cappatex-catalog-notice p:visible").count();
+  record({ ...meta, check: "Hinweis für gemischte Listen: ein kurzer Absatz", ok: paragraphs === 1, detail: `${paragraphs} Absatz` });
+  await checkLink(page, meta, page.locator("a.cappatex-subtle-link:visible", { hasText: "Hilfe" }), "Hilfe (öffnet in neuem Tab)", true);
   const results = [];
   for (const id of IDS) {
     const picker = page.locator(".cappatex-comparison");
     if (!(await picker.evaluate(details => details.open))) { await picker.locator("> summary").focus(); await page.keyboard.press("Enter"); }
-    const card = picker.locator(".cappatex-product-card", { hasText: profile(id).name }).first();
+    const card = picker.locator(".cappatex-product-card", { hasText: customerProductName(profile(id).name) }).first();
     await card.focus(); await page.keyboard.press("Enter");
     const heading = page.locator("#cappatex-product-heading");
-    await page.waitForFunction(name => document.getElementById("cappatex-product-heading")?.textContent === name, profile(id).name);
+    await page.waitForFunction(name => document.getElementById("cappatex-product-heading")?.textContent === name, customerProductName(profile(id).name));
     const broken = await brokenWords(heading);
     const head = await page.locator(".cappatex-preview-head").evaluate(element => ({ overflow: element.scrollWidth - element.clientWidth, right: element.getBoundingClientRect().right }));
     results.push({ id, broken, overflow: head.overflow, right: head.right });
@@ -214,7 +212,7 @@ try {
           if (viewport.name !== "360") {
             await checkLink(page, meta, page.locator(".cx-hero-links a", { hasText: "Designgalerie" }), "Designgalerie", false);
             await checkLink(page, meta, page.locator(".cx-hero-links a", { hasText: "Meine Motive" }), "Meine Motive", false);
-            await checkLink(page, meta, page.locator("a.cappatex-subtle-link", { hasText: "Hilfe bei deiner Idee" }), "Hilfe bei deiner Idee (öffnet in neuem Tab)", true);
+            await checkLink(page, meta, page.locator("a.cappatex-subtle-link:visible", { hasText: "Hilfe" }), "Hilfe (öffnet in neuem Tab)", true);
           }
           await checkProductStep(page, meta, viewport);
         }

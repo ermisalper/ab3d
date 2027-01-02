@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import Link from "next/link";
+import { customerColor, customerProductType } from "../../display-names";
 import type { ShopifyCatalogProduct } from "../../../shopify-catalog";
 import { PRODUCT_IMAGE_SIZES, shopifyImageSrcSet } from "../../../shop-image";
 import {
@@ -27,7 +28,7 @@ export default function FinishedProductDetail({ product }: { product: ShopifyCat
         : <p className="cx-product-noimage">Für diesen Artikel liegt noch kein Produktbild vor.</p>}
     </div>
     <div className="cx-product-copy">
-      <p className="cx-kicker">{product.category}</p>
+      <p className="cx-kicker">{customerProductType(product.category)}</p>
       <h1 id="cx-product-title">{product.name}</h1>
       <p className="cx-product-price" aria-live="polite">
         {variant ? formatProductPrice(variant.price, variant.currency) : "Diese Kombination gibt es nicht."}
@@ -40,22 +41,22 @@ export default function FinishedProductDetail({ product }: { product: ShopifyCat
             return <button type="button" key={value} className={selection[option.name] === value ? "active" : ""}
               aria-pressed={selection[option.name] === value}
               onClick={() => setSelection(current => selectOption(product, current, option.name, value))}>
-              {value}{!exists && <small>andere Kombination</small>}
+              {customerColor(value)}{!exists && <small>andere Kombination</small>}
             </button>;
           })}</div>
         </fieldset>
-        : <p className="cx-product-fixed" key={option.name}><span>{option.label}</span> <b>{option.values[0]}</b></p>)}
+        : <p className="cx-product-fixed" key={option.name}><span>{option.label}</span> <b>{customerColor(option.values[0])}</b></p>)}
       <p className="cx-product-availability" role="status">
-        {!variant ? "Bitte eine vorhandene Kombination wählen." : variant.available ? "Diese Variante ist verfügbar." : "Diese Variante ist derzeit nicht verfügbar."}
+        {!variant ? "Bitte eine vorhandene Kombination wählen." : variant.available ? "" : "Zurzeit nicht verfügbar."}
       </p>
       <div className="cx-product-order">
-        <p><b>Bestellung fertiger Artikel noch nicht freigeschaltet.</b> Du kannst den Artikel hier ansehen; die direkte Bestellung bei CAPPATEX wird vorbereitet. Bei Fragen hilft dir unser Kontakt gerne weiter.</p>
+        <p><b>Noch nicht bestellbar.</b></p>
         <div className="cx-product-actions">
           <Link className="button primary" href="/cappatex/kontakt">Frage zum Artikel</Link>
           <Link className="button secondary" href="/cappatex#studio">Eigenes Motiv gestalten</Link>
         </div>
       </div>
-      <p className="cx-product-description">{product.description}</p>
+      {product.description && <details className="cx-product-details"><summary>Produktdetails</summary><p className="cx-product-description">{product.description}</p></details>}
       {product.leadTime !== "Angabe im Checkout" && <p className="cx-product-fixed"><span>Fertigung</span> <b>{product.leadTime}</b></p>}
     </div>
   </article>;

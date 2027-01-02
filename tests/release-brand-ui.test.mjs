@@ -235,11 +235,11 @@ test("mobile menu: entries are named without the arrow; Escape closes it and ret
 test("links that open a new tab keep their visible arrow and tell screen readers about the new tab", () => {
   assert.equal(renderToStaticMarkup(React.createElement(NewTabHint)), '<span aria-hidden="true">\u00a0↗</span><span class="sr-only"> (öffnet in neuem Tab)</span>');
   const designer = read("app/cappatex/cappatex-designer.tsx"), studio = read("app/ai-design-studio.tsx"), home = read("app/cappatex/cappatex-studio.tsx");
-  for (const [source, label] of [[designer, "Hilfe bei deiner Idee"], [designer, "Persönliche Designhilfe"], [studio, "Persönliche 3D-Hilfe"], [studio, "Datenschutz"]]) {
+  for (const [source, label] of [[designer, "Hilfe"], [designer, "Hilfe"], [studio, "Persönliche 3D-Hilfe"], [studio, "Datenschutz"]]) {
     assert.match(source, new RegExp(`target="_blank" rel="noopener noreferrer">${label}<NewTabHint /></(?:a|Link)>`), label);
   }
   for (const label of ["Designgalerie", "Meine Motive"]) {
     assert.match(home, new RegExp(`>${label}<span aria-hidden="true">\\{"\\\\u00a0"\\}↗</span></Link>`), `${label}: same tab, the arrow is decoration only`);
   }
-  for (const source of [designer, studio, home]) assert.doesNotMatch(source, /(?:Hilfe bei deiner Idee|Designhilfe|3D-Hilfe|Datenschutz|Designgalerie|Meine Motive) ↗/);
+  for (const source of [designer, studio, home]) assert.doesNotMatch(source, /(?:Hilfe|Designhilfe|3D-Hilfe|Datenschutz|Designgalerie|Meine Motive) ↗/);
 });

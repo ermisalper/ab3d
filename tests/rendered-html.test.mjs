@@ -275,9 +275,9 @@ test("legal launch phase is visible and both checkout flows require versioned co
   assert.match(shop, /termsAccepted/);
   assert.match(cartDrawer, /\/recht\/agb/);
   assert.doesNotMatch(cappatex, /fetch\("\/api\/cappatex\/checkout"|termsAccepted|setCheckoutEnabled|setTerms/);
-  assert.match(cappatex, /Druckseiten prüfen/);
+  assert.match(cappatex, /onClick=\{openReview\}>Weiter →/);
   assert.match(preparedReview, /JSON\.stringify\(\{ preparationId: id, termsAccepted: true \}\)/);
-  assert.match(preparedReview, /Weiter zu Shopify/);
+  assert.match(preparedReview, />Zur Kasse</);
   assert.match(preparedReview, /\/recht\/agb/);
   assert.match(preparedReview, /\/recht\/datenschutz/);
   assert.match(orderRoute, /body\?\.termsAccepted !== true/);

@@ -46,7 +46,7 @@ export type OrderChoice = {
 
 export function orderChoice(options: OrderOption[], country: OrderCountry, quantity: number, sides: OrderSide[]): OrderChoice {
   if (!options.length) return { state: "locked",
-    text: "Noch nicht bestellbar. Du kannst weiter gestalten und deinen Entwurf behalten. Menge und Lieferland sind nur vorgemerkt.",
+    text: "Noch nicht bestellbar.",
     // Only Switzerland is offered; an older draft for Liechtenstein keeps its value.
     countries: [...new Set<OrderCountry>(["CH", country])].map(value => ({ value, confirmed: true })),
     quantities: [1, 2, 3, 4, 5].map(value => ({ value, confirmed: true })) };
@@ -58,10 +58,10 @@ export function orderChoice(options: OrderOption[], country: OrderCountry, quant
   };
   const option = options.find(item => item.country === country && item.quantity === quantity);
   if (!option) return { ...fields, state: "amount", text: `Diese Auswahl ist nicht bestellbar. Bestellbar: ${[...confirmedCountries]
-    .map(value => `${COUNTRY_NAMES[value]} mit ${list(quantitiesFor(options, value))} Stück`).join("; ")}. Deine Gestaltung bleibt erhalten.` };
+    .map(value => `${COUNTRY_NAMES[value]} mit ${list(quantitiesFor(options, value))} Stück`).join("; ")}.` };
   const allowed = list(option.sideSets.map(sideText));
   if (sides.length && !option.sideSets.some(set => setKey(set) === setKey(sides))) return { ...fields, state: "sides",
-    text: `Mit diesen Druckseiten nicht bestellbar. Bestellbar: ${allowed}. Deine Gestaltung bleibt erhalten.` };
+    text: `Mit diesen Druckseiten nicht bestellbar. Bestellbar: ${allowed}.` };
   return { ...fields, state: "orderable",
-    text: `Bestellbar: ${quantity} Stück, Lieferland ${COUNTRY_NAMES[country]}, ${sides.length ? sideText(sides) : allowed}. Speichere zuerst deine Druckseiten. Im gespeicherten Stand prüfst du Preis und Bestellung.` };
+    text: `Bestellbar: ${quantity} Stück, Lieferland ${COUNTRY_NAMES[country]}, ${sides.length ? sideText(sides) : allowed}.` };
 }

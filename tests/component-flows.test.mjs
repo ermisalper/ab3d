@@ -83,24 +83,24 @@ test("CAPPATEX review step shows one card per print side with edit, remove and d
     await ui.image(ui.container.querySelector(".cappatex-blank-image"), fixture.variant.mockup.width, fixture.variant.mockup.height);
     await ui.image(ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), 512, 768);
     await ui.click(ui.button("Vorderseite übernehmen"));
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "3");
     assert.deepEqual(cards().map(card => [card.querySelector("h4").textContent, card.getAttribute("data-state")]),
       [["Vorderseite", "captured"], ["Rückseite", "empty"]]);
     const summary = ui.container.querySelector(".cappatex-preparation-summary");
     assert.ok(summary.querySelector(".cappatex-review-product"), "product, quantity and country sit in the order summary");
     assert.ok(summary.querySelector(".cappatex-order-config"));
-    assert.ok([...summary.querySelectorAll("button")].some(button => button.textContent === "Druckseiten & Dateien speichern"));
+    assert.ok([...summary.querySelectorAll("button")].some(button => button.textContent === "Weiter zur Bestellung"));
     assert.equal(ui.container.querySelector(".cappatex-review-edit"), null, "side actions live on the cards instead");
 
     await ui.click(ui.button("Rückseite gestalten"));
     assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2");
     assert.equal(ui.button("Rückseite").getAttribute("aria-pressed"), "true");
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     await ui.click(ui.button("Vorderseite bearbeiten"));
     assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "2");
     assert.equal(ui.button("Vorderseite").getAttribute("aria-pressed"), "true");
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     await ui.click(ui.button("Vorderseite entfernen"));
     assert.deepEqual(cards().map(card => card.getAttribute("data-state")), ["empty", "empty"]);
     assert.ok(fixture.calls.every(([, method]) => method === "GET"), "reviewing never saves or orders");
@@ -165,7 +165,7 @@ test("actual CAPPATEX guided component keeps front/back selections through stage
     await ui.image(ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), 512, 768);
     await ui.click(ui.button("Rückseite übernehmen"));
     assert.equal(ui.container.querySelectorAll('.cappatex-side-status li[data-state="captured"]').length, 2);
-    await ui.click(ui.button("Druckseiten prüfen →"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
     assert.equal(ui.container.querySelector("#studio").getAttribute("data-stage"), "3");
     assert.equal(ui.container.querySelector("#cappatex-save").hidden, false);
     await ui.click(ui.button("Produkt ändern"));
@@ -226,10 +226,10 @@ test("actual CAPPATEX preparation retries an uncertain save with one UUID after 
     await ui.image(ui.container.querySelector(".cappatex-blank-image"), fixture.variant.mockup.width, fixture.variant.mockup.height);
     await ui.image(ui.container.querySelector('[alt="Dein unverändertes Motiv in der Druckfläche"]'), 512, 768);
     await ui.click(ui.button("Vorderseite übernehmen"));
-    await ui.click(ui.button("Druckseiten prüfen →"));
-    await ui.click(ui.button("Druckseiten & Dateien speichern"));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
+    await ui.click(ui.button("Weiter zur Bestellung"));
     assert.equal(posts.length, 1);
-    const pendingButton = ui.button("Dateien werden vorbereitet …");
+    const pendingButton = ui.button("Wird gespeichert …");
     assert.equal(pendingButton.disabled, true); await ui.click(pendingButton);
     assert.equal(posts.length, 1);
     await import("react").then(({ act }) => act(async () => outstanding.resolve(json({ error: "Prüfung noch offen" }, 202))));
@@ -239,9 +239,9 @@ test("actual CAPPATEX preparation retries an uncertain save with one UUID after 
     assert.ok([...storage.values.values()].some(value => value.includes(requestId)));
     await ui.close();
     ui = await mount(CappatexDesigner, {}, { ...fixture, storage, fetch });
-    await until(() => assert.match(ui.text(), /Tab-Entwurf wurde nach erneuter Konto- und Profilprüfung wiederhergestellt/));
-    await ui.click(ui.button("Druckseiten prüfen →"));
-    await ui.click(ui.button("Druckseiten & Dateien speichern"));
+    await until(() => assert.match(ui.text(), /Dein letzter Entwurf ist wieder da/));
+    await ui.click(ui.container.querySelector(".cappatex-stage-actions .button.primary"));
+    await ui.click(ui.button("Weiter zur Bestellung"));
     assert.equal(posts.length, 2);
     assert.deepEqual(posts[1], posts[0]);
     assert.deepEqual(posts[0].sides.map(side => side.position), ["front"]);
@@ -260,17 +260,17 @@ test("actual saved print-file preview requires confirmed image dimensions, revok
     assert.equal(states.at(-1), false);
     await ui.image(photo(), variant.mockup.width, variant.mockup.height);
     await ui.image(proof(), 448, 511);
-    assert.equal(states.at(-1), false); assert.match(ui.text(), /Bildmasse/);
+    assert.equal(states.at(-1), false); assert.match(ui.text(), /stimmt nicht mit deinem gespeicherten Design überein/);
     await ui.click(ui.button("Vorderseite erneut laden"));
     await ui.image(photo(), variant.mockup.width, variant.mockup.height);
     await ui.image(proof(), 448, 512);
     assert.equal(states.at(-1), true);
     await ui.image(proof(), 0, 0, "error");
     assert.equal(states.at(-1), false);
-    assert.match(ui.text(), /Produktfoto oder Motiv ist gerade nicht verfügbar/);
+    assert.match(ui.text(), /Die Ansicht ist gerade nicht verfügbar/);
     await ui.render({ selection, printPreview: { ...printPreview, url: printPreview.url.replace("front", "back") }, onReadyChange: (_identity, ready) => states.push(ready) });
     assert.equal(states.at(-1), false);
-    assert.match(ui.text(), /Ansicht der gespeicherten Druckdatei konnte nicht bestätigt werden/);
+    assert.match(ui.text(), /Ansicht deiner Druckdatei konnte nicht bestätigt werden/);
     assert.equal(ui.container.querySelectorAll(`img[src="/api/cappatex/artwork/${motifId}"]`).length, 0, "a corrupt proof cannot fall back to a different print source");
   } finally { await ui.close(); }
 });
@@ -282,7 +282,7 @@ test("actual CAPPATEX catalogue outage leaves permitted motif tools readable and
     assert.equal(url, "/api/cappatex/catalog"); throw new TypeError("Synthetic offline catalogue");
   } });
   try {
-    await until(() => assert.match(ui.text(), /Produktkatalog konnte nicht bestätigt werden/));
+    await until(() => assert.match(ui.text(), /Produkte konnten nicht geladen werden/));
     assert.equal(ui.button("Mit KI gestalten").disabled, false);
     assert.equal(ui.button("Eigenes Bild verwenden").disabled, false);
     assert.equal(ui.container.querySelector(".cappatex-generate").disabled, true, "no implicit cost confirmation");
@@ -302,8 +302,8 @@ test("actual CAPPATEX component does not silently substitute an unavailable size
     await ui.change(ui.container.querySelectorAll(".cappatex-variant-fields select")[0], "White");
     assert.equal(ui.container.querySelectorAll(".cappatex-variant-fields select")[0].value, "Navy");
     assert.equal(ui.container.querySelectorAll(".cappatex-variant-fields select")[1].value, navy.shopifyVariantId);
-    assert.match(ui.text(), /White ist in 4XL nicht verfügbar/);
-    await ui.click(ui.button("White · 2XL"));
+    assert.match(ui.text(), /Weiss ist in 4XL nicht verfügbar/);
+    await ui.click(ui.button("Weiss, 2XL"));
     assert.equal(ui.container.querySelectorAll(".cappatex-variant-fields select")[0].value, "White");
     assert.equal(ui.container.querySelectorAll(".cappatex-variant-fields select")[1].selectedOptions?.[0]?.textContent
       || ui.container.querySelectorAll(".cappatex-variant-fields select")[1].querySelector("option[selected]").textContent, "2XL");
@@ -318,15 +318,15 @@ test("actual CAPPATEX component preserves a corrupt local draft until explicit c
   storage.setItem(key, corrupt);
   const ui = await mount(CappatexDesigner, {}, { ...fixture, storage });
   try {
-    await until(() => assert.match(ui.text(), /lokale Tab-Entwurf ist beschädigt/));
+    await until(() => assert.match(ui.text(), /letzter Entwurf ist beschädigt/));
     assert.equal(storage.getItem(key), corrupt);
     assert.equal(ui.button(/Prüfen/).disabled, true);
-    await ui.click(ui.button("Nur lokalen Tab-Entwurf verwerfen"));
+    await ui.click(ui.button("Entwurf verwerfen"));
     assert.equal(storage.getItem(key), corrupt);
-    await ui.click(ui.button("Abbrechen und Entwurf behalten"));
+    await ui.click(ui.button("Entwurf behalten"));
     assert.equal(storage.getItem(key), corrupt);
-    await ui.click(ui.button("Nur lokalen Tab-Entwurf verwerfen"));
-    await ui.click(ui.button("Ja, nur lokalen Tab-Entwurf verwerfen"));
+    await ui.click(ui.button("Entwurf verwerfen"));
+    await ui.click(ui.button("Ja, verwerfen"));
     await until(() => assert.equal(storage.getItem(key), null));
     assert.equal(ui.history.at(-1), "reload");
     assert.equal(fixture.calls.every(([, method]) => method === "GET"), true);
@@ -337,7 +337,7 @@ test("actual CAPPATEX component keeps a missing URL variant blocked until a fres
   const fixture = studioFixture(); fixture.url = fixture.url.replace(encodeURIComponent(fixture.variant.shopifyVariantId), "gid%3A%2F%2Fshopify%2FProductVariant%2F999999999");
   const ui = await mount(CappatexDesigner, {}, fixture);
   try {
-    await until(() => assert.match(ui.text(), /gespeicherte Produktvariante ist nicht mehr verfügbar/));
+    await until(() => assert.match(ui.text(), /gespeicherte Farbe oder Grösse ist nicht mehr verfügbar/));
     assert.equal(ui.container.querySelectorAll(".cappatex-variant-fields").length, 0);
     assert.equal(ui.button(/Prüfen/).disabled, true);
     await ui.click(ui.container.querySelector(".cappatex-product-card"));
