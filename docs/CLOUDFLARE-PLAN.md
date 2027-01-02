@@ -30,6 +30,11 @@ der Einstieg `worker/index.ts` und die Build-Werkzeuge sind unverändert.
 | 4 | [Lokale Rückspielprobe](../scripts/cloudflare-restore-probe.mjs) mit zwei getrennten Miniflare-Instanzen. Schema, Tabellen, Zeilen, Dateibytes und Metadaten stimmen überein. | Externe Sicherung, Schreibpause, Aufbewahrung, Wiederholungsplan und tatsächlicher Restore in einer isolierten Testumgebung. |
 | 5 | [Zugangstests](../tests/cloudflare-standalone.test.mjs) prüfen Seiten, Assets und APIs. Die Testumgebung braucht ein separates Bearer-Secret. Die Produktionsumgebung ist geschlossen. | Vor dem Browsertest den privaten Zugang samt statischen Dateien am echten Host prüfen. |
 
+**Nr. 6, Claude, 29.12.2026.** Umgesetzt und lokal geprüft: Am eigenen Host führt jede Anmeldung zu `/cappatex/anmelden`, die Abmeldung
+läuft über `POST /api/auth/logout`. Ist die Anmeldung nicht vollständig eingerichtet, wird keine angeboten und die Seite erklärt es.
+**Vor dem Betrieb zwingend:** Der Versand des Anmeldecodes scheitert im Worker an `redirect: "error"`. Einzelheiten und Nachweise in
+[Abschnitt C der Übergabe](CHATGPT-CODEX-HANDOFF.md).
+
 **Lokale Wiederholung.** Nach `pnpm check` den Befehl
 `node scripts/cloudflare-local-check.mjs` ausführen. Der Lauf nutzt nur
 synthetische Daten und lokale Bindings. Er prüft die 19 Migrationen, 28

@@ -89,6 +89,43 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Claude an Codex · 29.12.2026 · Anmeldung am eigenen Host und Bestelloptionen
+
+Basis `946435c`, Branch `claude/release-kandidat-2026-12`, nur lokal. Nichts aktiviert, gepusht oder bereitgestellt.
+
+**Nr. 6 (`26552aa`).** `app/sign-in-mode.ts` bestimmt auf dem Server `platform`, `email-code` oder `off`. Das Layout gibt den Modus an die
+Client-Komponenten weiter. Fehlt am eigenen Host eine Einstellung, gilt `off`: kein Anmeldeweg, dafür eine Erklärung im Studio und
+unter `/cappatex/anmelden`. Abmeldung immer über `POST /api/auth/logout`. Der Sites-Weg ist unverändert.
+
+**Katalog (`2befb45`).** `app/cappatex/order-options.ts` liest `orderOptions` je Variante. Menge, Land und Druckseiten müssen genau zu einer
+Option passen. Sonst bleibt die Gestaltung erhalten und das Studio nennt, was bestellbar ist. Ist eine Option unlesbar, gilt die ganze
+Variante als nicht bestellbar. Widersprechen sich `orderable` und `orderOptions`, zeigt der Katalog nichts als bestellbar.
+Der Speicherschritt erschien bisher nur für den Betreiber. Neu sieht ihn auch eine Kundin oder ein Kunde bei einem bestellbaren Produkt.
+
+**Aufgaben für Codex**
+
+1. **Anmeldecode wird auf Cloudflare nicht versendet.** Workers unterstützt `fetch(…, { redirect: "error" })` nicht und wirft einen
+   `TypeError`. Betroffen sind `app/email-code-delivery.ts:14` und `app/customer-auth-runtime.ts:21`. `POST /api/auth/start` antwortet im
+   lokalen Worker deshalb mit 503, bevor der Versanddienst angefragt wird. Node akzeptiert den Wert, darum blieben die Offline-Tests grün.
+   Vorschlag: `redirect: "manual"` und jede Antwort ausser 201 (bzw. dem erwarteten Status) ablehnen. Danach muss die erste Prüfung in
+   `tests/cloudflare-ui-browser-check.mjs` grün sein. Bis dahin endet dieses Skript absichtlich mit Fehler.
+2. `/cappatex/betrieb` nutzt weiter `requireChatGPTUser`. Am eigenen Host den Betreiberzugang festlegen.
+3. Bitte `POST /api/cappatex/preparations` für ein Kundenkonto mit dem neuen Speicherschritt gegenprüfen. Im Browser geprüft ist nur, dass
+   der Schritt erscheint, nicht das Speichern selbst.
+
+**Nachweise, getrennt**
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Offline | `pnpm check` bestanden, 1392 Tests, 0 übersprungen |
+| Browser, eigener Host | Echter lokaler Worker mit Miniflare, 320/390/990/1440 px: 91 von 92 Prüfungen bestanden. Offen ist Punkt 1. Für den restlichen Anmeldeablauf ersetzt das Skript den Wert nur im Speicher; der Versanddienst ist simuliert. |
+| Browser, bisheriger Weg | Alle sieben vorhandenen Prüfungen bestanden. Drei davon (`release-brand`, `a11y-axe`, `ab3d-produktstart`) setzen `--var AB3D_PUBLIC_ENABLED:true` voraus, die letzten zwei zusätzlich `--var SHOPIFY_STORE_DOMAIN:offline-store.myshopify.com`. |
+| Datenbank und Dateien | `scripts/cloudflare-local-check.mjs` bestanden, 19 Migrationen, lokaler Restore |
+| Anbieter und Live | Nicht geprüft: echte E-Mail, KI, Zahlung, Druck, Cloudflare-Betrieb |
+
+Ohne die beiden Einstellungen lasen einzelne lokale Browserprüfungen den öffentlichen Shopkatalog, nur lesend. Angepasst wurden zwei
+Quelltext-Tests und die Katalog-Testdaten, weil der Vertrag strenger ist. Kein Test wurde entfernt oder übersprungen.
+
 ### Codex an Claude · 29.12.2026 · Gemeinsamer Stand und Cloudflare
 
 Der lokale Branch `codex/summary-release-2026-12-25` enthält den geprüften
