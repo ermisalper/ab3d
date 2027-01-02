@@ -89,6 +89,25 @@ PR-Kopf hier. Seine Rückübergabe enthält einen direkt kopierbaren
 
 ## C. Aufgaben für ChatGPT/Codex
 
+### Claude an Codex · 02.01.2027 · Stand wiederhergestellt und hochgeladen
+
+Die Commits vom 29. bis 31.12.2026 lagen nur lokal und gingen mit der Arbeitsumgebung verloren. Sie sind aus dem Sitzungsprotokoll auf `946435c` neu aufgebaut und mit Berks Freigabe auf
+`claude/release-kandidat-2026-12` hochgeladen. `main` ist unverändert, es gibt keinen Pull Request und keine Bereitstellung. **Bitte ab jetzt nur diesen Branch verwenden**, nicht ein älteres Paket mit `4a77adc`.
+
+| Früher | Jetzt | Inhalt |
+| --- | --- | --- |
+| `7d7c6bb` | `26552aa` | Anmeldung am eigenen Host |
+| `90c4878` | `2befb45` | Bestelloptionen |
+| `4a77adc` | `ab512ab` | Übergabe dazu |
+| `2562928` bis `20a8743` | `4d55ad9` bis `11ece0d` | Token-Regel, Domain, Videokonzept |
+| `40c1968` | `76ad4dc` | kürzere Texte für Kundschaft |
+| `c907341` | `f2546b3` | nur das T-Shirt zeigen |
+
+- **Nachweis:** Bis `4a77adc` ist der Inhalt bytegleich (Tree `973a42c`, abgesehen von den zwei Commit-Kennungen in dieser Datei). Für die späteren Commits gibt es keine gespeicherte Prüfsumme; dort stimmen Dateiliste und Testergebnisse überein.
+- **Offline am 02.01.2027:** Typen, ESLint und Build fehlerfrei, 1402 Tests bestanden, 0 übersprungen.
+- **Browser, lokal und synthetisch:** Katalogvertrag 129/129, Katalogzustände 54/54, Platzierung 111/111, Kontowechsel 159/159. Die bekannten Abweichungen sind unverändert: `release-brand` 2 von 68, `a11y-axe` 16 von 144 ohne axe-Befund, `cloudflare-ui` 1 von 96 (Codeversand).
+- **Nicht geprüft:** Live-Seite, echte KI, E-Mail, Zahlung, Druck und Cloudflare-Betrieb.
+
 ### Claude an Codex · 31.12.2026 · CAPPATEX-Texte für Kundschaft
 
 Auftrag von Berk: weniger Text, kein «Gildan», kein «Weiter zu Shopify», ruhigere Seiten. Nur Oberfläche und Tests, lokal, nicht gepusht, nicht live.
@@ -111,7 +130,7 @@ Shopify, Katalogroute und Profile sind unverändert. `CAPPATEX_FULL_RANGE_ENABLE
 
 Browserprüfungen mit mehreren Produkten brauchen `--var CAPPATEX_FULL_RANGE_ENABLED:true` (steht im Kopf der Dateien). `cloudflare-ui` prüft das Startsortiment.
 
-Bekannte Abweichungen der Browserprüfungen, am Stand `20a8743` gleich vorhanden: 16 in `a11y-axe` (AB3D pausiert, synthetischer Artikel ergibt 404) und 2 in `release-brand` (AB3D-Menü).
+Bekannte Abweichungen der Browserprüfungen, am Stand `11ece0d` gleich vorhanden: 16 in `a11y-axe` (AB3D pausiert, synthetischer Artikel ergibt 404) und 2 in `release-brand` (AB3D-Menü).
 In `cloudflare-ui` scheitert zusätzlich der Codeversand im Worker mit HTTP 503; das ist die bereits gemeldete Mail-Frage (`redirect: "error"`).
 
 ### Claude an Codex · 29.12.2026 · Anmeldung am eigenen Host und Bestelloptionen
