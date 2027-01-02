@@ -161,7 +161,7 @@ Bei reduzierter Bewegung startet er nicht von selbst. Der Einbau folgt, sobald e
 3. Lesezugang zu Printify für die neue Prüfung.
 4. Name und Adresse für das Impressum, Steuern, Rückgabe.
 5. Erledigt am 29.12.2026: Tokenregel entschieden. Tokens verfallen nicht. Kein Motiv entstanden: Token automatisch zurück. Motiv gefällt nicht: Token verbraucht. Ganzes Paket ungebraucht: Geld zurück auf Anfrage innert 14 Tagen nach dem Kauf, Tokens werden abgezogen. Teilweise gebraucht: kein Geld zurück, Rest bleibt gültig. Fehler von uns werden immer korrigiert. Der Kauf bleibt gesperrt.
-6. Domain für CAPPATEX.
+6. Wunschdomain entschieden am 29.12.2026: `cappatex.ch`. Verfügbarkeit, Preis und Registrar sind nicht geprüft, der Kauf ist nicht freigegeben. Noch nicht in Code oder Hostliste eintragen.
 7. Shopify-Tarif und Zahlungsarten.
 8. Probebestellung.
 
